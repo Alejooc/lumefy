@@ -7,6 +7,9 @@
         </button>
       </ng-template>
 
+      @if (loadError) {
+        <div class="alert alert-danger" role="alert">{{ loadError }} <button type="button" class="btn btn-sm btn-outline-danger ms-2" (click)="loadHistory()">Reintentar</button></div>
+      }
       <div class="table-responsive">
         <table class="table table-hover">
           <thead>
@@ -45,7 +48,7 @@
                 <td>{{ m.user?.full_name || 'Desconocido' }}</td>
               </tr>
             }
-            @if (movements.length === 0 && !isLoading) {
+            @if (movements.length === 0 && !isLoading && !loadError) {
               <tr>
                 <td colspan="8" class="text-center">No hay movimientos registrados para este producto.</td>
               </tr>

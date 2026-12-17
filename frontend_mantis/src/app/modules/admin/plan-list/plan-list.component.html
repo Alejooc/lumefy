@@ -8,8 +8,11 @@
         </button>
       </div>
       <div class="card-body table-border-style">
+        @if (loading) { <div class="text-center py-3" role="status"><div class="spinner-border spinner-border-sm"></div> Cargando planes…</div> }
+        @if (loadError) { <div class="alert alert-danger" role="alert">{{ loadError }} <button class="btn btn-link p-0" (click)="loadPlans()">Reintentar</button></div> }
+        @if (hasLoaded && !loadError) {
         <div class="table-responsive">
-          <table class="table table-hover">
+          <table class="table table-hover plan-table">
             <thead>
               <tr>
                 <th>Nombre</th>
@@ -21,19 +24,19 @@
             </thead>
             <tbody>
               @for (plan of plans; track plan) {
-                <tr>
-                  <td>{{ plan.name }}</td>
-                  <td><span class="badge bg-secondary">{{ plan.code }}</span></td>
-                  <td>{{ plan.price | currency:plan.currency }} / {{ plan.duration_days }} días</td>
-                  <td>
+                <tr class="plan-row">
+                  <td data-label="Nombre">{{ plan.name }}</td>
+                  <td data-label="Código"><span class="badge bg-secondary">{{ plan.code }}</span></td>
+                  <td data-label="Precio">{{ plan.price | currency:plan.currency }} / {{ plan.duration_days }} días</td>
+                  <td data-label="Estado">
                     <span class="badge" [ngClass]="plan.is_active ? 'bg-success' : 'bg-danger'">
                       {{ plan.is_active ? 'Activo' : 'Inactivo' }}
                     </span>
                   </td>
-                  <td>
+                  <td data-label="Acciones">
                     <button [routerLink]="['/admin/plans/edit', plan.id]"
-                      class="btn btn-icon btn-outline-primary btn-sm me-2">
-                      <i class="ti ti-edit"></i>
+                      class="btn btn-icon btn-outline-primary btn-sm me-2" [attr.aria-label]="'Editar plan ' + plan.name" title="Editar plan">
+                      <i class="ti ti-edit"></i><span class="plan-action-label">Editar plan</span>
                     </button>
                   </td>
                 </tr>
@@ -46,6 +49,7 @@
             </tbody>
           </table>
         </div>
+        }
       </div>
     </div>
   </div>

@@ -1,7 +1,19 @@
 <ul class="list-unstyled">
-
-  <li class="dropdown pc-h-item" ngbDropdown>
-    <a href="javascript:" class="pc-head-link dropdown-toggle arrow-none me-0 bg-gray-200" data-bs-toggle="dropdown"
+  @if (currentUser$ | async; as user) {
+    <li class="pc-h-item scope-indicator" [attr.aria-label]="user.is_superuser ? 'Espacio de trabajo: administración global' : 'Espacio de trabajo de ' + ((currentCompany$ | async)?.name || 'tu empresa') + (user.role?.name ? ', rol ' + user.role?.name : '')">
+      @if (user.is_superuser) {
+        <span class="scope-chip scope-global" title="Administración global"><i class="ti ti-world" aria-hidden="true"></i><span>Administración global</span></span>
+      } @else if (currentCompany$ | async; as company) {
+        <span class="scope-chip" [title]="company.name + (user.role?.name ? ' · ' + user.role?.name : '')">
+          <i class="ti ti-building-store" aria-hidden="true"></i>
+          <span class="scope-company-name">{{ company.name }}</span>
+          @if (user.role?.name) { <span class="scope-role">· {{ user.role?.name }}</span> }
+        </span>
+      }
+    </li>
+  }
+  <li class="dropdown pc-h-item notifications-menu" ngbDropdown>
+    <a href="javascript:" aria-label="Notificaciones" class="pc-head-link dropdown-toggle arrow-none me-0 bg-gray-200" data-bs-toggle="dropdown"
       ngbDropdownToggle>
       <i antIcon type="bell" theme="outline"></i>
       @if (unreadCount > 0) {
@@ -75,7 +87,7 @@
             <h6 class="mb-0">{{ (currentUser$ | async)?.full_name }}</h6>
             <span>{{ (currentUser$ | async)?.role?.name }}</span>
           </div>
-          <a href="javascript:" class="bg-transparent" (click)="onLogout()"><i class="text-danger d-flex f-20" antIcon
+          <a href="javascript:" aria-label="Cerrar sesión" class="bg-transparent" (click)="onLogout()"><i class="text-danger d-flex f-20" antIcon
           theme="outline" type="logout"></i></a>
         </div>
       </div>
@@ -83,7 +95,7 @@
         <li ngbNavItem="1">
           <a ngbNavLink>
             <i antIcon theme="outline" type="user" class="me-2"></i>
-            Profile
+            Cuenta
           </a>
           <ng-template ngbNavContent>
             @for (task of profile; track task) {
@@ -100,7 +112,7 @@
         <li ngbNavItem="2">
           <a ngbNavLink>
             <i class="me-2" antIcon theme="outline" type="setting"></i>
-            Setting
+            Preferencias
           </a>
           <ng-template ngbNavContent>
             @for (task of setting; track task) {

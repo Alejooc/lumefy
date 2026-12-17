@@ -2,12 +2,14 @@
   <div class="col-sm-12">
     <app-card [cardTitle]="'Registrar Movimiento de Inventario'">
       <form [formGroup]="movementForm" (ngSubmit)="onSubmit()">
+        @if (productLoadError) { <div class="alert alert-danger" role="alert">{{ productLoadError }} <button type="button" class="btn btn-link p-0" (click)="loadProducts()">Reintentar</button></div> }
+        @if (branchLoadError) { <div class="alert alert-danger" role="alert">{{ branchLoadError }} <button type="button" class="btn btn-link p-0" (click)="loadBranches()">Reintentar</button></div> }
 
         <div class="row">
           <div class="col-md-6 mb-3">
             <label class="form-label">Producto <span class="text-danger">*</span></label>
             <ng-select [items]="products" bindLabel="name" bindValue="id" formControlName="product_id"
-              [typeahead]="productSearchInput$" [loading]="isLoading"
+              [typeahead]="productSearchInput$" [loading]="isLoading" [disabled]="!productsLoaded || !!productLoadError"
               placeholder="Buscar por nombre, SKU o código de barras"
               notFoundText="No se encontraron productos">
               <ng-template ng-option-tmp let-item="item">
@@ -37,6 +39,7 @@
             <div class="col-md-6 mb-3">
               <label class="form-label">Sucursal <span class="text-danger">*</span></label>
               <ng-select [items]="branches" bindLabel="name" bindValue="id" formControlName="branch_id"
+                [loading]="branchesLoading" [disabled]="!branchesLoaded || !!branchLoadError"
                 placeholder="Seleccionar sucursal" notFoundText="No hay sucursales disponibles">
                 <ng-template ng-option-tmp let-item="item">
                   <div>
@@ -57,7 +60,6 @@
                 <option value="IN">Entrada (Compra/Devolución)</option>
                 <option value="OUT">Salida (Venta/Merma)</option>
                 <option value="ADJ">Ajuste (Corrección)</option>
-                <option value="TRF">Transferencia</option>
               </select>
             </div>
 
@@ -80,19 +82,19 @@
 
             <div class="col-md-4 mb-3">
               <label class="form-label">Referencia (Opcional)</label>
-              <input type="text" class="form-control" formControlName="reference_id"
+              <input aria-label="Referencia (Opcional)" type="text" class="form-control" formControlName="reference_id"
                 placeholder="Ej. Factura #123">
               </div>
             </div>
 
             <div class="mb-3">
               <label class="form-label">Motivo (Opcional)</label>
-              <textarea class="form-control" formControlName="reason" rows="2"
+              <textarea aria-label="Motivo (Opcional)" class="form-control" formControlName="reason" rows="2"
               placeholder="Describe el motivo del movimiento"></textarea>
             </div>
 
             <div class="d-flex flex-wrap gap-2">
-              <button type="submit" class="btn btn-primary" [disabled]="movementForm.invalid || isSubmitting">
+              <button type="submit" class="btn btn-primary" [disabled]="movementForm.invalid || isSubmitting || !productsLoaded || !branchesLoaded || !!productLoadError || !!branchLoadError">
                 @if (isSubmitting) {
                   <span class="spinner-border spinner-border-sm me-1" role="status"
                   aria-hidden="true"></span>

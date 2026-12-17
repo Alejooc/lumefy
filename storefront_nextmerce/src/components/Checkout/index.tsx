@@ -714,17 +714,17 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
         },
         return_url: `${
           typeof window !== "undefined" ? window.location.origin : ""
-        }/checkout/success?order_code=${encodeURIComponent(order.order_code)}&status=${encodeURIComponent(order.status)}&total=${encodeURIComponent(String(order.total))}&currency=${encodeURIComponent(order.currency || currency)}&payment_provider=${encodeURIComponent(order.payment_provider)}&payment_status=${encodeURIComponent(order.payment_status)}`,
+        }/checkout/success?order_id=${encodeURIComponent(order.order_id)}&order_code=${encodeURIComponent(order.order_code)}&status=${encodeURIComponent(order.status)}&total=${encodeURIComponent(String(order.total))}&currency=${encodeURIComponent(order.currency || currency)}&payment_provider=${encodeURIComponent(order.payment_provider)}&payment_status=${encodeURIComponent(order.payment_status)}`,
       });
 
       rememberPendingStorefrontPurchase({
         name: "purchase",
-        event_id: `purchase:${order.order_code}`,
-        transaction_id: order.order_code,
+        event_id: `purchase:${order.order_id}`,
+        transaction_id: order.order_id,
         currency: order.currency || currency,
         value: order.total,
         items: checkoutTrackingItems,
-      });
+      }, order.purchase_tracking_token ? { storefrontId, token: order.purchase_tracking_token } : undefined);
 
       dispatch(removeAllItemsFromCart());
       idempotencyKeyRef.current = createCheckoutIdempotencyKey();
@@ -734,6 +734,7 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
       }
 
       const params = new URLSearchParams({
+        order_id: order.order_id,
         order_code: order.order_code,
         status: order.status,
         total: String(order.total),
@@ -759,13 +760,13 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
       <>
         <Breadcrumb title="Pago" pages={["Pago"]} />
         <section
-          className={`checkout-theme checkout-page-surface checkout-layout--${appearance.layout} overflow-hidden py-20 bg-gray-2`}
+          className={`checkout-theme checkout-page-surface checkout-layout--${appearance.layout} overflow-hidden py-8 sm:py-20 bg-gray-2`}
           style={appearanceStyle}
         >
           <div className="max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0">
             <div className="bg-white rounded-xl shadow-1 px-4 py-10 sm:py-15 lg:py-20 xl:py-25 text-center">
               <h2 className="font-medium text-dark text-2xl mb-3">
-                Tu carrito esta vacio
+                Tu carrito está vacío
               </h2>
               <p className="mb-7.5">Agrega productos antes de continuar con el pago.</p>
               <Link
@@ -785,7 +786,7 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
     <>
       <Breadcrumb title="Pago" pages={["Pago"]} />
       <section
-        className={`checkout-theme checkout-page-surface checkout-layout--${appearance.layout} overflow-hidden py-20 bg-gray-2`}
+        className={`checkout-theme checkout-page-surface checkout-layout--${appearance.layout} overflow-hidden py-8 sm:py-20 bg-gray-2`}
         style={appearanceStyle}
       >
         <div className="max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0">
@@ -800,7 +801,7 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
               <div className="lg:max-w-[670px] w-full">
                 <div className="mt-0">
                   <h2 className="font-medium text-dark text-xl sm:text-2xl mb-5.5">
-                    Datos de facturacion
+                    Datos de facturación
                   </h2>
 
                   <div className="bg-white shadow-1 rounded-[10px] p-4 sm:p-8.5">
@@ -872,12 +873,12 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
                           <option key={country.code} value={country.code}>{country.label}</option>
                         ))}
                       </select>
-                      <p className="mt-2 text-xs text-dark-5">Países disponibles según la cobertura configurada por la tienda.</p>
+                      <p className="mt-2 text-xs text-dark-5">La disponibilidad y el costo del envío dependen de la dirección ingresada.</p>
                     </div>
 
                     <div className="mb-5">
                       <label htmlFor="address" className="block mb-2.5">
-                        Direccion <span className="text-red">*</span>
+                        Dirección <span className="text-red">*</span>
                       </label>
                       <input
                         type="text"
@@ -1024,7 +1025,7 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
 
                     <div className="mb-5">
                       <label htmlFor="phone" className="block mb-2.5">
-                        Telefono {settings.require_phone ? <span className="text-red">*</span> : null}
+                        Teléfono {settings.require_phone ? <span className="text-red">*</span> : null}
                       </label>
                       <input
                         type="tel"
@@ -1216,6 +1217,7 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
                   </div>
                 </div>
 
+                {shippingConfig.methods.length > 0 ? (
                 <div className="bg-white shadow-1 rounded-[10px] mt-7.5">
                   <div className="border-b border-gray-3 py-5 px-4 sm:px-8.5">
                     <h3 className="font-medium text-xl text-dark">Envío</h3>
@@ -1265,6 +1267,7 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
                     ) : null}
                   </div>
                 </div>
+                ) : null}
 
                 <div className="bg-white shadow-1 rounded-[10px] mt-7.5">
                   <div className="border-b border-gray-3 py-5 px-4 sm:px-8.5">
@@ -1320,7 +1323,7 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
                 <div className="bg-white shadow-1 rounded-[10px] mt-7.5">
                   <div className="border-b border-gray-3 py-5 px-4 sm:px-8.5">
                     <h3 className="font-medium text-xl text-dark">
-                      Metodo de pago
+                      Método de pago
                     </h3>
                   </div>
 

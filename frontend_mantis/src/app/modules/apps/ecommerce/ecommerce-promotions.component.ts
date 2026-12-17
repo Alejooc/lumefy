@@ -79,7 +79,7 @@ export class EcommercePromotionsComponent implements OnInit {
   form: PromotionForm = this.emptyForm();
 
   ngOnInit(): void {
-    if (!this.permissions.hasPermission('manage_company')) {
+    if (!this.permissions.hasPermission('manage_storefront_promotions')) {
       this.errorMessage = 'No tienes permiso para administrar promociones.';
       return;
     }

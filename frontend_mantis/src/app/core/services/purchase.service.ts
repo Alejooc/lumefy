@@ -85,11 +85,16 @@ export class PurchaseService {
         return this.http.put<PurchaseOrder>(`${this.apiUrl}/${id}/status`, null, { params: { status } });
     }
 
+    deletePurchase(id: string): Observable<{ ok: boolean; detail?: string }> {
+        return this.http.delete<{ ok: boolean; detail?: string }>(`${this.apiUrl}/${id}`);
+    }
+
     downloadPdf(id: string): Observable<Blob> {
         return this.http.get(`${this.apiUrl}/${id}/pdf/order`, { responseType: 'blob' });
     }
 
-    receivePurchase(id: string, items: { item_id: string; qty_received: number; lot_number?: string; serial_numbers?: string[]; expiry_date?: string }[]): Observable<PurchaseOrder> {
-        return this.http.post<PurchaseOrder>(`${this.apiUrl}/${id}/receive`, { items });
+    receivePurchase(id: string, items: { item_id: string; qty_received: number; lot_number?: string; serial_numbers?: string[]; expiry_date?: string }[], key?: string): Observable<PurchaseOrder> {
+        return this.http.post<PurchaseOrder>(`${this.apiUrl}/${id}/receive`, { items },
+            { headers: key ? { 'Idempotency-Key': key } : {} });
     }
 }

@@ -1,5 +1,7 @@
 // Angular import
 import { Component, OnInit, inject, output } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { EMPTY, catchError, map, merge, of, switchMap } from 'rxjs';
 import { Location, LocationStrategy } from '@angular/common';
 import { RouterModule } from '@angular/router';
 
@@ -83,13 +85,16 @@ export class NavContentComponent implements OnInit {
   navigations: NavigationItem[];
 
   // version
-  title = 'Jaofy';
+  title = 'Lumefy';
   currentApplicationVersion = environment.appVersion;
 
   navigation = NavigationItems;
   currentCompany: Company | null = null;
   windowWidth = window.innerWidth;
-  private navigationRefreshPending = false;
+  get canViewBilling(): boolean {
+    return !!this.authService.currentUserValue && !this.authService.currentUserValue.is_superuser &&
+      this.permissionService.hasPermission('manage_company');
+  }
 
   // Constructor
   constructor() {
@@ -142,6 +147,13 @@ export class NavContentComponent implements OnInit {
       ]
     );
     this.navigations = [];
+    this.authService.currentCompany.pipe(takeUntilDestroyed()).subscribe(company => {
+      this.currentCompany = company;
+    });
+    merge(this.authService.currentUser, this.appsService.installedChanged$).pipe(
+      switchMap(() => this.buildNavigation()),
+      takeUntilDestroyed()
+    ).subscribe(items => { this.navigations = items; });
   }
 
   // Life cycle events
@@ -150,18 +162,6 @@ export class NavContentComponent implements OnInit {
       (document.querySelector('.coded-navbar') as HTMLDivElement)?.classList.add('menupos-static');
     }
 
-    // Subscribe to user changes to update navigation
-    this.authService.currentUser.subscribe(() => {
-      this.scheduleNavigationRefresh();
-    });
-
-    this.authService.currentCompany.subscribe((company) => {
-      this.currentCompany = company;
-    });
-
-    this.appsService.installedChanged$.subscribe(() => {
-      this.scheduleNavigationRefresh();
-    });
   }
 
   fireOutClick() {
@@ -195,49 +195,23 @@ export class NavContentComponent implements OnInit {
     }
   }
 
-  private buildNavigation(): void {
-    const base = this.filterNavigation(NavigationItems).filter((item) => item.type === 'group');
+  private buildNavigation() {
+    this.navigations = [];
     const user = this.authService.currentUserValue;
+    if (!user) return EMPTY;
 
-    if (!user || user.is_superuser) {
-      this.navigations = base;
-      return;
-    }
+    const base = this.filterNavigation(NavigationItems).filter(item => item.type === 'group');
+    if (user.is_superuser) return of(base);
 
-    if (!this.permissionService.hasPermission('manage_company')) {
-      this.appsService.getAvailability().subscribe({
-        next: (availability) => {
-          this.navigations = this.removeEmptyNavigationGroups(this.applyAppAvailability(base, availability));
-        },
-        error: () => {
-          // App-bound entries must never be shown when their availability is unknown.
-          this.navigations = this.removeEmptyNavigationGroups(this.applyAppAvailability(base, []));
-        }
-      });
-      return;
-    }
-
-    this.appsService.getInstalled().subscribe({
-      next: (installed) => {
-        this.navigations = this.removeEmptyNavigationGroups(this.attachInstalledApps(base, installed));
-      },
-      error: () => {
-        // Do not expose paid app entries if the availability request fails.
-        this.navigations = this.removeEmptyNavigationGroups(this.attachInstalledApps(base, []));
-      }
-    });
-  }
-
-  private scheduleNavigationRefresh(): void {
-    if (this.navigationRefreshPending) {
-      return;
-    }
-
-    this.navigationRefreshPending = true;
-    queueMicrotask(() => {
-      this.navigationRefreshPending = false;
-      this.buildNavigation();
-    });
+    // Keep ordinary links usable even while app availability is loading.
+    this.navigations = this.removeEmptyNavigationGroups(this.applyAppAvailability(base, []));
+    const menu = this.permissionService.hasPermission('manage_company')
+      ? this.appsService.getInstalled().pipe(map(apps => this.attachInstalledApps(base, apps)))
+      : this.appsService.getAvailability().pipe(map(apps => this.applyAppAvailability(base, apps)));
+    return menu.pipe(
+      map(items => this.removeEmptyNavigationGroups(items)),
+      catchError(() => EMPTY)
+    );
   }
 
   private attachInstalledApps(items: NavigationItem[], installed: InstalledApp[]): NavigationItem[] {
@@ -269,7 +243,7 @@ export class NavContentComponent implements OnInit {
         } else {
           children.push({
             id: 'apps-installed',
-            title: 'Apps Instaladas',
+            title: 'Mis aplicaciones',
             type: 'collapse',
             icon: 'appstore',
             children: installedChildren

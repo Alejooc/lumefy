@@ -10,6 +10,7 @@ from sqlalchemy.orm import selectinload
 from app.core.audit import log_activity
 from app.core.database import get_db
 from app.core.permissions import PermissionChecker
+from app.core.storefront_access import StorefrontPermissionChecker
 from app.models.storefront import PublishedProduct, StoreCollection, Storefront
 from app.models.storefront_promotion import StorefrontPromotion
 from app.models.user import User
@@ -195,7 +196,7 @@ def _promotion_query(company_id: UUID):
 async def list_promotions(
     storefront_id: UUID | None = None,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("view_storefront")),
 ):
     query = _promotion_query(current_user.company_id)
     if storefront_id:
@@ -208,7 +209,7 @@ async def list_promotions(
 async def create_promotion(
     data: schemas.PromotionIn,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront_promotions")),
 ):
     await _get_company_storefront(db, data.storefront_id, current_user.company_id)
     await _validate_target(
@@ -267,7 +268,7 @@ async def update_promotion(
     promotion_id: UUID,
     data: schemas.PromotionUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront_promotions")),
 ):
     promotion = await db.scalar(
         select(StorefrontPromotion).where(
@@ -440,7 +441,7 @@ async def update_promotion(
 async def duplicate_promotion(
     promotion_id: UUID,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront_promotions")),
 ):
     result = await db.execute(_promotion_query(current_user.company_id).where(StorefrontPromotion.id == promotion_id))
     source = result.scalar_one_or_none()
@@ -511,7 +512,7 @@ async def duplicate_promotion(
 async def disable_promotion(
     promotion_id: UUID,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront_promotions")),
 ):
     promotion = await db.scalar(
         select(StorefrontPromotion).where(

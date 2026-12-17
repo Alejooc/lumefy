@@ -6,6 +6,9 @@ import { Component, Input } from '@angular/core';
     standalone: true,
     imports: [],
     template: `
+      <div class="skeleton-loading" role="status" aria-live="polite" aria-busy="true" [attr.aria-label]="label">
+        <span class="visually-hidden">{{ label }}</span>
+        <div aria-hidden="true">
         <!-- Table skeleton -->
         @if (type === 'table') {
           <div class="skeleton-table">
@@ -53,6 +56,8 @@ import { Component, Input } from '@angular/core';
             }
           </div>
         }
+        </div>
+      </div>
         `,
     styles: [`
         .skeleton-pulse {
@@ -128,6 +133,7 @@ export class SkeletonComponent {
     @Input() type: 'table' | 'card' | 'list' = 'table';
     @Input() rowCount = 5;
     @Input() colCount = 4;
+    @Input() label = 'Cargando…';
 
     get rows(): number[] {
         return Array(this.rowCount).fill(0);

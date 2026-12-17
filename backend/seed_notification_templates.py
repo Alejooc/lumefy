@@ -18,7 +18,7 @@ async def seed_templates():
                 "code": "WELCOME",
                 "name": "Bienvenida Usuario",
                 "type": "info",
-                "title_template": "¡Bienvenido a Jaofy!",
+                "title_template": "¡Bienvenido a Lumefy!",
                 "body_template": "Hola {user_name}, tu cuenta ha sido creada exitosamente.",
                 "is_active": True
             },
@@ -41,6 +41,8 @@ async def seed_templates():
                 template = NotificationTemplate(**t)
                 db.add(template)
             else:
+                if t["code"] == "WELCOME" and existing.title_template == "¡Bienvenido a Jaofy!":
+                    existing.title_template = t["title_template"]
                 print(f"Template exists: {t['name']}")
         
         await db.commit()

@@ -2,7 +2,7 @@
   <div class="page-header d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
     <div>
       <h4 class="mb-1">ElegantHome</h4>
-      <p class="text-muted mb-0">Conecta ElegantHome para sincronizar productos, precios, inventario y órdenes con Jaofy.</p>
+      <p class="text-muted mb-0">Conecta ElegantHome para sincronizar productos, precios, inventario y órdenes con Lumefy.</p>
     </div>
     <button class="btn btn-primary" (click)="openCreate()">
       <i class="ti ti-plus me-1"></i> Nueva conexión
@@ -72,15 +72,15 @@
             <div class="row g-3">
               <div class="col-md-6">
                 <label class="form-label">Nombre de la conexión</label>
-                <input class="form-control" [(ngModel)]="form.name" placeholder="Ej. Cuenta principal">
+                <input aria-label="Nombre de la conexión" class="form-control" [(ngModel)]="form.name" placeholder="Ej. Cuenta principal">
               </div>
               <div class="col-md-6">
                 <label class="form-label">URL base</label>
-                <input class="form-control" [(ngModel)]="form.base_url" placeholder="https://api.proveedor.com">
+                <input aria-label="URL base" class="form-control" [(ngModel)]="form.base_url" placeholder="https://api.proveedor.com">
               </div>
               <div class="col-md-4">
                 <label class="form-label">Autenticación</label>
-                <select class="form-select" [(ngModel)]="form.auth_type">
+                <select aria-label="Autenticación" class="form-select" [(ngModel)]="form.auth_type">
                   <option value="bearer">Bearer token</option>
                   <option value="api_key">API key</option>
                   <option value="none">Sin autenticación</option>
@@ -88,24 +88,24 @@
               </div>
               <div class="col-md-4" [hidden]="form.auth_type === 'none'">
                 <label class="form-label">Token / API key</label>
-                <input class="form-control" type="password" [(ngModel)]="form.token" placeholder="Se guarda cifrado">
+                <input aria-label="Token / API key" class="form-control" type="password" [(ngModel)]="form.token" placeholder="Se guarda cifrado">
               </div>
               <div class="col-md-4" [hidden]="form.auth_type !== 'api_key'">
                 <label class="form-label">Header de API key</label>
-                <input class="form-control" [(ngModel)]="form.api_key_header" placeholder="X-API-Key">
+                <input aria-label="Header de API key" class="form-control" [(ngModel)]="form.api_key_header" placeholder="X-API-Key">
               </div>
               <div class="col-12"><h6 class="form-section-title mt-2">Creación de órdenes externas</h6></div>
               <div class="col-md-3">
                 <label class="form-label">Código de estado</label>
-                <input class="form-control" type="number" [(ngModel)]="form.orders_state" placeholder="Ej. 76">
+                <input aria-label="Código de estado" class="form-control" type="number" [(ngModel)]="form.orders_state" placeholder="Ej. 76">
               </div>
               <div class="col-md-3">
                 <label class="form-label">Código de ciudad</label>
-                <input class="form-control" type="number" [(ngModel)]="form.orders_city" placeholder="Ej. 76001">
+                <input aria-label="Código de ciudad" class="form-control" type="number" [(ngModel)]="form.orders_city" placeholder="Ej. 76001">
               </div>
               <div class="col-md-3">
                 <label class="form-label">Método de pago</label>
-                <input class="form-control" type="number" [(ngModel)]="form.orders_payment_method" placeholder="Ej. 1">
+                <input aria-label="Método de pago" class="form-control" type="number" [(ngModel)]="form.orders_payment_method" placeholder="Ej. 1">
               </div>
               <div class="col-md-3">
                 <label class="form-label">Barrio <span class="text-muted">(opcional)</span></label>
@@ -122,11 +122,11 @@
                     <div class="row g-3">
                       <div class="col-md-6">
                         <label class="form-label">Secreto de firma</label>
-                        <input class="form-control" type="password" [(ngModel)]="form.webhook_secret" placeholder="Se guarda cifrado; vacío conserva el actual">
+                        <input aria-label="Secreto de firma" class="form-control" type="password" [(ngModel)]="form.webhook_secret" placeholder="Se guarda cifrado; vacío conserva el actual">
                       </div>
                       <div class="col-md-6">
                         <label class="form-label">Tipo por defecto</label>
-                        <select class="form-select" [(ngModel)]="form.webhook_default_sync_type">
+                        <select aria-label="Tipo por defecto" class="form-select" [(ngModel)]="form.webhook_default_sync_type">
                           <option value="INVENTORY">Sincronizar inventario</option>
                           <option value="CATALOG">Sincronizar catálogo</option>
                           <option value="FULL">Sincronizar todo</option>
@@ -134,11 +134,11 @@
                       </div>
                       <div class="col-md-4">
                         <label class="form-label">Header de firma</label>
-                        <input class="form-control" [(ngModel)]="form.webhook_signature_header" placeholder="X-Webhook-Signature">
+                        <input aria-label="Header de firma" class="form-control" [(ngModel)]="form.webhook_signature_header" placeholder="X-Webhook-Signature">
                       </div>
                       <div class="col-md-4">
                         <label class="form-label">Codificación de firma</label>
-                        <select class="form-select" [(ngModel)]="form.webhook_signature_encoding">
+                        <select aria-label="Codificación de firma" class="form-select" [(ngModel)]="form.webhook_signature_encoding">
                           <option value="hex">Hexadecimal</option>
                           <option value="base64">Base64</option>
                         </select>
@@ -149,19 +149,19 @@
                       </div>
                       <div class="col-md-4">
                         <label class="form-label">Tolerancia (segundos)</label>
-                        <input class="form-control" type="number" min="0" max="86400" [(ngModel)]="form.webhook_timestamp_tolerance_seconds">
+                        <input aria-label="Tolerancia (segundos)" class="form-control" type="number" min="0" max="86400" [(ngModel)]="form.webhook_timestamp_tolerance_seconds">
                       </div>
                       <div class="col-md-4">
                         <label class="form-label">Ruta del ID del evento</label>
-                        <input class="form-control" [(ngModel)]="form.webhook_event_id_path" placeholder="id">
+                        <input aria-label="Ruta del ID del evento" class="form-control" [(ngModel)]="form.webhook_event_id_path" placeholder="id">
                       </div>
                       <div class="col-md-4">
                         <label class="form-label">Ruta del tipo de evento</label>
-                        <input class="form-control" [(ngModel)]="form.webhook_event_type_path" placeholder="type">
+                        <input aria-label="Ruta del tipo de evento" class="form-control" [(ngModel)]="form.webhook_event_type_path" placeholder="type">
                       </div>
                       <div class="col-md-4">
                         <label class="form-label">Eventos que actualizan catálogo</label>
-                        <input class="form-control" [(ngModel)]="form.webhook_catalog_events" placeholder="product.updated, price.updated">
+                        <input aria-label="Eventos que actualizan catálogo" class="form-control" [(ngModel)]="form.webhook_catalog_events" placeholder="product.updated, price.updated">
                       </div>
                       <div class="col-12">
                         <small class="text-muted">URL para registrar en ElegantHome: <code>/api/v1/integrations/sources/{{ editingId || 'ID_DE_CONEXION' }}/webhook</code></small>
@@ -183,11 +183,11 @@
               <div class="col-12"><h6 class="form-section-title">Endpoint de productos</h6></div>
               <div class="col-md-6">
                 <label class="form-label">Endpoint de productos</label>
-                <input class="form-control" [(ngModel)]="form.products_path" placeholder="/products">
+                <input aria-label="Endpoint de productos" class="form-control" [(ngModel)]="form.products_path" placeholder="/products">
               </div>
               <div class="col-md-6">
                 <label class="form-label">Ruta de datos de productos</label>
-                <input class="form-control" [(ngModel)]="form.products_data_path" placeholder="items (vacío si la respuesta es una lista)">
+                <input aria-label="Ruta de datos de productos" class="form-control" [(ngModel)]="form.products_data_path" placeholder="items (vacío si la respuesta es una lista)">
               </div>
               <div class="col-md-8">
                 <label class="form-label">URL base de imágenes <span class="text-muted">(opcional)</span></label>
@@ -206,7 +206,7 @@
               @if (form.pagination_enabled) {
                 <div class="col-md-4">
                   <label class="form-label">Tipo de paginación</label>
-                  <select class="form-select" [(ngModel)]="form.pagination_type">
+                  <select aria-label="Tipo de paginación" class="form-select" [(ngModel)]="form.pagination_type">
                     <option value="page">Por página</option>
                     <option value="cursor">Por cursor</option>
                   </select>
@@ -214,42 +214,42 @@
                 @if (form.pagination_type === 'page') {
                   <div class="col-md-4">
                     <label class="form-label">Parámetro de página</label>
-                    <input class="form-control" [(ngModel)]="form.page_param" placeholder="page">
+                    <input aria-label="Parámetro de página" class="form-control" [(ngModel)]="form.page_param" placeholder="page">
                   </div>
                   <div class="col-md-4">
                     <label class="form-label">Parámetro de tamaño</label>
-                    <input class="form-control" [(ngModel)]="form.per_page_param" placeholder="per_page">
+                    <input aria-label="Parámetro de tamaño" class="form-control" [(ngModel)]="form.per_page_param" placeholder="per_page">
                   </div>
                   <div class="col-md-4">
                     <label class="form-label">Registros por página</label>
-                    <input class="form-control" type="number" min="1" [(ngModel)]="form.per_page">
+                    <input aria-label="Registros por página" class="form-control" type="number" min="1" [(ngModel)]="form.per_page">
                   </div>
                   <div class="col-md-4">
                     <label class="form-label">Página inicial</label>
-                    <input class="form-control" type="number" min="1" [(ngModel)]="form.start_page">
+                    <input aria-label="Página inicial" class="form-control" type="number" min="1" [(ngModel)]="form.start_page">
                   </div>
                   <div class="col-md-4">
                     <label class="form-label">Máximo de páginas</label>
-                    <input class="form-control" type="number" min="1" [(ngModel)]="form.max_pages">
+                    <input aria-label="Máximo de páginas" class="form-control" type="number" min="1" [(ngModel)]="form.max_pages">
                   </div>
                 } @else {
                   <div class="col-md-4">
                     <label class="form-label">Parámetro del cursor</label>
-                    <input class="form-control" [(ngModel)]="form.cursor_param" placeholder="cursor">
+                    <input aria-label="Parámetro del cursor" class="form-control" [(ngModel)]="form.cursor_param" placeholder="cursor">
                   </div>
                   <div class="col-md-4">
                     <label class="form-label">Ruta del siguiente cursor</label>
-                    <input class="form-control" [(ngModel)]="form.next_cursor_path" placeholder="meta.next_cursor">
+                    <input aria-label="Ruta del siguiente cursor" class="form-control" [(ngModel)]="form.next_cursor_path" placeholder="meta.next_cursor">
                   </div>
                   <div class="col-md-4">
                     <label class="form-label">Registros por solicitud</label>
-                    <input class="form-control" type="number" min="1" [(ngModel)]="form.per_page">
+                    <input aria-label="Registros por solicitud" class="form-control" type="number" min="1" [(ngModel)]="form.per_page">
                   </div>
                   <div class="col-md-4">
                     <label class="form-label">Máximo de solicitudes</label>
-                    <input class="form-control" type="number" min="1" [(ngModel)]="form.max_pages">
+                    <input aria-label="Máximo de solicitudes" class="form-control" type="number" min="1" [(ngModel)]="form.max_pages">
                   </div>
-                  <div class="col-12"><small class="text-muted">La ruta suele ser <code>meta.next_cursor</code>, <code>next_cursor</code> o <code>links.next</code>. Jaofy rechaza cursores que apunten a otro dominio.</small></div>
+                  <div class="col-12"><small class="text-muted">La ruta suele ser <code>meta.next_cursor</code>, <code>next_cursor</code> o <code>links.next</code>. Lumefy rechaza cursores que apunten a otro dominio.</small></div>
                 }
               }
 
@@ -264,15 +264,15 @@
                     <div class="row g-3">
                       <div class="col-md-4">
                         <label class="form-label">Parámetro de cambios</label>
-                        <input class="form-control" [(ngModel)]="form.incremental_query_param" placeholder="updated_since">
+                        <input aria-label="Parámetro de cambios" class="form-control" [(ngModel)]="form.incremental_query_param" placeholder="updated_since">
                       </div>
                       <div class="col-md-4">
                         <label class="form-label">Margen de seguridad (minutos)</label>
-                        <input class="form-control" type="number" min="0" max="1440" [(ngModel)]="form.incremental_lookback_minutes">
+                        <input aria-label="Margen de seguridad (minutos)" class="form-control" type="number" min="0" max="1440" [(ngModel)]="form.incremental_lookback_minutes">
                       </div>
                       <div class="col-md-4">
                         <label class="form-label">Formato de fecha</label>
-                        <select class="form-select" [(ngModel)]="form.incremental_format">
+                        <select aria-label="Formato de fecha" class="form-select" [(ngModel)]="form.incremental_format">
                           <option value="iso8601">ISO 8601</option>
                           <option value="date">Solo fecha</option>
                           <option value="unix_seconds">Unix (segundos)</option>
@@ -302,7 +302,7 @@
               </div>
               <div class="col-md-6">
                 <label class="form-label">Ruta de datos de inventario</label>
-                <input class="form-control" [(ngModel)]="form.inventory_data_path" placeholder="data">
+                <input aria-label="Ruta de datos de inventario" class="form-control" [(ngModel)]="form.inventory_data_path" placeholder="data">
                 <small class="text-muted">Para tu respuesta JSON usa <code>data</code>.</small>
               </div>
 
@@ -312,17 +312,17 @@
                     <input class="form-check-input" type="checkbox" id="inventory-batch-enabled" [(ngModel)]="form.inventory_batch_enabled">
                     <label class="form-check-label fw-semibold" for="inventory-batch-enabled">Consultar por lotes de SKU</label>
                   </div>
-                    <p class="small text-muted mb-3">Actívalo cuando el proveedor reciba varios SKU en una sola petición, por ejemplo <code>?skus=THO12306,THO12362</code>. Jaofy genera los lotes automáticamente y nunca envía más de 100 SKU.</p>
+                    <p class="small text-muted mb-3">Actívalo cuando el proveedor reciba varios SKU en una sola petición, por ejemplo <code>?skus=THO12306,THO12362</code>. Lumefy genera los lotes automáticamente y nunca envía más de 100 SKU.</p>
                   @if (form.inventory_batch_enabled) {
                     <div class="row g-3">
                       <div class="col-md-6">
                         <label class="form-label">Parámetro de SKU</label>
-                        <input class="form-control" [(ngModel)]="form.inventory_batch_query_param" placeholder="skus">
+                        <input aria-label="Parámetro de SKU" class="form-control" [(ngModel)]="form.inventory_batch_query_param" placeholder="skus">
                         <small class="text-muted">En tu endpoint es <code>skus</code>.</small>
                       </div>
                       <div class="col-md-6">
                         <label class="form-label">Máximo de SKU por petición</label>
-                        <input class="form-control" type="number" min="1" max="100" [(ngModel)]="form.inventory_batch_size">
+                        <input aria-label="Máximo de SKU por petición" class="form-control" type="number" min="1" max="100" [(ngModel)]="form.inventory_batch_size">
                         <small class="text-muted">Se limita automáticamente a 100 por seguridad.</small>
                       </div>
                     </div>
@@ -366,7 +366,7 @@
         }
         <div class="table-responsive mapping-table">
           <table class="table table-sm align-middle">
-            <thead><tr><th>Campo Jaofy</th><th>Campo detectado en la API</th><th>Confianza</th><th>Alternativas</th></tr></thead>
+            <thead><tr><th>Campo Lumefy</th><th>Campo detectado en la API</th><th>Confianza</th><th>Alternativas</th></tr></thead>
             <tbody>
               @for (suggestion of mappingDraft.suggestions; track suggestion.canonical) {
                 <tr>
@@ -539,8 +539,8 @@
         <div class="list-group list-group-flush">
           @for (check of preflightResult.checks; track check.code) {
             <div class="list-group-item px-0 d-flex gap-2 align-items-start small">
-              <i class="ti" [class.ti-circle-check]="check.ok" [class.ti-alert-triangle]="!check.ok" [class.text-success]="check.ok" [class.text-danger]="!check.ok"></i>
-              <div><strong>{{ check.code }}</strong><div class="text-muted">{{ check.message }}</div></div>
+              <i class="ti" [class.ti-circle-check]="check.ok" [class.ti-alert-triangle]="!check.ok" [class.text-success]="check.ok" [class.text-warning]="!check.ok && check.severity === 'warning'" [class.text-danger]="!check.ok && check.severity !== 'warning'"></i>
+              <div><strong>{{ preflightCheckLabel(check.code) }}</strong><div class="text-muted">{{ check.message }}</div></div>
             </div>
           }
         </div>
@@ -657,7 +657,7 @@
                       <span class="run-state">{{ syncStatus(source, 'INVENTORY') }}</span>
                     }
                   </div>
-                  <p class="sync-description">Actualiza únicamente cantidades. Jaofy ejecuta un proceso por conexión para evitar cruces.</p>
+                  <p class="sync-description">Actualiza únicamente cantidades. Lumefy ejecuta un proceso por conexión para evitar cruces.</p>
                   @if (syncProgress(source, 'INVENTORY'); as progress) {
                     <div class="sync-progress" [class.progress-complete]="progress.percent >= 100">
                       <div class="sync-progress-heading">
@@ -689,7 +689,7 @@
                     <div class="schedule-controls">
                       <div>
                         <label class="form-label small">Ejecución</label>
-                        <select class="form-select form-select-sm" [(ngModel)]="schedule.mode">
+                        <select aria-label="Ejecución" class="form-select form-select-sm" [(ngModel)]="schedule.mode">
                           <option value="MANUAL">Manual</option>
                           <option value="AUTOMATIC">Automática</option>
                         </select>
@@ -697,7 +697,7 @@
                       @if (schedule.mode === 'AUTOMATIC') {
                         <div>
                           <label class="form-label small">Frecuencia</label>
-                          <select class="form-select form-select-sm" [(ngModel)]="schedule.interval_minutes">
+                          <select aria-label="Frecuencia" class="form-select form-select-sm" [(ngModel)]="schedule.interval_minutes">
                             @for (minutes of inventoryIntervals; track minutes) {
                               <option [ngValue]="minutes">{{ intervalLabel(minutes) }}</option>
                             }

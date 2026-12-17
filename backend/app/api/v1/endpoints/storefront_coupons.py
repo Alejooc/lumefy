@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.audit import log_activity
 from app.core.database import get_db
 from app.core.permissions import PermissionChecker
+from app.core.storefront_access import StorefrontPermissionChecker
 from app.models.storefront import Storefront
 from app.models.storefront_coupon import StorefrontCoupon
 from app.models.user import User
@@ -54,7 +55,7 @@ async def _get_company_storefront(
 async def list_coupons(
     storefront_id: str | None = None,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("view_storefront")),
 ):
     query = select(StorefrontCoupon).where(
         StorefrontCoupon.company_id == current_user.company_id,
@@ -69,7 +70,7 @@ async def list_coupons(
 async def create_coupon(
     data: schemas.CouponIn,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront_promotions")),
 ):
     await _get_company_storefront(
         db,
@@ -120,7 +121,7 @@ async def update_coupon(
     coupon_id: str,
     data: schemas.CouponUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront_promotions")),
 ):
     coupon = await db.scalar(
         select(StorefrontCoupon).where(
@@ -184,7 +185,7 @@ async def update_coupon(
 async def disable_coupon(
     coupon_id: str,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront_promotions")),
 ):
     coupon = await db.scalar(
         select(StorefrontCoupon).where(

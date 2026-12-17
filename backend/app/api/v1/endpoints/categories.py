@@ -7,10 +7,28 @@ from app import schemas
 from app.core import auth
 from app.core.database import get_db
 from app.models.category import Category
+from app.models.company import Company
 from app.models.user import User
 from app.core.permissions import PermissionChecker
 
 router = APIRouter()
+
+async def _validate_parent(db: AsyncSession, company_id: uuid.UUID, parent_id: uuid.UUID | None,
+                           category_id: uuid.UUID | None = None) -> None:
+    # Serialize hierarchy changes so simultaneous updates cannot create a cycle.
+    await db.scalar(select(Company.id).where(Company.id == company_id).with_for_update())
+    seen = {category_id} if category_id else set()
+    while parent_id:
+        if parent_id in seen:
+            raise HTTPException(status_code=400, detail="La categoría no puede contenerse a sí misma")
+        seen.add(parent_id)
+        parent = await db.scalar(select(Category).where(
+            Category.id == parent_id, Category.company_id == company_id, Category.is_active.is_(True)
+        ))
+        if not parent:
+            raise HTTPException(status_code=404, detail="Categoría superior no encontrada")
+        parent_id = parent.parent_id
+
 
 @router.get("/", response_model=List[schemas.Category])
 async def read_categories(
@@ -41,11 +59,15 @@ async def create_category(
     Create new category.
     """
     try:
+        await _validate_parent(db, current_user.company_id, category_in.parent_id)
         category = Category(**category_in.model_dump(), company_id=current_user.company_id)
         db.add(category)
         await db.commit()
         await db.refresh(category)
         return category
+    except HTTPException:
+        await db.rollback()
+        raise
     except Exception as e:
         import traceback
         traceback.print_exc()
@@ -71,6 +93,11 @@ async def update_category(
         raise HTTPException(status_code=404, detail="Category not found")
         
     update_data = category_in.model_dump(exclude_unset=True)
+    if "parent_id" in update_data:
+        await _validate_parent(db, current_user.company_id, update_data["parent_id"], category_id)
+    if "name" in update_data and not update_data["name"]:
+        raise HTTPException(status_code=400, detail="El nombre es obligatorio")
+
     for field, value in update_data.items():
         setattr(category, field, value)
         
@@ -116,6 +143,12 @@ async def delete_category(
     if not category:
         raise HTTPException(status_code=404, detail="Category not found")
         
+    await db.scalar(select(Company.id).where(Company.id == current_user.company_id).with_for_update())
+    child = await db.scalar(select(Category.id).where(
+        Category.parent_id == category_id, Category.company_id == current_user.company_id, Category.is_active.is_(True)
+    ).limit(1))
+    if child:
+        raise HTTPException(status_code=409, detail="Reubica las subcategorías antes de eliminar esta categoría")
     category.is_active = False # Soft delete
     db.add(category)
     await db.commit()

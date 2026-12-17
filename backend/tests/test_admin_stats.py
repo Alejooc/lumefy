@@ -29,8 +29,11 @@ class AdminStatsTests(unittest.IsolatedAsyncioTestCase):
         users_result.scalar.return_value = 7
         plans_result = Mock()
         plans_result.scalars.return_value.all.return_value = plans
+        collections_result = Mock()
+        collections_result.all.return_value = []
         db = SimpleNamespace(
-            execute=AsyncMock(side_effect=[company_result, users_result, plans_result])
+            execute=AsyncMock(side_effect=[company_result, users_result, plans_result,
+                                           collections_result, collections_result])
         )
 
         result = await read_admin_stats(db=db, current_user=SimpleNamespace(is_superuser=True))

@@ -15,6 +15,8 @@ type SettingsUpdate = Pick<SystemSetting, 'key' | 'value' | 'group' | 'is_public
 export class AdminSettingsComponent implements OnInit {
     settingsForm: FormGroup;
     loading = false;
+    loadError = '';
+    settingsLoaded = false;
     settings: SystemSetting[] = [];
 
     private fb = inject(FormBuilder);
@@ -23,7 +25,7 @@ export class AdminSettingsComponent implements OnInit {
 
     constructor() {
         this.settingsForm = this.fb.group({
-            system_name: ['Jaofy SaaS'],
+            system_name: ['Lumefy SaaS'],
             logo_url: [''],
             primary_color: ['#083b77'],
             default_currency: ['USD'],
@@ -39,7 +41,9 @@ export class AdminSettingsComponent implements OnInit {
 
     loadSettings() {
         this.loading = true;
-        this.adminService.getSettings().subscribe({
+        this.loadError = '';
+        this.settingsLoaded = false;
+        this.adminService.getSettings(true).subscribe({
             next: (data) => {
                 this.settings = data;
                 const formVal: Record<string, string | boolean> = {};
@@ -54,17 +58,19 @@ export class AdminSettingsComponent implements OnInit {
 
                 this.settingsForm.patchValue(formVal);
                 this.loading = false;
+                this.settingsLoaded = true;
                 this.cdr.detectChanges();
             },
-            error: (error: unknown) => {
-                console.error(error);
+            error: () => {
                 this.loading = false;
+                this.loadError = 'No se pudo cargar la configuración guardada.';
                 this.cdr.detectChanges();
             }
         });
     }
 
     onSubmit() {
+        if (!this.settingsLoaded || this.loading) return;
         this.loading = true;
         const formVal = this.settingsForm.value as Record<string, unknown>;
         const updates: SettingsUpdate[] = [];
@@ -82,7 +88,7 @@ export class AdminSettingsComponent implements OnInit {
             });
         });
 
-        this.adminService.updateSettings(updates).subscribe({
+        this.adminService.updateSettings(updates, true).subscribe({
             next: () => {
                 this.loading = false;
                 this.cdr.detectChanges();

@@ -25,6 +25,9 @@ export class BranchFormComponent implements OnInit {
     isEditMode = false;
     branchId: string | null = null;
     loading = false;
+    branchLoadError = '';
+    editRecordLoaded = true;
+    private branchLoadRequestId = 0;
 
     private fb = inject(FormBuilder);
     private api = inject(ApiService);
@@ -46,29 +49,44 @@ export class BranchFormComponent implements OnInit {
             this.branchId = params.get('id');
             if (this.branchId) {
                 this.isEditMode = true;
+                this.editRecordLoaded = false;
                 this.loadBranch(this.branchId);
             }
         });
     }
 
     loadBranch(id: string) {
+        const requestId = ++this.branchLoadRequestId;
         this.loading = true;
+        this.branchLoadError = '';
         this.api.get<BranchFormItem[]>(`/branches`).subscribe({
             next: (branches: BranchFormItem[]) => {
+                if (requestId !== this.branchLoadRequestId || this.branchId !== id) return;
                 const branch = branches.find((b: BranchFormItem) => b.id === id);
                 if (branch) {
                     this.branchForm.patchValue(branch);
+                    this.editRecordLoaded = true;
+                } else {
+                    this.editRecordLoaded = false;
+                    this.branchLoadError = 'No se encontró esta sucursal.';
                 }
                 this.loading = false;
             },
-            error: (error: unknown) => {
+            error: () => {
+                if (requestId !== this.branchLoadRequestId || this.branchId !== id) return;
                 this.loading = false;
-                console.error(error);
+                this.editRecordLoaded = false;
+                this.branchLoadError = 'No se pudieron cargar los datos guardados de la sucursal.';
             }
         });
     }
 
+    retryBranchLoad(): void {
+        if (this.branchId) this.loadBranch(this.branchId);
+    }
+
     onSubmit() {
+        if (this.isEditMode && !this.editRecordLoaded) return;
         if (this.branchForm.invalid) return;
 
         this.loading = true;

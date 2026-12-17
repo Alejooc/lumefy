@@ -1,6 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Subscription } from 'rxjs';
+import { AuthService } from '../../core/services/auth.service';
 
 import { Opportunity, OpportunityService, OpportunityStage } from '../../core/services/opportunity.service';
 import { SweetAlertService } from '../../theme/shared/services/sweet-alert.service';
@@ -12,11 +14,18 @@ import { CardComponent } from '../../theme/shared/components/card/card.component
   imports: [CommonModule, FormsModule, CardComponent],
   templateUrl: './crm-pipeline.component.html'
 })
-export class CrmPipelineComponent implements OnInit {
+export class CrmPipelineComponent implements OnInit, OnDestroy {
   private opportunitiesService = inject(OpportunityService);
   private swal = inject(SweetAlertService);
+  private auth = inject(AuthService);
+  private loadRequest?: Subscription;
+  get currencyCode(): string {
+    return this.auth.currentCompanyValue?.currency || this.auth.currentUserValue?.company?.currency || 'USD';
+  }
 
   loading = false;
+  loadError = '';
+  hasLoaded = false;
   creating = false;
   opportunities: Opportunity[] = [];
   lead = this.emptyLead();
@@ -29,12 +38,15 @@ export class CrmPipelineComponent implements OnInit {
   ];
 
   ngOnInit(): void { this.load(); }
+  ngOnDestroy(): void { this.loadRequest?.unsubscribe(); }
 
   load(): void {
+    this.loadRequest?.unsubscribe();
     this.loading = true;
-    this.opportunitiesService.list().subscribe({
-      next: (items) => { this.opportunities = items; this.loading = false; },
-      error: (error) => { this.loading = false; this.swal.error('Error', error?.error?.detail || 'No se pudo cargar el pipeline.'); }
+    this.loadError = '';
+    this.loadRequest = this.opportunitiesService.list().subscribe({
+      next: (items) => { this.opportunities = items; this.hasLoaded = true; this.loading = false; },
+      error: () => { this.loading = false; this.loadError = 'No se pudo cargar el pipeline comercial.'; }
     });
   }
 

@@ -46,6 +46,7 @@ export class NavRightComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef);
 
   currentUser$ = this.authService.currentUser;
+  currentCompany$ = this.authService.currentCompany;
 
   notifications: Notification[] = [];
   unreadCount = 0;

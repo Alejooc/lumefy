@@ -1,6 +1,6 @@
-from typing import Any, List
+from typing import Annotated, Any, List
 from uuid import UUID
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -9,15 +9,18 @@ from app.core.database import get_db
 from app.models.purchase import PurchaseOrder, PurchaseStatus
 from app.models.purchase_item import PurchaseOrderItem
 from app.models.product import Product
+from app.models.product_variant import ProductVariant
 from app.models.branch import Branch
 from app.models.supplier import Supplier
 from app.models.inventory_movement import InventoryMovement, MovementType
 from app.models.inventory import Inventory
 from app.models.inventory_lot import InventoryLot
+from app.models.warehouse import Warehouse
 from app.models.user import User
 from app.core.permissions import PermissionChecker
 from app.core.audit import log_activity
 from app.core.tenant import get_company_owned
+from app.services.payment_requests import check_payment_request, remember_payment
 from app.schemas import purchase as schemas
 
 router = APIRouter()
@@ -76,6 +79,15 @@ async def _validate_purchase_relations(
     )
     if len(product_result.scalars().all()) != len(product_ids):
         raise HTTPException(status_code=404, detail="Uno o más productos no pertenecen a la empresa")
+    variants = (await db.execute(select(ProductVariant.id, ProductVariant.product_id)
+                                 .where(ProductVariant.product_id.in_(product_ids)))).all()
+    variant_products = {variant.id: variant.product_id for variant in variants}
+    products_with_variants = set(variant_products.values())
+    for item in purchase_in.items:
+        if item.variant_id and variant_products.get(item.variant_id) != item.product_id:
+            raise HTTPException(status_code=404, detail="La variante no pertenece al producto")
+        if item.product_id in products_with_variants and not item.variant_id:
+            raise HTTPException(status_code=400, detail="Selecciona una variante para cada producto que la requiera")
 
 @router.get("/", response_model=List[schemas.PurchaseOrderSummary])
 async def read_purchases(
@@ -210,6 +222,7 @@ async def create_purchase(
             item = PurchaseOrderItem(
                 purchase_id=purchase.id,
                 product_id=item_in.product_id,
+                variant_id=item_in.variant_id,
                 quantity=item_in.quantity,
                 unit_cost=item_in.unit_cost,
                 subtotal=subtotal
@@ -226,6 +239,7 @@ async def create_purchase(
         
         # Reload with items
         query = select(PurchaseOrder).where(PurchaseOrder.id == purchase.id).options(
+            selectinload(PurchaseOrder.items).selectinload(PurchaseOrderItem.variant),
             selectinload(PurchaseOrder.items).selectinload(PurchaseOrderItem.product).options(
                 selectinload(Product.images),
                 selectinload(Product.variants),
@@ -265,7 +279,8 @@ async def update_purchase_status(
     query = select(PurchaseOrder).where(
         PurchaseOrder.id == purchase_id, 
         PurchaseOrder.company_id == current_user.company_id
-    ).options(
+    ).with_for_update(of=PurchaseOrder).options(
+        selectinload(PurchaseOrder.items).selectinload(PurchaseOrderItem.variant),
         selectinload(PurchaseOrder.items).selectinload(PurchaseOrderItem.product).options(
             selectinload(Product.images),
             selectinload(Product.variants),
@@ -439,11 +454,20 @@ async def receive_purchase(
     db: AsyncSession = Depends(get_db),
     receive_in: schemas.ReceiveInput,
     current_user: User = Depends(PermissionChecker("manage_inventory")),
+    idempotency_key: Annotated[UUID | None, Header()] = None,
 ) -> Any:
     """
     Receive items for a purchase order (supports partial receipts).
     Each call records the received quantities and creates IN movements.
     """
+    operation = "purchase_receipt"
+    digest, previous = await check_payment_request(
+        db, current_user.company_id, operation, idempotency_key,
+        {"purchase_id": str(purchase_id), **receive_in.model_dump(mode="json")},
+    )
+    if previous:
+        return await _load_purchase_detail(db, previous, current_user.company_id)
+
     # Load PO
     query = select(PurchaseOrder).where(
         PurchaseOrder.id == purchase_id,
@@ -453,7 +477,7 @@ async def receive_purchase(
             selectinload(Product.variants)
         ),
         selectinload(PurchaseOrder.items).selectinload(PurchaseOrderItem.variant)
-    )
+    ).with_for_update(of=PurchaseOrder)
     result = await db.execute(query)
     purchase = result.scalars().first()
     if not purchase:
@@ -466,14 +490,34 @@ async def receive_purchase(
     if not purchase.branch_id:
         raise HTTPException(status_code=400, detail="La orden requiere una sucursal de destino para recibir productos")
 
+    # Serialize requested lines and fail closed on malformed batches. The old
+    # loop silently ignored unknown lines and non-positive quantities.
+    item_by_id = {item.id: item for item in purchase.items}
+    requested_ids = [row.item_id for row in receive_in.items]
+    if len(requested_ids) != len(set(requested_ids)):
+        raise HTTPException(status_code=400, detail="No repitas líneas de compra en una misma recepción")
+    if not receive_in.items or any(row.qty_received <= 0 for row in receive_in.items):
+        raise HTTPException(status_code=400, detail="Cada línea recibida debe tener una cantidad mayor que cero")
+    if any(item_id not in item_by_id for item_id in requested_ids):
+        raise HTTPException(status_code=404, detail="Una o más líneas no pertenecen a esta orden de compra")
+
+    # A receipt belongs to a physical warehouse. Writing to the nullable
+    # warehouse bucket made received stock disappear from warehouse views.
+    warehouse = await db.scalar(
+        select(Warehouse).where(
+            Warehouse.branch_id == purchase.branch_id,
+            Warehouse.company_id == current_user.company_id,
+            Warehouse.is_active.is_(True),
+            Warehouse.is_default.is_(True),
+        )
+    )
+    if not warehouse:
+        raise HTTPException(status_code=409, detail="Configura una bodega activa como predeterminada en la sucursal antes de recibir")
+
     processed_items = 0
     for ri in receive_in.items:
         # Find item
-        item = next((i for i in purchase.items if i.id == ri.item_id), None)
-        if not item:
-            continue
-        if ri.qty_received <= 0:
-            continue
+        item = item_by_id[ri.item_id]
 
         remaining = item.quantity - item.received_qty
         if remaining <= 0:
@@ -503,8 +547,9 @@ async def receive_purchase(
             select(Inventory).where(
                 Inventory.product_id == item.product_id,
                 Inventory.branch_id == purchase.branch_id,
+                Inventory.warehouse_id == warehouse.id,
                 Inventory.variant_id == item.variant_id if item.variant_id else Inventory.variant_id.is_(None),
-            )
+            ).with_for_update()
         )
         inv = inv_result.scalars().first()
 
@@ -521,6 +566,7 @@ async def receive_purchase(
                 product_id=item.product_id,
                 variant_id=item.variant_id,
                 branch_id=purchase.branch_id,
+                warehouse_id=warehouse.id,
                 quantity=new_stock,
                 average_cost=item.unit_cost,
                 company_id=current_user.company_id,
@@ -532,6 +578,7 @@ async def receive_purchase(
             product_id=item.product_id,
             variant_id=item.variant_id,
             branch_id=purchase.branch_id,
+            warehouse_id=warehouse.id,
             user_id=current_user.id,
             type=MovementType.IN,
             quantity=qty_to_receive,
@@ -618,6 +665,7 @@ async def receive_purchase(
         current_user.company_id,
         {"status": purchase.status.value, "received_lines": processed_items},
     )
+    remember_payment(db, current_user.company_id, operation, idempotency_key, digest, purchase.id)
     await db.commit()
 
     # Reload with full relationships

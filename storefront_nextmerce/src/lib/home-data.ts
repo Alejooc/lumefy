@@ -175,29 +175,6 @@ function defaultHomeFeatures() {
   ];
 }
 
-function defaultTestimonials(): Testimonial[] {
-  return [
-    {
-      review: "Aquí podrás mostrar una opinión real sobre la calidad, la entrega o la experiencia de compra.",
-      authorName: "Cliente de ejemplo",
-      authorRole: "Contenido demostrativo · editable en el panel",
-      authorImg: "/images/users/user-01.jpg",
-    },
-    {
-      review: "Usa este espacio para destacar lo que tus clientes más valoran de tus productos y tu servicio.",
-      authorName: "Cliente de ejemplo",
-      authorRole: "Contenido demostrativo · editable en el panel",
-      authorImg: "/images/users/user-02.jpg",
-    },
-    {
-      review: "Cuando agregues testimonios desde la configuración, estas tarjetas de muestra se reemplazarán.",
-      authorName: "Cliente de ejemplo",
-      authorRole: "Contenido demostrativo · editable en el panel",
-      authorImg: "/images/users/user-03.jpg",
-    },
-  ];
-}
-
 function stringList(value: unknown): string[] {
   return Array.isArray(value)
     ? Array.from(new Set(value.filter((item): item is string => typeof item === "string" && Boolean(item.trim())).map((item) => item.trim())))
@@ -472,7 +449,7 @@ export async function loadHomeViewModel(): Promise<HomeViewModel> {
          authorImg: storefrontImageUrl(stringOrUndefined(item["author_image"])) || "/images/users/user-01.jpg",
        }))
         .filter((item) => item.enabled !== false && item.review && item.authorName)
-   : defaultTestimonials();
+   : [];
   const promoBanners = configuredPromoBanners.length
     ? configuredPromoBanners.slice(0, 3).map((banner, index) => ({
        id: String(banner["id"] || `promo-${index + 1}`),
@@ -609,13 +586,13 @@ export async function loadHomeViewModel(): Promise<HomeViewModel> {
           storefrontImageUrl(stringOrUndefined(newsletter["background_image_url"])) || "/images/shapes/newsletter-bg.jpg",
       },
       testimonialsSection: {
-        enabled: respectsVisibilitySettings
+        enabled: testimonialItems.length > 0 && (respectsVisibilitySettings
           ? booleanOrDefault(testimonials["enabled"], true)
-          : true,
-        eyebrow: configuredTestimonials.length
+          : true),
+        eyebrow: testimonialItems.length
           ? stringOrUndefined(testimonials["eyebrow"]) || "Testimonios"
           : "Contenido de demostración",
-        title: configuredTestimonials.length
+        title: testimonialItems.length
           ? stringOrUndefined(testimonials["title"]) || "Lo que dicen nuestros clientes"
           : "Así se verán las historias de tus clientes",
       },

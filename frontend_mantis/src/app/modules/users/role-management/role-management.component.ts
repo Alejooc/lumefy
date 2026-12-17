@@ -9,7 +9,7 @@ import { UserService } from '../user.service';
 type PermissionDef = {
   key: string;
   label: string;
-  group: 'Empresa' | 'Usuarios' | 'Catalogo' | 'Inventario' | 'Ventas' | 'Reportes';
+  group: 'Empresa' | 'Canales' | 'Usuarios' | 'Catalogo' | 'Inventario' | 'Ventas' | 'Reportes';
   dependsOn?: string[];
   hint?: string;
 };
@@ -29,13 +29,20 @@ export class RoleManagementComponent implements OnInit {
 
   roles: Role[] = [];
   loading = false;
+  loadError = '';
+  hasLoaded = false;
   saving = false;
   isEditMode = false;
   editingRoleId: string | null = null;
-  private readonly frozenRoles = new Set(['ADMINISTRADOR', 'GERENCIA', 'SUPERVISOR', 'CAJA', 'LOGISTICA', 'INVENTARIO_COMPRAS', 'REPORTES']);
+  private readonly frozenRoles = new Set(['ADMINISTRADOR', 'GERENCIA', 'GERENTE', 'SUPERVISOR', 'CAJA', 'LOGISTICA', 'INVENTARIO_COMPRAS', 'REPORTES']);
 
   permissionDefs: PermissionDef[] = [
     { key: 'manage_company', label: 'Gestionar perfil de empresa', group: 'Empresa' },
+    { key: 'view_storefront', label: 'Ver resumen y estado de la tienda', group: 'Canales' },
+    { key: 'manage_storefront', label: 'Gestionar tienda y envíos', group: 'Canales' },
+    { key: 'manage_storefront_content', label: 'Gestionar contenido y diseño de tienda', group: 'Canales' },
+    { key: 'manage_storefront_promotions', label: 'Gestionar cupones y promociones', group: 'Canales' },
+    { key: 'manage_storefront_payments', label: 'Gestionar checkout y pasarelas de pago', group: 'Canales' },
     { key: 'manage_settings', label: 'Gestionar configuraciones operativas', group: 'Empresa', dependsOn: ['manage_company'] },
     { key: 'manage_users', label: 'Gestionar usuarios', group: 'Usuarios', dependsOn: ['manage_company'] },
     { key: 'view_dashboard', label: 'Ver dashboard', group: 'Reportes' },
@@ -79,14 +86,16 @@ export class RoleManagementComponent implements OnInit {
 
   loadRoles(): void {
     this.loading = true;
+    this.loadError = '';
     this.userService.getRoles().subscribe({
       next: (roles) => {
         this.roles = roles;
+        this.hasLoaded = true;
         this.loading = false;
       },
-      error: (err) => {
+      error: () => {
         this.loading = false;
-        this.swal.error(err?.error?.detail || 'No se pudieron cargar los roles');
+        this.loadError = 'No se pudieron cargar los roles de la empresa.';
       }
     });
   }
@@ -219,7 +228,7 @@ export class RoleManagementComponent implements OnInit {
   }
 
   private buildGroupedPermissions(): { group: string; items: PermissionDef[] }[] {
-    const order = ['Empresa', 'Usuarios', 'Catalogo', 'Inventario', 'Ventas', 'Reportes'];
+    const order = ['Empresa', 'Canales', 'Usuarios', 'Catalogo', 'Inventario', 'Ventas', 'Reportes'];
     const groups: Record<string, PermissionDef[]> = {};
 
     for (const permission of this.permissionDefs) {
@@ -257,6 +266,14 @@ export class RoleManagementComponent implements OnInit {
     }
     if (permissionsRaw['manage_settings']) {
       permissionsRaw['manage_company'] = true;
+    }
+    if (
+      permissionsRaw['manage_storefront'] ||
+      permissionsRaw['manage_storefront_content'] ||
+      permissionsRaw['manage_storefront_promotions'] ||
+      permissionsRaw['manage_storefront_payments']
+    ) {
+      permissionsRaw['view_storefront'] = true;
     }
 
     return permissionsRaw;

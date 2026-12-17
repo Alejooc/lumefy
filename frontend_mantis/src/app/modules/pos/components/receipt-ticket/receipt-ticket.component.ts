@@ -9,6 +9,8 @@ interface ReceiptSale {
     items: POSCartItem[];
     payment_method: string;
     amount_paid: number | null;
+    payment_splits?: Array<{ method: 'CASH' | 'CARD'; amount: number }>;
+    cash_received?: number;
     date: Date;
 }
 
@@ -28,4 +30,8 @@ interface ReceiptCompany {
 export class ReceiptTicketComponent {
     @Input() sale: ReceiptSale | null = null;
     @Input() company: ReceiptCompany | null = null;
+
+    paymentMethodLabel(method: string): string {
+        return ({ CASH: 'Efectivo', CARD: 'Tarjeta', CREDIT: 'Crédito', MIXED: 'Mixto' } as Record<string, string>)[method.toUpperCase()] || method;
+    }
 }

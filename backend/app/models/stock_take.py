@@ -19,12 +19,16 @@ class StockTake(BaseModel):
     __tablename__ = "stock_takes"
 
     branch_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("branches.id"), index=True)
+    warehouse_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("warehouses.id"), nullable=True, index=True
+    )
     user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=True)
     status: Mapped[StockTakeStatus] = mapped_column(Enum(StockTakeStatus), default=StockTakeStatus.IN_PROGRESS)
     notes: Mapped[str] = mapped_column(Text, nullable=True)
 
     # Relationships
     branch = relationship(Branch)
+    warehouse = relationship("Warehouse")
     user = relationship(User)
     items = relationship("StockTakeItem", back_populates="stock_take", cascade="all, delete-orphan")
 

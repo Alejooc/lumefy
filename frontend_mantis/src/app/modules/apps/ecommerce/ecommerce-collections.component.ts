@@ -40,7 +40,13 @@ export class EcommerceCollectionsComponent implements OnInit, OnDestroy {
   collections: StoreCollection[] = [];
   publishedProducts: PublishedProduct[] = [];
   collectionProducts: StoreCollectionProduct[] = [];
+  collectionProductsLoading = false;
+  collectionProductsLoadError = '';
+  private collectionProductsRequestId = 0;
   rules: StoreCollectionRule[] = [];
+  collectionRulesLoading = false;
+  collectionRulesLoadError = '';
+  private collectionRulesRequestId = 0;
   rulePreviewLoading = false;
   rulePreviewMatchedCount = 0;
   rulePreviewIncludedCount = 0;
@@ -101,7 +107,7 @@ export class EcommerceCollectionsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    if (!this.permissions.hasPermission('manage_company')) {
+    if (!this.permissions.hasPermission('manage_storefront_content')) {
       this.swal.error('Sin permiso', 'No puedes administrar ecommerce.');
       return;
     }
@@ -212,10 +218,16 @@ export class EcommerceCollectionsComponent implements OnInit, OnDestroy {
   }
 
   openCollection(collectionId: string): void {
+    this.collectionProductsRequestId += 1;
+    this.collectionRulesRequestId += 1;
     this.selectedCollectionId = collectionId;
     const selected = this.collections.find((item) => item.id === collectionId);
     this.form = selected ? { ...selected } : this.createForm();
     this.rules = [];
+    this.collectionRulesLoading = false;
+    this.collectionRulesLoadError = '';
+    this.collectionProductsLoading = false;
+    this.collectionProductsLoadError = '';
     this.resetRulePreview();
     this.ruleDraft = this.createRuleDraft();
     this.assignment = { publishedProductId: '', sortOrder: 0 };
@@ -265,28 +277,40 @@ export class EcommerceCollectionsComponent implements OnInit, OnDestroy {
   }
 
   loadCollectionRules(collectionId: string): void {
+    const requestId = ++this.collectionRulesRequestId;
+    this.collectionRulesLoading = true;
+    this.collectionRulesLoadError = '';
     this.storefrontService.getCollectionRules(collectionId).subscribe({
       next: (rules) => {
+        if (requestId !== this.collectionRulesRequestId || this.selectedCollectionId !== collectionId) return;
         this.rules = rules.map((rule, index) => ({ ...rule, position: index }));
+        this.collectionRulesLoading = false;
         this.scheduleRulePreview(0);
       },
       error: (err) => {
-        this.rules = [];
+        if (requestId !== this.collectionRulesRequestId || this.selectedCollectionId !== collectionId) return;
+        this.collectionRulesLoading = false;
+        this.collectionRulesLoadError = err?.error?.detail || 'No se pudieron cargar las reglas de la colección.';
         this.resetRulePreview();
-        this.swal.error('Error', err?.error?.detail || 'No se pudieron cargar las reglas de la colección.');
       }
     });
   }
 
   loadCollectionProducts(collectionId: string): void {
+    const requestId = ++this.collectionProductsRequestId;
+    this.collectionProductsLoading = true;
+    this.collectionProductsLoadError = '';
     this.storefrontService.getCollectionProducts(collectionId).subscribe({
       next: (items) => {
+        if (requestId !== this.collectionProductsRequestId || this.selectedCollectionId !== collectionId) return;
         this.collectionProducts = items;
+        this.collectionProductsLoading = false;
         this.selectedLinkedProductIds = [];
       },
       error: (err) => {
-        this.collectionProducts = [];
-        this.swal.error('Error', err?.error?.detail || 'No se pudieron cargar los productos de la coleccion.');
+        if (requestId !== this.collectionProductsRequestId || this.selectedCollectionId !== collectionId) return;
+        this.collectionProductsLoading = false;
+        this.collectionProductsLoadError = err?.error?.detail || 'No se pudieron cargar los productos de la colección.';
       }
     });
   }
@@ -302,6 +326,10 @@ export class EcommerceCollectionsComponent implements OnInit, OnDestroy {
 
   save(): void {
     if (!this.selectedStorefrontId) return;
+    if (this.selectedCollectionId && (this.collectionRulesLoading || this.collectionRulesLoadError)) {
+      this.swal.warning('Reglas no verificadas', 'Recupera las reglas de la colección antes de guardar para evitar reemplazarlas por una lista incompleta.');
+      return;
+    }
     this.saving = true;
     const payload = {
       ...this.form,
@@ -479,7 +507,7 @@ export class EcommerceCollectionsComponent implements OnInit, OnDestroy {
   }
 
   saveRules(): void {
-    if (!this.selectedCollectionId) return;
+    if (!this.selectedCollectionId || this.collectionRulesLoading || this.collectionRulesLoadError) return;
     this.persistRules(this.selectedCollectionId);
   }
 

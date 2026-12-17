@@ -2,9 +2,9 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from './api.service';
 
-export interface BomLine { component_id: string; quantity: number; }
-export interface Bom { id: string; product_id: string; quantity: number; lines: BomLine[]; }
-export interface ManufacturingOrder { id: string; bom_id: string; branch_id: string; quantity: number; status: 'DRAFT' | 'CONFIRMED' | 'DONE' | 'CANCELLED'; }
+export interface BomLine { component_id: string; variant_id?: string | null; quantity: number; }
+export interface Bom { id: string; product_id: string; variant_id?: string | null; quantity: number; lines: BomLine[]; }
+export interface ManufacturingOrder { id: string; bom_id: string; branch_id: string; warehouse_id?: string | null; quantity: number; status: 'DRAFT' | 'CONFIRMED' | 'DONE' | 'CANCELLED'; }
 
 @Injectable({ providedIn: 'root' })
 export class ManufacturingService {

@@ -22,11 +22,12 @@ from app.models.storefront import StorefrontOrder
 from app.core.permissions import PermissionChecker
 from app.core.audit import log_sale_event
 from app.services.inventory_consumption import consume_fifo_lots
+from app.services.sale_lifecycle import is_generic_sale_transition_allowed
 from app.services.pricing import load_price_list_context, resolve_price
 from app.services.storefront_tracking import enqueue_storefront_purchase_tracking
 from app.schemas import sale as schemas
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
 router = APIRouter()
 
@@ -504,7 +505,7 @@ async def update_status(
     ).where(
         Sale.id == id,
         Sale.company_id == current_user.company_id
-    )
+    ).with_for_update()
     result = await db.execute(query)
     sale = result.scalars().first()
     if not sale:
@@ -518,6 +519,13 @@ async def update_status(
     
     if old_status == new_status:
         return sale
+
+    if old_status == SaleStatus.QUOTE and new_status == SaleStatus.CONFIRMED and sale.valid_until:
+        valid_until = sale.valid_until
+        if valid_until.tzinfo is None:
+            valid_until = valid_until.replace(tzinfo=timezone.utc)
+        if valid_until <= datetime.now(timezone.utc):
+            raise HTTPException(status_code=409, detail="La cotización venció. Crea una nueva antes de confirmar.")
         
     
     # LOGIC:
@@ -528,20 +536,12 @@ async def update_status(
     # 5. DISPATCHED -> DELIVERED
     # 6. Pre-dispatch -> CANCELLED (Release reservations)
     
-    # Allow flow
-    valid_transitions = {
-        SaleStatus.DRAFT: [SaleStatus.CONFIRMED, SaleStatus.CANCELLED],
-        SaleStatus.QUOTE: [SaleStatus.CONFIRMED, SaleStatus.CANCELLED],
-        SaleStatus.CONFIRMED: [SaleStatus.PICKING, SaleStatus.CANCELLED],
-        SaleStatus.PICKING: [SaleStatus.PACKING, SaleStatus.CANCELLED],
-        SaleStatus.PACKING: [SaleStatus.DISPATCHED, SaleStatus.CANCELLED],
-        SaleStatus.DISPATCHED: [SaleStatus.DELIVERED],
-        SaleStatus.DELIVERED: [SaleStatus.COMPLETED],
-        SaleStatus.COMPLETED: [],
-        SaleStatus.CANCELLED: [], # Final state (unless we allow re-drafting later)
-    }
-    
-    if new_status not in valid_transitions.get(old_status, []):
+    if not is_generic_sale_transition_allowed(old_status, new_status):
+        if new_status in {SaleStatus.DELIVERED, SaleStatus.COMPLETED}:
+            raise HTTPException(
+                status_code=400,
+                detail="Usa la acción de entrega o cierre para registrar evidencia, fecha y pago contraentrega.",
+            )
         raise HTTPException(status_code=400, detail=f"Transición no permitida: {old_status.value} a {new_status.value}")
 
     physical_items = [

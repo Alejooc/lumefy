@@ -1,0 +1,29 @@
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, Router } from '@angular/router';
+import { throwError } from 'rxjs';
+import { describe, expect, it, vi } from 'vitest';
+
+import { PermissionService } from '../../../core/services/permission.service';
+import { CategoriesModule } from '../categories.module';
+import { CategoryService } from '../category.service';
+import { CategoryFormComponent } from './category-form.component';
+
+describe('CategoryFormComponent edit safety', () => {
+  it('blocks updating a category when its saved values failed to load', async () => {
+    const service = { getCategory: vi.fn().mockReturnValue(throwError(() => new Error('offline'))), updateCategory: vi.fn(), createCategory: vi.fn() };
+    await TestBed.configureTestingModule({ imports: [CategoriesModule], providers: [
+      { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'category-1' } } } },
+      { provide: Router, useValue: { navigate: vi.fn() } },
+      { provide: CategoryService, useValue: service },
+      { provide: PermissionService, useValue: { hasPermission: () => true } }
+    ] }).compileComponents();
+
+    const component = TestBed.runInInjectionContext(() => new CategoryFormComponent());
+    component.ngOnInit();
+    component.onSubmit();
+
+    expect(component.loadError).toBeTruthy();
+    expect(component.recordLoaded).toBe(false);
+    expect(service.updateCategory).not.toHaveBeenCalled();
+  });
+});

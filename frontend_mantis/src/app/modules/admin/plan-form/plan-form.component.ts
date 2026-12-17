@@ -6,6 +6,22 @@ import { PlanService } from '../plan.service';
 import { SharedModule } from '../../../theme/shared/shared.module';
 import Swal from 'sweetalert2';
 
+const EDITABLE_PLAN_LIMITS = ['users', 'products', 'branches', 'storefronts', 'apps'] as const;
+
+export function mergePlanLimits(
+    existing: Record<string, unknown>,
+    edited: Record<string, unknown>
+): Record<string, unknown> {
+    const limits = { ...existing };
+    for (const key of EDITABLE_PLAN_LIMITS) {
+        const rawValue = edited[key];
+        limits[key] = rawValue === null || rawValue === undefined || rawValue === ''
+            ? null
+            : Number(rawValue);
+    }
+    return limits;
+}
+
 @Component({
     selector: 'app-plan-form',
     standalone: true,
@@ -17,6 +33,8 @@ export class PlanFormComponent implements OnInit {
     loading = false;
     isEditing = false;
     planId: string | null = null;
+    planLimits: Record<string, unknown> = {};
+    loadError = '';
 
     private fb = inject(FormBuilder);
     private planService = inject(PlanService);
@@ -39,10 +57,12 @@ export class PlanFormComponent implements OnInit {
             duration_days: [30, [Validators.required, Validators.min(1)]],
             is_active: [true],
             is_public: [true],
-            // Limits
-            limit_users: [5, Validators.required],
-            limit_storage: [1000, Validators.required], // MB
-            limit_branches: [1, Validators.required]
+            // Blank means unlimited, matching PlanLimitChecker's null/absent contract.
+            limit_users: [null, [Validators.min(0), Validators.pattern(/^\d+$/)]],
+            limit_products: [null, [Validators.min(0), Validators.pattern(/^\d+$/)]],
+            limit_branches: [null, [Validators.min(0), Validators.pattern(/^\d+$/)]],
+            limit_storefronts: [null, [Validators.min(0), Validators.pattern(/^\d+$/)]],
+            limit_apps: [null, [Validators.min(0), Validators.pattern(/^\d+$/)]]
         });
     }
 
@@ -59,9 +79,12 @@ export class PlanFormComponent implements OnInit {
 
     loadPlan(id: string) {
         this.loading = true;
-        this.planService.getAllPlans().subscribe(plans => {
+        this.loadError = '';
+        this.planService.getAllPlans().subscribe({
+          next: plans => {
             const plan = plans.find(p => p.id === id);
             if (plan) {
+                this.planLimits = { ...(plan.limits || {}) };
                 this.planForm.patchValue({
                     name: plan.name,
                     code: plan.code,
@@ -72,9 +95,11 @@ export class PlanFormComponent implements OnInit {
                     duration_days: plan.duration_days,
                     is_active: plan.is_active,
                     is_public: plan.is_public,
-                    limit_users: plan.limits?.users || 0,
-                    limit_storage: plan.limits?.storage || 0,
-                    limit_branches: plan.limits?.branches || 1
+                    limit_users: plan.limits?.['users'] ?? null,
+                    limit_products: plan.limits?.['products'] ?? null,
+                    limit_branches: plan.limits?.['branches'] ?? null,
+                    limit_storefronts: plan.limits?.['storefronts'] ?? null,
+                    limit_apps: plan.limits?.['apps'] ?? null
                 });
 
                 // Load Features (Handle Legacy Dict vs New Array)
@@ -90,7 +115,17 @@ export class PlanFormComponent implements OnInit {
 
                 this.loading = false;
                 this.cdr.detectChanges();
+            } else {
+                this.loadError = 'No encontramos el plan solicitado.';
+                this.loading = false;
+                this.cdr.detectChanges();
             }
+          },
+          error: () => {
+            this.loadError = 'No se pudo cargar el plan. Reintenta antes de guardar cambios.';
+            this.loading = false;
+            this.cdr.detectChanges();
+          }
         });
     }
 
@@ -120,11 +155,13 @@ export class PlanFormComponent implements OnInit {
         const formVal = this.planForm.value;
 
         // Transform limits back to dict
-        const limits = {
+        const limits = mergePlanLimits(this.planLimits, {
             users: formVal.limit_users,
-            storage: formVal.limit_storage,
-            branches: formVal.limit_branches
-        };
+            products: formVal.limit_products,
+            branches: formVal.limit_branches,
+            storefronts: formVal.limit_storefronts,
+            apps: formVal.limit_apps
+        });
 
         const payload = {
             ...formVal,
@@ -133,8 +170,10 @@ export class PlanFormComponent implements OnInit {
         };
         // Remove flat limit fields
         delete payload.limit_users;
-        delete payload.limit_storage;
         delete payload.limit_branches;
+        delete payload.limit_products;
+        delete payload.limit_storefronts;
+        delete payload.limit_apps;
 
         const request$ = this.isEditing && this.planId
             ? this.planService.updatePlan(this.planId, payload)

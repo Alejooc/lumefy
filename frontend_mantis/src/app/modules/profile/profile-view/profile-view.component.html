@@ -76,7 +76,7 @@
                           <label class="form-label">Clave manual</label>
                           <code class="d-block bg-light rounded p-2 mb-2 user-select-all">{{ mfaSetup.secret }}</code>
                           <label class="form-label">URI otpauth</label>
-                          <textarea class="form-control mb-3" rows="2" readonly>{{ mfaSetup.otpauth_uri }}</textarea>
+                          <textarea aria-label="URI otpauth" class="form-control mb-3" rows="2" readonly>{{ mfaSetup.otpauth_uri }}</textarea>
                           <label class="form-label" for="enable-mfa-code">Código de confirmación</label>
                           <div class="input-group mb-3">
                             <input id="enable-mfa-code" class="form-control" inputmode="numeric" [(ngModel)]="mfaCode" placeholder="123456" />

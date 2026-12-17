@@ -5,11 +5,13 @@ import { PurchaseService, PurchaseOrder } from '../../../core/services/purchase.
 import { NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
 import Swal from 'sweetalert2';
 import { ExportService } from '../../../core/services/export.service';
+import { RequestFeedbackComponent } from '../../../theme/shared/components/request-feedback/request-feedback.component';
+import { PermissionService } from '../../../core/services/permission.service';
 
 @Component({
     selector: 'app-purchase-list',
     standalone: true,
-    imports: [CommonModule, RouterModule, NgbDropdownModule],
+    imports: [CommonModule, RouterModule, NgbDropdownModule, RequestFeedbackComponent],
     templateUrl: './purchase-list.component.html',
     styleUrls: ['./purchase-list.component.scss']
 })
@@ -17,8 +19,11 @@ export class PurchaseListComponent implements OnInit {
     private purchaseService = inject(PurchaseService);
     private cdr = inject(ChangeDetectorRef);
     private exportService = inject(ExportService);
+    private permissions = inject(PermissionService);
     purchases: PurchaseOrder[] = [];
     loading = false;
+    loadError = false;
+    get canManageInventory(): boolean { return this.permissions.hasPermission('manage_inventory'); }
 
     ngOnInit() {
         this.loadPurchases();
@@ -30,10 +35,12 @@ export class PurchaseListComponent implements OnInit {
         this.purchaseService.getPurchases().subscribe({
             next: (data) => {
                 this.purchases = data;
+                this.loadError = false;
                 this.loading = false;
                 this.cdr.detectChanges();
             },
             error: () => {
+                this.loadError = true;
                 this.loading = false;
                 this.cdr.detectChanges();
             }
@@ -85,6 +92,31 @@ export class PurchaseListComponent implements OnInit {
                 this.cdr.detectChanges();
                 Swal.fire('Error', 'Error al descargar el PDF.', 'error');
             }
+        });
+    }
+
+    deleteDraft(po: PurchaseOrder) {
+        if (po.status !== 'DRAFT' || !this.canManageInventory || this.loading) return;
+        Swal.fire({
+            title: '¿Eliminar esta orden borrador?',
+            text: `Se eliminará la orden ${po.id.substring(0, 8)} y no se podrá recuperar.`,
+            icon: 'warning', showCancelButton: true,
+            confirmButtonText: 'Eliminar borrador', cancelButtonText: 'Conservar orden',
+            confirmButtonColor: '#dc3545'
+        }).then(result => {
+            if (!result.isConfirmed) return;
+            this.loading = true;
+            this.purchaseService.deletePurchase(po.id).subscribe({
+                next: () => {
+                    Swal.fire('Orden eliminada', 'El borrador se eliminó.', 'success');
+                    this.loadPurchases();
+                },
+                error: () => {
+                    this.loading = false;
+                    this.cdr.detectChanges();
+                    Swal.fire('No se pudo eliminar', 'La orden pudo cambiar de estado. Actualiza la lista e inténtalo de nuevo.', 'error');
+                }
+            });
         });
     }
 

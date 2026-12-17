@@ -2,27 +2,27 @@
   <div class="row">
     <div class="col-sm-12">
       <div class="card">
-        <div class="card-header d-flex justify-content-between align-items-center">
-          <h5>
+      <div class="card-header d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-2">
+          <h5 class="mb-0">
             Devolución #{{ returnOrder.id | slice:0:8 }}
-            <span [ngClass]="getStatusBadge(returnOrder.status)" class="ms-2">{{ returnOrder.status }}</span>
+            <span [ngClass]="getStatusBadge(returnOrder.status)" class="ms-2">{{ getStatusLabel(returnOrder.status) }}</span>
           </h5>
-          <div>
-            <button class="btn btn-secondary btn-sm me-2" [routerLink]="['/returns']">Volver</button>
+          <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-secondary btn-sm" [routerLink]="['/returns']">Volver</button>
             <!-- Actions based on status -->
-            @if (returnOrder.status === 'PENDING') {
-              <button class="btn btn-success btn-sm me-2"
+            @if (canManageSales && returnOrder.status === 'PENDING') {
+              <button class="btn btn-success btn-sm"
                 (click)="approveReturn(returnOrder)">
                 <i class="ti ti-check me-1"></i>Aprobar Devolución
               </button>
             }
-            @if (returnOrder.status === 'PENDING') {
+            @if (canManageSales && returnOrder.status === 'PENDING') {
               <button class="btn btn-danger btn-sm"
                 (click)="rejectReturn(returnOrder)">
                 <i class="ti ti-x me-1"></i>Rechazar
               </button>
             }
-            @if (returnOrder.status === 'APPROVED' && returnOrder.refund_status === 'PENDING') {
+            @if (canManageSales && returnOrder.status === 'APPROVED' && returnOrder.refund_status === 'PENDING') {
               <button class="btn btn-warning btn-sm" (click)="registerRefund(returnOrder)">
                 <i class="ti ti-cash me-1"></i>Registrar reembolso
               </button>
@@ -31,17 +31,17 @@
         </div>
         <div class="card-body">
           <div class="row mb-4">
-            <div class="col-md-3">
+            <div class="col-sm-6 col-lg-3">
               <h6>Información de Venta</h6>
               <p class="mb-1"><strong>Venta:</strong> <a
               [routerLink]="['/sales/view', returnOrder.sale_id]">{{ returnOrder.sale_id | slice:0:8
             }}</a></p>
           </div>
-          <div class="col-md-3">
+          <div class="col-sm-6 col-lg-3">
             <h6>Tipo y Estado</h6>
             <p class="mb-1"><strong>Tipo:</strong> {{ returnOrder.return_type === 'TOTAL' ? 'Total' :
           'Parcial' }}</p>
-          <p class="mb-1"><strong>Estado:</strong> {{ returnOrder.status }}</p>
+          <p class="mb-1"><strong>Estado:</strong> {{ getStatusLabel(returnOrder.status) }}</p>
           <p class="mb-1"><strong>Reembolso:</strong>
             <span [ngClass]="getRefundStatusBadge(returnOrder.refund_status)">
               {{ getRefundStatusLabel(returnOrder.refund_status) }}
@@ -51,13 +51,13 @@
             <p class="mb-1 text-muted"><strong>Referencia:</strong> {{ returnOrder.refund_reference }}</p>
           }
         </div>
-        <div class="col-md-3">
+        <div class="col-sm-6 col-lg-3">
           <h6>Detalles</h6>
           <p class="mb-1"><strong>Creado:</strong> {{ returnOrder.created_at | date:'medium' }}</p>
           <p class="mb-1 text-muted">{{ returnOrder.creator?.full_name || 'Desconocido' }}</p>
         </div>
         @if (returnOrder.approved_at) {
-          <div class="col-md-3">
+          <div class="col-sm-6 col-lg-3">
             <h6>Aprobado/Rechazado</h6>
             <p class="mb-1"><strong>Fecha:</strong> {{ returnOrder.approved_at | date:'medium' }}</p>
             <p class="mb-1 text-muted">{{ returnOrder.approver?.full_name || 'Sistema' }}</p>
@@ -77,7 +77,25 @@
           </div>
         </div>
       }
-      <div class="table-responsive">
+      <div class="d-lg-none">
+        @for (item of returnOrder.items; track item) {
+          <article class="card mb-3">
+            <div class="card-body">
+              <h6 class="mb-1 text-break">{{ item.product?.name || 'Producto' }}</h6>
+              @if (item.product?.sku) { <small class="text-muted">SKU: {{ item.product?.sku }}</small> }
+              <dl class="row mt-3 mb-0">
+                <div class="col-6"><dt class="small text-muted">Cantidad devuelta</dt><dd class="mb-0">{{ item.quantity_returned }}</dd></div>
+                <div class="col-6"><dt class="small text-muted">Precio unitario</dt><dd class="mb-0">{{ formatCurrency(item.unit_price) }}</dd></div>
+                <div class="col-12 mt-2"><dt class="small text-muted">Subtotal del reembolso</dt><dd class="mb-0 fw-bold">{{ formatCurrency(item.subtotal) }}</dd></div>
+              </dl>
+            </div>
+          </article>
+        }
+        <div class="d-flex justify-content-between align-items-center border-top pt-3 mb-2">
+          <strong>Total a reembolsar</strong><strong class="text-danger fs-5">{{ formatCurrency(returnOrder.total_refund) }}</strong>
+        </div>
+      </div>
+      <div class="table-responsive d-none d-lg-block">
         <table class="table table-striped">
           <thead>
             <tr>
@@ -121,6 +139,15 @@
   <div class="text-center mt-5">
     <div class="spinner-border text-primary" role="status">
       <span class="visually-hidden">Cargando...</span>
+    </div>
+  </div>
+}
+
+@if (!loading && errorMessage) {
+  <div class="card mt-4">
+    <div class="card-body">
+      <app-request-feedback [error]="errorMessage" [canRetry]="canRetryLoad" (retry)="retryLoad()" />
+      <button type="button" class="btn btn-outline-secondary btn-sm" [routerLink]="['/returns']">Volver al listado</button>
     </div>
   </div>
 }

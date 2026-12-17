@@ -8,7 +8,24 @@
         </a>
       </div>
       <div class="card-body">
-        <div class="table-responsive">
+        @if (isLoading) { <div class="text-center py-3"><div class="spinner-border spinner-border-sm" role="status"><span class="visually-hidden">Cargando sucursales</span></div></div> }
+        @if (loadError) { <div class="alert alert-danger" role="alert">{{ loadError }} <button class="btn btn-link p-0" (click)="loadBranches()">Reintentar</button></div> }
+        @if (hasLoaded && !loadError) {
+        @if (branches.length === 0) { <div class="branch-mobile-empty" role="status">No hay sucursales todavía. Crea una para asignar bodegas y operación.</div> }
+        <div class="branch-cards" aria-label="Sucursales">
+          @for (branch of branches; track branch.id) {
+            <article class="branch-card">
+              <header><div><h6>{{ branch.name }}</h6><span>{{ branch.is_warehouse ? 'Sucursal con bodega' : 'Sucursal' }}</span></div>
+                <span class="badge" [ngClass]="branch.allow_pos ? 'bg-success' : 'bg-secondary'">{{ branch.allow_pos ? 'POS habilitado' : 'POS deshabilitado' }}</span></header>
+              <dl>
+                <div><dt>Dirección</dt><dd>{{ branch.address || 'Sin dirección registrada' }}</dd></div>
+                <div><dt>Teléfono</dt><dd>{{ branch.phone || 'Sin teléfono' }}</dd></div>
+              </dl>
+              <a [attr.aria-label]="'Editar sucursal ' + branch.name" [routerLink]="['/branches/edit', branch.id]" class="btn btn-outline-primary btn-sm"><i class="ti ti-edit"></i>Editar sucursal</a>
+            </article>
+          }
+        </div>
+        <div class="table-responsive branch-desktop-table">
           <table class="table table-hover">
             <thead>
               <tr>
@@ -37,7 +54,7 @@
                     </span>
                   </td>
                   <td class="text-end">
-                    <a [routerLink]="['/branches/edit', branch.id]"
+                    <a [attr.aria-label]="'Editar sucursal ' + branch.name" [routerLink]="['/branches/edit', branch.id]"
                       class="btn btn-icon btn-outline-warning btn-sm me-2">
                       <i class="ti ti-edit"></i>
                     </a>
@@ -52,6 +69,7 @@
             </tbody>
           </table>
         </div>
+        }
       </div>
     </div>
   </div>

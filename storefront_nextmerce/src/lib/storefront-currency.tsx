@@ -18,11 +18,15 @@ const StorefrontCurrencyContext = createContext<StorefrontCurrencyContextValue>(
 
 export function StorefrontCurrencyProvider({
   children,
+  initialCurrency = "USD",
+  initialShowDecimals = false,
 }: {
   children: React.ReactNode;
+  initialCurrency?: string;
+  initialShowDecimals?: boolean;
 }) {
-  const [currency, setCurrency] = useState("USD");
-  const [showDecimals, setShowDecimals] = useState(false);
+  const [currency, setCurrency] = useState(initialCurrency);
+  const [showDecimals, setShowDecimals] = useState(initialShowDecimals);
 
   useEffect(() => {
     let active = true;

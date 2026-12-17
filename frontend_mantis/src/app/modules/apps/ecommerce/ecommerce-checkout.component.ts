@@ -66,7 +66,7 @@ export class EcommerceCheckoutComponent implements OnInit {
   ];
 
   ngOnInit(): void {
-    if (!this.permissions.hasPermission('manage_company')) {
+    if (!this.permissions.hasPermission('manage_storefront_payments')) {
       this.swal.error('Sin permiso', 'No puedes administrar ecommerce.');
       return;
     }

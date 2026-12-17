@@ -9,11 +9,14 @@ import Swal from 'sweetalert2';
     selector: 'app-plan-list',
     standalone: true,
     imports: [CommonModule, RouterModule, SharedModule],
-    templateUrl: './plan-list.component.html'
+    templateUrl: './plan-list.component.html',
+    styleUrls: ['./plan-list.component.scss']
 })
 export class PlanListComponent implements OnInit {
     plans: Plan[] = [];
     loading = false;
+    loadError = '';
+    hasLoaded = false;
 
     private planService = inject(PlanService);
     private cdr = inject(ChangeDetectorRef);
@@ -24,17 +27,18 @@ export class PlanListComponent implements OnInit {
 
     loadPlans() {
         this.loading = true;
-        this.planService.getAllPlans().subscribe({
+        this.loadError = '';
+        this.planService.getAllPlans(true).subscribe({
             next: (data) => {
                 this.plans = data;
+                this.hasLoaded = true;
                 this.loading = false;
                 this.cdr.detectChanges();
             },
-            error: (err) => {
-                console.error(err);
+            error: () => {
                 this.loading = false;
+                this.loadError = 'No se pudieron cargar los planes.';
                 this.cdr.detectChanges();
-                Swal.fire('Error', 'No se pudieron cargar los planes', 'error');
             }
         });
     }

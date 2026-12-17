@@ -8,6 +8,7 @@ import { Branch, BranchService } from '../../../core/services/branch.service';
 import { Product, ProductService } from '../../../core/services/product.service';
 import { ProcurementService, PurchaseRequest } from '../../../core/services/procurement.service';
 import { Supplier, SupplierService } from '../../../core/services/supplier.service';
+import { PermissionService } from '../../../core/services/permission.service';
 
 @Component({
   selector: 'app-purchase-requests',
@@ -33,6 +34,9 @@ export class PurchaseRequestsComponent implements OnInit {
   private readonly productsService = inject(ProductService);
   private readonly suppliersService = inject(SupplierService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly permissions = inject(PermissionService);
+
+  get canManageInventory(): boolean { return this.permissions.hasPermission('manage_inventory'); }
 
   ngOnInit(): void { this.load(); }
 
@@ -55,10 +59,11 @@ export class PurchaseRequestsComponent implements OnInit {
     });
   }
 
-  addLine(): void { this.form.items.push({ product_id: '', quantity: 1 }); }
-  removeLine(index: number): void { this.form.items.splice(index, 1); }
+  addLine(): void { if (this.canManageInventory) this.form.items.push({ product_id: '', quantity: 1 }); }
+  removeLine(index: number): void { if (this.canManageInventory) this.form.items.splice(index, 1); }
 
   saveRequest(): void {
+    if (!this.canManageInventory) return;
     const validItems = this.form.items.filter(item => item.product_id && item.quantity > 0);
     if (!this.form.branch_id || validItems.length !== this.form.items.length) {
       Swal.fire('Completa la solicitud', 'Selecciona sucursal, producto y cantidad en cada línea.', 'warning');
@@ -76,6 +81,7 @@ export class PurchaseRequestsComponent implements OnInit {
   }
 
   changeStatus(request: PurchaseRequest, status: 'SUBMITTED' | 'APPROVED' | 'CANCELLED'): void {
+    if (!this.canManageInventory) return;
     this.loading = true;
     this.procurement.updateRequestStatus(request.id, status).subscribe({
       next: () => { this.load(); }, error: (error) => this.error(error)
@@ -83,6 +89,7 @@ export class PurchaseRequestsComponent implements OnInit {
   }
 
   beginQuote(request: PurchaseRequest): void {
+    if (!this.canManageInventory) return;
     this.quoteRequestId = request.id;
     this.quoteSupplierId = '';
     this.quoteReference = '';
@@ -90,6 +97,7 @@ export class PurchaseRequestsComponent implements OnInit {
   }
 
   saveQuote(request: PurchaseRequest): void {
+    if (!this.canManageInventory) return;
     if (!this.quoteSupplierId || request.items.some(item => this.quoteCosts[item.product_id] === undefined || this.quoteCosts[item.product_id] < 0)) {
       Swal.fire('Completa la cotización', 'Selecciona proveedor e indica un costo válido para cada producto.', 'warning');
       return;
@@ -106,6 +114,7 @@ export class PurchaseRequestsComponent implements OnInit {
   }
 
   acceptQuote(quoteId: string): void {
+    if (!this.canManageInventory) return;
     Swal.fire({ title: '¿Seleccionar esta cotización?', text: 'Se creará una orden de compra en borrador.', icon: 'question', showCancelButton: true, confirmButtonText: 'Crear orden' }).then(result => {
       if (!result.isConfirmed) return;
       this.loading = true;

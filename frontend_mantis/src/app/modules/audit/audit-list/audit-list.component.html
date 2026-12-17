@@ -13,7 +13,7 @@
         <div class="row align-items-end g-2">
           <div class="col-auto">
             <label class="form-label small mb-1">Acción</label>
-            <select class="form-select form-select-sm" [(ngModel)]="filterAction" style="width: 150px;">
+            <select aria-label="Acción" class="form-select form-select-sm" [(ngModel)]="filterAction" style="width: 150px;">
               <option value="">Todas</option>
               @for (a of actionTypes; track a) {
                 <option [value]="a">{{ a }}</option>
@@ -22,7 +22,7 @@
           </div>
           <div class="col-auto">
             <label class="form-label small mb-1">Módulo</label>
-            <select class="form-select form-select-sm" [(ngModel)]="filterEntityType" style="width: 160px;">
+            <select aria-label="Módulo" class="form-select form-select-sm" [(ngModel)]="filterEntityType" style="width: 160px;">
               <option value="">Todos</option>
               @for (e of entityTypes; track e) {
                 <option [value]="e">{{ e }}</option>
@@ -31,21 +31,22 @@
           </div>
           <div class="col-auto">
             <label class="form-label small mb-1">Usuario</label>
-            <select class="form-select form-select-sm" [(ngModel)]="filterUserId" style="width: 180px;">
+            <select aria-label="Usuario" class="form-select form-select-sm" [(ngModel)]="filterUserId" style="width: 180px;">
               <option value="">Todos</option>
               @for (u of users; track u) {
                 <option [value]="u.id">{{ u.full_name }}</option>
               }
             </select>
+            @if (usersLoadError) { <div class="small text-danger mt-1">{{ usersLoadError }} <button class="btn btn-link btn-sm p-0" (click)="loadUsers()">Reintentar</button></div> }
           </div>
           <div class="col-auto">
             <label class="form-label small mb-1">Desde</label>
-            <input type="date" class="form-control form-control-sm" [(ngModel)]="dateFrom"
+            <input aria-label="Desde" type="date" class="form-control form-control-sm" [(ngModel)]="dateFrom"
               style="width: 150px;">
             </div>
             <div class="col-auto">
               <label class="form-label small mb-1">Hasta</label>
-              <input type="date" class="form-control form-control-sm" [(ngModel)]="dateTo"
+              <input aria-label="Hasta" type="date" class="form-control form-control-sm" [(ngModel)]="dateTo"
                 style="width: 150px;">
               </div>
               <div class="col-auto">
@@ -70,7 +71,11 @@
               </div>
             }
 
-            @if (!isLoading) {
+            @if (logsLoadError) {
+              <div class="alert alert-danger" role="alert">{{ logsLoadError }} <button class="btn btn-link p-0" (click)="loadLogs()">Reintentar</button></div>
+            }
+
+            @if (!isLoading && !logsLoadError && hasLoadedLogs) {
               <div class="table-responsive">
                 <table class="table table-hover">
                   <thead>

@@ -3,22 +3,30 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ReturnService, ReturnOrder } from '../../../core/services/return.service';
+import { AuthService } from '../../../core/services/auth.service';
+import { PermissionService } from '../../../core/services/permission.service';
 import Swal from 'sweetalert2';
+import { RequestFeedbackComponent } from '../../../theme/shared/components/request-feedback/request-feedback.component';
 
 @Component({
     selector: 'app-return-list',
     standalone: true,
-    imports: [CommonModule, RouterModule, FormsModule],
+    imports: [CommonModule, RouterModule, FormsModule, RequestFeedbackComponent],
     templateUrl: './return-list.component.html'
 })
 export class ReturnListComponent implements OnInit {
     returns: ReturnOrder[] = [];
     loading = false;
+    errorMessage = '';
     filterStatus = '';
 
     private returnService = inject(ReturnService);
     private router = inject(Router);
     private cdr = inject(ChangeDetectorRef);
+    private auth = inject(AuthService);
+    private permissions = inject(PermissionService);
+
+    get canManageSales(): boolean { return this.permissions.hasPermission('manage_sales'); }
 
     ngOnInit() {
         this.loadReturns();
@@ -26,6 +34,7 @@ export class ReturnListComponent implements OnInit {
 
     loadReturns() {
         this.loading = true;
+        this.errorMessage = '';
         this.returnService.getReturns(undefined, this.filterStatus || undefined).subscribe({
             next: (data) => {
                 this.returns = data;
@@ -34,12 +43,14 @@ export class ReturnListComponent implements OnInit {
             },
             error: () => {
                 this.loading = false;
+                this.errorMessage = 'No pudimos cargar las devoluciones. Revisa tu conexión e inténtalo de nuevo.';
                 this.cdr.detectChanges();
             }
         });
     }
 
     approveReturn(ret: ReturnOrder) {
+        if (!this.canManageSales) return;
         Swal.fire({
             title: 'Aprobar Devolución',
             text: `¿Aprobar esta devolución por ${this.formatCurrency(ret.total_refund)}? El inventario será restaurado.`,
@@ -65,6 +76,7 @@ export class ReturnListComponent implements OnInit {
     }
 
     rejectReturn(ret: ReturnOrder) {
+        if (!this.canManageSales) return;
         Swal.fire({
             title: 'Rechazar Devolución',
             text: '¿Estás seguro de rechazar esta devolución?',
@@ -112,10 +124,12 @@ export class ReturnListComponent implements OnInit {
     }
 
     formatCurrency(value: number): string {
-        return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(value);
+        const currency = this.auth.currentCompanyValue?.currency || this.auth.currentUserValue?.company?.currency || 'USD';
+        return new Intl.NumberFormat('es-CO', { style: 'currency', currency, minimumFractionDigits: 0 }).format(value);
     }
 
     createReturn() {
+        if (!this.canManageSales) return;
         this.router.navigate(['/returns/new']);
     }
 }

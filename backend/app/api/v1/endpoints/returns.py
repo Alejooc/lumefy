@@ -1,6 +1,6 @@
-from typing import Any, List
+from typing import Annotated, Any, List
 from html import escape
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
@@ -18,10 +18,16 @@ from app.core.permissions import PermissionChecker
 from app.core.audit import log_activity, log_sale_event
 from app.schemas import return_order as schemas
 from app.services.email import EmailService
+from app.services.payment_requests import check_payment_request, remember_payment
 from datetime import datetime, timezone
 import uuid
 
 router = APIRouter()
+
+
+def _return_line_amount(line_total: float, line_quantity: float, quantity_returned: float) -> tuple[float, float]:
+    unit_amount = float(line_total or 0.0) / float(line_quantity or 1.0)
+    return unit_amount, unit_amount * float(quantity_returned)
 
 
 def _return_options():
@@ -86,15 +92,28 @@ async def create_return(
     db: AsyncSession = Depends(get_db),
     return_in: schemas.ReturnOrderCreate,
     current_user: User = Depends(PermissionChecker("manage_sales")),
+    idempotency_key: Annotated[uuid.UUID | None, Header()] = None,
 ) -> Any:
     """Create a return order from a sale."""
+    operation = "sale_return"
+    digest, previous = await check_payment_request(
+        db, current_user.company_id, operation, idempotency_key, return_in.model_dump(mode="json")
+    )
+    if previous:
+        result = await db.execute(select(ReturnOrder).options(*_return_options()).where(
+            ReturnOrder.id == previous, ReturnOrder.company_id == current_user.company_id
+        ))
+        existing = result.scalars().first()
+        if not existing:
+            raise HTTPException(status_code=409, detail="No se encontró la devolución original")
+        return existing
     try:
         # Validate sale exists and is in valid state
         sale_result = await db.execute(
         select(Sale).options(selectinload(Sale.items)).where(
                 Sale.id == return_in.sale_id,
                 Sale.company_id == current_user.company_id,
-            )
+            ).with_for_update()
         )
         sale = sale_result.scalars().first()
         if not sale:
@@ -115,49 +134,50 @@ async def create_return(
         
         total_refund = 0.0
         return_items = []
-        all_items_full = True
+        all_items_full = len(requested_by_sale_item) == len(sale.items)
         
-        for item_in in return_in.items:
-            sale_item = sale_items_map.get(str(item_in.sale_item_id))
+        for sale_item_id, requested_quantity in requested_by_sale_item.items():
+            sale_item = sale_items_map.get(sale_item_id)
             if not sale_item:
-                raise HTTPException(status_code=400, detail=f"Sale item {item_in.sale_item_id} not found in sale")
+                raise HTTPException(status_code=400, detail=f"Sale item {sale_item_id} not found in sale")
             
-            if item_in.quantity <= 0:
+            if requested_quantity <= 0:
                 raise HTTPException(status_code=400, detail="Return quantity must be greater than 0")
             returned_result = await db.execute(
                 select(func.coalesce(func.sum(ReturnOrderItem.quantity_returned), 0.0))
                 .join(ReturnOrder, ReturnOrder.id == ReturnOrderItem.return_order_id)
                 .where(
-                    ReturnOrderItem.sale_item_id == item_in.sale_item_id,
+                    ReturnOrderItem.sale_item_id == sale_item.id,
                     ReturnOrder.company_id == current_user.company_id,
                     ReturnOrder.status.in_([ReturnStatus.PENDING, ReturnStatus.APPROVED]),
                 )
             )
             previously_returned = float(returned_result.scalar_one())
-            requested_quantity = requested_by_sale_item[str(item_in.sale_item_id)]
             if previously_returned + requested_quantity > sale_item.quantity:
                 raise HTTPException(
                     status_code=400,
                     detail=f"La cantidad a devolver excede la cantidad disponible para {sale_item.product_id}"
                 )
             
-            if item_in.quantity < sale_item.quantity:
+            if requested_quantity < sale_item.quantity:
                 all_items_full = False
             
-            subtotal = item_in.quantity * sale_item.price
+            effective_unit_price, subtotal = _return_line_amount(
+                sale_item.total, sale_item.quantity, requested_quantity,
+            )
             total_refund += subtotal
             
             return_items.append(ReturnOrderItem(
-                sale_item_id=item_in.sale_item_id,
+                sale_item_id=sale_item.id,
                 product_id=sale_item.product_id,
-                quantity_returned=item_in.quantity,
-                unit_price=sale_item.price,
+                quantity_returned=requested_quantity,
+                unit_price=effective_unit_price,
                 subtotal=subtotal,
                 company_id=current_user.company_id,
             ))
         
         # Determine if partial or total
-        is_total = all_items_full and len(return_in.items) == len(sale.items)
+        is_total = all_items_full
         
         return_order = ReturnOrder(
             sale_id=return_in.sale_id,
@@ -172,6 +192,8 @@ async def create_return(
         return_order.items = return_items
         
         db.add(return_order)
+        await db.flush()
+        remember_payment(db, current_user.company_id, operation, idempotency_key, digest, return_order.id)
         await db.commit()
         await db.refresh(return_order)
         
@@ -202,7 +224,7 @@ async def approve_return(
         ).where(
             ReturnOrder.id == return_id,
             ReturnOrder.company_id == current_user.company_id,
-        )
+        ).with_for_update()
     )
     ret = result.scalars().first()
     if not ret:
@@ -211,7 +233,10 @@ async def approve_return(
         raise HTTPException(status_code=400, detail=f"Return must be PENDING. Current: {ret.status.value}")
     
     # Get the sale to know which branch to restock
-    sale_result = await db.execute(select(Sale).where(Sale.id == ret.sale_id))
+    sale_result = await db.execute(select(Sale).where(
+        Sale.id == ret.sale_id,
+        Sale.company_id == current_user.company_id,
+    ).with_for_update())
     sale = sale_result.scalars().first()
     if not sale:
         raise HTTPException(status_code=404, detail="Related sale not found")
@@ -234,10 +259,12 @@ async def approve_return(
         # Get current inventory
         inv_result = await db.execute(
             select(Inventory).where(
+                Inventory.company_id == current_user.company_id,
                 Inventory.product_id == item.product_id,
                 Inventory.branch_id == sale.branch_id,
+                Inventory.warehouse_id == sale.warehouse_id if sale.warehouse_id else Inventory.warehouse_id.is_(None),
                 Inventory.variant_id == (item.sale_item.variant_id if item.sale_item else None) if (item.sale_item and item.sale_item.variant_id) else Inventory.variant_id.is_(None),
-            )
+            ).with_for_update()
         )
         inventory = inv_result.scalars().first()
         
@@ -249,6 +276,7 @@ async def approve_return(
                 product_id=item.product_id,
                 variant_id=item.sale_item.variant_id if item.sale_item else None,
                 branch_id=sale.branch_id,
+                warehouse_id=sale.warehouse_id,
                 quantity=0.0,
                 company_id=current_user.company_id,
             )
@@ -262,6 +290,7 @@ async def approve_return(
             product_id=item.product_id,
             variant_id=item.sale_item.variant_id if item.sale_item else None,
             branch_id=sale.branch_id,
+            warehouse_id=sale.warehouse_id,
             user_id=current_user.id,
             type=MovementType.IN,
             quantity=item.quantity_returned,
@@ -279,7 +308,7 @@ async def approve_return(
             select(Client).where(
                 Client.id == sale.client_id,
                 Client.company_id == current_user.company_id
-            )
+            ).with_for_update()
         )
         client = client_result.scalars().first()
         if client:
@@ -305,10 +334,10 @@ async def approve_return(
             StorefrontOrder.is_active == True,
         )
     )
-    if storefront_order and (storefront_order.payment_status or "pending").lower() in {
-        "approved",
-        "approved_partial",
-    }:
+    storefront_is_paid = storefront_order and (storefront_order.payment_status or "pending").lower() in {
+        "approved", "approved_partial",
+    }
+    if sale.payment_method != "CREDIT" and (not storefront_order or storefront_is_paid):
         ret.refund_status = "PENDING"
     else:
         ret.refund_status = "NOT_REQUIRED"
@@ -358,10 +387,7 @@ async def register_manual_refund(
         .where(StorefrontOrder.sale_id == ret.sale_id, StorefrontOrder.is_active == True)
         .with_for_update()
     )
-    if not storefront_order or (storefront_order.payment_status or "").lower() not in {
-        "approved",
-        "approved_partial",
-    }:
+    if storefront_order and (storefront_order.payment_status or "").lower() not in {"approved", "approved_partial"}:
         raise HTTPException(status_code=409, detail="No hay un pago online aprobado asociado a esta devolución")
 
     now = datetime.now(timezone.utc)
@@ -406,7 +432,7 @@ async def register_manual_refund(
     db.add(ret)
     await db.commit()
 
-    if storefront_order.customer_email:
+    if storefront_order and storefront_order.customer_email:
         try:
             await EmailService.send_email(
                 storefront_order.customer_email,
@@ -438,7 +464,7 @@ async def reject_return(
         select(ReturnOrder).options(*_return_options()).where(
             ReturnOrder.id == return_id,
             ReturnOrder.company_id == current_user.company_id,
-        )
+        ).with_for_update()
     )
     ret = result.scalars().first()
     if not ret:

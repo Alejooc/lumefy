@@ -1,7 +1,22 @@
 <!-- ===================== MAIN POS VIEW ===================== -->
 @if (!showReceipt) {
+  @if (configLoadError) {
+    <app-request-feedback [error]="configLoadError" (retry)="loadPosConfig()"></app-request-feedback>
+  }
+  @if (branchesLoadError) {
+    <app-request-feedback [error]="branchesLoadError" (retry)="loadBranches()"></app-request-feedback>
+  }
+  @if (sessionLoadError) {
+    <app-request-feedback [error]="sessionLoadError" (retry)="loadCurrentSession()"></app-request-feedback>
+  }
+  @if (productsLoadError) {
+    <app-request-feedback [error]="productsLoadError" (retry)="loadProducts()"></app-request-feedback>
+  }
+  @if ((!configReady && !configLoadError) || sessionLoading) {
+    <p class="text-muted p-2" role="status">Verificando la configuración de caja…</p>
+  }
   <!-- Mobile tabs (only visible ≤768px) -->
-  <div class="pos-mobile-tabs">
+  <div class="pos-mobile-tabs" [attr.inert]="showDailyCloseModal || showSessionsModal ? '' : null" [attr.aria-hidden]="showDailyCloseModal || showSessionsModal ? 'true' : null">
     <button [class.active]="mobileTab === 'products'" (click)="mobileTab = 'products'">
       <i class="ti ti-layout-grid me-1"></i> Productos
     </button>
@@ -12,7 +27,7 @@
       }
     </button>
   </div>
-  <div class="pos-layout">
+  <div class="pos-layout" [attr.inert]="showDailyCloseModal || showSessionsModal ? '' : null" [attr.aria-hidden]="showDailyCloseModal || showSessionsModal ? 'true' : null">
     <!-- ========== LEFT: Products ========== -->
     <div class="pos-products-panel" [class.mobile-hidden]="mobileTab !== 'products'">
       <div class="pos-card">
@@ -20,13 +35,13 @@
         <div class="pos-card-header">
           <div class="d-flex align-items-center gap-2 flex-wrap">
             <button class="btn btn-sm btn-outline-secondary" routerLink="/dashboard/default"
-              title="Volver al Sistema" style="width:36px; height:36px; padding:0; flex-shrink:0;">
+              title="Volver al Sistema" style="padding:0; flex-shrink:0;">
               <i class="ti ti-home"></i>
             </button>
             <div class="input-group" style="flex: 1; min-width: 150px;">
               <span class="input-group-text bg-light border-0"><i class="ti ti-search"></i></span>
               <input type="text" class="form-control bg-light border-0 ps-0"
-                placeholder="Buscar o escanear código..." [(ngModel)]="searchQuery"
+                aria-label="Buscar o escanear producto" placeholder="Buscar o escanear código..." [(ngModel)]="searchQuery"
                 (input)="filterProducts()" #searchInput>
               </div>
               <select class="form-select form-select-sm" [(ngModel)]="currentBranchId"
@@ -37,12 +52,12 @@
                 }
               </select>
               @if (posConfig.show_sessions_manager) {
-                <button class="btn btn-sm btn-outline-primary" (click)="openSessionsManager()" title="Gestionar cajas">
+                <button class="btn btn-sm btn-outline-primary" (click)="openSessionsManager($event)" title="Gestionar cajas" aria-label="Gestionar cajas POS">
                   <i class="ti ti-layers-linked me-1"></i>Cajas
                 </button>
               }
               @if (canViewDailyClose) {
-                <button class="btn btn-sm btn-outline-dark" (click)="openDailyClose()" title="Cierre del dia">
+                <button class="btn btn-sm btn-outline-dark" (click)="openDailyClose($event)" title="Cierre del dia" aria-label="Ver cierre del día">
                   <i class="ti ti-chart-bar me-1"></i>Cierre
                 </button>
               }
@@ -51,7 +66,7 @@
                   <i class="ti ti-lock me-1"></i>Cerrar caja
                 </button>
               }
-              @if (!currentSession) {
+              @if (!currentSession && configReady && sessionVerified) {
                 <button class="btn btn-sm btn-outline-success" (click)="openCashSession()" title="Abrir caja">
                   <i class="ti ti-lock-open me-1"></i>Abrir caja
                 </button>
@@ -65,7 +80,7 @@
               <small class="fw-semibold text-primary">Esperado: {{ currentSession.expected_amount | currency }}</small>
             </div>
           }
-          @if (currentBranchId && !currentSession) {
+          @if (currentBranchId && !currentSession && sessionVerified) {
             <div class="px-3 py-2 border-bottom bg-warning-subtle text-warning-emphasis">
               <small><i class="ti ti-alert-triangle me-1"></i>Caja cerrada. Abre caja para vender.</small>
             </div>
@@ -222,14 +237,16 @@
     }
 
     <!-- ===================== DAILY CLOSE MODAL ===================== -->
-    <div class="modal fade" tabindex="-1" aria-hidden="true" [class.show]="showDailyCloseModal"
+    <div class="modal fade" id="pos-daily-close-modal" tabindex="-1" [attr.aria-hidden]="showDailyCloseModal ? null : 'true'"
+      role="dialog" [attr.aria-modal]="showDailyCloseModal ? 'true' : null" aria-labelledby="pos-daily-close-title"
+      (keydown)="onDailyCloseKeydown($event)" [class.show]="showDailyCloseModal"
       [style.display]="showDailyCloseModal ? 'block' : 'none'"
       [style.background]="showDailyCloseModal ? 'rgba(0,0,0,0.5)' : ''">
       <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg">
           <div class="modal-header">
-            <h5 class="modal-title">Cierre del dia</h5>
-            <button type="button" class="btn-close" (click)="closeDailyClose()"></button>
+            <h5 class="modal-title" id="pos-daily-close-title">Cierre del día</h5>
+            <button type="button" class="btn-close" id="pos-daily-close-dismiss" aria-label="Cerrar cierre del día" (click)="closeDailyClose()"></button>
           </div>
           <div class="modal-body">
             @if (dailyCloseLoading) {
@@ -308,14 +325,16 @@
 
     <!-- ===================== CASH SESSIONS MODAL ===================== -->
     @if (posConfig.show_sessions_manager) {
-      <div class="modal fade" tabindex="-1" aria-hidden="true" [class.show]="showSessionsModal"
+      <div class="modal fade" id="pos-sessions-modal" tabindex="-1" [attr.aria-hidden]="showSessionsModal ? null : 'true'"
+        role="dialog" [attr.aria-modal]="showSessionsModal ? 'true' : null" aria-labelledby="pos-sessions-title"
+        (keydown)="onSessionsModalKeydown($event)" [class.show]="showSessionsModal"
         [style.display]="showSessionsModal ? 'block' : 'none'"
         [style.background]="showSessionsModal ? 'rgba(0,0,0,0.5)' : ''">
         <div class="modal-dialog modal-xl modal-dialog-centered">
           <div class="modal-content border-0 shadow-lg">
             <div class="modal-header">
-              <h5 class="modal-title">Cajas POS</h5>
-              <button type="button" class="btn-close" (click)="closeSessionsManager()"></button>
+              <h5 class="modal-title" id="pos-sessions-title">Cajas POS</h5>
+              <button type="button" class="btn-close" id="pos-sessions-dismiss" aria-label="Cerrar gestión de cajas" (click)="closeSessionsManager()"></button>
             </div>
             <div class="modal-body">
               <div class="d-flex align-items-center gap-2 mb-3">
@@ -338,15 +357,15 @@
               <div class="row g-2 mb-3">
                 <div class="col-12 col-md-3">
                   <label class="form-label small mb-1">Desde</label>
-                  <input type="date" class="form-control form-control-sm" [(ngModel)]="sessionsOpenedFrom" />
+                  <input aria-label="Desde" type="date" class="form-control form-control-sm" [(ngModel)]="sessionsOpenedFrom" />
                 </div>
                 <div class="col-12 col-md-3">
                   <label class="form-label small mb-1">Hasta</label>
-                  <input type="date" class="form-control form-control-sm" [(ngModel)]="sessionsOpenedTo" />
+                  <input aria-label="Hasta" type="date" class="form-control form-control-sm" [(ngModel)]="sessionsOpenedTo" />
                 </div>
                 <div class="col-12 col-md-4">
                   <label class="form-label small mb-1">Cajero</label>
-                  <select class="form-select form-select-sm" [(ngModel)]="sessionsUserFilter">
+                  <select aria-label="Cajero" class="form-select form-select-sm" [(ngModel)]="sessionsUserFilter">
                     <option value="">Todos los cajeros</option>
                     @for (u of sessionUserOptions; track u.id) {
                       <option [value]="u.id">{{ u.name }}</option>
@@ -507,7 +526,13 @@
               @if (loadingSessions) {
                 <div class="text-center py-4 text-muted">Cargando cajas...</div>
               }
-              @if (!loadingSessions && sessions.length === 0) {
+              @if (!loadingSessions && sessionsLoadError) {
+                <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2" role="alert">
+                  <span>{{ sessionsLoadError }}</span>
+                  <button type="button" class="btn btn-outline-warning btn-sm" (click)="loadSessions()">Reintentar</button>
+                </div>
+              }
+              @if (!loadingSessions && !sessionsLoadError && sessions.length === 0) {
                 <div class="text-center py-4 text-muted">No hay cajas para este filtro.</div>
               }
               @if (!loadingSessions && sessions.length > 0) {
@@ -574,23 +599,28 @@
             <div class="mb-4">
               <label class="form-label fw-bold">Método de Pago</label>
               <div class="row g-2">
-                <div class="col-4">
+                <div class="col-3">
                   <input type="radio" class="btn-check" name="paymethod" id="cash" autocomplete="off"
-                    [(ngModel)]="paymentMethod" value="CASH">
+                    [(ngModel)]="paymentMethod" value="CASH" [disabled]="isProcessingPayment">
                     <label class="btn btn-outline-success w-100 fw-bold" for="cash"><i
                     class="ti ti-currency-dollar d-block fs-3 mb-1"></i>Efectivo</label>
                   </div>
-                  <div class="col-4">
+                  <div class="col-3">
                     <input type="radio" class="btn-check" name="paymethod" id="card" autocomplete="off"
-                      [(ngModel)]="paymentMethod" value="CARD">
+                      [(ngModel)]="paymentMethod" value="CARD" [disabled]="isProcessingPayment">
                       <label class="btn btn-outline-info w-100 fw-bold" for="card"><i
                       class="ti ti-credit-card d-block fs-3 mb-1"></i>Tarjeta</label>
                     </div>
-                    <div class="col-4">
+                    <div class="col-3">
                       <input type="radio" class="btn-check" name="paymethod" id="credit" autocomplete="off"
-                        [(ngModel)]="paymentMethod" value="CREDIT">
+                        [(ngModel)]="paymentMethod" value="CREDIT" [disabled]="isProcessingPayment">
                         <label class="btn btn-outline-warning w-100 fw-bold" for="credit"><i
                         class="ti ti-clock d-block fs-3 mb-1"></i>Crédito</label>
+                      </div>
+                      <div class="col-3">
+                        <input type="radio" class="btn-check" name="paymethod" id="mixed" autocomplete="off"
+                          [(ngModel)]="paymentMethod" value="MIXED" [disabled]="isProcessingPayment">
+                        <label class="btn btn-outline-primary w-100 fw-bold" for="mixed"><i class="ti ti-arrows-exchange d-block fs-3 mb-1"></i>Mixto</label>
                       </div>
                     </div>
                   </div>
@@ -627,21 +657,50 @@
                       </div>
                     }
 
-                    @if (paymentMethod === 'CREDIT' && selectedClientId === '') {
+                  @if (paymentMethod === 'CREDIT' && selectedClientId === '') {
                       <div>
                         <div class="alert alert-warning mb-0">
                           <i class="ti ti-alert-triangle me-2"></i>
                           Selecciona un cliente para ventas a crédito.
                         </div>
                       </div>
-                    }
+                  }
+                  @if (paymentMethod === 'MIXED') {
+                    <div class="card border-primary-subtle">
+                      <div class="card-body">
+                        <p class="small text-muted">Divide el total entre efectivo y tarjeta. El monto en caja refleja solo el efectivo aplicado.</p>
+                        <div class="row g-3">
+                          <div class="col-md-6">
+                            <label class="form-label fw-bold">Efectivo aplicado</label>
+                            <input aria-label="Efectivo aplicado" type="number" class="form-control" min="0.01" [max]="total - 0.01" step="0.01"
+                              [(ngModel)]="mixedCashAmount" [disabled]="isProcessingPayment">
+                          </div>
+                          <div class="col-md-6">
+                            <label class="form-label fw-bold">Tarjeta aplicada</label>
+                            <input aria-label="Tarjeta aplicada" type="number" class="form-control" [value]="mixedCardAmount" readonly>
+                          </div>
+                          <div class="col-md-6">
+                            <label class="form-label fw-bold">Efectivo recibido</label>
+                            <input aria-label="Efectivo recibido" type="number" class="form-control" [min]="mixedCashAmount" step="0.01"
+                              [(ngModel)]="mixedCashReceived" [disabled]="isProcessingPayment">
+                          </div>
+                          <div class="col-md-6 d-flex align-items-end">
+                            <div class="alert mb-0 w-100" [class.alert-success]="mixedPaymentValid" [class.alert-warning]="!mixedPaymentValid" role="status">
+                              @if (mixedPaymentValid) { Cambio: {{ (mixedCashReceived - mixedCashAmount) | currency }} · Efectivo en caja: {{ mixedCashAmount | currency }} }
+                              @else { Usa montos mayores a cero para efectivo y tarjeta, y confirma que sumen {{ total | currency }}. }
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  }
                   </div>
                   <div class="modal-footer border-0">
                     <button type="button" class="btn btn-light" (click)="closeCheckout()">Cancelar</button>
                     <button type="button" class="btn btn-primary btn-lg"
-                      [disabled]="(paymentMethod !== 'CREDIT' && (amountPaid === null || amountPaid < total)) || (paymentMethod === 'CREDIT' && selectedClientId === '')"
+                      [disabled]="isProcessingPayment || (paymentMethod !== 'CREDIT' && paymentMethod !== 'MIXED' && (amountPaid === null || amountPaid < total)) || (paymentMethod === 'CREDIT' && selectedClientId === '') || (paymentMethod === 'MIXED' && !mixedPaymentValid)"
                       (click)="processPayment()">
-                      Confirmar Pago
+                      @if (isProcessingPayment) { <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Procesando… } @else { Confirmar Pago }
                     </button>
                   </div>
                 </div>
@@ -655,10 +714,12 @@
                 <div class="d-flex justify-content-between align-items-center mb-3 no-print">
                   <h4 class="text-success mb-0"><i class="ti ti-circle-check me-2"></i>Pago Exitoso</h4>
                   <div class="d-flex gap-2">
-                    @if (!posConfig.require_manager_for_void || canVoidSales) {
+                    @if (canVoidLastSale) {
                       <button class="btn btn-outline-danger" (click)="voidLastSale()">
                         <i class="ti ti-circle-x me-1"></i>Anular venta
                       </button>
+                    } @else if (voidRestrictionReason) {
+                      <small class="text-muted align-self-center" role="status">{{ voidRestrictionReason }}</small>
                     }
                     <button class="btn btn-outline-secondary" (click)="closeReceipt()">Nueva Venta</button>
                     <button class="btn btn-primary" (click)="printReceipt()">

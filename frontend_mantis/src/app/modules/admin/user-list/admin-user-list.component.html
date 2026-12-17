@@ -1,23 +1,24 @@
 <div class="row">
   <div class="col-sm-12">
     <div class="card">
-      <div class="card-header d-flex justify-content-between align-items-center">
-        <h5>Gestión Global de Usuarios</h5>
-        <div class="row g-2">
-          <div class="col-auto">
-            <input type="text" class="form-control form-control-sm" [(ngModel)]="searchTerm"
-              (keyup.enter)="loadUsers()" placeholder="Buscar por nombre o email...">
-            </div>
-            <div class="col-auto">
-              <button class="btn btn-primary btn-sm" (click)="loadUsers()">
+      <div class="card-header">
+        <div class="user-list-toolbar">
+          <h5 class="mb-0">Gestión Global de Usuarios</h5>
+          <form class="user-search" role="search" (ngSubmit)="loadUsers()">
+            <input type="text" aria-label="Buscar usuario" class="form-control form-control-sm" [(ngModel)]="searchTerm"
+              name="user-search" placeholder="Buscar por nombre o email...">
+              <button type="submit" aria-label="Buscar usuario" class="btn btn-primary btn-sm">
                 <i class="ti ti-search"></i>
               </button>
-            </div>
+          </form>
           </div>
         </div>
         <div class="card-body">
+          @if (loading) { <div class="text-center py-3" role="status"><div class="spinner-border spinner-border-sm"></div> Cargando usuarios…</div> }
+          @if (loadError) { <div class="alert alert-danger" role="alert">{{ loadError }} <button class="btn btn-link p-0" (click)="loadUsers()">Reintentar</button></div> }
+          @if (hasLoaded && !loadError) {
           <div class="table-responsive">
-            <table class="table table-striped">
+            <table class="table table-striped user-table">
               <thead>
                 <tr>
                   <th>Nombre</th>
@@ -30,18 +31,18 @@
               </thead>
               <tbody>
                 @for (user of users; track user) {
-                  <tr>
-                    <td>{{ user.full_name }}</td>
-                    <td>{{ user.email }}</td>
-                    <td>{{ user.role?.name || 'N/A' }}</td>
-                    <td>
+                  <tr class="user-row">
+                    <td data-label="Nombre">{{ user.full_name }}</td>
+                    <td data-label="Email">{{ user.email }}</td>
+                    <td data-label="Rol">{{ user.role?.name || 'N/A' }}</td>
+                    <td data-label="Estado">
                       <span class="badge" [ngClass]="user.is_active ? 'bg-success' : 'bg-danger'">
                         {{ user.is_active ? 'Activo' : 'Inactivo' }}
                       </span>
                     </td>
-                    <td>
+                    <td data-label="Empresa">
                       @if (user.is_superuser) {
-                        <span class="badge bg-purple text-white">Super
+                        <span class="badge bg-secondary text-white">Super
                         Admin</span>
                       }
                       @if (!user.is_superuser && user.company) {
@@ -52,21 +53,25 @@
                         Empresa</span>
                       }
                     </td>
-                    <td>
-                      <button class="btn btn-icon btn-outline-warning me-2" (click)="impersonate(user)"
-                        title="Iniciar sesión como este usuario">
-                        <i class="ti ti-user-check"></i>
-                      </button>
-                      <button class="btn btn-icon btn-outline-primary" (click)="sendRecoveryEmail(user)"
-                        title="Enviar Correo de Recuperación">
-                        <i class="ti ti-lock"></i>
-                      </button>
+                    <td data-label="Acciones">
+                      <div class="user-actions">
+                        <button class="btn btn-icon btn-outline-warning" (click)="impersonate(user)"
+                          title="Iniciar sesión como este usuario" [attr.aria-label]="'Iniciar sesión como ' + user.full_name">
+                          <i class="ti ti-user-check"></i><span class="user-action-label">Entrar como</span>
+                        </button>
+                        <button class="btn btn-icon btn-outline-primary" (click)="sendRecoveryEmail(user)"
+                          title="Enviar correo de recuperación" [attr.aria-label]="'Enviar correo de recuperación a ' + user.full_name">
+                          <i class="ti ti-lock"></i><span class="user-action-label">Recuperar acceso</span>
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 }
               </tbody>
             </table>
           </div>
+          @if (users.length === 0) { <div class="text-center text-muted py-3">No hay usuarios que coincidan con esta búsqueda.</div> }
+          }
         </div>
       </div>
     </div>

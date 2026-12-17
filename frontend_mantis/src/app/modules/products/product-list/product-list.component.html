@@ -3,6 +3,7 @@
     <app-card [cardTitle]="'Productos'" cardClass="product-list-card">
       <div class="product-action-toolbar" aria-label="Acciones de productos">
         <div class="product-action-row product-action-row-primary">
+          @if (canManageInventory) {
           <div class="product-action-group">
             <button class="btn btn-primary btn-sm" routerLink="/products/create">
               <i class="ti ti-plus"></i> Nuevo producto
@@ -11,6 +12,7 @@
               <i class="ti ti-upload"></i> Importar catálogo
             </button>
           </div>
+          }
 
           <div class="product-action-group product-action-group-tools">
             <div class="btn-group btn-group-sm" role="group" aria-label="Exportar productos">
@@ -32,7 +34,7 @@
 
         @if (totalProducts > 0) {
           <div class="product-action-row product-action-row-context">
-            @if (!showArchived) {
+            @if (canPublishToStorefront && !showArchived) {
               <button class="btn btn-outline-primary btn-sm" (click)="publishToEcommerce()" [disabled]="isLoading"
                 title="Publicar los productos seleccionados o todo el catálogo activo">
                 <i class="ti ti-world-upload"></i>
@@ -44,12 +46,12 @@
                 <i class="ti ti-checks"></i> {{ selectedCount }} seleccionado(s)
               </span>
             }
-            @if (selectedCount > 0 && !showArchived) {
+            @if (canManageInventory && selectedCount > 0 && !showArchived) {
               <button class="btn btn-outline-danger btn-sm" (click)="deleteSelected()" [disabled]="isLoading">
                 <i class="ti ti-trash"></i> Eliminar seleccionados
               </button>
             }
-            @if (showArchived) {
+            @if (canManageInventory && showArchived) {
               <button class="btn btn-outline-success btn-sm" (click)="restoreArchivedProducts()" [disabled]="isLoading"
                 title="Activar los archivados seleccionados o todos los archivados">
                 <i class="ti ti-archive-off"></i>
@@ -61,7 +63,7 @@
                 {{ selectedCount > 0 ? 'Eliminar seleccionados' : 'Eliminar archivados' }}
               </button>
             }
-            @if (totalCatalogProducts > 0 && !showArchived) {
+            @if (canManageInventory && totalCatalogProducts > 0 && !showArchived) {
               <button class="btn btn-outline-danger btn-sm" (click)="deleteAllProducts()" [disabled]="isLoading"
                 title="Eliminar físicamente todo el catálogo y sus relaciones">
                 <i class="ti ti-trash-x"></i> Vaciar catálogo
@@ -85,7 +87,7 @@
           </div>
         </div>
         <div class="col-lg-7 text-lg-end text-muted small">
-          @if (!isLoading) {
+          @if (!isLoading && !loadError) {
             @if (totalProducts > 0) {
               <span>Mostrando {{ firstVisibleProduct }}–{{ lastVisibleProduct }} de {{ totalProducts }} coincidencia(s)</span>
               @if (totalCatalogProducts !== totalProducts || searchQuery) {
@@ -111,7 +113,13 @@
         }
 
         <!-- Table -->
-        @if (!isLoading && products.length > 0) {
+        @if (!isLoading && loadError) {
+          <app-request-feedback error="No pudimos cargar los productos."
+            detail="Se conservaron tu búsqueda, página y vista seleccionada."
+            (retry)="loadProducts()"></app-request-feedback>
+        }
+
+        @if (!isLoading && !loadError && products.length > 0) {
           <div class="table-responsive">
             <table class="table table-hover align-middle mb-0 product-table">
               <thead>
@@ -197,6 +205,7 @@
                     <td class="fw-bold">{{ currencySymbol }} {{ product.price | number:'1.2-2' }}</td>
                     <td>{{ currencySymbol }} {{ product.cost | number:'1.2-2' }}</td>
                     <td class="text-center">
+                      @if (canManageInventory) {
                       <a [routerLink]="['/products/edit', product.id]"
                         class="btn btn-icon btn-outline-primary btn-sm me-1" title="Editar">
                         <i class="ti ti-edit"></i>
@@ -206,6 +215,7 @@
                         title="Eliminar">
                         <i class="ti ti-trash"></i>
                       </button>
+                      }
                     </td>
                   </tr>
                 }
@@ -214,7 +224,7 @@
           </div>
         }
 
-        @if (!isLoading && totalProducts > 0) {
+        @if (!isLoading && !loadError && totalProducts > 0) {
           <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3 product-pagination-bar">
             <div class="d-flex align-items-center gap-2 text-muted small">
               <label for="product-page-size" class="mb-0">Por página</label>
@@ -251,22 +261,27 @@
           </div>
         }
 
-        @if (!isLoading && products.length === 0) {
+        @if (!isLoading && !loadError && products.length === 0) {
           <div class="text-center py-5 border rounded bg-light-subtle product-empty-state">
             <i class="ti ti-package d-block mb-3"></i>
             <h6 class="mb-2">Aun no tienes productos cargados</h6>
-            @if (!searchQuery) {
+            @if (!searchQuery && canManageInventory) {
               <p class="text-muted mb-3">Empieza creando tu primer producto para activar
               inventario y ventas.</p>
+            }
+            @if (!searchQuery && !canManageInventory) {
+              <p class="text-muted mb-3">Solicita a un usuario con permiso de inventario que cargue el catálogo.</p>
             }
             @if (searchQuery) {
               <p class="text-muted mb-3">No hubo coincidencias para <strong>"{{ searchQuery
               }}"</strong>. Prueba con otro termino.</p>
             }
+            @if (canManageInventory && !searchQuery) {
             <div class="d-flex justify-content-center gap-2 flex-wrap">
               <a routerLink="/products/create" class="btn btn-primary btn-sm"><i class="ti ti-plus"></i> Crear primer producto</a>
               <a routerLink="/products/import" class="btn btn-outline-primary btn-sm"><i class="ti ti-upload"></i> Importar catálogo</a>
             </div>
+            }
           </div>
         }
       </div>

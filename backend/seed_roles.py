@@ -21,6 +21,10 @@ DEFAULT_ROLE_TEMPLATES = [
         "permissions": {
             "view_dashboard": True,
             "manage_company": True,
+            "manage_storefront": True,
+            "manage_storefront_content": True,
+            "manage_storefront_promotions": True,
+            "manage_storefront_payments": True,
             "manage_settings": True,
             "manage_users": True,
             "view_products": True,

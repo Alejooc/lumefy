@@ -289,12 +289,15 @@
 
   .overview-checks {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.45rem;
   }
 
-  .overview-check {
+.overview-check {
     justify-content: flex-start;
     gap: 0.7rem;
+    min-width: 0;
+    width: 100%;
     padding: 0.65rem 0.7rem;
     border: 1px solid transparent;
     border-radius: 0.65rem;
@@ -429,6 +432,7 @@
     font-size: 0.78rem;
     font-weight: 700;
     text-decoration: none;
+    min-height: 44px;
   }
 
   .overview-actions-grid {
@@ -531,9 +535,13 @@
 
     .overview-hero__actions {
       width: 100%;
+      min-width: 0;
+      flex-wrap: wrap;
 
       .btn:not(:last-child) {
-        flex: 1;
+        flex: 1 1 8rem;
+        min-width: 0;
+        white-space: normal;
       }
     }
 
@@ -553,3 +561,9 @@
     }
   }
 }
+
+.overview-check--locked { cursor: not-allowed; opacity: .72; }
+.overview-alert__issues { display: grid; gap: .35rem; margin: .45rem 0 0; padding-left: 1rem; }
+.overview-alert__issues li { padding-left: .15rem; }
+.overview-alert__issues a,
+.overview-alert__issues small { display: inline-block; margin-left: .45rem; font-size: .78rem; font-weight: 650; }

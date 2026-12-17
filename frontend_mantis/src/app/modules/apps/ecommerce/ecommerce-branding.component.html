@@ -38,7 +38,7 @@
 
         @if (editing) {
           <div class="modal-backdrop-soft" (click)="closeEditor()"></div>
-          <div class="collection-modal home-editor-modal" role="dialog" aria-modal="true" aria-label="Editar identidad de la tienda">
+          <div class="collection-modal home-editor-modal" role="dialog" aria-modal="true" aria-label="Editar identidad de la tienda" tabindex="-1" appAccessibleDialog (closeRequested)="closeEditor()">
             <div class="card collection-modal__card home-editor-modal__card" (click)="$event.stopPropagation()">
               <div class="home-editor-modal__header">
                 <div>
@@ -86,42 +86,42 @@
           </div>
           <div class="col-md-6">
             <label class="form-label">Telefono de soporte</label>
-            <input class="form-control" [(ngModel)]="brandingForm.support_phone" placeholder="+57 300 000 0000" />
+            <input aria-label="Telefono de soporte" class="form-control" [(ngModel)]="brandingForm.support_phone" placeholder="+57 300 000 0000" />
           </div>
           <div class="col-md-6">
             <label class="form-label">Email de soporte</label>
-            <input class="form-control" [(ngModel)]="brandingForm.support_email" placeholder="soporte@marca.com" />
+            <input aria-label="Email de soporte" class="form-control" [(ngModel)]="brandingForm.support_email" placeholder="soporte@marca.com" />
           </div>
           <div class="col-md-6">
             <label class="form-label">Website</label>
-            <input class="form-control" [(ngModel)]="brandingForm.website" placeholder="https://marca.com" />
+            <input aria-label="Website" class="form-control" [(ngModel)]="brandingForm.website" placeholder="https://marca.com" />
           </div>
           <div class="col-md-6">
             <label class="form-label">Direccion de soporte</label>
-            <input class="form-control" [(ngModel)]="brandingForm.support_address" placeholder="Direccion o ciudad principal" />
+            <input aria-label="Direccion de soporte" class="form-control" [(ngModel)]="brandingForm.support_address" placeholder="Direccion o ciudad principal" />
           </div>
           <div class="col-12">
             <label class="form-label">Texto de footer</label>
-            <textarea class="form-control" rows="2" [(ngModel)]="brandingForm.footer_text" placeholder="Texto corto para el pie del storefront"></textarea>
+            <textarea aria-label="Texto de footer" class="form-control" rows="2" [(ngModel)]="brandingForm.footer_text" placeholder="Texto corto para el pie del storefront"></textarea>
           </div>
         </div>
 
         <div class="row g-3 mt-1">
           <div class="col-md-6">
             <label class="form-label">Facebook</label>
-            <input class="form-control" [(ngModel)]="brandingForm.social_links!.facebook" placeholder="https://facebook.com/..." />
+            <input aria-label="Facebook" class="form-control" [(ngModel)]="brandingForm.social_links!.facebook" placeholder="https://facebook.com/..." />
           </div>
           <div class="col-md-6">
             <label class="form-label">Instagram</label>
-            <input class="form-control" [(ngModel)]="brandingForm.social_links!.instagram" placeholder="https://instagram.com/..." />
+            <input aria-label="Instagram" class="form-control" [(ngModel)]="brandingForm.social_links!.instagram" placeholder="https://instagram.com/..." />
           </div>
           <div class="col-md-6">
             <label class="form-label">Twitter / X</label>
-            <input class="form-control" [(ngModel)]="brandingForm.social_links!.twitter" placeholder="https://x.com/..." />
+            <input aria-label="Twitter / X" class="form-control" [(ngModel)]="brandingForm.social_links!.twitter" placeholder="https://x.com/..." />
           </div>
           <div class="col-md-6">
             <label class="form-label">LinkedIn</label>
-            <input class="form-control" [(ngModel)]="brandingForm.social_links!.linkedin" placeholder="https://linkedin.com/..." />
+            <input aria-label="LinkedIn" class="form-control" [(ngModel)]="brandingForm.social_links!.linkedin" placeholder="https://linkedin.com/..." />
           </div>
         </div>
 
@@ -135,35 +135,35 @@
         <div class="row g-3">
           <div class="col-md-4">
             <label class="form-label">Label soporte</label>
-            <input class="form-control" [(ngModel)]="headerForm.support_label" placeholder="Soporte" />
+            <input aria-label="Label soporte" class="form-control" [(ngModel)]="headerForm.support_label" placeholder="Soporte" />
           </div>
           <div class="col-md-4">
             <label class="form-label">Placeholder buscador</label>
-            <input class="form-control" [(ngModel)]="headerForm.search_placeholder" placeholder="¿Qué estás buscando?" />
+            <input aria-label="Placeholder buscador" class="form-control" [(ngModel)]="headerForm.search_placeholder" placeholder="¿Qué estás buscando?" />
           </div>
           <div class="col-md-4">
             <label class="form-label">Titulo cuenta</label>
-            <input class="form-control" [(ngModel)]="headerForm.account_heading" placeholder="Mi cuenta" />
+            <input aria-label="Titulo cuenta" class="form-control" [(ngModel)]="headerForm.account_heading" placeholder="Mi cuenta" />
           </div>
           <div class="col-md-4">
             <label class="form-label">Texto invitado</label>
-            <input class="form-control" [(ngModel)]="headerForm.guest_account_label" placeholder="Iniciar sesión" />
+            <input aria-label="Texto invitado" class="form-control" [(ngModel)]="headerForm.guest_account_label" placeholder="Iniciar sesión" />
           </div>
           <div class="col-md-4">
             <label class="form-label">Texto logout</label>
-            <input class="form-control" [(ngModel)]="headerForm.sign_out_label" placeholder="Cerrar sesión" />
+            <input aria-label="Texto logout" class="form-control" [(ngModel)]="headerForm.sign_out_label" placeholder="Cerrar sesión" />
           </div>
           <div class="col-md-4">
             <label class="form-label">Titulo carrito</label>
-            <input class="form-control" [(ngModel)]="headerForm.cart_heading" placeholder="Carrito" />
+            <input aria-label="Titulo carrito" class="form-control" [(ngModel)]="headerForm.cart_heading" placeholder="Carrito" />
           </div>
           <div class="col-md-6">
             <label class="form-label">Link vistos recientemente</label>
-            <input class="form-control" [(ngModel)]="headerForm.recently_viewed_label" placeholder="Recently Viewed" />
+            <input aria-label="Link vistos recientemente" class="form-control" [(ngModel)]="headerForm.recently_viewed_label" placeholder="Recently Viewed" />
           </div>
           <div class="col-md-6">
             <label class="form-label">Link wishlist</label>
-            <input class="form-control" [(ngModel)]="headerForm.wishlist_label" placeholder="Wishlist" />
+            <input aria-label="Link wishlist" class="form-control" [(ngModel)]="headerForm.wishlist_label" placeholder="Wishlist" />
           </div>
         </div>
 
@@ -177,27 +177,27 @@
         <div class="row g-3">
           <div class="col-md-4">
             <label class="form-label">Titulo ayuda</label>
-            <input class="form-control" [(ngModel)]="footerForm.help_title" placeholder="Help & Support" />
+            <input aria-label="Titulo ayuda" class="form-control" [(ngModel)]="footerForm.help_title" placeholder="Help & Support" />
           </div>
           <div class="col-md-4">
             <label class="form-label">Titulo cuenta</label>
-            <input class="form-control" [(ngModel)]="footerForm.account_title" placeholder="Account" />
+            <input aria-label="Titulo cuenta" class="form-control" [(ngModel)]="footerForm.account_title" placeholder="Account" />
           </div>
           <div class="col-md-4">
             <label class="form-label">Titulo links rapidos</label>
-            <input class="form-control" [(ngModel)]="footerForm.quick_links_title" placeholder="Quick Link" />
+            <input aria-label="Titulo links rapidos" class="form-control" [(ngModel)]="footerForm.quick_links_title" placeholder="Quick Link" />
           </div>
           <div class="col-md-4">
             <label class="form-label">Titulo app</label>
-            <input class="form-control" [(ngModel)]="footerForm.app_title" placeholder="Download App" />
+            <input aria-label="Titulo app" class="form-control" [(ngModel)]="footerForm.app_title" placeholder="Download App" />
           </div>
           <div class="col-md-4">
             <label class="form-label">Texto app</label>
-            <input class="form-control" [(ngModel)]="footerForm.app_description" placeholder="Exclusive savings for app users" />
+            <input aria-label="Texto app" class="form-control" [(ngModel)]="footerForm.app_description" placeholder="Exclusive savings for app users" />
           </div>
           <div class="col-md-4">
             <label class="form-label">Titulo pagos</label>
-            <input class="form-control" [(ngModel)]="footerForm.payment_title" placeholder="We Accept:" />
+            <input aria-label="Titulo pagos" class="form-control" [(ngModel)]="footerForm.payment_title" placeholder="We Accept:" />
           </div>
           <div class="col-md-4">
             <label class="form-label d-block">Mostrar redes</label>
@@ -225,27 +225,27 @@
         <div class="row g-3 mt-1">
           <div class="col-md-6">
             <label class="form-label">App Store subtitulo</label>
-            <input class="form-control" [(ngModel)]="footerForm.app_store_subtitle" placeholder="Download on the" />
+            <input aria-label="App Store subtitulo" class="form-control" [(ngModel)]="footerForm.app_store_subtitle" placeholder="Download on the" />
           </div>
           <div class="col-md-6">
             <label class="form-label">App Store label</label>
-            <input class="form-control" [(ngModel)]="footerForm.app_store_label" placeholder="App Store" />
+            <input aria-label="App Store label" class="form-control" [(ngModel)]="footerForm.app_store_label" placeholder="App Store" />
           </div>
           <div class="col-12">
             <label class="form-label">App Store URL</label>
-            <input class="form-control" [(ngModel)]="footerForm.app_store_url" placeholder="https://apps.apple.com/..." />
+            <input aria-label="App Store URL" class="form-control" [(ngModel)]="footerForm.app_store_url" placeholder="https://apps.apple.com/..." />
           </div>
           <div class="col-md-6">
             <label class="form-label">Google Play subtitulo</label>
-            <input class="form-control" [(ngModel)]="footerForm.play_store_subtitle" placeholder="Get it on" />
+            <input aria-label="Google Play subtitulo" class="form-control" [(ngModel)]="footerForm.play_store_subtitle" placeholder="Get it on" />
           </div>
           <div class="col-md-6">
             <label class="form-label">Google Play label</label>
-            <input class="form-control" [(ngModel)]="footerForm.play_store_label" placeholder="Google Play" />
+            <input aria-label="Google Play label" class="form-control" [(ngModel)]="footerForm.play_store_label" placeholder="Google Play" />
           </div>
           <div class="col-12">
             <label class="form-label">Google Play URL</label>
-            <input class="form-control" [(ngModel)]="footerForm.play_store_url" placeholder="https://play.google.com/..." />
+            <input aria-label="Google Play URL" class="form-control" [(ngModel)]="footerForm.play_store_url" placeholder="https://play.google.com/..." />
           </div>
         </div>
 
@@ -330,15 +330,15 @@
             <div class="row g-3">
               <div class="col-md-4">
                 <label class="form-label">Label</label>
-                <input class="form-control" [(ngModel)]="method.label" placeholder="Visa" />
+                <input aria-label="Label" class="form-control" [(ngModel)]="method.label" placeholder="Visa" />
               </div>
               <div class="col-md-5">
                 <label class="form-label">Icono URL</label>
-                <input class="form-control" [(ngModel)]="method.icon_url" placeholder="/images/payment/payment-01.svg" />
+                <input aria-label="Icono URL" class="form-control" [(ngModel)]="method.icon_url" placeholder="/images/payment/payment-01.svg" />
               </div>
               <div class="col-md-3">
                 <label class="form-label">Href</label>
-                <input class="form-control" [(ngModel)]="method.href" placeholder="https://..." />
+                <input aria-label="Href" class="form-control" [(ngModel)]="method.href" placeholder="https://..." />
               </div>
             </div>
           </div>
@@ -372,35 +372,35 @@
             <div class="row g-3">
               <div class="col-md-6">
                 <label class="form-label">Titulo</label>
-                <input class="form-control" [(ngModel)]="banner.title" placeholder="Ej. New season drop" />
+                <input aria-label="Titulo" class="form-control" [(ngModel)]="banner.title" placeholder="Ej. New season drop" />
               </div>
               <div class="col-md-6">
                 <label class="form-label">Subtitulo</label>
-                <input class="form-control" [(ngModel)]="banner.subtitle" placeholder="Texto corto de apoyo" />
+                <input aria-label="Subtitulo" class="form-control" [(ngModel)]="banner.subtitle" placeholder="Texto corto de apoyo" />
               </div>
               <div class="col-12">
                 <label class="form-label">Descripcion</label>
-                <textarea class="form-control" rows="2" [(ngModel)]="banner.description" placeholder="Mensaje principal del banner"></textarea>
+                <textarea aria-label="Descripcion" class="form-control" rows="2" [(ngModel)]="banner.description" placeholder="Mensaje principal del banner"></textarea>
               </div>
               <div class="col-md-4">
                 <label class="form-label">CTA label</label>
-                <input class="form-control" [(ngModel)]="banner.cta_label" placeholder="Shop now" />
+                <input aria-label="CTA label" class="form-control" [(ngModel)]="banner.cta_label" placeholder="Shop now" />
               </div>
               <div class="col-md-8">
                 <label class="form-label">CTA href</label>
-                <input class="form-control" [(ngModel)]="banner.cta_href" placeholder="/products" />
+                <input aria-label="CTA href" class="form-control" [(ngModel)]="banner.cta_href" placeholder="/products" />
               </div>
               <div class="col-md-6">
                 <label class="form-label">Imagen URL</label>
-                <input class="form-control" [(ngModel)]="banner.image_url" placeholder="https://.../banner.webp" />
+                <input aria-label="Imagen URL" class="form-control" [(ngModel)]="banner.image_url" placeholder="https://.../banner.webp" />
               </div>
               <div class="col-md-3">
                 <label class="form-label">Color fondo</label>
-                <input class="form-control" [(ngModel)]="banner.background_color" placeholder="#F5F1EA" />
+                <input aria-label="Color fondo" class="form-control" [(ngModel)]="banner.background_color" placeholder="#F5F1EA" />
               </div>
               <div class="col-md-3">
                 <label class="form-label">Color acento</label>
-                <input class="form-control" [(ngModel)]="banner.accent_color" placeholder="#111827" />
+                <input aria-label="Color acento" class="form-control" [(ngModel)]="banner.accent_color" placeholder="#111827" />
               </div>
             </div>
           </div>

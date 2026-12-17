@@ -39,7 +39,9 @@ export class PackingComponent implements OnInit {
     sale: Sale | null = null;
     packages: SalePackage[] = [];
     packageTypes: PackageType[] = [];
-    loading = false;
+    loading = { sale: false, packageTypes: false, packages: false };
+    loadErrors: Partial<Record<'sale' | 'packageTypes' | 'packages', string>> = {};
+    loaded = { sale: false, packageTypes: false, packages: false };
     activeTab = 1;
     packageForm: FormGroup;
 
@@ -69,28 +71,34 @@ export class PackingComponent implements OnInit {
 
     loadData() {
         if (!this.saleId) return;
-        this.loading = true;
+        this.loadSale();
+        this.loadPackageTypes();
+        this.loadPackages();
+    }
 
-        this.saleService.getSale(this.saleId).subscribe((sale) => {
-            this.sale = sale;
-            this.cdr.detectChanges();
+    loadSale(): void {
+        if (!this.saleId) return;
+        this.loading.sale = true; delete this.loadErrors.sale;
+        this.saleService.getSale(this.saleId).subscribe({
+            next: sale => { this.sale = sale; this.loaded.sale = true; this.loading.sale = false; this.cdr.detectChanges(); },
+            error: () => { this.loading.sale = false; this.loadErrors.sale = 'No se pudo cargar la venta.'; this.cdr.detectChanges(); }
         });
+    }
 
-        this.logisticsService.getPackageTypes().subscribe((types) => {
-            this.packageTypes = types;
-            this.cdr.detectChanges();
+    loadPackageTypes(): void {
+        this.loading.packageTypes = true; delete this.loadErrors.packageTypes;
+        this.logisticsService.getPackageTypes().subscribe({
+            next: types => { this.packageTypes = types; this.loaded.packageTypes = true; this.loading.packageTypes = false; this.cdr.detectChanges(); },
+            error: () => { this.loading.packageTypes = false; this.loadErrors.packageTypes = 'No se pudieron cargar los tipos de empaque.'; this.cdr.detectChanges(); }
         });
+    }
 
+    loadPackages(): void {
+        if (!this.saleId) return;
+        this.loading.packages = true; delete this.loadErrors.packages;
         this.logisticsService.getPackages(this.saleId).subscribe({
-            next: (packages) => {
-                this.packages = packages;
-                this.loading = false;
-                this.cdr.detectChanges();
-            },
-            error: () => {
-                this.loading = false;
-                this.cdr.detectChanges();
-            }
+            next: packages => { this.packages = packages; this.loaded.packages = true; this.loading.packages = false; this.cdr.detectChanges(); },
+            error: () => { this.loading.packages = false; this.loadErrors.packages = 'No se pudieron cargar los paquetes existentes.'; this.cdr.detectChanges(); }
         });
     }
 
@@ -132,7 +140,7 @@ export class PackingComponent implements OnInit {
             );
         });
 
-        this.modalService.open(content, { size: 'lg' });
+        this.modalService.open(content, { size: 'lg', ariaLabelledBy: 'packing-package-modal-title', keyboard: true });
     }
 
     onSubmitPackage() {

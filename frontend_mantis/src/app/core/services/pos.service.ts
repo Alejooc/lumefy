@@ -34,12 +34,15 @@ export interface POSCartItem {
 }
 
 export interface POSCheckout {
-    branch_id: string;
+  idempotency_key: string;
+  branch_id: string;
     client_id?: string;
     price_list_id?: string;
     items: POSCartItem[];
     payment_method: string;
     amount_paid: number;
+    payment_splits?: Array<{ method: 'CASH' | 'CARD'; amount: number }>;
+    cash_received?: number;
     notes?: string;
 }
 

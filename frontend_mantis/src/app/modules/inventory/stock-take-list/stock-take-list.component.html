@@ -2,31 +2,61 @@
   <div class="col-12">
     <app-card cardTitle="Toma de Inventario">
       <!-- Header Actions -->
+      @if (canManageInventory) {
       <div class="row mb-3">
         <div class="col-md-4">
           <label class="form-label">Sucursal</label>
-          <select class="form-select" [(ngModel)]="selectedBranch">
+          <select aria-label="Sucursal" class="form-select" [ngModel]="selectedBranch" (ngModelChange)="selectBranch($event)" [disabled]="branchesError">
             <option value="" disabled>Seleccione Sucursal</option>
             @for (b of branches; track b) {
               <option [value]="b.id">{{b.name}}</option>
             }
           </select>
         </div>
+        <div class="col-md-4">
+          <label class="form-label">Bodega</label>
+          <select aria-label="Bodega" class="form-select" [(ngModel)]="selectedWarehouse" [disabled]="!branchWarehouses.length">
+            <option value="" disabled>Seleccione Bodega</option>
+            @for (warehouse of branchWarehouses; track warehouse.id) {
+              <option [value]="warehouse.id">{{warehouse.name}}</option>
+            }
+          </select>
+        </div>
         <div class="col-md-4 d-flex align-items-end">
-          <button class="btn btn-primary" (click)="createNew()" [disabled]="!selectedBranch">
+          <button class="btn btn-primary" (click)="createNew()" [disabled]="!selectedBranch || !selectedWarehouse || warehousesError">
             <i class="ti ti-clipboard me-1"></i> Nueva Toma
           </button>
         </div>
       </div>
+      } @else {
+        <div class="alert alert-info" role="status">
+          Tienes acceso de consulta. Solicita el permiso de gestión de inventario para iniciar una toma.
+        </div>
+      }
+      @if (branchesError) {
+        <div class="alert alert-warning d-flex justify-content-between align-items-center" role="alert">
+          <span>No pudimos cargar las sucursales. Reintente para poder iniciar una toma.</span>
+          <button type="button" class="btn btn-sm btn-outline-primary" (click)="loadBranches()">Reintentar</button>
+        </div>
+      }
 
+      @if (warehousesError) {
+        <div class="alert alert-warning" role="alert">
+          No pudimos cargar las bodegas.
+          <button type="button" class="btn btn-sm btn-outline-primary" (click)="loadWarehouses()">Reintentar</button>
+        </div>
+      }
       <!-- Table -->
       @if (!isLoading) {
+        <app-request-feedback [error]="loadError ? 'No pudimos cargar las tomas de inventario.' : ''"
+          (retry)="loadStockTakes()" />
         <div class="table-responsive">
           <table class="table table-hover">
             <thead>
               <tr>
                 <th>Fecha</th>
                 <th>Sucursal</th>
+                <th>Bodega</th>
                 <th>Productos</th>
                 <th>Estado</th>
                 <th>Acciones</th>
@@ -37,6 +67,7 @@
                 <tr class="cursor-pointer" (click)="viewDetail(take.id)">
                   <td>{{take.created_at | date:'dd/MM/yyyy HH:mm'}}</td>
                   <td>{{take.branch?.name || '-'}}</td>
+                  <td>{{take.warehouse?.name || 'Sin bodega registrada'}}</td>
                   <td>{{take.item_count || 0}}</td>
                   <td>
                     <span class="badge" [ngClass]="getStatusClass(take.status)">
@@ -51,9 +82,9 @@
                   </td>
                 </tr>
               }
-              @if (stockTakes.length === 0) {
+              @if (!loadError && stockTakes.length === 0) {
                 <tr>
-                  <td colspan="5" class="text-center text-muted py-4">
+                  <td colspan="6" class="text-center text-muted py-4">
                     No hay tomas de inventario. Cree una nueva para comenzar.
                   </td>
                 </tr>

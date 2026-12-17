@@ -6,7 +6,7 @@
   } @else {
     <header class="cart-editor-topbar">
       <div class="cart-editor-topbar__left">
-        <a class="cart-editor-icon-button" routerLink="/commerce" aria-label="Volver al ecommerce" title="Volver al ecommerce"><i class="ti ti-arrow-left"></i></a>
+        <a class="cart-editor-icon-button" routerLink="/apps/ecommerce" aria-label="Volver al ecommerce" title="Volver al ecommerce"><i class="ti ti-arrow-left"></i></a>
         <span class="cart-editor-divider"></span>
         <button class="cart-editor-mode-button" type="button" [class.active]="sidebarOpen && sidebarMode === 'sections'" (click)="showSections()" aria-label="Secciones" title="Secciones"><i class="ti ti-layout-list"></i></button>
         <button class="cart-editor-mode-button" type="button" [class.active]="sidebarOpen && sidebarMode === 'settings'" (click)="showSettings()" aria-label="Contenido de la plantilla" title="Contenido de la plantilla"><i class="ti ti-settings"></i></button>

@@ -56,27 +56,49 @@ export class LogisticsBoardComponent implements OnInit {
     ];
     isLoading = false;
     metrics: WarehouseMetric[] = [];
+    boardLoadError = '';
+    metricsLoadError = '';
+    hasLoadedBoard = false;
+    metricsLoading = false;
+    private boardRequestId = 0;
+    private metricsRequestId = 0;
 
     ngOnInit(): void {
         this.loadBoard();
     }
 
     loadBoard() {
+        const requestId = ++this.boardRequestId;
         this.isLoading = true;
+        this.boardLoadError = '';
         this.api.get<LogisticsBoardResponse>('/logistics/board').subscribe({
             next: (data) => {
+                if (requestId !== this.boardRequestId) return;
                 for (const column of this.columns) {
                     column.cards = data[column.key] || [];
                 }
+                this.hasLoadedBoard = true;
                 this.isLoading = false;
                 this.cdr.detectChanges();
             },
             error: () => {
+                if (requestId !== this.boardRequestId) return;
                 this.isLoading = false;
-                this.swal.error('Error', 'No se pudo cargar el tablero');
+                this.boardLoadError = 'No se pudo cargar el tablero de preparación y despacho.';
+                this.cdr.detectChanges();
             }
         });
-        this.api.get<WarehouseMetric[]>('/logistics/metrics').subscribe({ next: metrics => this.metrics = metrics });
+        this.loadMetrics();
+    }
+
+    loadMetrics(): void {
+        const metricsRequestId = ++this.metricsRequestId;
+        this.metricsLoading = true;
+        this.metricsLoadError = '';
+        this.api.get<WarehouseMetric[]>('/logistics/metrics').subscribe({
+            next: metrics => { if (metricsRequestId !== this.metricsRequestId) return; this.metrics = metrics; this.metricsLoading = false; this.cdr.detectChanges(); },
+            error: () => { if (metricsRequestId !== this.metricsRequestId) return; this.metricsLoading = false; this.metricsLoadError = 'No se pudieron cargar las métricas de bodega.'; this.cdr.detectChanges(); }
+        });
     }
 
     moveCard(card: BoardCard, targetStatus: string) {

@@ -7,7 +7,8 @@ import { Branch, BranchService } from '../../../core/services/branch.service';
     selector: 'app-branch-list',
     standalone: true,
     imports: [CommonModule, RouterModule],
-    templateUrl: './branch-list.component.html'
+    templateUrl: './branch-list.component.html',
+    styleUrls: ['./branch-list.component.scss']
 })
 export class BranchListComponent implements OnInit {
     private branchService = inject(BranchService);
@@ -15,6 +16,8 @@ export class BranchListComponent implements OnInit {
 
     branches: Branch[] = [];
     isLoading = false;
+    loadError = '';
+    hasLoaded = false;
 
     ngOnInit() {
         this.loadBranches();
@@ -22,15 +25,18 @@ export class BranchListComponent implements OnInit {
 
     loadBranches() {
         this.isLoading = true;
+        this.loadError = '';
         this.branchService.getBranches().subscribe({
             next: (data) => {
                 this.branches = data;
+                this.hasLoaded = true;
                 this.isLoading = false;
                 this.cdr.detectChanges();
             },
             error: (error: unknown) => {
                 console.error('Error loading branches', error);
                 this.isLoading = false;
+                this.loadError = 'No se pudieron cargar las sucursales.';
                 this.cdr.detectChanges();
             }
         });

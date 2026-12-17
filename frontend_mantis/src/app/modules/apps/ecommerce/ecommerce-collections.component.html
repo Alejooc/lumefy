@@ -28,7 +28,7 @@
             <h5 class="mb-0">Listado de colecciones</h5>
             <small class="text-muted">Crea colecciones manuales o automáticas y mantenlas organizadas.</small>
           </div>
-          <div class="collection-list-summary"><span class="badge bg-light text-dark">{{ filteredCollections.length }} de {{ collections.length }}</span><input class="form-control form-control-sm" [(ngModel)]="collectionSearch" placeholder="Buscar colección" /></div>
+          <div class="collection-list-summary"><span class="badge bg-light text-dark">{{ filteredCollections.length }} de {{ collections.length }}</span><input aria-label="Buscar colección" class="form-control form-control-sm" [(ngModel)]="collectionSearch" placeholder="Buscar colección" /></div>
         </div>
 
         @if (!selectedStorefrontId) {
@@ -130,23 +130,23 @@
               <div class="row g-3">
                 <div class="col-md-6">
                   <label class="form-label">Nombre</label>
-                  <input class="form-control" [(ngModel)]="form.name" />
+                  <input aria-label="Nombre" class="form-control" [(ngModel)]="form.name" />
                 </div>
                 <div class="col-md-3">
                   <label class="form-label">Slug</label>
-                  <input class="form-control" [(ngModel)]="form.slug" />
+                  <input aria-label="Slug" class="form-control" [(ngModel)]="form.slug" />
                 </div>
                 <div class="col-md-3">
                   <label class="form-label">Orden</label>
-                  <input class="form-control" type="number" [(ngModel)]="form.sort_order" />
+                  <input aria-label="Orden" class="form-control" type="number" [(ngModel)]="form.sort_order" />
                 </div>
                 <div class="col-12">
                   <label class="form-label">Descripcion</label>
-                  <textarea class="form-control" rows="3" [(ngModel)]="form.description"></textarea>
+                  <textarea aria-label="Descripcion" class="form-control" rows="3" [(ngModel)]="form.description"></textarea>
                 </div>
                 <div class="col-12">
                   <label class="form-label">Imagen URL</label>
-                  <input class="form-control" [(ngModel)]="form.image_url" />
+                  <input aria-label="Imagen URL" class="form-control" [(ngModel)]="form.image_url" />
                 </div>
                 <div class="col-md-6">
                   <div class="form-check form-switch mt-2">
@@ -166,7 +166,7 @@
                 <div class="row g-3 align-items-end">
                   <div class="col-md-5">
                     <label class="form-label">Cómo se agregan los productos</label>
-                    <select class="form-select" [(ngModel)]="form.collection_mode">
+                    <select aria-label="Cómo se agregan los productos" class="form-select" [(ngModel)]="form.collection_mode">
                       <option value="manual">Manual: yo elijo los productos</option>
                       <option value="automated">Automática: usar reglas</option>
                     </select>
@@ -174,7 +174,7 @@
                   @if (form.collection_mode === 'automated') {
                     <div class="col-md-4">
                       <label class="form-label">Coincidir con</label>
-                      <select class="form-select" [(ngModel)]="form.rule_match" (ngModelChange)="onRuleChanged()">
+                      <select aria-label="Coincidir con" class="form-select" [(ngModel)]="form.rule_match" (ngModelChange)="onRuleChanged()">
                         <option value="all">Todas las condiciones</option>
                         <option value="any">Cualquiera de las condiciones</option>
                       </select>
@@ -199,10 +199,14 @@
                       }
                     </div>
 
-                    @if (rules.length === 0) {
+                    @if (collectionRulesLoadError) {
+                      <div class="alert alert-danger" role="alert">{{ collectionRulesLoadError }} <button type="button" class="btn btn-sm btn-outline-danger ms-2" (click)="loadCollectionRules(selectedCollectionId)">Reintentar</button></div>
+                    } @else if (collectionRulesLoading) {
+                      <div class="alert alert-info" role="status">Cargando reglas guardadas…</div>
+                    } @else if (rules.length === 0) {
                       <div class="rule-empty-state"><i class="ti ti-adjustments-horizontal"></i><span>Aún no hay condiciones. Agrega al menos una para activar la colección automática.</span></div>
                     }
-                    @for (rule of rules; track $index; let ruleIndex = $index) {
+                    @if (!collectionRulesLoading && !collectionRulesLoadError) { @for (rule of rules; track $index; let ruleIndex = $index) {
                       <div class="collection-rule-row">
                         <span class="rule-row-number">{{ ruleIndex + 1 }}</span>
                         <select class="form-select" [(ngModel)]="rule.field" (ngModelChange)="onExistingRuleFieldChange(rule)" aria-label="Campo de regla">
@@ -214,7 +218,7 @@
                         <input class="form-control" [type]="rule.field === 'price' || rule.field === 'inventory' ? 'number' : 'text'" [(ngModel)]="rule.value" (ngModelChange)="onRuleChanged()" placeholder="Ej. cortina" aria-label="Valor de regla" />
                         <button type="button" class="btn btn-outline-danger rule-remove-button" (click)="removeRule(ruleIndex)" aria-label="Eliminar regla"><i class="ti ti-trash"></i></button>
                       </div>
-                    }
+                    } }
 
                     <div class="collection-rule-add-row">
                       <select class="form-select" [(ngModel)]="ruleDraft.field" (ngModelChange)="onRuleFieldChange()" aria-label="Nuevo campo de regla">
@@ -246,7 +250,7 @@
                       <small class="text-muted"><i class="ti ti-info-circle me-1"></i>La vista previa usa exactamente el mismo evaluador del storefront.</small>
                       <div class="d-flex gap-2">
                         <button type="button" class="btn btn-outline-secondary btn-sm" (click)="refreshRulePreview()" [disabled]="rulePreviewLoading || !rulePreviewIsAvailable"><i class="ti ti-refresh me-1"></i>Actualizar vista previa</button>
-                        <button type="button" class="btn btn-primary btn-sm" (click)="saveRules()" [disabled]="ruleSaving || !selectedCollectionId || !rulePreviewIsAvailable">
+                        <button type="button" class="btn btn-primary btn-sm" (click)="saveRules()" [disabled]="ruleSaving || collectionRulesLoading || !!collectionRulesLoadError || !selectedCollectionId || !rulePreviewIsAvailable">
                         @if (ruleSaving) {
                           <span class="spinner-border spinner-border-sm me-1"></span>
                         } @else {
@@ -262,7 +266,7 @@
 
               <div class="d-flex justify-content-end gap-2 mt-3">
                 <button class="btn btn-outline-secondary" (click)="showConfigPanel = false">Cerrar</button>
-                <button class="btn btn-primary" (click)="save()" [disabled]="saving || !selectedStorefrontId">
+                <button class="btn btn-primary" (click)="save()" [disabled]="saving || !selectedStorefrontId || collectionRulesLoading || !!collectionRulesLoadError">
                   {{ selectedCollectionId ? 'Guardar cambios' : 'Crear coleccion' }}
                 </button>
               </div>
@@ -286,11 +290,11 @@
                     <span class="badge collection-excluded-badge">{{ excludedProducts.length }} excluidos</span>
                   }
                   @if (form.collection_mode !== 'automated') {
-                    <button class="btn btn-outline-primary btn-sm" (click)="openAddProductsModal()">Agregar productos</button>
+                    <button class="btn btn-outline-primary btn-sm" (click)="openAddProductsModal()" [disabled]="collectionProductsLoading || !!collectionProductsLoadError">Agregar productos</button>
                   } @else {
                     <span class="collection-automation-lock"><i class="ti ti-sparkles me-1"></i>Reglas + exclusiones manuales</span>
                   }
-                  <button class="btn btn-outline-danger btn-sm" (click)="removeSelectedLinkedProducts()" [disabled]="selectedLinkedProductIds.length === 0 || saving">
+                  <button class="btn btn-outline-danger btn-sm" (click)="removeSelectedLinkedProducts()" [disabled]="selectedLinkedProductIds.length === 0 || saving || collectionProductsLoading || !!collectionProductsLoadError">
                     {{ form.collection_mode === 'automated' ? 'Excluir seleccionados' : 'Quitar seleccionados' }}
                   </button>
                 }
@@ -308,15 +312,15 @@
               <div class="row g-2 align-items-end mb-3">
                 <div class="col-md-4">
                   <label class="form-label">Buscar dentro de la coleccion</label>
-                  <input class="form-control" [(ngModel)]="linkedSearch" placeholder="Buscar por titulo, descripcion o slug" />
+                  <input aria-label="Buscar dentro de la coleccion" class="form-control" [(ngModel)]="linkedSearch" placeholder="Buscar por titulo, descripcion o slug" />
                 </div>
                 <div class="col-md-2">
                   <label class="form-label">Slug</label>
-                  <input class="form-control" [(ngModel)]="linkedSlugFilter" placeholder="Filtrar slug" />
+                  <input aria-label="Slug" class="form-control" [(ngModel)]="linkedSlugFilter" placeholder="Filtrar slug" />
                 </div>
                 <div class="col-md-2">
                   <label class="form-label">Destacado</label>
-                  <select class="form-select" [(ngModel)]="linkedFeaturedFilter">
+                  <select aria-label="Destacado" class="form-select" [(ngModel)]="linkedFeaturedFilter">
                     <option value="all">Todos</option>
                     <option value="featured">Solo destacados</option>
                     <option value="regular">Solo regulares</option>
@@ -324,11 +328,11 @@
                 </div>
                 <div class="col-md-2">
                   <label class="form-label">Precio min.</label>
-                  <input class="form-control" type="number" [(ngModel)]="linkedMinPrice" />
+                  <input aria-label="Precio min." class="form-control" type="number" [(ngModel)]="linkedMinPrice" />
                 </div>
                 <div class="col-md-2">
                   <label class="form-label">Precio max.</label>
-                  <input class="form-control" type="number" [(ngModel)]="linkedMaxPrice" />
+                  <input aria-label="Precio max." class="form-control" type="number" [(ngModel)]="linkedMaxPrice" />
                 </div>
                 <div class="col-12 d-flex justify-content-between align-items-center gap-2 flex-wrap">
                   <small class="text-muted">{{ filteredLinkedProducts.length }} producto(s) coinciden con estos filtros.</small>
@@ -356,14 +360,18 @@
               </div>
             }
 
-            @if (selectedCollectionId && productsLoading) {
+            @if (selectedCollectionId && (productsLoading || collectionProductsLoading)) {
               <div class="empty-state border rounded p-4 text-center text-muted">
                 <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
-                Cargando los productos de la coleccion...
+                Cargando los productos de la colección...
               </div>
             }
 
-            @if (selectedCollectionId && !productsLoading && linkedProducts.length === 0) {
+            @if (selectedCollectionId && collectionProductsLoadError) {
+              <div class="alert alert-danger" role="alert">{{ collectionProductsLoadError }} <button type="button" class="btn btn-sm btn-outline-danger ms-2" (click)="loadCollectionProducts(selectedCollectionId)">Reintentar</button></div>
+            }
+
+            @if (selectedCollectionId && !productsLoading && !collectionProductsLoading && !collectionProductsLoadError && linkedProducts.length === 0) {
               <div class="empty-state border rounded p-4 text-center text-muted">
                 <p class="mb-1">Esta coleccion aun no tiene productos</p>
                 <small>{{ form.collection_mode === 'automated' ? 'Agrega condiciones arriba y guarda las reglas para poblarla.' : 'Agrega productos publicados desde el selector superior.' }}</small>
@@ -404,7 +412,7 @@
                         <td>{{ priceLabel(item) }}</td>
                         <td>{{ linkedSortOrder(item.id) }}</td>
                         <td class="text-end">
-                          <button class="btn btn-outline-danger btn-sm" (click)="removeLinkedProduct(item.id)">
+                          <button class="btn btn-outline-danger btn-sm" (click)="removeLinkedProduct(item.id)" [disabled]="collectionProductsLoading || !!collectionProductsLoadError">
                             {{ form.collection_mode === 'automated' ? 'Excluir' : 'Quitar' }}
                           </button>
                         </td>
@@ -465,15 +473,15 @@
           <div class="row g-3 mb-3">
             <div class="col-md-4">
               <label class="form-label">Buscar productos publicados</label>
-              <input class="form-control" [(ngModel)]="availableSearch" placeholder="Buscar por titulo, descripcion o slug" />
+              <input aria-label="Buscar productos publicados" class="form-control" [(ngModel)]="availableSearch" placeholder="Buscar por titulo, descripcion o slug" />
             </div>
             <div class="col-md-2">
               <label class="form-label">Slug</label>
-              <input class="form-control" [(ngModel)]="availableSlugFilter" placeholder="Filtrar slug" />
+              <input aria-label="Slug" class="form-control" [(ngModel)]="availableSlugFilter" placeholder="Filtrar slug" />
             </div>
             <div class="col-md-2">
               <label class="form-label">Destacado</label>
-              <select class="form-select" [(ngModel)]="availableFeaturedFilter">
+              <select aria-label="Destacado" class="form-select" [(ngModel)]="availableFeaturedFilter">
                 <option value="all">Todos</option>
                 <option value="featured">Solo destacados</option>
                 <option value="regular">Solo regulares</option>
@@ -481,11 +489,11 @@
             </div>
             <div class="col-md-2">
               <label class="form-label">Precio min.</label>
-              <input class="form-control" type="number" [(ngModel)]="availableMinPrice" />
+              <input aria-label="Precio min." class="form-control" type="number" [(ngModel)]="availableMinPrice" />
             </div>
                 <div class="col-md-2">
                   <label class="form-label">Precio max.</label>
-                  <input class="form-control" type="number" [(ngModel)]="availableMaxPrice" />
+                  <input aria-label="Precio max." class="form-control" type="number" [(ngModel)]="availableMaxPrice" />
                 </div>
                 <div class="col-12 d-flex justify-content-between align-items-center gap-2 flex-wrap">
                   <small class="text-muted"><strong>{{ filteredAvailableProducts.length }}</strong> producto(s) disponibles con estos filtros.</small>
@@ -496,7 +504,7 @@
           <div class="row g-3 mb-3">
             <div class="col-md-4">
               <label class="form-label">Orden inicial</label>
-              <input class="form-control" type="number" [(ngModel)]="assignment.sortOrder" />
+              <input aria-label="Orden inicial" class="form-control" type="number" [(ngModel)]="assignment.sortOrder" />
             </div>
           </div>
 

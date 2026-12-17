@@ -1,1 +1,37 @@
-// This file is intentionally left empty to allow customers to add custom CSS if needed.
+.scope-indicator {
+  align-items: center;
+  display: flex;
+  min-width: 0;
+  padding: 0 0.35rem;
+}
+
+.scope-chip {
+  align-items: center;
+  background: var(--bs-primary-bg-subtle, #cfe2ff);
+  border: 1px solid var(--bs-primary-border-subtle, #9ec5fe);
+  border-radius: 999px;
+  color: var(--bs-primary-text-emphasis, #084298);
+  display: inline-flex;
+  font-size: 0.75rem;
+  font-weight: 600;
+  gap: 0.35rem;
+  max-width: clamp(6.5rem, 28vw, 18rem);
+  min-width: 0;
+  padding: 0.35rem 0.65rem;
+  white-space: nowrap;
+
+  > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .scope-role { color: var(--bs-secondary-color, #6c757d); font-weight: 500; }
+}
+
+.scope-global { background: var(--bs-secondary-bg, #e2e3e5); border-color: var(--bs-border-color); color: var(--bs-body-color); }
+
+@media (max-width: 575.98px) {
+  .scope-chip { max-width: clamp(7.5rem, 40vw, 9rem); padding-inline: 0.45rem; }
+  .scope-role { display: none; }
+}
+
+@media (max-width: 239.98px) {
+  .scope-indicator,
+  .notifications-menu { display: none !important; }
+}

@@ -22,7 +22,7 @@ from app.models.invoice import InvoiceItem
 from app.models.inventory import Inventory
 from app.models.inventory_lot import InventoryLot
 from app.models.inventory_movement import InventoryMovement
-from app.models.manufacturing import BillOfMaterials, BillOfMaterialsLine, ManufacturingOrder
+from app.models.manufacturing import BillOfMaterials, BillOfMaterialsLine, ManufacturingOrder, ManufacturingStatus
 from app.models.pricelist_item import PriceListItem
 from app.models.procurement import PurchaseRequestItem, SupplierQuoteItem
 from app.models.purchase_item import PurchaseOrderItem
@@ -35,6 +35,7 @@ from app.schemas import product as schemas
 from app.schemas import product_variant as variant_schemas
 from app.models.user import User
 from app.core.permissions import PermissionChecker
+from app.core.storefront_access import StorefrontPermissionChecker, public_ecommerce_enabled
 from app.core.tenant import get_company_owned
 from app.core.plan_limits import PlanLimitChecker
 from app.core.audit import log_activity
@@ -64,7 +65,8 @@ async def _get_primary_storefront(db: AsyncSession, company_id: str | None) -> S
     result = await db.execute(
         select(Storefront).where(
             Storefront.company_id == company_id,
-            Storefront.is_active == True
+            Storefront.is_active == True,
+            public_ecommerce_enabled()
         ).order_by(Storefront.created_at.asc())
     )
     return result.scalars().first()
@@ -320,6 +322,23 @@ async def _purge_catalog_dependencies(
 
     if not product_ids:
         return {}
+
+    # A filtered purge must not silently rewrite another product's recipe or
+    # remove an active order while leaving its component reservations behind.
+    external_recipe = await db.scalar(
+        select(BillOfMaterialsLine.id).join(BillOfMaterials, BillOfMaterials.id == BillOfMaterialsLine.bom_id)
+        .where(BillOfMaterials.company_id == company_id,
+               BillOfMaterialsLine.component_id.in_(product_ids),
+               BillOfMaterials.product_id.notin_(product_ids)).limit(1)
+    )
+    active_order = await db.scalar(
+        select(ManufacturingOrder.id).join(BillOfMaterials, BillOfMaterials.id == ManufacturingOrder.bom_id)
+        .where(ManufacturingOrder.company_id == company_id,
+               ManufacturingOrder.status == ManufacturingStatus.CONFIRMED,
+               BillOfMaterials.product_id.in_(product_ids)).limit(1)
+    )
+    if external_recipe or active_order:
+        raise HTTPException(409, "El catálogo incluye productos usados en fabricación. Cancela las órdenes activas o revisa las listas de materiales antes de eliminar.")
 
     counts: dict[str, int] = {}
 
@@ -1070,15 +1089,68 @@ async def bulk_complete_image_urls(
     )
 
 
+@router.get("/ecommerce-publishable", response_model=List[schemas.ProductPublishableItem])
+async def read_ecommerce_publishable_products(
+    *,
+    storefront_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront_content")),
+) -> List[schemas.ProductPublishableItem]:
+    """List only sale-facing fields for a store-content operator."""
+    storefront = await db.scalar(
+        select(Storefront).where(
+            Storefront.id == storefront_id,
+            Storefront.company_id == current_user.company_id,
+            Storefront.is_active == True,
+        )
+    )
+    if not storefront:
+        raise HTTPException(status_code=404, detail="Tienda no encontrada")
+
+    result = await db.execute(
+        select(Product.id, Product.name, Product.sku, Product.price, PublishedProduct.id)
+        .outerjoin(
+            PublishedProduct,
+            (PublishedProduct.product_id == Product.id)
+            & (PublishedProduct.company_id == current_user.company_id)
+            & (PublishedProduct.storefront_id == storefront.id)
+            & (PublishedProduct.is_active == True)
+            & (PublishedProduct.is_published == True),
+        )
+        .where(
+            Product.company_id == current_user.company_id,
+            Product.is_active == True,
+            Product.sale_ok == True,
+        )
+        .order_by(Product.name.asc(), Product.id.asc())
+    )
+    return [
+        schemas.ProductPublishableItem(
+            id=row[0], name=row[1], sku=row[2], price=float(row[3] or 0), is_published=row[4] is not None
+        )
+        for row in result.all()
+    ]
+
+
 @router.post("/bulk-publish", response_model=schemas.ProductBulkPublishResponse)
 async def bulk_publish_products(
     *,
     product_in: schemas.ProductBulkPublishRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_inventory")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront_content")),
 ) -> schemas.ProductBulkPublishResponse:
-    """Publish selected products, or the complete active catalog, in the primary store."""
-    storefront = await _get_primary_storefront(db, current_user.company_id)
+    """Publish selected products, or the complete active catalog, in one store."""
+    storefront = (
+        await db.scalar(
+            select(Storefront).where(
+                Storefront.id == product_in.storefront_id,
+                Storefront.company_id == current_user.company_id,
+                Storefront.is_active == True,
+            )
+        )
+        if product_in.storefront_id
+        else await _get_primary_storefront(db, current_user.company_id)
+    )
     if not storefront:
         raise HTTPException(
             status_code=400,
@@ -1854,9 +1926,20 @@ async def delete_variant(
     variant = result.scalars().first()
     if not variant:
         raise HTTPException(status_code=404, detail="Variante no encontrada")
-    
-    await db.delete(variant)
-    await db.commit()
+
+    referenced = await db.scalar(
+        select(BillOfMaterials.id).where(BillOfMaterials.variant_id == variant.id)
+        .union_all(select(BillOfMaterialsLine.id).where(BillOfMaterialsLine.variant_id == variant.id))
+        .limit(1)
+    )
+    if referenced:
+        raise HTTPException(409, "La variante se utiliza en una lista de materiales")
+    try:
+        await db.delete(variant)
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()
+        raise HTTPException(409, "La variante tiene relaciones protegidas")
     return {"ok": True}
 
 # --- Import ---
@@ -2134,6 +2217,24 @@ async def import_products(
     except Exception as exc:
         raise HTTPException(status_code=400, detail=f"No se pudo leer el archivo: {exc}") from exc
 
+    # Imports may create multiple products in one request. Acquire the same
+    # tenant quota lock used by single-product creation and track remaining
+    # capacity row by row; updates to existing product IDs remain available
+    # even when the tenant is already at its product limit.
+    creates_products = False
+    for _, import_row in dataframe.iterrows():
+        try:
+            if _import_uuid(_import_row_value(import_row, "product_id"), "product_id") is None:
+                creates_products = True
+                break
+        except ValueError:
+            continue
+    remaining_product_slots: int | None = None
+    if creates_products:
+        remaining_product_slots = await PlanLimitChecker(
+            resource="products", count_model=Product
+        ).capacity_remaining(current_user, db)
+
     from app.models.category import Category
 
     result = await db.execute(select(Category).where(Category.company_id == current_user.company_id))
@@ -2173,6 +2274,8 @@ async def import_products(
                     name = _import_text(_import_row_value(row, "name"), default=None)
                     if not name:
                         raise ValueError("name es obligatorio para crear un producto")
+                    if remaining_product_slots is not None and remaining_product_slots < 1:
+                        raise ValueError("Se alcanzó el límite de productos del plan; esta fila no se importó")
                     product = Product(
                         name=name,
                         company_id=current_user.company_id,
@@ -2226,6 +2329,8 @@ async def import_products(
 
             processed += 1
             products_created += int(row_product_created)
+            if row_product_created and remaining_product_slots is not None:
+                remaining_product_slots -= 1
             if row_product_updated:
                 products_updated.add(row_product_updated)
             variants_created += int(row_variant_created)

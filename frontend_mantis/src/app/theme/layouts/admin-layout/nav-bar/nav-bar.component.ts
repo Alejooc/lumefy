@@ -17,6 +17,7 @@ export class NavBarComponent {
   // public props
   readonly NavCollapse = output();
   readonly NavCollapsedMob = output<void>();
+  readonly NavCloseCollapsedMob = output<void>();
 
   navCollapsed;
   windowWidth: number;
@@ -40,12 +41,10 @@ export class NavBarComponent {
   // eslint-disable-next-line
   onWindowResize(event: any): void {
     this.windowWidth = event.target.innerWidth;
-    this.navCollapseMob();
+    this.NavCloseCollapsedMob.emit();
   }
 
   navCollapseMob(): void {
-    if (this.windowWidth < 1025) {
-      this.NavCollapsedMob.emit();
-    }
+    this.NavCollapsedMob.emit();
   }
 }

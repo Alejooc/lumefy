@@ -33,6 +33,18 @@ export interface SaleTimelineEvent {
     created_at: string;
 }
 
+export interface StorefrontShippingQuoteResult {
+    sale_id: string;
+    shipping: number;
+    tax: number;
+    total: number;
+    currency: string;
+    payment_status: string;
+    resume_expires_at: string;
+    resume_url: string;
+    notification_attempted: boolean;
+}
+
 export interface Sale {
     id: string;
     origin_channel?: string | null;
@@ -111,16 +123,20 @@ export class SaleService {
             onlineOnly?: boolean;
             paymentStatus?: string;
             paymentProvider?: string;
-        }
+        },
+        skip = 0,
+        limit = 100,
+        suppressError = false
     ): Observable<Sale[]> {
-        const params: Record<string, string> = {};
+        const params: Record<string, string> = { skip: String(skip), limit: String(limit) };
         if (status) params['status'] = status;
         if (clientId) params['client_id'] = clientId;
         if (filters?.storefrontId) params['storefront_id'] = filters.storefrontId;
         if (filters?.onlineOnly) params['online_only'] = 'true';
         if (filters?.paymentStatus) params['payment_status'] = filters.paymentStatus;
         if (filters?.paymentProvider) params['payment_provider'] = filters.paymentProvider;
-        return this.http.get<Sale[]>(this.apiUrl, { params });
+        const headers = suppressError ? { 'X-Suppress-Error': 'true' } : undefined;
+        return this.http.get<Sale[]>(this.apiUrl, { params, headers });
     }
 
     getSale(id: string): Observable<Sale> {
@@ -129,6 +145,13 @@ export class SaleService {
 
     getTimeline(id: string): Observable<SaleTimelineEvent[]> {
         return this.http.get<SaleTimelineEvent[]>(`${this.apiUrl}/${id}/timeline`);
+    }
+
+    quoteStorefrontShipping(id: string, payload: { shipping_amount: number; note: string }): Observable<StorefrontShippingQuoteResult> {
+        return this.http.post<StorefrontShippingQuoteResult>(
+            `${environment.apiUrl}/storefront/operations/orders/${encodeURIComponent(id)}/shipping-quote`,
+            payload
+        );
     }
 
     createSale(saleData: SalePayload): Observable<Sale> {

@@ -8,28 +8,51 @@ import { BranchService, Branch } from '../../../core/services/branch.service';
 import { ClientService } from '../../clients/client.service';
 import { Client } from '../../clients/client.model';
 import { SharedModule } from '../../../theme/shared/shared.module';
+import { AuthService } from '../../../core/services/auth.service';
+import { PermissionService } from '../../../core/services/permission.service';
+import { RequestFeedbackComponent } from '../../../theme/shared/components/request-feedback/request-feedback.component';
 import Swal from 'sweetalert2';
 
 @Component({
     selector: 'app-sales-form',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, RouterModule, SharedModule],
+    imports: [CommonModule, ReactiveFormsModule, RouterModule, SharedModule, RequestFeedbackComponent],
     templateUrl: './sales-form.component.html',
     styles: [`
         .total-section { font-size: 1.2rem; font-weight: bold; }
         .item-row { border-bottom: 1px solid #eee; padding-bottom: 8px; margin-bottom: 8px; }
         .item-row:last-child { border-bottom: none; }
+        @media (max-width: 575.98px) {
+            .table-responsive { overflow: visible; }
+            .table-responsive table, .table-responsive tbody { display: block; width: 100%; }
+            .table-responsive thead { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+            .table-responsive tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem; margin-bottom: .75rem; padding: .5rem; border: 1px solid #dee2e6; border-radius: .375rem; }
+            .table-responsive tbody td { display: grid; align-content: start; gap: .25rem; min-width: 0; padding: .375rem; border: 0; text-align: left !important; }
+            .table-responsive tbody td::before { content: attr(data-label); color: #6c757d; font-size: .7rem; font-weight: 600; }
+            .table-responsive tbody td:first-child, .table-responsive tbody td:nth-child(5), .table-responsive tbody td:last-child { grid-column: 1 / -1; }
+            .table-responsive tbody td:last-child { justify-items: end; }
+        }
     `]
 })
 export class SalesFormComponent implements OnInit {
+    private readonly auth = inject(AuthService);
+    private readonly permissions = inject(PermissionService);
+    readonly currencyCode = this.auth.currentCompanyValue?.currency || this.auth.currentUserValue?.company?.currency || 'USD';
     saleForm: FormGroup;
     products: Product[] = [];
     branches: Branch[] = [];
     clients: Client[] = [];
     loading = false;
     error = '';
+    catalogErrors: string[] = [];
+    clientCatalogError = '';
+    catalogsLoading = false;
+    catalogsLoaded = false;
+    private catalogsPending = 0;
     isEditMode = false;
     saleId: string | null = null;
+    saleLoaded = true;
+    saleLoadError = '';
     isQuote = false;
 
     paymentMethods = [
@@ -66,6 +89,10 @@ export class SalesFormComponent implements OnInit {
         return this.saleForm.get('items') as FormArray;
     }
 
+    get canManageClients(): boolean {
+        return this.permissions.hasPermission('manage_clients');
+    }
+
     ngOnInit() {
         const url = this.router.url;
         if (url.includes('quote')) {
@@ -80,6 +107,7 @@ export class SalesFormComponent implements OnInit {
             if (id) {
                 this.isEditMode = true;
                 this.saleId = id;
+                this.saleLoaded = false;
                 this.loadSale(id);
             } else {
                 this.addItem();
@@ -88,9 +116,24 @@ export class SalesFormComponent implements OnInit {
     }
 
     loadDependencies() {
+        this.error = '';
+        this.catalogsLoading = true;
+        this.catalogsLoaded = false;
+        this.catalogErrors = [];
+        this.catalogsPending = 2;
+        const settle = (errorMessage?: string) => {
+            if (errorMessage) this.catalogErrors.push(errorMessage);
+            this.catalogsPending -= 1;
+            if (this.catalogsPending === 0) {
+                this.catalogsLoading = false;
+                this.catalogsLoaded = this.catalogErrors.length === 0;
+                if (this.catalogsLoaded) this.error = '';
+                this.cdr.detectChanges();
+            }
+        };
         this.productService.getProducts().subscribe({
-            next: data => { this.products = data; this.cdr.detectChanges(); },
-            error: err => console.error('Error loading products', err)
+            next: data => { this.products = data; settle(); },
+            error: () => settle('No se pudo cargar el catálogo de productos.')
         });
         this.branchService.getBranches().subscribe({
             next: data => {
@@ -98,18 +141,28 @@ export class SalesFormComponent implements OnInit {
                 if (data.length === 1) {
                     this.saleForm.patchValue({ branch_id: data[0].id });
                 }
-                this.cdr.detectChanges();
+                settle();
             },
-            error: err => console.error('Error loading branches', err)
+            error: () => settle('No se pudieron cargar las sucursales.')
         });
+        if (this.canManageClients) this.loadClients();
+    }
+
+    loadClients(): void {
+        this.clientCatalogError = '';
         this.clientService.getClients().subscribe({
             next: data => { this.clients = data; this.cdr.detectChanges(); },
-            error: err => console.error('Error loading clients', err)
+            error: () => {
+                this.clientCatalogError = 'No se pudieron cargar los clientes. Puedes registrar la venta sin asignar uno.';
+                this.cdr.detectChanges();
+            }
         });
     }
 
     loadSale(id: string) {
         this.loading = true;
+        this.error = '';
+        this.saleLoadError = '';
         this.saleService.getSale(id).subscribe({
             next: (sale) => {
                 this.saleForm.patchValue({
@@ -134,13 +187,15 @@ export class SalesFormComponent implements OnInit {
                 }
 
                 this.loading = false;
+                this.saleLoaded = true;
                 if (sale.status === 'QUOTE') this.isQuote = true;
                 this.cdr.detectChanges();
             },
-            error: (err) => {
+            error: () => {
                 this.loading = false;
+                this.saleLoaded = false;
+                this.saleLoadError = 'No se pudo cargar la venta existente.';
                 this.error = 'Error al cargar la venta';
-                console.error(err);
                 this.cdr.detectChanges();
             }
         });
@@ -191,6 +246,11 @@ export class SalesFormComponent implements OnInit {
     }
 
     onSubmit() {
+        if (!this.catalogsLoaded) {
+            this.error = 'No se puede guardar hasta que se carguen correctamente productos y sucursales.';
+            return;
+        }
+        if (this.isEditMode && !this.saleLoaded) return;
         if (this.saleForm.invalid) {
             // Mark all fields as touched to show validation errors
             this.saleForm.markAllAsTouched();

@@ -1,5 +1,5 @@
-from typing import List, Optional
-from pydantic import BaseModel
+from typing import List, Literal, Optional
+from pydantic import BaseModel, Field
 from uuid import UUID
 from datetime import datetime
 from enum import Enum
@@ -32,13 +32,21 @@ class POSCartItem(BaseModel):
     price: float
     discount: float = 0.0
 
+
+class POSPaymentSplit(BaseModel):
+    method: Literal['CASH', 'CARD']
+    amount: float = Field(gt=0)
+
 class POSCheckout(BaseModel):
+    idempotency_key: UUID
     branch_id: UUID
     client_id: Optional[UUID] = None
     price_list_id: Optional[UUID] = None
     items: List[POSCartItem]
     payment_method: str # CASH, CARD, MIXED
     amount_paid: float
+    payment_splits: Optional[List[POSPaymentSplit]] = None
+    cash_received: Optional[float] = Field(default=None, ge=0)
     notes: Optional[str] = None
 
 

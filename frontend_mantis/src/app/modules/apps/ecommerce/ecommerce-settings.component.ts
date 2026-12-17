@@ -42,6 +42,14 @@ export class EcommerceSettingsComponent implements OnInit, OnDestroy {
 
   loading = false;
   saving = false;
+  storefrontsLoaded = false;
+  storefrontLoadError = '';
+  priceListsLoaded = false;
+  priceListsLoadError = '';
+  warehousesLoaded = false;
+  warehousesLoadError = '';
+  domainsLoaded = false;
+  domainsLoadError = '';
   storefronts: Storefront[] = [];
   selectedStorefrontId = '';
   domains: StorefrontDomain[] = [];
@@ -69,19 +77,12 @@ export class EcommerceSettingsComponent implements OnInit, OnDestroy {
   private domainPollTimer?: number;
 
   ngOnInit(): void {
-    if (!this.permissions.hasPermission('manage_company')) {
+    if (!this.permissions.hasPermission('manage_storefront')) {
       this.swal.error('Sin permiso', 'No puedes administrar ecommerce.');
       return;
     }
     this.loadStorefronts();
-    this.priceListService.getPriceLists('SALE').subscribe({
-      next: (lists) => this.priceLists = lists.filter((list) => list.active),
-      error: () => this.priceLists = []
-    });
-    this.api.get<WarehouseOption[]>('/warehouses/').subscribe({
-      next: (warehouses) => this.warehouses = warehouses.filter((warehouse) => warehouse.allows_ecommerce),
-      error: () => this.warehouses = []
-    });
+    this.loadReferenceData();
   }
 
   ngOnDestroy(): void {
@@ -90,9 +91,12 @@ export class EcommerceSettingsComponent implements OnInit, OnDestroy {
 
   loadStorefronts(): void {
     this.loading = true;
+    this.storefrontsLoaded = false;
+    this.storefrontLoadError = '';
     this.storefrontService.getStorefronts().subscribe({
       next: (storefronts) => {
         this.storefronts = storefronts;
+        this.storefrontsLoaded = true;
         this.selectedStorefrontId = this.context.resolveSelectedStorefront(storefronts);
         const selected = this.storefronts.find((item) => item.id === this.selectedStorefrontId);
         this.storefrontForm = selected ? this.normalizeStorefrontForm({ ...selected }) : this.createStorefrontForm();
@@ -101,9 +105,39 @@ export class EcommerceSettingsComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.loading = false;
-        this.swal.error('Error', err?.error?.detail || 'No se pudo cargar la configuracion de tienda.');
+        this.storefrontLoadError = err?.error?.detail || 'No se pudo cargar la configuración guardada de la tienda.';
       }
     });
+  }
+
+  loadReferenceData(): void {
+    this.priceListsLoaded = false;
+    this.warehousesLoaded = false;
+    this.priceListsLoadError = '';
+    this.warehousesLoadError = '';
+    this.priceListService.getPriceLists('SALE').subscribe({
+      next: (lists) => {
+        this.priceLists = lists.filter((list) => list.active);
+        this.priceListsLoaded = true;
+      },
+      error: () => {
+        this.priceListsLoadError = 'No se pudieron cargar las listas de precios guardadas.';
+      }
+    });
+    this.api.get<WarehouseOption[]>('/warehouses/').subscribe({
+      next: (warehouses) => {
+        this.warehouses = warehouses.filter((warehouse) => warehouse.allows_ecommerce);
+        this.warehousesLoaded = true;
+      },
+      error: () => {
+        this.warehousesLoadError = 'No se pudieron cargar las bodegas disponibles para ecommerce.';
+      }
+    });
+  }
+
+  get canSaveStorefront(): boolean {
+    return this.storefrontsLoaded && this.priceListsLoaded && this.warehousesLoaded &&
+      !this.loading && !this.saving;
   }
 
   onStorefrontChange(): void {
@@ -130,12 +164,13 @@ export class EcommerceSettingsComponent implements OnInit, OnDestroy {
 
   get storefrontUrlPreview(): string {
     const subdomain = this.storefrontForm.subdomain?.trim() || this.generatedStorefrontSlug;
-    return subdomain ? `${subdomain}.${this.platformStorefrontDomain}` : `tu-tienda.${this.platformStorefrontDomain}`;
+    const domain = this.platformStorefrontDomain;
+    return domain ? `${subdomain}.${domain}` : subdomain;
   }
 
   get platformStorefrontDomain(): string {
     const host = window.location.hostname.toLowerCase();
-    return host.startsWith('panel.') ? host.slice('panel.'.length) : host || 'jaofy.com';
+    return host.startsWith('panel.') ? host.slice('panel.'.length) : host;
   }
 
   get generatedStorefrontSlug(): string {
@@ -145,25 +180,30 @@ export class EcommerceSettingsComponent implements OnInit, OnDestroy {
   }
 
   loadDomains(): void {
+    this.domainsLoaded = false;
+    this.domainsLoadError = '';
     if (!this.selectedStorefrontId) {
       this.domains = [];
+      this.domainsLoaded = true;
       this.loading = false;
       return;
     }
     this.storefrontService.getDomains(this.selectedStorefrontId).subscribe({
       next: (domains) => {
         this.domains = domains;
+        this.domainsLoaded = true;
         this.loading = false;
         this.scheduleDomainRefresh();
       },
       error: (err) => {
         this.loading = false;
-        this.swal.error('Error', err?.error?.detail || 'No se pudieron cargar los dominios.');
+        this.domainsLoadError = err?.error?.detail || 'No se pudieron cargar los dominios configurados.';
       }
     });
   }
 
   saveStorefront(): void {
+    if (!this.canSaveStorefront) return;
     this.saving = true;
     const normalizedBranding = this.normalizeBrandingPayload();
     const normalizedCurrencySettings = this.normalizeCurrencySettingsPayload();

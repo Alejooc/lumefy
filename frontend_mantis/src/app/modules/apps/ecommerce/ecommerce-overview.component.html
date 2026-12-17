@@ -9,8 +9,8 @@
         </div>
         <div class="overview-hero__actions">
           @if (selectedStorefront) {
-            <a class="btn btn-light btn-sm" routerLink="/commerce/store"><i class="ti ti-settings me-1"></i> Configurar tienda</a>
-            <a class="btn btn-outline-light btn-sm" routerLink="/commerce/design"><i class="ti ti-palette me-1"></i> Editar diseño</a>
+            <a class="btn btn-light btn-sm" routerLink="/apps/ecommerce/store"><i class="ti ti-settings me-1"></i> Configurar tienda</a>
+            <a class="btn btn-outline-light btn-sm" routerLink="/apps/ecommerce/design"><i class="ti ti-palette me-1"></i> Editar diseño</a>
           }
           <button class="btn btn-outline-light btn-sm" (click)="loadData()" [disabled]="loading" [attr.aria-label]="loading ? 'Actualizando información' : 'Actualizar información'">
             <i class="ti ti-refresh" [class.ti-spin]="loading"></i>
@@ -44,13 +44,103 @@
             <strong>Crea tu primera tienda para comenzar.</strong>
             <span class="d-block">Luego podrás configurar marca, catálogo, pagos y contenido.</span>
           </div>
-          <a class="btn btn-primary btn-sm" routerLink="/commerce/store">Crear tienda</a>
+          <a class="btn btn-primary btn-sm" routerLink="/apps/ecommerce/store">Crear tienda</a>
         </div>
       }
     </div>
   </div>
 
+  <section class="card mt-3" aria-labelledby="ecommerce-exceptions-title">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-3">
+        <div>
+          <h5 id="ecommerce-exceptions-title" class="mb-1">Excepciones de operación</h5>
+          <p class="text-muted mb-0">Pedidos que requieren revisión y sincronizaciones fallidas.</p>
+        </div>
+        <a class="btn btn-outline-primary btn-sm" routerLink="/integrations">Ver integraciones</a>
+      </div>
+      @if (exceptionsLoading) {
+        <p class="text-muted mb-0">Consultando excepciones…</p>
+      } @else if (exceptionLoadError) {
+        <div class="alert alert-warning d-flex justify-content-between align-items-center gap-3 flex-wrap mb-0" role="alert">
+          <span>{{ exceptionLoadError }}</span>
+          <button class="btn btn-sm btn-outline-primary" type="button" (click)="retryOperationExceptions()">Reintentar</button>
+        </div>
+      } @else if (operationExceptions.storefront_exceptions.length + operationExceptions.integration_failures.length === 0) {
+        <div class="alert alert-success mb-0">No hay excepciones pendientes registradas.</div>
+      } @else {
+        <div class="list-group list-group-flush">
+          @for (exception of operationExceptions.storefront_exceptions; track exception.kind + exception.sale_id) {
+            @if (canViewSales) {
+            <a class="list-group-item list-group-item-action px-0" [routerLink]="exception.route">
+              <div class="d-flex justify-content-between gap-3">
+                <div>
+                  <strong>{{ exception.title }}</strong>
+                  <div class="small text-muted">{{ exceptionLabel(exception) }} · {{ exception.detail }}</div>
+                  @if (exception.manual_resolution_required) {
+                    <div class="small mt-1"><strong>Revisión manual requerida.</strong>
+                      @if (exception.provider) { Proveedor: {{ exception.provider }}. }
+                      @if (exception.transaction_reference) { Referencia: {{ exception.transaction_reference }}. }
+                    </div>
+                  }
+                  @if (canResolveStorefrontExceptions && exception.manual_resolution_required && exception.audit_event_id) {
+                    <button type="button" class="btn btn-sm btn-outline-primary mt-2" (click)="resolveLatePaymentAlert(exception)">Registrar revisión y cerrar alerta</button>
+                  }
+                </div>
+                @if (exception.amount !== null && exception.amount !== undefined) {
+                  <span class="text-nowrap">{{ exception.amount | currency }}</span>
+                }
+              </div>
+            </a>
+            } @else {
+            <div class="list-group-item px-0">
+              <div class="d-flex justify-content-between gap-3">
+                <div>
+                  <strong>{{ exception.title }}</strong>
+                  <div class="small text-muted">{{ exceptionLabel(exception) }} · {{ exception.detail }}</div>
+                  @if (exception.manual_resolution_required) {
+                    <div class="small mt-1"><strong>Revisión manual requerida.</strong>
+                      @if (exception.provider) { Proveedor: {{ exception.provider }}. }
+                      @if (exception.transaction_reference) { Referencia: {{ exception.transaction_reference }}. }
+                    </div>
+                  }
+                  @if (canResolveStorefrontExceptions && exception.manual_resolution_required && exception.audit_event_id) {
+                    <button type="button" class="btn btn-sm btn-outline-primary mt-2" (click)="resolveLatePaymentAlert(exception)">Registrar revisión y cerrar alerta</button>
+                  }
+                  <div class="small text-muted mt-1">Necesitas permiso de ventas para abrir este pedido.</div>
+                </div>
+                @if (exception.amount !== null && exception.amount !== undefined) {
+                  <span class="text-nowrap">{{ exception.amount | currency }}</span>
+                }
+              </div>
+            </div>
+            }
+          }
+          @for (exception of operationExceptions.integration_failures; track exception.kind + exception.source_name + exception.created_at) {
+            <a class="list-group-item list-group-item-action px-0" [routerLink]="exception.route">
+              <strong>{{ exception.title }}</strong>
+              <div class="small text-muted">{{ exceptionLabel(exception) }} · {{ exception.detail }}</div>
+            </a>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
   @if (selectedStorefront) {
+    @if (metricErrors.length) {
+      <div class="alert alert-warning mt-3" role="status" aria-live="polite">
+        <strong>Algunas secciones no se pudieron actualizar.</strong>
+        <ul class="mb-0 mt-2">
+          @for (error of metricErrors; track error.key) {
+            <li class="d-flex align-items-center justify-content-between gap-3 flex-wrap">
+              <span>{{ error.label }}: {{ error.message }}</span>
+              <button class="btn btn-sm btn-outline-primary" type="button" (click)="retryMetric(error.key)" [disabled]="loading">Reintentar</button>
+            </li>
+          }
+        </ul>
+      </div>
+    }
     <div class="row g-3 overview-metrics">
       <div class="col-6 col-xl-3">
         <div class="overview-metric card h-100">
@@ -87,26 +177,51 @@
               <span class="overview-progress__label">{{ setupProgress }}% completado</span>
             </div>
             <div class="overview-progress" role="progressbar" [attr.aria-valuenow]="setupProgress" aria-valuemin="0" aria-valuemax="100"><span [style.width.%]="setupProgress"></span></div>
-            <p class="overview-panel__hint">Completa estos pasos para ofrecer una experiencia de compra lista para tus clientes.</p>
+            <p class="overview-panel__hint">Completa estos pasos para vender en producción. Las pasarelas sandbox solo sirven para pruebas.</p>
 
             <div class="overview-checks">
               @for (check of setupChecks; track check.label) {
-                <a class="overview-check" [routerLink]="check.route" [class.is-complete]="check.done">
-                  <span class="overview-check__icon"><i [class]="check.icon"></i></span>
-                  <span class="overview-check__copy"><strong>{{ check.label }}</strong><small>{{ check.detail }}</small></span>
-                  <i class="ti" [class.ti-check]="check.done" [class.ti-arrow-up-right]="!check.done"></i>
-                </a>
+                @if (canAccessSetupCheck(check)) {
+                  <a class="overview-check" [routerLink]="check.route" [class.is-complete]="check.done">
+                    <span class="overview-check__icon"><i [class]="check.icon"></i></span>
+                    <span class="overview-check__copy"><strong>{{ check.label }}</strong><small>{{ check.detail }}</small></span>
+                    <i class="ti" [class.ti-check]="check.done" [class.ti-arrow-up-right]="!check.done"></i>
+                  </a>
+                } @else {
+                  <div class="overview-check overview-check--locked" [class.is-complete]="check.done">
+                    <span class="overview-check__icon"><i [class]="check.icon"></i></span>
+                    <span class="overview-check__copy"><strong>{{ check.label }}</strong><small>{{ check.done ? check.detail : 'Solicita permiso para completar este paso' }}</small></span>
+                    <i class="ti ti-lock" aria-label="Requiere permiso"></i>
+                  </div>
+                }
               }
             </div>
 
             @if (readiness && !readiness.ready && readiness.issues.length) {
               <div class="overview-alert">
                 <i class="ti ti-alert-circle"></i>
-                <div><strong>Hay algunos puntos por revisar</strong><span>{{ readiness.issues.join(' · ') }}</span></div>
+                <div>
+                  <strong>Hay algunos puntos por revisar</strong>
+                  <ul class="overview-alert__issues">
+                    @for (action of readinessIssueActions; track action.issue) {
+                      <li>
+                        <span>{{ action.issue }}</span>
+                        @if (canResolveReadinessIssue(action)) {
+                          <a [routerLink]="action.route">Revisar</a>
+                        } @else {
+                          <small>Solicita permiso para resolverlo</small>
+                        }
+                      </li>
+                    }
+                  </ul>
+                </div>
               </div>
             }
             @if (readiness?.ready) {
-              <div class="overview-success"><i class="ti ti-circle-check"></i><span>Tu tienda cumple las condiciones básicas para vender.</span></div>
+              <div class="overview-success"><i class="ti ti-circle-check"></i><span>La configuración cumple las condiciones básicas para vender en producción.</span></div>
+            }
+            @if (readiness?.sandbox_ready && !readiness?.ready) {
+              <div class="overview-alert"><i class="ti ti-test-pipe"></i><div><strong>Pruebas disponibles en sandbox</strong><span>La tienda puede probar el recorrido, pero aún no está lista para recibir pagos reales.</span></div></div>
             }
           </div>
         </div>
@@ -119,10 +234,10 @@
             <div class="overview-summary-list">
               <div class="overview-summary-row"><span><i class="ti ti-brush"></i>Tema</span><strong>{{ selectedStorefront.theme_key }}</strong></div>
               <div class="overview-summary-row"><span><i class="ti ti-world"></i>Idioma y moneda</span><strong>{{ selectedStorefront.language.toUpperCase() }} · {{ selectedStorefront.currency }}</strong></div>
-              <div class="overview-summary-row"><span><i class="ti ti-link"></i>Dominios</span><strong>{{ verifiedDomainsCount }} configurado{{ verifiedDomainsCount === 1 ? '' : 's' }}</strong></div>
+              <div class="overview-summary-row"><span><i class="ti ti-link"></i>Dominios verificados</span><strong>{{ verifiedDomainsCount }} de {{ registeredDomainsCount }}</strong></div>
               <div class="overview-summary-row"><span><i class="ti ti-credit-card"></i>Cobros</span><strong>{{ paymentGatewaySummary }}</strong></div>
             </div>
-            <a class="overview-panel__link" routerLink="/commerce/store">Ver configuración completa <i class="ti ti-arrow-up-right"></i></a>
+            <a class="overview-panel__link" routerLink="/apps/ecommerce/store">Ver configuración completa <i class="ti ti-arrow-up-right"></i></a>
           </div>
         </div>
       </div>
@@ -134,10 +249,10 @@
           <div class="card-body">
             <div class="overview-panel__header"><div><span class="overview-panel__eyebrow">Accesos rápidos</span><h5 class="mb-0">Gestiona tu operación</h5></div></div>
             <div class="overview-actions-grid">
-              <a class="overview-action" routerLink="/products"><span class="overview-action__icon overview-action__icon--blue"><i class="ti ti-package"></i></span><span><strong>Gestionar productos</strong><small>Administra precios, stock y publicación</small></span><i class="ti ti-arrow-up-right"></i></a>
+              <a class="overview-action" routerLink="/apps/ecommerce/products"><span class="overview-action__icon overview-action__icon--blue"><i class="ti ti-package"></i></span><span><strong>Publicar productos</strong><small>Elige qué productos aparecen en la tienda</small></span><i class="ti ti-arrow-up-right"></i></a>
               <a class="overview-action" routerLink="/sales"><span class="overview-action__icon overview-action__icon--orange"><i class="ti ti-receipt"></i></span><span><strong>Ver pedidos</strong><small>Consulta y gestiona tus ventas</small></span><i class="ti ti-arrow-up-right"></i></a>
-              <a class="overview-action" routerLink="/inventory/logistics-board"><span class="overview-action__icon overview-action__icon--green"><i class="ti ti-truck-delivery"></i></span><span><strong>Preparar pedidos</strong><small>Organiza despachos y entregas</small></span><i class="ti ti-arrow-up-right"></i></a>
-              <a class="overview-action" routerLink="/commerce/navigation"><span class="overview-action__icon overview-action__icon--purple"><i class="ti ti-menu-2"></i></span><span><strong>Editar menú</strong><small>Ordena las secciones de tu tienda</small></span><i class="ti ti-arrow-up-right"></i></a>
+              <a class="overview-action" routerLink="/logistics/board"><span class="overview-action__icon overview-action__icon--green"><i class="ti ti-truck-delivery"></i></span><span><strong>Preparar pedidos</strong><small>Organiza despachos y entregas</small></span><i class="ti ti-arrow-up-right"></i></a>
+              <a class="overview-action" routerLink="/apps/ecommerce/navigation"><span class="overview-action__icon overview-action__icon--purple"><i class="ti ti-menu-2"></i></span><span><strong>Editar menú</strong><small>Ordena las secciones de tu tienda</small></span><i class="ti ti-arrow-up-right"></i></a>
             </div>
           </div>
         </div>

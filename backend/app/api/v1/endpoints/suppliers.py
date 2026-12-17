@@ -1,6 +1,6 @@
-from typing import Any, List
+from typing import Annotated, Any, List
 from uuid import UUID
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.core import auth
@@ -9,6 +9,7 @@ from app.models.supplier import Supplier
 from app.models.user import User
 from app.core.permissions import PermissionChecker
 from app.core.audit import log_activity
+from app.services.payment_requests import check_payment_request, remember_payment
 from app.schemas import supplier as schemas
 from app.schemas import account_ledger as account_ledger_schemas
 
@@ -27,6 +28,23 @@ async def read_suppliers(
     query = select(Supplier).where(Supplier.company_id == current_user.company_id).offset(skip).limit(limit)
     result = await db.execute(query)
     return result.scalars().all()
+
+@router.get("/{supplier_id}", response_model=schemas.Supplier)
+async def read_supplier(
+    supplier_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(PermissionChecker("view_products")),
+) -> Supplier:
+    if not current_user.company_id:
+        raise HTTPException(status_code=404, detail="Proveedor no encontrado")
+    supplier = await db.scalar(select(Supplier).where(
+        Supplier.id == supplier_id,
+        Supplier.company_id == current_user.company_id,
+    ))
+    if supplier is None:
+        raise HTTPException(status_code=404, detail="Proveedor no encontrado")
+    return supplier
+
 
 @router.post("/", response_model=schemas.Supplier)
 async def create_supplier(
@@ -119,6 +137,7 @@ async def get_supplier_statement(
         raise HTTPException(status_code=404, detail="Supplier not found")
 
     ledger_query = select(AccountLedger).where(
+        AccountLedger.company_id == current_user.company_id,
         AccountLedger.partner_id == supplier_id,
         AccountLedger.partner_type == PartnerType.SUPPLIER
     ).order_by(desc(AccountLedger.created_at))
@@ -138,14 +157,29 @@ async def register_supplier_payment(
     supplier_id: UUID,
     payment_in: account_ledger_schemas.PaymentRequest,
     current_user: User = Depends(PermissionChecker("manage_inventory")),
+    idempotency_key: Annotated[UUID | None, Header()] = None,
 ) -> Any:
     """Register a payment to lower the debt balance with a supplier."""
     from app.models.account_ledger import AccountLedger, LedgerType, PartnerType
 
+    operation = "supplier_payment"
+    digest, previous = await check_payment_request(
+        db, current_user.company_id, operation, idempotency_key,
+        {"supplier_id": str(supplier_id), **payment_in.model_dump(mode="json")},
+    )
+    if previous:
+        entry = await db.scalar(select(AccountLedger).where(
+            AccountLedger.id == previous, AccountLedger.company_id == current_user.company_id))
+        if not entry:
+            raise HTTPException(status_code=409, detail="No se encontró el abono original")
+        return entry
+
     if payment_in.amount <= 0:
         raise HTTPException(status_code=400, detail="Payment amount must be greater than 0")
 
-    query = select(Supplier).where(Supplier.id == supplier_id, Supplier.company_id == current_user.company_id)
+    query = select(Supplier).where(
+        Supplier.id == supplier_id, Supplier.company_id == current_user.company_id
+    ).with_for_update().execution_options(populate_existing=True)
     result = await db.execute(query)
     supplier = result.scalar_one_or_none()
     
@@ -172,6 +206,9 @@ async def register_supplier_payment(
         created_by_id=current_user.id,
     )
     db.add(ledger_entry)
+    if idempotency_key:
+        await db.flush()
+        remember_payment(db, current_user.company_id, operation, idempotency_key, digest, ledger_entry.id)
     await db.commit()
     await db.refresh(ledger_entry)
 

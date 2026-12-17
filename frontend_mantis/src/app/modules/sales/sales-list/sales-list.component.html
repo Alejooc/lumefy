@@ -12,18 +12,27 @@
               <i class="ti ti-file-text"></i> CSV
             </button>
           </div>
-          <a [routerLink]="['/sales/quote']" class="btn btn-secondary btn-sm me-2">
-            <i class="ti ti-file-text"></i> Nueva Cotización
-          </a>
-          <a [routerLink]="['/sales/order']" class="btn btn-primary btn-sm">
-            <i class="ti ti-plus"></i> Nueva Venta
-          </a>
+          @if (canCreateSales) {
+            <a [routerLink]="['/sales/quote']" class="btn btn-secondary btn-sm me-2">
+              <i class="ti ti-file-text"></i> Nueva Cotización
+            </a>
+            <a [routerLink]="['/sales/order']" class="btn btn-primary btn-sm">
+              <i class="ti ti-plus"></i> Nueva Venta
+            </a>
+          }
         </div>
       </div>
       <div class="card-body">
+        @if (storefrontsLoadError) {
+          <div class="alert alert-warning d-flex justify-content-between align-items-center gap-2" role="alert"><span>{{ storefrontsLoadError }} Los pedidos siguen disponibles; el filtro por tienda podría estar incompleto.</span><button class="btn btn-sm btn-outline-warning" type="button" (click)="loadStorefronts()">Reintentar</button></div>
+        }
+        @if (elegantHomeSourcesLoadError) {
+          <div class="alert alert-warning d-flex justify-content-between align-items-center gap-2" role="alert"><span>{{ elegantHomeSourcesLoadError }} La exportación está bloqueada hasta recuperar esa consulta.</span><button class="btn btn-sm btn-outline-warning" type="button" (click)="loadElegantHomeSources()">Reintentar</button></div>
+        }
         <div class="row mb-3">
           <div class="col-md-3 mb-2 mb-md-0">
-            <select class="form-select" [(ngModel)]="filterStatus" (change)="loadSales()">
+            <label class="form-label" for="salesStatus">Despacho</label>
+            <select id="salesStatus" class="form-select" [(ngModel)]="filterStatus" (change)="loadSales()">
               <option value="">Estado de despacho: todos</option>
               <option value="DRAFT">Borrador</option>
               <option value="QUOTE">Cotización</option>
@@ -37,7 +46,8 @@
             </select>
           </div>
           <div class="col-md-3 mb-2 mb-md-0">
-            <select class="form-select" [(ngModel)]="filterPaymentStatus" (change)="loadSales()">
+            <label class="form-label" for="salesPaymentStatus">Estado de pago</label>
+            <select id="salesPaymentStatus" class="form-select" [(ngModel)]="filterPaymentStatus" (change)="loadSales()">
               <option value="">Estado de pago: todos</option>
               <option value="pending">Pendiente</option>
               <option value="approved">Aprobado</option>
@@ -50,7 +60,8 @@
             </select>
           </div>
           <div class="col-md-3 mb-2 mb-md-0">
-            <select class="form-select" [(ngModel)]="filterPaymentProvider" (change)="loadSales()">
+            <label class="form-label" for="salesPaymentProvider">Proveedor de pago</label>
+            <select id="salesPaymentProvider" class="form-select" [(ngModel)]="filterPaymentProvider" (change)="loadSales()">
               <option value="">Proveedor: todos</option>
               <option value="wompi">Wompi</option>
               <option value="payu">PayU</option>
@@ -64,7 +75,8 @@
           </div>
           <div class="col-md-3 mb-2 mb-md-0">
             @if (canManageCompany) {
-              <select class="form-select" [(ngModel)]="filterStorefrontId" (change)="loadSales()">
+              <label class="form-label" for="salesStorefront">Tienda online</label>
+              <select id="salesStorefront" class="form-select" [(ngModel)]="filterStorefrontId" (change)="loadSales()">
                 <option value="">Tienda online: todas</option>
                 @for (storefront of storefronts; track storefront.id) {
                   <option [value]="storefront.id">{{ storefront.name }}</option>
@@ -171,7 +183,7 @@
                             </button>
                           }
                           <div class="dropdown-divider"></div>
-                          @if (['DRAFT', 'QUOTE', 'CANCELLED'].includes(sale.status)) {
+                          @if (canManageSales && ['DRAFT', 'QUOTE'].includes(sale.status)) {
                             <button
                               ngbDropdownItem (click)="deleteSale(sale.id)" class="text-danger">
                               <i class="ti ti-trash"></i> Eliminar
@@ -187,16 +199,35 @@
           </div>
         }
 
-        @if (sales.length === 0 && !loading) {
+        @if (loadError && !loading) {
+          <app-request-feedback [error]="loadError" (retry)="loadSales(false)"></app-request-feedback>
+        }
+
+        @if (sales.length === 0 && !loading && !loadError) {
           <div class="text-center py-5 border rounded bg-light-subtle">
-            <h6 class="mb-2">No hay ventas registradas aun</h6>
-            <p class="text-muted mb-3">Crea una cotización o pedido para iniciar tu operación comercial.</p>
-            <div class="d-flex justify-content-center gap-2 flex-wrap">
-              <a [routerLink]="['/sales/quote']" class="btn btn-outline-secondary btn-sm">Nueva Cotizacion</a>
-              <a [routerLink]="['/products/create']" class="btn btn-outline-secondary btn-sm">Crear
-              Producto</a>
-            </div>
+            <h6 class="mb-2">No hay pedidos para mostrar</h6>
+            <p class="text-muted mb-3">{{ emptyStateMessage }}</p>
+            @if (canCreateSales) {
+              <div class="d-flex justify-content-center gap-2 flex-wrap">
+                <a [routerLink]="['/sales/quote']" class="btn btn-outline-secondary btn-sm">Nueva Cotización</a>
+                @if (canManageInventory) {
+                  <a [routerLink]="['/products/create']" class="btn btn-outline-secondary btn-sm">Crear producto</a>
+                }
+              </div>
+            }
           </div>
+        }
+
+        @if (sales.length > 0 || pageIndex > 0) {
+          <nav class="d-flex justify-content-between align-items-center mt-3" aria-label="Paginación de pedidos">
+            <button class="btn btn-outline-secondary btn-sm" (click)="previousPage()" [disabled]="loading || pageIndex === 0">
+              <i class="ti ti-chevron-left me-1"></i>Anterior
+            </button>
+            <span class="small text-muted">Página {{ pageIndex + 1 }} · {{ sales.length }} pedidos</span>
+            <button class="btn btn-outline-secondary btn-sm" (click)="nextPage()" [disabled]="loading || !hasNextPage">
+              Siguiente<i class="ti ti-chevron-right ms-1"></i>
+            </button>
+          </nav>
         }
 
         @if (loading) {

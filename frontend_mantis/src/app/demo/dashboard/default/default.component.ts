@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from 'src/app/core/services/api.service';
+import { AppMarketplaceService } from 'src/app/core/services/app-marketplace.service';
 import { Branch } from 'src/app/core/services/branch.service';
 import {
   ChartData,
@@ -14,10 +15,13 @@ import {
 import { MonthlyBarChartComponent } from 'src/app/theme/shared/apexchart/monthly-bar-chart/monthly-bar-chart.component';
 import { IncomeOverviewChartComponent } from 'src/app/theme/shared/apexchart/income-overview-chart/income-overview-chart.component';
 import { CardComponent } from 'src/app/theme/shared/components/card/card.component';
+import { PermissionService } from 'src/app/core/services/permission.service';
+import { AuthService } from 'src/app/core/services/auth.service';
 import { IconDirective, IconService } from '@ant-design/icons-angular';
 import { FallOutline, GiftOutline, MessageOutline, RiseOutline, SettingOutline } from '@ant-design/icons-angular/icons';
 
 type DashboardFilters = { date_from?: string; date_to?: string; branch_id?: string };
+type OnboardingStep = { id: string; done: boolean; title?: string; route?: string };
 
 @Component({
   selector: 'app-default',
@@ -38,6 +42,108 @@ export class DefaultComponent implements OnInit {
   private dashboardService = inject(DashboardService);
   private apiService = inject(ApiService);
   private cdr = inject(ChangeDetectorRef);
+  private permissions = inject(PermissionService);
+  private authService = inject(AuthService);
+  company$ = this.authService.currentCompany;
+  private apps = inject(AppMarketplaceService);
+  private storeEnabled = false;
+  onboarding: OnboardingStep[] = [];
+  onboardingError = false;
+  onboardingLoading = false;
+  private readonly onboardingLinks: Record<string, { title: string; route: string }> = {
+    branch: { title: 'Crear sucursal', route: '/branches' },
+    warehouse: { title: 'Crear bodega', route: '/inventory/warehouses' },
+    product: { title: 'Crear producto', route: '/products/create' },
+    price: { title: 'Definir precio', route: '/products' },
+    publication: { title: 'Publicar producto', route: '/apps/ecommerce/store' },
+    domain: { title: 'Verificar dominio propio (opcional)', route: '/apps/ecommerce/store' },
+    payments: { title: 'Configurar pagos de producción', route: '/apps/ecommerce/store' },
+    first_sale: { title: 'Completar primera venta', route: '/sales' }
+  };
+
+  get onboardingSteps() {
+    return this.onboarding.filter(step => this.onboardingLinks[step.id] &&
+      (this.storeEnabled || !['publication', 'domain', 'payments'].includes(step.id)))
+      .map(step => ({ ...step, ...this.onboardingLinks[step.id] }));
+  }
+
+  get coreOnboardingSteps() {
+    return this.onboardingSteps.filter(step => ['branch', 'warehouse', 'product', 'price', 'first_sale'].includes(step.id));
+  }
+
+  get priorityStep() {
+    return this.coreOnboardingSteps.find(step => !step.done) ?? null;
+  }
+
+  get priorityRoute(): string | null {
+    if (this.onboardingError) return null;
+    if (this.priorityStep) return this.priorityStep.route ?? null;
+    if (this.permissions.hasPermission('pos_access')) return '/pos';
+    if (this.canViewSales || this.permissions.hasPermission('create_sales')) return '/sales';
+    if (this.permissions.hasAnyPermission(['view_inventory', 'manage_inventory'])) return '/inventory';
+    if (this.permissions.hasPermission('view_products')) return '/products';
+    if (this.canViewReports) return '/reports';
+    if (this.permissions.hasAnyPermission(['view_storefront', 'manage_storefront']) && this.storeEnabled) return '/apps/ecommerce';
+    if (this.canManageCompany) return '/company/profile';
+    return null;
+  }
+
+  get priorityTitle(): string {
+    if (this.onboardingError) return 'No se pudo cargar tu avance';
+    return this.priorityStep ? 'Prepara tu comercio' : 'Tu operación de hoy';
+  }
+
+  get priorityAction(): string {
+    if (this.priorityStep) return this.priorityStep.title ?? 'Continuar configuración';
+    switch (this.priorityRoute) {
+      case '/pos': return 'Abrir punto de venta';
+      case '/sales': return this.permissions.hasAnyPermission(['manage_sales', 'create_sales']) ? 'Abrir ventas' : 'Ver ventas';
+      case '/inventory': return 'Revisar inventario';
+      case '/products': return 'Ver productos';
+      case '/reports': return 'Abrir informes';
+      case '/apps/ecommerce': return 'Abrir tienda';
+      case '/company/profile': return 'Ver mi empresa';
+      default: return 'Abrir panel';
+    }
+  }
+
+  get priorityDescription(): string {
+    if (this.onboardingError) return 'Vuelve a consultar la configuración para retomar el paso pendiente.';
+    if (this.onboardingLoading && !this.onboarding.length) return 'Cargando el avance de configuración de tu comercio.';
+    if (this.priorityStep) return 'Completa la configuración para empezar a vender.';
+    if (this.actionableRecentOrders.length) return 'Hay pedidos recientes que necesitan seguimiento.';
+    switch (this.priorityRoute) {
+      case '/pos': return 'La caja está lista para tu siguiente venta.';
+      case '/sales': return 'Consulta los pedidos disponibles para tu perfil.';
+      case '/inventory': return 'Revisa existencias y movimientos autorizados.';
+      case '/products': return 'Consulta el catálogo de tu empresa.';
+      case '/reports': return 'Revisa los resultados de tu negocio.';
+      case '/apps/ecommerce': return 'Consulta el estado de tu tienda online.';
+      case '/company/profile': return 'Revisa los datos de tu empresa.';
+      default: return 'Consulta la información disponible para tu perfil.';
+    }
+  }
+
+  get actionableRecentOrders(): RecentOrder[] {
+    if (!this.canViewSales) return [];
+    return this.recentOrder.filter(order => order.status_type !== 'text-success');
+  }
+
+  loadOnboarding(): void {
+    this.onboardingError = false;
+    this.onboardingLoading = true;
+    this.apiService.get<OnboardingStep[]>('/dashboard/onboarding').subscribe({
+      next: steps => { this.onboarding = steps; this.onboardingLoading = false; this.cdr.markForCheck(); },
+      error: () => { this.onboardingError = true; this.onboardingLoading = false; this.cdr.markForCheck(); }
+    });
+  }
+
+  private readonly setupOptions = [
+    { title: 'Gestionar sucursales', description: 'Revisa desde dónde vendes y despachas.', route: '/branches', permissions: ['manage_settings'] },
+    { title: 'Agregar producto', description: 'Registra un producto en tu catálogo.', route: '/products/create', permissions: ['view_products', 'manage_inventory'] },
+    { title: 'Crear cotización', description: 'Prepara una propuesta para tu cliente.', route: '/sales/quote', permissions: ['view_sales', 'create_sales'] },
+    { title: 'Configurar tienda online', description: 'Revisa los datos de tu tienda.', route: '/apps/ecommerce/store', permissions: ['view_storefront', 'manage_storefront'], requiresStore: true }
+  ];
 
   AnalyticEcommerce: DashboardCard[] = [];
   recentOrder: RecentOrder[] = [];
@@ -51,12 +157,46 @@ export class DefaultComponent implements OnInit {
   selectedBranchId = '';
   branches: Branch[] = [];
 
+  get startupSteps() {
+    return this.setupOptions.filter((step) =>
+      (!step.requiresStore || this.storeEnabled) && step.permissions.every((key) => this.permissions.hasPermission(key))
+    );
+  }
+
+  get canManageCompany(): boolean {
+    return this.permissions.hasPermission('manage_company');
+  }
+
+  get canManageSettings(): boolean {
+    return this.permissions.hasPermission('manage_settings');
+  }
+
+  get canViewSales(): boolean {
+    return this.permissions.hasAnyPermission(['view_sales', 'manage_sales']);
+  }
+
+  get canViewReports(): boolean {
+    return this.permissions.hasPermission('view_reports');
+  }
+
   constructor() {
     this.iconService.addIcon(...[RiseOutline, FallOutline, SettingOutline, GiftOutline, MessageOutline]);
   }
 
   ngOnInit(): void {
-    this.loadBranches();
+    if (this.permissions.hasAnyPermission(['manage_settings', 'manage_inventory', 'manage_sales', 'manage_storefront'])) {
+      this.loadOnboarding();
+    }
+    if (this.permissions.hasPermission('manage_storefront') && this.permissions.hasPermission('view_storefront')) {
+      this.apps.getAvailability().subscribe({
+        next: (apps) => {
+          this.storeEnabled = apps.some((app) => app.slug === 'ecommerce' && app.is_enabled);
+          this.cdr.markForCheck();
+        },
+        error: () => { this.storeEnabled = false; }
+      });
+    }
+    if (this.canManageSettings) this.loadBranches();
     this.loadDashboard();
   }
 
@@ -90,7 +230,7 @@ export class DefaultComponent implements OnInit {
       },
       error: (error) => {
         console.error('Error fetching dashboard stats', error);
-        this.errorMessage = 'No fue posible cargar los datos del dashboard.';
+        this.errorMessage = 'No pudimos cargar los datos de tu negocio.';
         this.isLoading = false;
         this.cdr.detectChanges();
       }

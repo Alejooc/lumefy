@@ -34,7 +34,9 @@ async def list_warehouses(branch_id: UUID | None = None, db: AsyncSession = Depe
 
 @router.post("/", response_model=schemas.Warehouse)
 async def create_warehouse(data: schemas.WarehouseCreate, db: AsyncSession = Depends(get_db), current_user: User = Depends(PermissionChecker("manage_inventory"))):
-    branch = await db.scalar(select(Branch).where(Branch.id == data.branch_id, Branch.company_id == current_user.company_id))
+    branch = await db.scalar(select(Branch).where(
+        Branch.id == data.branch_id, Branch.company_id == current_user.company_id, Branch.is_active.is_(True)
+    ).with_for_update())
     if not branch:
         raise HTTPException(status_code=404, detail="Sucursal no encontrada")
     code = data.code.strip().upper()
@@ -51,10 +53,26 @@ async def create_warehouse(data: schemas.WarehouseCreate, db: AsyncSession = Dep
 
 @router.put("/{warehouse_id}", response_model=schemas.Warehouse)
 async def update_warehouse(warehouse_id: UUID, data: schemas.WarehouseUpdate, db: AsyncSession = Depends(get_db), current_user: User = Depends(PermissionChecker("manage_inventory"))):
+    branch_id = await db.scalar(select(Warehouse.branch_id).where(
+        Warehouse.id == warehouse_id, Warehouse.company_id == current_user.company_id, Warehouse.is_active.is_(True)
+    ))
+    if not branch_id:
+        raise HTTPException(status_code=404, detail="Bodega no encontrada")
+    await db.scalar(select(Branch.id).where(
+        Branch.id == branch_id, Branch.company_id == current_user.company_id
+    ).with_for_update())
     warehouse = await _get_warehouse(db, warehouse_id, current_user.company_id)
     changes = data.model_dump(exclude_unset=True)
+    if warehouse.is_default and changes.get("is_default") is False:
+        raise HTTPException(status_code=409, detail="Selecciona otra bodega principal antes de quitar esta")
     if "code" in changes:
         changes["code"] = changes["code"].strip().upper()
+        duplicate = await db.scalar(select(Warehouse.id).where(
+            Warehouse.branch_id == branch_id, Warehouse.code == changes["code"],
+            Warehouse.id != warehouse_id, Warehouse.is_active.is_(True)
+        ))
+        if duplicate:
+            raise HTTPException(status_code=409, detail="El código de bodega ya existe en esta sucursal")
     if changes.get("is_default"):
         await db.execute(update(Warehouse).where(Warehouse.branch_id == warehouse.branch_id, Warehouse.id != warehouse.id).values(is_default=False))
     for field, value in changes.items():

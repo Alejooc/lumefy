@@ -6,20 +6,27 @@
       </div>
       <div class="card-body">
         <form [formGroup]="settingsForm" (ngSubmit)="onSubmit()">
+          @if (loading && !settingsLoaded) {
+            <div class="text-muted mb-3" role="status">Cargando configuración guardada…</div>
+          }
+          @if (loadError) {
+            <div class="alert alert-danger" role="alert">{{ loadError }} <button type="button" class="btn btn-sm btn-outline-danger ms-2" (click)="loadSettings()" [disabled]="loading">Reintentar</button></div>
+          }
+          <fieldset [disabled]="loading || !settingsLoaded" class="border-0 p-0 m-0">
           <h5 class="mb-3">Marca y Apariencia (Branding)</h5>
           <div class="row">
             <div class="col-md-6 mb-3">
               <label class="form-label">Nombre del Sistema</label>
-              <input type="text" class="form-control" formControlName="system_name">
+              <input aria-label="Nombre del Sistema" type="text" class="form-control" formControlName="system_name">
             </div>
             <div class="col-md-6 mb-3">
               <label class="form-label">Color Primario</label>
-              <input type="color" class="form-control form-control-color" formControlName="primary_color"
+              <input aria-label="Color Primario" type="color" class="form-control form-control-color" formControlName="primary_color"
                 title="Elige tu color">
               </div>
               <div class="col-md-12 mb-3">
                 <label class="form-label">URL del Logo</label>
-                <input type="text" class="form-control" formControlName="logo_url"
+                <input aria-label="URL del Logo" type="text" class="form-control" formControlName="logo_url"
                   placeholder="https://...">
                 </div>
               </div>
@@ -30,7 +37,7 @@
                 <div class="row">
                   <div class="col-md-6 mb-3">
                     <label class="form-label">Moneda Base</label>
-                    <select class="form-control" formControlName="default_currency">
+                    <select aria-label="Moneda Base" class="form-control" formControlName="default_currency">
                       <option value="USD">USD - Dólar Americano</option>
                       <option value="EUR">EUR - Euro</option>
                       <option value="COP">COP - Peso Colombiano</option>
@@ -38,7 +45,7 @@
                   </div>
                   <div class="col-md-6 mb-3">
                     <label class="form-label">Idioma</label>
-                    <select class="form-control" formControlName="default_language">
+                    <select aria-label="Idioma" class="form-control" formControlName="default_language">
                       <option value="es">Español</option>
                       <option value="en">Inglés</option>
                     </select>
@@ -67,13 +74,14 @@
                       </div>
 
                       <div class="mt-4 text-end">
-                        <button type="submit" class="btn btn-primary" [disabled]="loading">
+                        <button type="submit" class="btn btn-primary" [disabled]="loading || !settingsLoaded">
                           @if (loading) {
                             <span class="spinner-border spinner-border-sm me-1"></span>
                           }
                           Guardar Configuración
                         </button>
                       </div>
+          </fieldset>
                     </form>
                   </div>
                 </div>

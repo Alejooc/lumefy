@@ -1,3 +1,6 @@
+@if (loadError && !purchase) {
+  <app-request-feedback [error]="loadError" (retry)="loadPurchase(currentPurchaseId)"></app-request-feedback>
+}
 @if (purchase) {
   <div class="row">
     <div class="col-sm-12">
@@ -27,6 +30,15 @@
           </div>
         </div>
         <div class="card-body">
+          @if (pendingReceipt && canManageInventory) {
+            <div class="alert alert-warning" role="status">
+              Hay una recepción pendiente de confirmar. Recupera el envío anterior antes de registrar otro.
+              <button type="button" class="btn btn-sm btn-outline-dark ms-2" [disabled]="loading"
+                (click)="retryReceipt(purchase.id)">Recuperar recepción</button>
+              <button type="button" class="btn btn-sm btn-link ms-2" [disabled]="loading"
+                (click)="discardReceiptAttempt(purchase.id)">Descartar tras revisar</button>
+            </div>
+          }
           <div class="row mb-4">
             <div class="col-md-6">
               <h6>Proveedor</h6>
@@ -145,19 +157,19 @@
                 </div>
                 <div class="d-flex justify-content-end gap-2">
                   <button class="btn btn-secondary" [routerLink]="['/purchasing/orders']">Volver</button>
-                  @if (purchase.status === 'DRAFT') {
+                  @if (canManageInventory && purchase.status === 'DRAFT') {
                     <button class="btn btn-warning" (click)="updateStatus('VALIDATION')" [disabled]="loading">Enviar
                     a Validación</button>
                     <button class="btn btn-danger" (click)="updateStatus('CANCELLED')"
                     [disabled]="loading">Cancelar</button>
                   }
-                  @if (purchase.status === 'VALIDATION') {
+                  @if (canManageInventory && purchase.status === 'VALIDATION') {
                     <button class="btn btn-primary" (click)="updateStatus('CONFIRMED')" [disabled]="loading">Aprobar
                     y Confirmar</button>
                     <button class="btn btn-outline-danger" (click)="updateStatus('CANCELLED')"
                     [disabled]="loading">Rechazar / Cancelar</button>
                   }
-                  @if (purchase.status === 'CONFIRMED' || purchase.status === 'PARTIAL') {
+                  @if (canManageInventory && (purchase.status === 'CONFIRMED' || purchase.status === 'PARTIAL')) {
                     @if (!receiveMode) {
                       <button class="btn btn-success" (click)="toggleReceiveMode()"
                         [disabled]="loading || !purchase.branch_id">
@@ -176,7 +188,7 @@
                       [disabled]="loading">Cancelar</button>
                     }
                   }
-                  @if (purchase.status === 'RECEIVED') {
+                  @if (canManageInventory && purchase.status === 'RECEIVED') {
                     <button class="btn btn-outline-primary" (click)="createSupplierInvoice()" [disabled]="loading">
                       <i class="ti ti-file-invoice me-1"></i>Crear factura de proveedor
                     </button>
@@ -188,7 +200,7 @@
         </div>
       }
 
-      @if (!purchase && !loading) {
+      @if (!purchase && !loading && !loadError) {
         <div class="alert alert-warning">
           Orden de Compra no encontrada.
         </div>

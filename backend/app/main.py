@@ -1,4 +1,6 @@
 from fastapi import FastAPI, HTTPException
+from fastapi.exceptions import RequestValidationError
+from app.core.validation_errors import request_validation_error_handler
 from starlette.middleware.cors import CORSMiddleware
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
@@ -39,6 +41,7 @@ async def readiness_probe():
     return {"status": "ready"}
 
 # Rate Limiting
+app.add_exception_handler(RequestValidationError, request_validation_error_handler)
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 app.add_middleware(SlowAPIMiddleware)

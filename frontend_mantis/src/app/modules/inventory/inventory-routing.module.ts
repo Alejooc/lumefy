@@ -4,6 +4,7 @@ import { InventoryListComponent } from './inventory-list/inventory-list.componen
 
 import { InventoryMovementComponent } from './inventory-movement/inventory-movement.component';
 import { InventoryHistoryComponent } from './inventory-history/inventory-history.component';
+import { PermissionGuard } from 'src/app/core/permission.guard';
 
 const routes: Routes = [
     {
@@ -20,7 +21,13 @@ const routes: Routes = [
     },
     {
         path: 'movement',
+        canActivate: [PermissionGuard],
+        data: { requiredPermission: 'manage_inventory' },
         component: InventoryMovementComponent
+    },
+    {
+        path: 'transfers',
+        loadComponent: () => import('./inventory-transfers/inventory-transfers.component').then(m => m.InventoryTransfersComponent)
     },
     {
         path: 'history/:productId',
@@ -28,10 +35,14 @@ const routes: Routes = [
     },
     {
         path: 'picking',
+        canActivate: [PermissionGuard],
+        data: { requiredPermission: 'manage_sales' },
         loadComponent: () => import('./picking-list/picking-list.component').then(m => m.PickingListComponent)
     },
     {
         path: 'picking/print/:id',
+        canActivate: [PermissionGuard],
+        data: { requiredPermission: 'manage_sales' },
         loadComponent: () => import('./picking-print/picking-print.component').then(m => m.PickingPrintComponent)
     },
     {

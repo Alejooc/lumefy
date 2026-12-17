@@ -22,6 +22,7 @@ const MailSuccess = ({
 }) => {
   const normalizedPaymentStatus = (paymentStatus || "pending").toLowerCase();
   const isApproved = ["approved", "approved_partial", "paid"].includes(normalizedPaymentStatus);
+  const isQuoted = normalizedPaymentStatus === "quoted";
   const isFailed = [
     "declined",
     "rejected",
@@ -34,13 +35,17 @@ const MailSuccess = ({
     ? "Pago aprobado"
     : isFailed
       ? "Pago no completado"
-      : "Pedido recibido";
-  const eyebrow = isApproved ? "Listo" : isFailed ? "Revisa el pago" : "En confirmación";
+      : isQuoted
+        ? "Envío cotizado"
+        : "Pedido recibido";
+  const eyebrow = isApproved ? "Listo" : isFailed ? "Revisa el pago" : isQuoted ? "Continúa con el pago" : "En confirmación";
   const description = isApproved
     ? "Tu pago fue aprobado. Prepararemos el pedido y te avisaremos cuando avance."
     : isFailed
       ? "No pudimos confirmar el pago. Puedes volver al carrito y elegir otro método de pago."
-      : "Registramos tu pedido. Estamos esperando la confirmación del método de pago seleccionado.";
+      : isQuoted
+        ? "La tienda confirmó el costo de envío y actualizó el total. Continúa con el pago para confirmar tu pedido."
+        : "Registramos tu pedido. Estamos esperando la confirmación del método de pago seleccionado.";
   return (
     <>
       <Breadcrumb title={"Pedido confirmado"} pages={["Pedido confirmado"]} />

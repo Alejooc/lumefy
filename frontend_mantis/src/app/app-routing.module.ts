@@ -12,6 +12,7 @@ import { SuperuserGuard } from './core/superuser.guard';
 import { TenantGuard } from './core/tenant.guard';
 import { PosAccessGuard } from './core/pos-access.guard';
 import { AppAccessGuard } from './core/app-access.guard';
+import { PermissionGuard } from './core/permission.guard';
 
 const routes: Routes = [
   {
@@ -57,97 +58,14 @@ const routes: Routes = [
   },
   {
     path: 'apps/installed/:slug',
-    canActivate: [AuthGuard, TenantGuard],
+    canActivate: [AuthGuard, TenantGuard, PermissionGuard],
+    data: { requiredPermission: 'manage_company' },
     loadComponent: () => import('./modules/apps/app-installed-detail.component').then((c) => c.AppInstalledDetailComponent)
   },
   {
     path: 'pos',
     canActivate: [AuthGuard, TenantGuard, PosAccessGuard],
     loadComponent: () => import('./modules/pos/pos.component').then((c) => c.PosComponent)
-  },
-  {
-    path: 'commerce/design/product',
-    canActivate: [AuthGuard, TenantGuard, AppAccessGuard],
-    data: { appSlug: 'ecommerce', requiredPermission: 'manage_company' },
-    loadComponent: () =>
-      import('./modules/apps/ecommerce/ecommerce-product-template-editor.component').then((c) => c.EcommerceProductTemplateEditorComponent)
-  },
-  {
-    path: 'commerce/design/collection',
-    canActivate: [AuthGuard, TenantGuard, AppAccessGuard],
-    data: { appSlug: 'ecommerce', requiredPermission: 'manage_company' },
-    loadComponent: () =>
-      import('./modules/apps/ecommerce/ecommerce-collection-template-editor.component').then((c) => c.EcommerceCollectionTemplateEditorComponent)
-  },
-  {
-    path: 'commerce/design/search',
-    canActivate: [AuthGuard, TenantGuard, AppAccessGuard],
-    data: { appSlug: 'ecommerce', requiredPermission: 'manage_company', templateKey: 'search' },
-    loadComponent: () =>
-      import('./modules/apps/ecommerce/ecommerce-collection-template-editor.component').then((c) => c.EcommerceCollectionTemplateEditorComponent)
-  },
-  {
-    path: 'commerce/design/cart',
-    canActivate: [AuthGuard, TenantGuard, AppAccessGuard],
-    data: { appSlug: 'ecommerce', requiredPermission: 'manage_company', templateKey: 'cart' },
-    loadComponent: () =>
-      import('./modules/apps/ecommerce/ecommerce-cart-template-editor.component').then((c) => c.EcommerceCartTemplateEditorComponent)
-  },
-  {
-    path: 'commerce/design/pages',
-    canActivate: [AuthGuard, TenantGuard, AppAccessGuard],
-    data: { appSlug: 'ecommerce', requiredPermission: 'manage_company', templateKey: 'pages' },
-    loadComponent: () =>
-      import('./modules/apps/ecommerce/ecommerce-pages-template-editor.component').then((c) => c.EcommercePagesTemplateEditorComponent)
-  },
-  {
-    path: 'commerce/design',
-    canActivate: [AuthGuard, TenantGuard, AppAccessGuard],
-    data: { appSlug: 'ecommerce', requiredPermission: 'manage_company' },
-    loadComponent: () =>
-      import('./modules/apps/ecommerce/ecommerce-visual-editor.component').then((c) => c.EcommerceVisualEditorComponent)
-  },
-  {
-    path: 'apps/ecommerce/design/product',
-    canActivate: [AuthGuard, TenantGuard, AppAccessGuard],
-    data: { appSlug: 'ecommerce', requiredPermission: 'manage_company' },
-    loadComponent: () =>
-      import('./modules/apps/ecommerce/ecommerce-product-template-editor.component').then((c) => c.EcommerceProductTemplateEditorComponent)
-  },
-  {
-    path: 'apps/ecommerce/design/collection',
-    canActivate: [AuthGuard, TenantGuard, AppAccessGuard],
-    data: { appSlug: 'ecommerce', requiredPermission: 'manage_company' },
-    loadComponent: () =>
-      import('./modules/apps/ecommerce/ecommerce-collection-template-editor.component').then((c) => c.EcommerceCollectionTemplateEditorComponent)
-  },
-  {
-    path: 'apps/ecommerce/design/search',
-    canActivate: [AuthGuard, TenantGuard, AppAccessGuard],
-    data: { appSlug: 'ecommerce', requiredPermission: 'manage_company', templateKey: 'search' },
-    loadComponent: () =>
-      import('./modules/apps/ecommerce/ecommerce-collection-template-editor.component').then((c) => c.EcommerceCollectionTemplateEditorComponent)
-  },
-  {
-    path: 'apps/ecommerce/design/cart',
-    canActivate: [AuthGuard, TenantGuard, AppAccessGuard],
-    data: { appSlug: 'ecommerce', requiredPermission: 'manage_company', templateKey: 'cart' },
-    loadComponent: () =>
-      import('./modules/apps/ecommerce/ecommerce-cart-template-editor.component').then((c) => c.EcommerceCartTemplateEditorComponent)
-  },
-  {
-    path: 'apps/ecommerce/design/pages',
-    canActivate: [AuthGuard, TenantGuard, AppAccessGuard],
-    data: { appSlug: 'ecommerce', requiredPermission: 'manage_company', templateKey: 'pages' },
-    loadComponent: () =>
-      import('./modules/apps/ecommerce/ecommerce-pages-template-editor.component').then((c) => c.EcommercePagesTemplateEditorComponent)
-  },
-  {
-    path: 'apps/ecommerce/design',
-    canActivate: [AuthGuard, TenantGuard, AppAccessGuard],
-    data: { appSlug: 'ecommerce', requiredPermission: 'manage_company' },
-    loadComponent: () =>
-      import('./modules/apps/ecommerce/ecommerce-visual-editor.component').then((c) => c.EcommerceVisualEditorComponent)
   },
   {
     path: '',
@@ -161,83 +79,99 @@ const routes: Routes = [
       },
       {
         path: 'dashboard/default',
-        canActivate: [TenantGuard],
+        canActivate: [TenantGuard, PermissionGuard],
+        data: { requiredPermission: 'view_dashboard' },
         loadComponent: () => import('./demo/dashboard/default/default.component').then((c) => c.DefaultComponent)
       },
       {
         path: 'management/branches',
-        canActivate: [TenantGuard],
+        canActivate: [TenantGuard, PermissionGuard],
+        data: { requiredPermission: 'manage_settings' },
         loadChildren: () => import('./modules/branches/branches.module').then(m => m.BranchesModule)
       },
       {
         path: 'branches',
-        canActivate: [TenantGuard],
+        canActivate: [TenantGuard, PermissionGuard],
+        data: { requiredPermission: 'manage_settings' },
         loadChildren: () => import('./modules/branches/branches.module').then(m => m.BranchesModule)
       },
       {
         path: 'products',
-        canActivate: [TenantGuard],
+        canActivate: [TenantGuard, PermissionGuard],
+        data: { requiredPermission: 'view_products' },
         loadChildren: () => import('./modules/products/products.module').then((m) => m.ProductsModule)
       },
       {
         path: 'categories',
-        canActivate: [TenantGuard],
+        canActivate: [TenantGuard, PermissionGuard],
+        data: { requiredPermission: 'view_products' },
         loadChildren: () => import('./modules/categories/categories.module').then((m) => m.CategoriesModule)
       },
       {
         path: 'inventory',
-        canActivate: [TenantGuard],
+        canActivate: [TenantGuard, PermissionGuard],
+        data: { requiredPermission: 'view_inventory' },
         loadChildren: () => import('./modules/inventory/inventory.module').then((m) => m.InventoryModule)
       },
       {
         path: 'reports',
-        canActivate: [TenantGuard],
+        canActivate: [TenantGuard, PermissionGuard],
+        data: { requiredPermission: 'view_reports' },
         loadChildren: () => import('./modules/reports/reports.module').then((m) => m.ReportsModule)
       },
       {
         path: 'clients',
-        canActivate: [TenantGuard],
+        canActivate: [TenantGuard, PermissionGuard],
+        data: { requiredPermission: 'manage_clients' },
         loadChildren: () => import('./modules/clients/clients-module').then((m) => m.ClientsModule)
       },
       {
         path: 'crm',
-        canActivate: [TenantGuard],
+        canActivate: [TenantGuard, PermissionGuard],
+        data: { requiredPermission: 'manage_clients' },
         loadComponent: () => import('./modules/crm/crm-pipeline.component').then((c) => c.CrmPipelineComponent)
       },
-      { path: 'manufacturing', canActivate: [TenantGuard], loadComponent: () => import('./modules/manufacturing/manufacturing.component').then(c => c.ManufacturingComponent) },
+      { path: 'manufacturing', canActivate: [TenantGuard, PermissionGuard], data: { requiredPermission: 'manage_inventory' }, loadComponent: () => import('./modules/manufacturing/manufacturing.component').then(c => c.ManufacturingComponent) },
       {
         path: 'users',
-        canActivate: [TenantGuard],
+        canActivate: [TenantGuard, PermissionGuard],
+        data: { requiredPermission: 'manage_users' },
         loadChildren: () => import('./modules/users/users-module').then((m) => m.UsersModule)
       },
       {
         path: 'purchasing',
-        canActivate: [TenantGuard],
+        canActivate: [TenantGuard, PermissionGuard],
+        data: { requiredPermission: 'view_inventory' },
         loadChildren: () => import('./modules/purchasing/purchasing.module').then(m => m.PurchasingModule)
       },
       {
         path: 'sales',
-        canActivate: [TenantGuard],
+        canActivate: [TenantGuard, PermissionGuard],
+        data: { requiredPermission: 'view_sales' },
         loadChildren: () => import('./modules/sales/sales.module').then(m => m.SalesModule)
       },
       {
         path: 'returns',
-        canActivate: [TenantGuard],
+        canActivate: [TenantGuard, PermissionGuard],
+        data: { requiredPermission: 'view_sales' },
         loadChildren: () => import('./modules/returns/returns.routes').then(m => m.routes)
       },
       {
         path: 'invoices',
-        canActivate: [TenantGuard],
+        canActivate: [TenantGuard, PermissionGuard],
+        data: { requiredAnyPermission: ['manage_sales', 'manage_inventory'] },
         loadComponent: () => import('./modules/invoices/invoice-list.component').then(c => c.InvoiceListComponent)
       },
       {
         path: 'logistics',
-        canActivate: [TenantGuard],
+        canActivate: [TenantGuard, PermissionGuard],
+        data: { requiredAnyPermission: ['view_sales', 'manage_sales'] },
         loadChildren: () => import('./modules/logistics/logistics.module').then((m) => m.LogisticsModule)
       },
       {
         path: 'audit',
-        canActivate: [TenantGuard],
+        canActivate: [TenantGuard, PermissionGuard],
+        data: { requiredPermission: 'view_reports' },
         loadComponent: () => import('./modules/audit/audit-list/audit-list.component').then((m) => m.AuditListComponent)
       },
       {
@@ -247,17 +181,20 @@ const routes: Routes = [
       },
       {
         path: 'brands',
-        canActivate: [TenantGuard],
+        canActivate: [TenantGuard, PermissionGuard],
+        data: { requiredPermission: 'view_products' },
         loadComponent: () => import('./modules/brands/brand-list.component').then(c => c.BrandListComponent)
       },
       {
         path: 'units-of-measure',
-        canActivate: [TenantGuard],
+        canActivate: [TenantGuard, PermissionGuard],
+        data: { requiredPermission: 'view_products' },
         loadComponent: () => import('./modules/units-of-measure/uom-list.component').then(c => c.UomListComponent)
       },
       {
         path: 'company/profile',
-        canActivate: [TenantGuard],
+        canActivate: [TenantGuard, PermissionGuard],
+        data: { requiredPermission: 'manage_company' },
         loadComponent: () => import('./modules/company/company-profile.component').then(c => c.CompanyProfileComponent)
       },
       {
@@ -276,7 +213,8 @@ const routes: Routes = [
       },
       {
         path: 'billing',
-        canActivate: [TenantGuard],
+        canActivate: [TenantGuard, PermissionGuard],
+        data: { requiredPermission: 'manage_company' },
         loadChildren: () => import('./modules/billing/billing.module').then(m => m.BillingModule)
       },
       {
@@ -285,8 +223,12 @@ const routes: Routes = [
         pathMatch: 'full'
       },
       {
+        path: 'access-denied',
+        loadComponent: () => import('./core/access-denied.component').then((c) => c.AccessDeniedComponent)
+      },
+      {
         path: 'apps/installed/eleganthome/connections',
-        canActivate: [TenantGuard, AppAccessGuard],
+        canActivate: [TenantGuard, PermissionGuard, AppAccessGuard],
         data: { appSlug: 'eleganthome', requiredPermission: 'manage_company' },
         loadComponent: () => import('./modules/integrations/integration-list.component').then((c) => c.IntegrationListComponent)
       },
@@ -297,14 +239,14 @@ const routes: Routes = [
       },
       {
         path: 'commerce',
-        canActivate: [TenantGuard, AppAccessGuard],
-        data: { appSlug: 'ecommerce', requiredPermission: 'manage_company' },
+        canActivate: [TenantGuard, PermissionGuard, AppAccessGuard],
+        data: { appSlug: 'ecommerce', requiredPermission: 'view_storefront' },
         loadChildren: () => import('./modules/apps/ecommerce.routes').then((m) => m.routes)
       },
       {
         path: 'apps/ecommerce',
-        canActivate: [TenantGuard, AppAccessGuard],
-        data: { appSlug: 'ecommerce', requiredPermission: 'manage_company' },
+        canActivate: [TenantGuard, PermissionGuard, AppAccessGuard],
+        data: { appSlug: 'ecommerce', requiredPermission: 'view_storefront' },
         loadChildren: () => import('./modules/apps/ecommerce.routes').then((m) => m.routes)
       },
       {

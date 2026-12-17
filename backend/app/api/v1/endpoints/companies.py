@@ -2,7 +2,7 @@ from typing import Any
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from app.core.database import get_db
 from app.core import auth
@@ -12,6 +12,12 @@ from app.models.company import Company
 from app.schemas import company as schemas
 from app.models.saas_billing import SaaSBillingRecord
 from app.schemas import saas_billing as billing_schemas
+from app.models.plan import Plan
+from app.models.branch import Branch
+from app.models.product import Product
+from app.models.storefront import Storefront
+from app.models.company_app_install import CompanyAppInstall
+from app.core.plan_limits import resource_count_statement
 
 router = APIRouter()
 
@@ -58,6 +64,50 @@ async def read_current_company_billing(
         .order_by(SaaSBillingRecord.period_start.desc(), SaaSBillingRecord.created_at.desc())
     )
     return [billing_schemas.SaaSBillingRecordOut.model_validate(record) for record in result.scalars().all()]
+
+
+@router.get("/me/plan-usage")
+async def read_current_company_plan_usage(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(auth.get_current_user),
+) -> dict[str, Any]:
+    """Show the tenant's current plan limits beside actual resource usage."""
+    if not current_user.company_id:
+        raise HTTPException(status_code=404, detail="User does not belong to any company")
+
+    company_result = await db.execute(select(Company).where(Company.id == current_user.company_id))
+    company = company_result.scalar_one_or_none()
+    if not company:
+        raise HTTPException(status_code=404, detail="Company not found")
+
+    plan_result = await db.execute(
+        select(Plan).where(
+            func.upper(Plan.code) == (company.plan or "").strip().upper(),
+            Plan.is_active.is_(True),
+        )
+    )
+    plan = plan_result.scalar_one_or_none()
+    if not plan:
+        raise HTTPException(status_code=404, detail="El plan actual no está configurado")
+
+    resources = {
+        "users": User,
+        "products": Product,
+        "branches": Branch,
+        "storefronts": Storefront,
+        "apps": CompanyAppInstall,
+    }
+    usage: dict[str, int] = {}
+    for resource, model in resources.items():
+        result = await db.execute(resource_count_statement(model, current_user.company_id))
+        usage[resource] = int(result.scalar() or 0)
+
+    return {
+        "plan_code": plan.code,
+        "plan_name": plan.name,
+        "limits": plan.limits or {},
+        "usage": usage,
+    }
 
 @router.put("/me", response_model=schemas.Company)
 async def update_current_company(

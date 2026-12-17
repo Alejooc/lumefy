@@ -65,8 +65,8 @@ export class ReturnService {
         return this.api.get<ReturnOrder>(`${this.basePath}/${id}`);
     }
 
-    createReturn(data: ReturnOrderCreate): Observable<ReturnOrder> {
-        return this.api.post<ReturnOrder>(this.basePath, data);
+    createReturn(data: ReturnOrderCreate, key?: string): Observable<ReturnOrder> {
+        return this.api.post<ReturnOrder>(this.basePath, data, key);
     }
 
     approveReturn(id: string): Observable<ReturnOrder> {

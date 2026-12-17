@@ -120,6 +120,7 @@ class IntegrationRecordLink(BaseModel):
     )
     last_synced_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     raw_payload: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    imported_attributes: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
 
     source = relationship("IntegrationSource", back_populates="record_links")
 

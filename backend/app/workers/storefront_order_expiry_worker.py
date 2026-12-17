@@ -47,7 +47,7 @@ async def expire_pending_storefront_orders(*, now: datetime | None = None, limit
             .join(Sale, Sale.id == StorefrontOrder.sale_id)
             .where(
                 StorefrontOrder.is_active.is_(True),
-                func.lower(StorefrontOrder.payment_status) == "pending",
+                func.lower(StorefrontOrder.payment_status).in_(("pending", "quoted")),
                 Sale.status.in_((SaleStatus.DRAFT, SaleStatus.QUOTE, SaleStatus.CONFIRMED)),
             )
             .order_by(StorefrontOrder.created_at.asc())
@@ -77,6 +77,7 @@ async def expire_pending_storefront_orders(*, now: datetime | None = None, limit
                 LOGGER.warning("Could not release reservation for expired storefront order %s", order.id)
                 continue
             order.payment_status = "expired"
+            order.quote_resume_required = False
             await log_sale_event(
                 db,
                 sale_id=str(sale.id),

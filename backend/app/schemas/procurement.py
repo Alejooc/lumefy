@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 
 class PurchaseRequestItemCreate(BaseModel):
     product_id: UUID
-    quantity: float = Field(gt=0)
+    quantity: float = Field(gt=0, allow_inf_nan=False)
 
 
 class PurchaseRequestCreate(BaseModel):
@@ -31,8 +31,8 @@ class PurchaseRequestItemOut(PurchaseRequestItemCreate):
 
 class SupplierQuoteItemCreate(BaseModel):
     product_id: UUID
-    quantity: float = Field(gt=0)
-    unit_cost: float = Field(ge=0)
+    quantity: float = Field(gt=0, allow_inf_nan=False)
+    unit_cost: float = Field(ge=0, allow_inf_nan=False)
 
 
 class SupplierQuoteCreate(BaseModel):

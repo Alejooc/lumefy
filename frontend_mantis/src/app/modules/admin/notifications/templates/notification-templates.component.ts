@@ -10,7 +10,8 @@ import { FormsModule } from '@angular/forms';
     selector: 'app-notification-templates',
     standalone: true,
     imports: [CommonModule, SharedModule, FormsModule],
-    templateUrl: './notification-templates.component.html'
+    templateUrl: './notification-templates.component.html',
+    styleUrls: ['./notification-templates.component.scss']
 })
 export class NotificationTemplatesComponent implements OnInit {
     private adminService = inject(AdminService);
@@ -18,6 +19,7 @@ export class NotificationTemplatesComponent implements OnInit {
 
     templates: NotificationTemplate[] = [];
     loading = false;
+    loadError = '';
 
     selectedTemplate: Partial<NotificationTemplate> = {};
 
@@ -27,12 +29,16 @@ export class NotificationTemplatesComponent implements OnInit {
 
     loadTemplates() {
         this.loading = true;
-        this.adminService.getNotificationTemplates().subscribe({
+        this.loadError = '';
+        this.adminService.getNotificationTemplates(true).subscribe({
             next: (res) => {
                 this.templates = res;
                 this.loading = false;
             },
-            error: () => this.loading = false
+            error: () => {
+                this.loading = false;
+                this.loadError = 'No se pudieron cargar las plantillas.';
+            }
         });
     }
 

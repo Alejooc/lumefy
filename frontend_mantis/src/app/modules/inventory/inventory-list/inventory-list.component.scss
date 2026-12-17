@@ -1,1 +1,28 @@
 /* Inventory List Styles */
+.inventory-filter {
+  width: 200px;
+  max-width: 100%;
+}
+
+.inventory-cards,
+.inventory-mobile-empty,
+.inventory-mobile-loading { display: none; }
+
+@media (max-width: 991.98px) {
+  .inventory-desktop-table { display: none; }
+  .inventory-cards { display: grid; gap: 0.75rem; }
+  .inventory-item-card { padding: 1rem; border: 1px solid #e2e9f1; border-radius: 0.75rem; background: #fff; }
+  .inventory-item-card header { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+  .inventory-item-card h6 { margin: 0 0 0.2rem; color: #172b4d; font-weight: 700; }
+  .inventory-item-card header div > span { color: #66758a; font-size: 0.75rem; }
+  .inventory-item-card header > .badge { flex: 0 0 auto; white-space: normal; text-align: center; }
+  .inventory-item-card dl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0.75rem; margin: 1rem 0; }
+  @media (max-width: 575.98px) { .inventory-item-card dl { grid-template-columns: 1fr; } }
+  .inventory-item-card dt { color: #66758a; font-size: 0.7rem; font-weight: 600; }
+  .inventory-item-card dd { margin: 0; color: #172b4d; font-size: 0.82rem; overflow-wrap: anywhere; }
+  .inventory-item-card > .btn { width: 100%; }
+  .inventory-mobile-empty { display: grid; justify-items: center; gap: 0.5rem; padding: 1.5rem 1rem; border: 1px dashed #cbd7e5; border-radius: 0.75rem; color: #66758a; text-align: center; }
+  .inventory-mobile-empty > i { color: #137f79; font-size: 1.75rem; }
+  .inventory-mobile-empty > strong { color: #172b4d; }
+  .inventory-mobile-loading { display: block; padding: 1.25rem; color: #66758a; text-align: center; }
+}

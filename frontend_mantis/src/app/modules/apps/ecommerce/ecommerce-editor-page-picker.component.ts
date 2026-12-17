@@ -12,12 +12,12 @@ interface EcommerceEditorPageOption {
 }
 
 const EDITOR_PAGES: EcommerceEditorPageOption[] = [
-  { id: 'home', label: 'Página de inicio', description: 'Secciones principales', icon: 'home', route: '/commerce/design' },
-  { id: 'product', label: 'Producto', description: 'Ficha, galería y compra', icon: 'shopping-bag', route: '/commerce/design/product' },
-  { id: 'collection', label: 'Colecciones', description: 'Catálogo, filtros y orden', icon: 'category', route: '/commerce/design/collection' },
-  { id: 'search', label: 'Resultados de búsqueda', description: 'Resultados y estado vacío', icon: 'search', route: '/commerce/design/search' },
-  { id: 'cart', label: 'Carrito', description: 'Productos y resumen', icon: 'shopping-cart', route: '/commerce/design/cart' },
-  { id: 'pages', label: 'Páginas informativas', description: 'Contacto, contenido y políticas', icon: 'file-text', route: '/commerce/design/pages' },
+  { id: 'home', label: 'Página de inicio', description: 'Secciones principales', icon: 'home', route: '/apps/ecommerce/design' },
+  { id: 'product', label: 'Producto', description: 'Ficha, galería y compra', icon: 'shopping-bag', route: '/apps/ecommerce/design/product' },
+  { id: 'collection', label: 'Colecciones', description: 'Catálogo, filtros y orden', icon: 'category', route: '/apps/ecommerce/design/collection' },
+  { id: 'search', label: 'Resultados de búsqueda', description: 'Resultados y estado vacío', icon: 'search', route: '/apps/ecommerce/design/search' },
+  { id: 'cart', label: 'Carrito', description: 'Productos y resumen', icon: 'shopping-cart', route: '/apps/ecommerce/design/cart' },
+  { id: 'pages', label: 'Páginas informativas', description: 'Contacto, contenido y políticas', icon: 'file-text', route: '/apps/ecommerce/design/pages' },
 ];
 
 @Component({

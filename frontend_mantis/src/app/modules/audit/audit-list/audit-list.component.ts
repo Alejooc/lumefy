@@ -24,6 +24,9 @@ export class AuditListComponent implements OnInit {
 
     logs: AuditLog[] = [];
     isLoading = false;
+    logsLoadError = '';
+    usersLoadError = '';
+    hasLoadedLogs = false;
 
     // Filters
     filterAction = '';
@@ -47,17 +50,19 @@ export class AuditListComponent implements OnInit {
     }
 
     loadUsers() {
+        this.usersLoadError = '';
         this.apiService.get<AuditUserOption[]>('/users').subscribe({
             next: (data) => {
                 this.users = data;
                 this.cdr.detectChanges();
             },
-            error: () => { }
+            error: () => { this.usersLoadError = 'No se pudieron cargar los usuarios del filtro.'; this.cdr.detectChanges(); }
         });
     }
 
     loadLogs() {
         this.isLoading = true;
+        this.logsLoadError = '';
         const filters: { user_id?: string; action?: string; entity_type?: string; date_from?: string; date_to?: string } = {};
         if (this.filterAction) filters.action = this.filterAction;
         if (this.filterEntityType) filters.entity_type = this.filterEntityType;
@@ -68,11 +73,13 @@ export class AuditListComponent implements OnInit {
         this.auditService.getAuditLogs(1, 100, filters).subscribe({
             next: (logs) => {
                 this.logs = logs;
+                this.hasLoadedLogs = true;
                 this.isLoading = false;
                 this.cdr.detectChanges();
             },
             error: () => {
                 this.isLoading = false;
+                this.logsLoadError = 'No se pudieron cargar los registros de auditoría.';
                 this.cdr.detectChanges();
             }
         });

@@ -288,6 +288,7 @@ class StorefrontOrder(BaseModel):
     shipping_rule_name: Mapped[str] = mapped_column(String(120), nullable=True)
     shipping_weight: Mapped[float] = mapped_column(Float, nullable=True)
     shipping_quote_required: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    quote_resume_required: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     coupon_code: Mapped[str] = mapped_column(String, nullable=True)
     buyer_note: Mapped[str] = mapped_column(Text, nullable=True)
     payment_provider: Mapped[str] = mapped_column(String, nullable=False)

@@ -11,6 +11,7 @@ import { Client } from '../clients/client.model';
 import { POSCartItem, POSCheckout, POSConfig, POSDailyCloseSummary, POSProduct, POSSession, POSSessionListItem, POSSessionStats, PosService } from '../../core/services/pos.service';
 import { ReceiptTicketComponent } from './components/receipt-ticket/receipt-ticket.component';
 import { PermissionService } from '../../core/services/permission.service';
+import { RequestFeedbackComponent } from '../../theme/shared/components/request-feedback/request-feedback.component';
 
 interface PosReceipt {
     id: string;
@@ -19,6 +20,8 @@ interface PosReceipt {
     items: POSCartItem[];
     payment_method: string;
     amount_paid: number | null;
+    payment_splits?: Array<{ method: 'CASH' | 'CARD'; amount: number }>;
+    cash_received?: number;
     date: Date;
 }
 
@@ -38,7 +41,7 @@ interface SessionsOperationalSummary {
 @Component({
     selector: 'app-pos',
     standalone: true,
-    imports: [CommonModule, FormsModule, ReceiptTicketComponent, RouterModule],
+    imports: [CommonModule, FormsModule, ReceiptTicketComponent, RouterModule, RequestFeedbackComponent],
     templateUrl: './pos.component.html',
     styleUrls: ['./pos.component.scss']
 })
@@ -59,6 +62,16 @@ export class PosComponent implements OnInit {
     selectedCategory = '';
 
     currentSession: POSSession | null = null;
+    configLoadError = '';
+    configReady = false;
+    branchesLoadError = '';
+    sessionLoadError = '';
+    sessionLoading = false;
+    sessionVerified = false;
+    private sessionRequestId = 0;
+    private productsRequestId = 0;
+    productsLoadError = '';
+    productsReady = false;
     posConfig: POSConfig = {
         show_sessions_manager: true,
         session_visibility_scope: 'branch',
@@ -70,18 +83,30 @@ export class PosComponent implements OnInit {
     };
     sessions: POSSessionListItem[] = [];
     showSessionsModal = false;
+    private sessionsModalTrigger: HTMLElement | null = null;
     sessionsFilter: '' | 'OPEN' | 'CLOSED' = '';
     sessionsUserFilter = '';
     sessionsOpenedFrom = '';
     sessionsOpenedTo = '';
     sessionUserOptions: SessionUserOption[] = [];
     loadingSessions = false;
+    sessionsLoadError: string | null = null;
 
     showCheckoutModal = false;
+    isProcessingPayment = false;
+    private checkoutIdempotencyKey: string | null = null;
     showDailyCloseModal = false;
     paymentMethod = 'CASH';
     amountPaid: number | null = null;
     changeAmount = 0;
+    mixedCashAmount = 0;
+    mixedCashReceived = 0;
+
+    get mixedCardAmount(): number { return Math.max(0, Math.round((this.total - this.mixedCashAmount) * 100) / 100); }
+    get mixedPaymentValid(): boolean {
+        return this.mixedCashAmount > 0 && this.mixedCardAmount > 0 && this.mixedCashAmount < this.total &&
+            this.mixedCashReceived >= this.mixedCashAmount;
+    }
 
     showReceipt = false;
     lastSale: PosReceipt | null = null;
@@ -90,6 +115,7 @@ export class PosComponent implements OnInit {
     canViewDailyClose = false;
     canVoidSales = false;
     canManageSales = false;
+    private dailyCloseTrigger: HTMLElement | null = null;
     sessionsOpsSummary: SessionsOperationalSummary = {
         openNow: 0,
         closedToday: 0,
@@ -122,8 +148,11 @@ export class PosComponent implements OnInit {
     }
 
     loadPosConfig() {
+        this.configReady = false;
+        this.configLoadError = '';
         this.posService.getConfig().subscribe({
             next: (cfg) => {
+                this.configReady = true;
                 this.posConfig = cfg;
                 this.sessionsOpsSummary.threshold = Number(cfg.over_short_alert_threshold || 20);
                 this.loadBranches();
@@ -131,13 +160,15 @@ export class PosComponent implements OnInit {
                 this.cdr.detectChanges();
             },
             error: () => {
+                this.configLoadError = 'No se pudo verificar la configuración de caja.';
                 this.cdr.detectChanges();
             }
         });
     }
 
     loadBranches() {
-        this.branchService.getBranches().subscribe((data) => {
+        this.branchesLoadError = '';
+        this.branchService.getBranches().subscribe({ next: (data) => {
             this.branches = data;
             if (!this.currentBranchId && this.branches.length > 0) {
                 this.currentBranchId = this.branches[0].id;
@@ -153,7 +184,10 @@ export class PosComponent implements OnInit {
                 this.loadSessionsOperationalSummary();
             }
             this.cdr.detectChanges();
-        });
+        }, error: () => {
+            this.branchesLoadError = 'No se pudieron cargar las sucursales.';
+            this.cdr.detectChanges();
+        } });
     }
 
     loadClients() {
@@ -164,6 +198,15 @@ export class PosComponent implements OnInit {
     }
 
     onBranchChange() {
+        this.sessionRequestId++;
+        this.productsRequestId++;
+        this.productsReady = false;
+        this.productsLoadError = '';
+        this.products = [];
+        this.filteredProducts = [];
+        this.sessionLoading = false;
+        this.sessionVerified = false;
+        this.sessionLoadError = '';
         this.cart = [];
         this.currentSession = null;
         this.sessions = [];
@@ -185,12 +228,23 @@ export class PosComponent implements OnInit {
 
     loadCurrentSession() {
         if (!this.currentBranchId) return;
+        const requestId = ++this.sessionRequestId;
+        this.sessionLoading = true;
+        this.sessionVerified = false;
+        this.sessionLoadError = '';
+        this.currentSession = null;
         this.posService.getCurrentSession(this.currentBranchId).subscribe({
             next: (session) => {
+                if (requestId !== this.sessionRequestId) return;
+                this.sessionLoading = false;
+                this.sessionVerified = true;
                 this.currentSession = session;
                 this.cdr.detectChanges();
             },
             error: () => {
+                if (requestId !== this.sessionRequestId) return;
+                this.sessionLoading = false;
+                this.sessionLoadError = 'No se pudo verificar el estado de la caja de esta sucursal.';
                 this.currentSession = null;
                 this.cdr.detectChanges();
             }
@@ -198,8 +252,14 @@ export class PosComponent implements OnInit {
     }
 
     loadProducts() {
+        if (!this.currentBranchId) return;
+        const requestId = ++this.productsRequestId;
+        this.productsReady = false;
+        this.productsLoadError = '';
         const selectedClient = this.clients.find((client) => client.id === this.selectedClientId);
-        this.posService.getProducts(this.currentBranchId, selectedClient?.price_list_id).subscribe((data) => {
+        this.posService.getProducts(this.currentBranchId, selectedClient?.price_list_id).subscribe({ next: (data) => {
+            if (requestId !== this.productsRequestId) return;
+            this.productsReady = true;
             this.products = data;
             const cats = data.map((p) => p.category_name).filter((c): c is string => !!c);
             this.categories = [...new Set(cats)].sort();
@@ -210,7 +270,11 @@ export class PosComponent implements OnInit {
                 if (product) item.price = product.price;
             }
             this.cdr.detectChanges();
-        });
+        }, error: () => {
+            if (requestId !== this.productsRequestId) return;
+            this.productsLoadError = 'No se pudieron verificar los productos y precios de la sucursal.';
+            this.cdr.detectChanges();
+        } });
     }
 
     onClientChange() {
@@ -238,6 +302,7 @@ export class PosComponent implements OnInit {
     }
 
     addToCart(product: POSProduct) {
+        if (!this.configReady || !this.sessionVerified || !this.productsReady) return;
         if (!this.currentSession) {
             Swal.fire('Caja cerrada', 'Debes abrir caja antes de vender en POS.', 'warning');
             return;
@@ -302,6 +367,7 @@ export class PosComponent implements OnInit {
 
     openCheckout() {
         if (this.cart.length === 0) return;
+        if (!this.configReady || !this.sessionVerified || !this.productsReady) return;
         if (!this.currentSession) {
             Swal.fire('Caja cerrada', 'Debes abrir caja antes de cobrar.', 'warning');
             return;
@@ -312,21 +378,26 @@ export class PosComponent implements OnInit {
         }
         this.amountPaid = this.total;
         this.paymentMethod = 'CASH';
+        this.mixedCashAmount = Math.round(this.total * 100) / 100;
+        this.mixedCashReceived = this.mixedCashAmount;
         this.calculateChange();
         this.showCheckoutModal = true;
     }
 
     closeCheckout() {
+        if (this.isProcessingPayment) return;
         this.showCheckoutModal = false;
     }
 
-    openDailyClose() {
+    openDailyClose(event?: Event) {
         if (!this.canViewDailyClose) {
             Swal.fire('Sin permiso', 'No tienes permisos para ver el cierre del dia.', 'warning');
             return;
         }
+        this.dailyCloseTrigger = event?.currentTarget instanceof HTMLElement ? event.currentTarget : null;
         const targetDate = new Date().toISOString().slice(0, 10);
         this.showDailyCloseModal = true;
+        setTimeout(() => requestAnimationFrame(() => document.getElementById('pos-daily-close-dismiss')?.focus()), 0);
         this.dailyCloseLoading = true;
         this.dailyClose = null;
         this.posService.getDailyClose(targetDate, this.currentBranchId || undefined).subscribe({
@@ -337,7 +408,7 @@ export class PosComponent implements OnInit {
             },
             error: (err) => {
                 this.dailyCloseLoading = false;
-                this.showDailyCloseModal = false;
+                this.closeDailyClose();
                 Swal.fire('Error', err.error?.detail || 'No se pudo cargar el cierre del dia.', 'error');
             }
         });
@@ -345,6 +416,39 @@ export class PosComponent implements OnInit {
 
     closeDailyClose() {
         this.showDailyCloseModal = false;
+        requestAnimationFrame(() => {
+            const trigger = this.dailyCloseTrigger?.isConnected
+                ? this.dailyCloseTrigger
+                : document.querySelector<HTMLElement>('[aria-label="Ver cierre del día"]');
+            trigger?.focus();
+        });
+    }
+
+    onDailyCloseKeydown(event: KeyboardEvent): void {
+        const dialog = event.currentTarget as HTMLElement;
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            this.closeDailyClose();
+            return;
+        }
+        if (event.key !== 'Tab') return;
+
+        const focusable = Array.from(dialog.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        ));
+        if (!focusable.length) {
+            event.preventDefault();
+            return;
+        }
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
+            event.preventDefault();
+            first.focus();
+        }
     }
 
     exportDailyCloseCsv() {
@@ -416,6 +520,8 @@ export class PosComponent implements OnInit {
     }
 
     processPayment() {
+        if (this.isProcessingPayment) return;
+        if (!this.configReady || !this.sessionVerified || !this.productsReady || this.sessionLoading || this.sessionLoadError || this.branchesLoadError) return;
         if (!this.currentSession) {
             Swal.fire('Caja cerrada', 'Debes abrir caja antes de cobrar.', 'warning');
             return;
@@ -426,23 +532,39 @@ export class PosComponent implements OnInit {
                 return;
             }
         }
+        if (this.paymentMethod === 'MIXED' && !this.mixedPaymentValid) {
+            Swal.fire('Revisa los medios de pago', 'El efectivo y la tarjeta deben cubrir el total; el efectivo recibido debe cubrir el efectivo aplicado.', 'warning');
+            return;
+        }
 
         const payload: POSCheckout = {
+            idempotency_key: this.checkoutIdempotencyKey || (this.checkoutIdempotencyKey = globalThis.crypto.randomUUID()),
             branch_id: this.currentBranchId,
             client_id: this.selectedClientId || undefined,
             price_list_id: this.clients.find((client) => client.id === this.selectedClientId)?.price_list_id || undefined,
             items: this.cart.map((i) => ({
                 product_id: i.product_id,
+                variant_id: i.variant_id || undefined,
                 quantity: i.quantity,
                 price: i.price,
                 discount: i.discount
             })),
             payment_method: this.paymentMethod,
-            amount_paid: this.paymentMethod === 'CREDIT' ? 0 : this.amountPaid!
+            amount_paid: this.paymentMethod === 'CREDIT' ? 0 : this.paymentMethod === 'MIXED' ? this.total : this.amountPaid!,
+            ...(this.paymentMethod === 'MIXED' ? {
+                payment_splits: [
+                    { method: 'CASH' as const, amount: Math.round(this.mixedCashAmount * 100) / 100 },
+                    { method: 'CARD' as const, amount: this.mixedCardAmount }
+                ],
+                cash_received: Math.round(this.mixedCashReceived * 100) / 100
+            } : {})
         };
 
+        this.isProcessingPayment = true;
         this.posService.checkout(payload).subscribe({
             next: (res) => {
+                this.isProcessingPayment = false;
+                this.checkoutIdempotencyKey = null;
                 this.closeCheckout();
 
                 this.lastSale = {
@@ -452,6 +574,13 @@ export class PosComponent implements OnInit {
                     items: this.cart.map((i) => ({ ...i })),
                     payment_method: this.paymentMethod,
                     amount_paid: this.amountPaid,
+                    ...(this.paymentMethod === 'MIXED' ? {
+                        payment_splits: [
+                            { method: 'CASH' as const, amount: Math.round(this.mixedCashAmount * 100) / 100 },
+                            { method: 'CARD' as const, amount: this.mixedCardAmount }
+                        ],
+                        cash_received: Math.round(this.mixedCashReceived * 100) / 100
+                    } : {}),
                     date: new Date()
                 };
 
@@ -470,12 +599,14 @@ export class PosComponent implements OnInit {
                 });
             },
             error: (err) => {
+                this.isProcessingPayment = false;
                 Swal.fire('Error', err.error?.detail || 'Error al procesar el pago', 'error');
             }
         });
     }
 
     openCashSession() {
+        if (!this.configReady || !this.sessionVerified || this.sessionLoading || this.sessionLoadError || this.branchesLoadError) return;
         if (!this.currentBranchId) {
             Swal.fire('Sucursal requerida', 'Selecciona una sucursal antes de abrir caja.', 'warning');
             return;
@@ -539,8 +670,32 @@ export class PosComponent implements OnInit {
         this.lastSale = null;
     }
 
+    get canVoidLastSale(): boolean {
+        return this.lastSale?.payment_method?.toUpperCase() === 'CASH'
+            && !!this.currentSession
+            && (!this.posConfig.require_manager_for_void || this.canVoidSales);
+    }
+
+    get voidRestrictionReason(): string {
+        if (!this.lastSale) return '';
+        if (this.lastSale.payment_method?.toUpperCase() !== 'CASH') {
+            return 'Para pagos que no son en efectivo, registra una devolución con su reembolso.';
+        }
+        if (!this.currentSession) {
+            return 'La caja ya está cerrada. Registra una devolución para corregir el cobro y el inventario.';
+        }
+        if (this.posConfig.require_manager_for_void && !this.canVoidSales) {
+            return 'Esta anulación requiere permiso de gestión de ventas.';
+        }
+        return '';
+    }
+
     voidLastSale() {
         if (!this.lastSale) return;
+        if (this.lastSale.payment_method?.toUpperCase() !== 'CASH' || !this.currentSession) {
+            Swal.fire('Usa el flujo de devoluciones', this.voidRestrictionReason, 'info');
+            return;
+        }
         if (this.posConfig.require_manager_for_void && !this.canVoidSales) {
             Swal.fire('Sin permiso', 'Esta anulación requiere permiso de gestion de ventas.', 'warning');
             return;
@@ -576,6 +731,7 @@ export class PosComponent implements OnInit {
     }
 
     loadSessions() {
+        this.sessionsLoadError = null;
         this.loadingSessions = true;
         this.posService.listSessions({
             branchId: this.currentBranchId || undefined,
@@ -591,21 +747,22 @@ export class PosComponent implements OnInit {
                 this.loadingSessions = false;
                 this.cdr.detectChanges();
             },
-            error: () => {
-                this.sessions = [];
-                this.recomputeSessionAlerts();
+            error: (err) => {
+                this.sessionsLoadError = err?.error?.detail || 'No se pudieron cargar las cajas. Intenta de nuevo.';
                 this.loadingSessions = false;
                 this.cdr.detectChanges();
             }
         });
     }
 
-    openSessionsManager() {
+    openSessionsManager(event?: Event) {
         if (!this.posConfig.show_sessions_manager) {
             Swal.fire('No disponible', 'El gestor de cajas esta deshabilitado en configuracion POS.', 'info');
             return;
         }
+        this.sessionsModalTrigger = event?.currentTarget instanceof HTMLElement ? event.currentTarget : null;
         this.showSessionsModal = true;
+        setTimeout(() => requestAnimationFrame(() => document.getElementById('pos-sessions-dismiss')?.focus()), 0);
         this.refreshSessionUserOptions();
         this.loadSessions();
         this.loadSessionsOperationalSummary();
@@ -613,6 +770,34 @@ export class PosComponent implements OnInit {
 
     closeSessionsManager() {
         this.showSessionsModal = false;
+        requestAnimationFrame(() => this.sessionsModalTrigger?.focus());
+    }
+
+    onSessionsModalKeydown(event: KeyboardEvent): void {
+        const dialog = event.currentTarget as HTMLElement;
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            this.closeSessionsManager();
+            return;
+        }
+        if (event.key !== 'Tab') return;
+
+        const focusable = Array.from(dialog.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        ));
+        if (!focusable.length) {
+            event.preventDefault();
+            return;
+        }
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
+            event.preventDefault();
+            first.focus();
+        }
     }
 
     onSessionFilterChange(filter: '' | 'OPEN' | 'CLOSED') {

@@ -1,0 +1,74 @@
+.company-result-count {
+  margin: 0 0 0.75rem;
+  color: #66758a;
+  font-size: 0.78rem;
+}
+
+.company-empty-state {
+  display: grid;
+  justify-items: center;
+  gap: 0.65rem;
+  padding: 2rem 1rem;
+  border: 1px dashed #cbd7e5;
+  border-radius: 0.75rem;
+  color: #66758a;
+  text-align: center;
+
+  > i { color: #137f79; font-size: 1.75rem; }
+  > strong { color: #172b4d; font-size: 1rem; }
+  > span { max-width: 28rem; }
+}
+
+.company-cards { display: none; }
+
+@media (max-width: 991.98px) {
+  .company-desktop-table { display: none; }
+  .company-cards { display: grid; gap: 0.75rem; }
+  .company-card {
+    padding: 1rem;
+    border: 1px solid #e2e9f1;
+    border-radius: 0.75rem;
+    background: #fff;
+  }
+  .company-card-heading,
+  .company-identity { display: flex; align-items: center; gap: 0.65rem; }
+  .company-card-heading { justify-content: space-between; align-items: flex-start; }
+  .company-identity { min-width: 0; }
+  .company-logo-fallback {
+    display: grid;
+    width: 2.25rem;
+    height: 2.25rem;
+    flex: 0 0 2.25rem;
+    place-items: center;
+    border-radius: 0.6rem;
+    background: #e6f5f3;
+    color: #08766e;
+  }
+  .company-name-block { min-width: 0; }
+  .company-name-block h6 { margin: 0; color: #172b4d; font-size: 0.92rem; font-weight: 700; overflow-wrap: anywhere; }
+  .company-name-block > span { color: #66758a; font-size: 0.75rem; }
+  .company-card-heading > .badge { flex: 0 0 auto; }
+  .company-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 1rem;
+    margin: 1rem 0;
+  }
+  .company-facts dt { margin-bottom: 0.2rem; color: #66758a; font-size: 0.7rem; font-weight: 600; }
+  .company-facts dd { margin: 0; color: #172b4d; font-size: 0.82rem; overflow-wrap: anywhere; }
+  .company-contact { grid-column: 1 / -1; }
+  .company-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; border-top: 1px solid #edf1f5; padding-top: 0.75rem; }
+  .company-actions .btn:last-child { grid-column: 1 / -1; }
+}
+
+@media (max-width: 575.98px) {
+  .card-header { justify-content: stretch !important; }
+  .card-header > .btn { width: 100%; }
+}
+
+@media (max-width: 359.98px) {
+  .company-card { padding: 0.75rem; }
+  .company-card-heading { flex-direction: column; }
+  .company-actions { grid-template-columns: 1fr; }
+  .company-actions .btn:last-child { grid-column: auto; }
+}

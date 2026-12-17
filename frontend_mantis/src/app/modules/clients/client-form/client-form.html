@@ -5,7 +5,7 @@
         <div class="row">
           <div class="col-md-6 mb-3">
             <label class="form-label">Nombre *</label>
-            <input type="text" class="form-control" formControlName="name"
+            <input aria-label="Nombre *" type="text" class="form-control" formControlName="name"
               [ngClass]="{'is-invalid': form.get('name')?.invalid && form.get('name')?.touched}">
               @if (form.get('name')?.errors?.['required']) {
                 <div class="invalid-feedback">
@@ -25,7 +25,7 @@
             </div>
             <div class="col-md-6 mb-3">
               <label class="form-label">Identificación (RUC/NIT/DNI)</label>
-              <input type="text" class="form-control" formControlName="tax_id"
+              <input aria-label="Identificación (RUC/NIT/DNI)" type="text" class="form-control" formControlName="tax_id"
                 [class.is-invalid]="form.get('tax_id')?.invalid && form.get('tax_id')?.touched">
               @if (form.get('tax_id')?.errors?.['pattern']) {
                 <div class="invalid-feedback">
@@ -43,7 +43,7 @@
           <div class="row">
             <div class="col-md-6 mb-3">
               <label class="form-label">Email</label>
-              <input type="email" class="form-control" formControlName="email"
+              <input aria-label="Email" type="email" class="form-control" formControlName="email"
                 [class.is-invalid]="form.get('email')?.invalid && form.get('email')?.touched">
               @if (form.get('email')?.errors?.['email']) {
                 <div class="invalid-feedback">
@@ -53,7 +53,7 @@
             </div>
               <div class="col-md-6 mb-3">
                 <label class="form-label">Teléfono</label>
-                <input type="text" class="form-control" formControlName="phone"
+                <input aria-label="Teléfono" type="text" class="form-control" formControlName="phone"
                   [class.is-invalid]="form.get('phone')?.invalid && form.get('phone')?.touched">
                 @if (form.get('phone')?.errors?.['pattern']) {
                   <div class="invalid-feedback">
@@ -70,7 +70,7 @@
 
             <div class="mb-3">
               <label class="form-label">Dirección</label>
-              <input type="text" class="form-control" formControlName="address"
+              <input aria-label="Dirección" type="text" class="form-control" formControlName="address"
                 [class.is-invalid]="form.get('address')?.invalid && form.get('address')?.touched">
               @if (form.get('address')?.errors?.['maxlength']) {
                 <div class="invalid-feedback">
@@ -82,7 +82,7 @@
             <div class="row">
               <div class="col-md-4 mb-3">
                 <label class="form-label">Estado CRM</label>
-                <select class="form-select" formControlName="status">
+                <select aria-label="Estado CRM" class="form-select" formControlName="status">
                   <option value="active">Activo</option>
                   <option value="inactive">Inactivo</option>
                   <option value="prospective">Prospecto</option>
@@ -91,7 +91,7 @@
               </div>
               <div class="col-md-4 mb-3">
                 <label class="form-label">Límite de Crédito</label>
-                <input type="number" class="form-control" formControlName="credit_limit"
+                <input aria-label="Límite de Crédito" type="number" class="form-control" formControlName="credit_limit"
                   [class.is-invalid]="form.get('credit_limit')?.invalid && form.get('credit_limit')?.touched">
                 @if (form.get('credit_limit')?.errors?.['min']) {
                   <div class="invalid-feedback">
@@ -101,14 +101,14 @@
               </div>
               <div class="col-md-4 mb-3">
                 <label class="form-label">Etiquetas (Opcional)</label>
-                <input type="text" class="form-control" placeholder="VIP, Mayorista..." disabled
+                <input aria-label="Etiquetas (Opcional)" type="text" class="form-control" placeholder="VIP, Mayorista..." disabled
                   title="Próximamente: Tags dinámicos">
                 </div>
               </div>
 
               <div class="mb-3">
                 <label class="form-label">Notas</label>
-                <textarea class="form-control" rows="3" formControlName="notes"
+                <textarea aria-label="Notas" class="form-control" rows="3" formControlName="notes"
                   [class.is-invalid]="form.get('notes')?.invalid && form.get('notes')?.touched"></textarea>
                 @if (form.get('notes')?.errors?.['maxlength']) {
                   <div class="invalid-feedback">

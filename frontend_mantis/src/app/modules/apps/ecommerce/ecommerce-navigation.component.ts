@@ -51,7 +51,7 @@ export class EcommerceNavigationComponent implements OnInit {
   ];
 
   ngOnInit(): void {
-    if (!this.permissions.hasPermission('manage_company')) {
+    if (!this.permissions.hasPermission('manage_storefront_content')) {
       this.swal.error('Sin permiso', 'No puedes administrar ecommerce.');
       return;
     }

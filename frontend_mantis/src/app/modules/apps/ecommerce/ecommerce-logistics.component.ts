@@ -114,7 +114,7 @@ export class EcommerceLogisticsComponent implements OnInit {
   ];
 
   ngOnInit(): void {
-    if (!this.permissions.hasPermission('manage_company')) {
+    if (!this.permissions.hasPermission('manage_storefront')) {
       this.swal.error('Sin permiso', 'No puedes administrar la logística de ecommerce.');
       return;
     }
@@ -186,7 +186,27 @@ export class EcommerceLogisticsComponent implements OnInit {
   openImportModal(content: TemplateRef<unknown>): void {
     this.importFile = null;
     this.importResult = null;
-    this.modalService.open(content, { centered: true, size: 'lg', scrollable: true });
+    this.modalService.open(content, { centered: true, size: 'lg', scrollable: true, ariaLabelledBy: 'shipping-import-modal-title' });
+  }
+
+  trapModalFocus(event: KeyboardEvent): void {
+    if (event.key !== 'Tab') return;
+    const modal = (event.currentTarget as HTMLElement).closest('ngb-modal-window');
+    if (!modal) return;
+    const focusable = Array.from(modal.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )).filter((element) => element.getClientRects().length > 0);
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const active = document.activeElement;
+    if (event.shiftKey && (active === first || !modal.contains(active))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (active === last || !modal.contains(active))) {
+      event.preventDefault();
+      first.focus();
+    }
   }
 
   onImportFileSelected(event: Event): void {
@@ -304,7 +324,7 @@ export class EcommerceLogisticsComponent implements OnInit {
           sort_order: item.sort_order
         }
       : this.createDestinationForm();
-    this.modalService.open(content, { centered: true, size: 'lg', scrollable: true });
+    this.modalService.open(content, { centered: true, size: 'lg', scrollable: true, ariaLabelledBy: 'shipping-destination-modal-title' });
   }
 
   openMethodModal(content: TemplateRef<unknown>, item?: StorefrontShippingMethod): void {
@@ -322,7 +342,7 @@ export class EcommerceLogisticsComponent implements OnInit {
           estimate_max_days: item.estimate_max_days ?? null
         }
       : this.createMethodForm();
-    this.modalService.open(content, { centered: true, size: 'lg', scrollable: true });
+    this.modalService.open(content, { centered: true, size: 'lg', scrollable: true, ariaLabelledBy: 'shipping-method-modal-title' });
   }
 
   openRuleModal(content: TemplateRef<unknown>, item?: StorefrontShippingRule): void {
@@ -353,7 +373,7 @@ export class EcommerceLogisticsComponent implements OnInit {
         }
       : this.createRuleForm();
     if (!item && this.methods.length) this.ruleForm.method_id = this.methods[0].id;
-    this.modalService.open(content, { centered: true, size: 'xl', scrollable: true });
+    this.modalService.open(content, { centered: true, size: 'xl', scrollable: true, ariaLabelledBy: 'shipping-rule-modal-title' });
   }
 
   async remove(kind: LogisticsSection, id: string): Promise<void> {

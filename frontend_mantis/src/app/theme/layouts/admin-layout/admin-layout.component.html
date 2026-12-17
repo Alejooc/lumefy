@@ -2,7 +2,8 @@
     'navbar-collapsed': navCollapsed,
     'mob-open': navCollapsedMob
   }" (NavCollapse)="this.navCollapsed = !this.navCollapsed" />
-<app-nav-bar (NavCollapsedMob)="navMobClick()" (NavCollapse)="this.navCollapsed = !this.navCollapsed" />
+<app-nav-bar (NavCollapsedMob)="navMobClick()" (NavCloseCollapsedMob)="closeMenu()"
+  (NavCollapse)="this.navCollapsed = !this.navCollapsed" />
 <div class="pc-container">
   <app-impersonation-banner />
   <app-broadcast-banner></app-broadcast-banner>
@@ -25,7 +26,7 @@
     <div class="row">
       <div class="col my-1">
         <p class="m-0">
-          Copyright &copy; Jaofy
+          Copyright &copy; Lumefy
         </p>
       </div>
     </div>

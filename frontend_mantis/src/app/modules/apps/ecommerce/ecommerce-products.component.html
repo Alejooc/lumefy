@@ -1,0 +1,77 @@
+<section class="ecommerce-section publish-products-page">
+  <header class="publish-hero">
+    <div class="publish-hero__copy">
+      <span class="publish-hero__eyebrow"><i class="ti ti-world-upload"></i> Catálogo del canal</span>
+      <h1>Productos de la tienda</h1>
+      <p>Elige qué productos del catálogo maestro estarán visibles en tu ecommerce. Los precios y existencias siguen gestionándose en sus módulos.</p>
+    </div>
+    <div class="publish-hero__stat" aria-live="polite">
+      <strong>{{ unpublishedCount }}</strong>
+      <span>pendientes de publicar</span>
+    </div>
+  </header>
+
+  @if (errorMessage) {
+    <div class="alert alert-warning d-flex align-items-center justify-content-between gap-3" role="alert">
+      <span>{{ errorMessage }}</span>
+      @if (!loading && storefront) { <button class="btn btn-sm btn-outline-primary" type="button" (click)="load()">Reintentar</button> }
+    </div>
+  }
+
+  @if (loading) {
+    <div class="publish-state card" role="status"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Cargando catálogo…</div>
+  } @else if (storefront) {
+    <div class="publish-toolbar card">
+      <div class="publish-toolbar__context">
+        <span class="publish-toolbar__label">Tienda activa</span>
+        <strong>{{ storefront.name }}</strong>
+      </div>
+      <label class="publish-search">
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <span class="visually-hidden">Buscar productos por nombre o SKU</span>
+        <input class="form-control" type="search" [(ngModel)]="search" placeholder="Buscar producto o SKU" />
+      </label>
+      <button class="btn btn-primary" type="button" (click)="publishSelected()" [disabled]="selectedUnpublishedCount === 0 || publishing">
+        @if (publishing) { <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span> }
+        Publicar {{ selectedUnpublishedCount || '' }} seleccionados
+      </button>
+    </div>
+
+    @if (!products.length) {
+      <div class="publish-empty card">
+        <span class="publish-empty__icon"><i class="ti ti-package-off"></i></span>
+        <h2>No hay productos disponibles</h2>
+        <p>El catálogo no tiene productos activos y vendibles para publicar.</p>
+      </div>
+    } @else if (!filteredProducts.length) {
+      <div class="publish-empty card"><h2>Sin coincidencias</h2><p>Prueba con otro nombre o SKU.</p></div>
+    } @else {
+      <div class="publish-table card">
+        <div class="publish-table__summary">
+          <label class="form-check mb-0">
+            <input class="form-check-input" type="checkbox" [checked]="allVisibleSelected" (change)="toggleVisibleProducts()" />
+            <span class="form-check-label">Seleccionar pendientes visibles</span>
+          </label>
+          <span>{{ filteredProducts.length }} producto(s)</span>
+        </div>
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead><tr><th scope="col" class="publish-select-col"><span class="visually-hidden">Seleccionar</span></th><th scope="col">Producto</th><th scope="col">SKU</th><th scope="col" class="text-end">Precio de venta</th><th scope="col">Estado</th></tr></thead>
+            <tbody>
+              @for (product of filteredProducts; track product.id) {
+                <tr [class.is-published]="product.is_published">
+                  <td class="publish-select-col"><input class="form-check-input" type="checkbox" [checked]="selectedIds.has(product.id) || product.is_published" [disabled]="product.is_published || publishing" (change)="toggleProduct(product)" [attr.aria-label]="'Seleccionar ' + product.name" /></td>
+                  <td><strong>{{ product.name }}</strong></td>
+                  <td><span class="publish-sku">{{ product.sku || '—' }}</span></td>
+                  <td class="text-end">{{ product.price | currency: storefront.currency }}</td>
+                  <td>@if (product.is_published) { <span class="publish-badge publish-badge--live"><i class="ti ti-check"></i> Publicado</span> } @else { <span class="publish-badge">Pendiente</span> }</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <footer class="publish-table__footer">La publicación crea el registro de tienda sin cambiar costo, stock ni datos del catálogo maestro.</footer>
+      </div>
+    }
+  }
+</section>

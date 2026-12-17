@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { AccessibleDialogDirective } from 'src/app/core/directives/accessible-dialog.directive';
 
 import { EcommerceContextService } from 'src/app/core/services/ecommerce-context.service';
 import { PermissionService } from 'src/app/core/services/permission.service';
@@ -17,7 +18,7 @@ type SeoSettings = {
 @Component({
   selector: 'app-ecommerce-seo',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AccessibleDialogDirective],
   templateUrl: './ecommerce-seo.component.html',
   styleUrls: ['./ecommerce-shared.component.scss', './ecommerce-seo.component.scss']
 })
@@ -37,11 +38,11 @@ export class EcommerceSeoComponent implements OnInit {
 
   get platformStorefrontDomain(): string {
     const host = window.location.hostname.toLowerCase();
-    return host.startsWith('panel.') ? host.slice('panel.'.length) : host || 'jaofy.com';
+    return host.startsWith('panel.') ? host.slice('panel.'.length) : host;
   }
 
   ngOnInit(): void {
-    if (!this.permissions.hasPermission('manage_company')) {
+    if (!this.permissions.hasPermission('manage_storefront_content')) {
       this.swal.error('Sin permiso', 'No puedes administrar ecommerce.');
       return;
     }

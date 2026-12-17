@@ -2,13 +2,68 @@
   <div class="col-sm-12">
     <div class="card">
       <div class="card-header d-flex justify-content-between align-items-center">
-        <h5>Gestión de Empresas (SaaS)</h5>
         <button class="btn btn-primary" [routerLink]="['/admin/companies/new']">
-          <i class="ti ti-plus"></i> Nueva Empresa
+          <i class="ti ti-plus"></i> Nueva empresa
         </button>
       </div>
       <div class="card-body">
-        <div class="table-responsive">
+        @if (loadError) {
+          <div class="alert alert-danger" role="alert">{{ loadError }} <button type="button" class="btn btn-sm btn-outline-danger ms-2" (click)="loadCompanies()" [disabled]="loading">Reintentar</button></div>
+        }
+        <div class="mb-3">
+          <label class="form-label" for="company-search">Buscar empresa</label>
+          <input id="company-search" class="form-control" type="search" [(ngModel)]="searchTerm"
+            placeholder="Nombre, NIT o correo" autocomplete="off">
+        </div>
+        @if (loading) {
+          <div class="alert alert-light mb-3" role="status">Cargando empresas…</div>
+        } @else if (!loadError && visibleCompanies.length === 0) {
+          <div class="company-empty-state" role="status">
+            <i class="ti ti-building-store" aria-hidden="true"></i>
+            <strong>{{ companies.length ? 'No encontramos coincidencias' : 'Aún no hay empresas' }}</strong>
+            <span>{{ companies.length ? 'Prueba con otro nombre, NIT o correo.' : 'Registra la primera empresa para administrar sus planes y cobros.' }}</span>
+            @if (companies.length) {
+              <button type="button" class="btn btn-outline-primary btn-sm" (click)="searchTerm = ''">Limpiar búsqueda</button>
+            } @else {
+              <a class="btn btn-primary btn-sm" [routerLink]="['/admin/companies/new']">Crear primera empresa</a>
+            }
+          </div>
+        }
+        <p class="company-result-count" aria-live="polite">{{ visibleCompanies.length }} {{ visibleCompanies.length === 1 ? 'empresa' : 'empresas' }}</p>
+        @if (!loading && visibleCompanies.length > 0) {
+        <div class="company-cards" aria-label="Empresas de la plataforma">
+          @for (company of visibleCompanies; track company.id) {
+            <article class="company-card">
+              <header class="company-card-heading">
+                <div class="company-identity">
+                  @if (company.logo_url) {
+                    <img [src]="company.logo_url" [alt]="'Logo de ' + company.name" width="36" height="36" class="rounded">
+                  } @else {
+                    <span class="company-logo-fallback" aria-hidden="true"><i class="ti ti-building-store"></i></span>
+                  }
+                  <div class="company-name-block">
+                    <h6>{{ company.name }}</h6>
+                    <span>{{ company.tax_id || 'Sin identificación fiscal' }}</span>
+                  </div>
+                </div>
+                <span class="badge" [ngClass]="{'bg-primary': company.plan === 'PRO', 'bg-warning text-dark': company.plan === 'ENTERPRISE', 'bg-secondary': company.plan === 'FREE'}">
+                  {{ company.plan || 'Sin plan' }}
+                </span>
+              </header>
+              <dl class="company-facts">
+                <div><dt>Estado</dt><dd><span class="badge" [ngClass]="company.is_active ? 'bg-success' : 'bg-danger'">{{ company.is_active ? 'Activa' : 'Suspendida' }}</span></dd></div>
+                <div><dt>Vencimiento</dt><dd>{{ company.valid_until ? (company.valid_until | date:'dd/MM/yyyy') : 'Indefinido' }}</dd></div>
+                <div class="company-contact"><dt>Contacto</dt><dd>{{ company.email || 'Sin correo de contacto' }}</dd></div>
+              </dl>
+              <div class="company-actions" [attr.aria-label]="'Acciones para ' + company.name">
+                <button class="btn btn-primary btn-sm" [routerLink]="['/admin/companies/edit', company.id]"><i class="ti ti-edit"></i>Editar</button>
+                <button class="btn btn-outline-primary btn-sm" (click)="impersonate(company)"><i class="ti ti-login"></i>Entrar como</button>
+                <button class="btn btn-outline-secondary btn-sm" (click)="extendSubscription(company)"><i class="ti ti-calendar"></i>Renovar</button>
+              </div>
+            </article>
+          }
+        </div>
+        <div class="table-responsive company-desktop-table">
           <table class="table table-striped">
             <thead>
               <tr>
@@ -21,7 +76,7 @@
               </tr>
             </thead>
             <tbody>
-              @for (company of companies; track company.id) {
+                @for (company of visibleCompanies; track company.id) {
                 <tr>
                   <td>
                     <div class="d-flex align-items-center">
@@ -60,8 +115,8 @@
                         <i class="ti ti-login"></i>
                       </button>
                       <button class="btn btn-icon btn-outline-success"
-                        (click)="extendSubscription(company)" title="Extender suscripción"
-                        [attr.aria-label]="'Extender suscripción de ' + company.name">
+                        (click)="extendSubscription(company)" title="Registrar renovación"
+                        [attr.aria-label]="'Registrar renovación de ' + company.name">
                         <i class="ti ti-calendar"></i>
                       </button>
                     </td>
@@ -70,6 +125,7 @@
               </tbody>
             </table>
           </div>
+        }
         </div>
       </div>
     </div>

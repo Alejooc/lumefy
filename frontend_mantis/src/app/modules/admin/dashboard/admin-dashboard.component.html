@@ -6,10 +6,52 @@
   </div>
 } @else if (loadFailed) {
   <div class="alert alert-danger d-flex align-items-center justify-content-between" role="alert">
-    <span>No fue posible cargar las metricas de la plataforma.</span>
+      <span>No fue posible cargar las métricas de la plataforma.</span>
     <button type="button" class="btn btn-sm btn-outline-danger" (click)="loadStats()">Reintentar</button>
   </div>
 } @else if (stats) {
+  <div class="dashboard-intro d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+    <div>
+      <p class="mb-1 text-primary text-uppercase f-w-600 small">Administración global</p>
+      <h2 class="mb-1">Administración de Lumefy</h2>
+      <p class="mb-2 text-muted">Empresas, suscripciones y cobros de toda la plataforma.</p>
+      <div class="dashboard-scope" aria-label="Alcance de los indicadores">
+        <span>Todas las empresas</span>
+        @if (collectionsPeriod) { <span>Cobros recibidos: {{ collectionsPeriod }} UTC</span> }
+        <span>Importes agrupados por moneda</span>
+      </div>
+    </div>
+  </div>
+
+  <section class="billing-priority mb-3" aria-labelledby="billing-priority-title">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+      <div>
+        <h3 id="billing-priority-title" class="h5 mb-1">Cartera y renovaciones</h3>
+        <p class="text-muted small mb-0">Pendientes que requieren seguimiento.</p>
+      </div>
+      <a routerLink="/admin/billing" class="small">Abrir cartera completa</a>
+    </div>
+    @if (billingLoading) {
+      <div class="text-muted py-2"><span class="spinner-border spinner-border-sm text-primary me-2" role="status"><span class="visually-hidden">Cargando cartera</span></span>Cargando cobros y vencimientos…</div>
+    } @else if (billingLoadFailed) {
+      <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-2 mb-0" role="status">
+        <span>No se pudo cargar la cartera. Las métricas generales siguen disponibles.</span>
+        <button type="button" class="btn btn-sm btn-outline-warning" (click)="loadBillingPortfolio()">Reintentar</button>
+      </div>
+    } @else if (billingAttentionItems.length) {
+      <div class="billing-attention-grid">
+        @for (item of billingAttentionItems; track item.state) {
+          <a routerLink="/admin/billing" [queryParams]="{ state: item.state }" class="billing-attention-item {{ item.tone }}">
+            <span class="attention-label">{{ item.label }}</span><strong>{{ item.count }}</strong>
+            <span class="text-muted small">{{ item.description }}</span>
+          </a>
+        }
+      </div>
+    } @else {
+      <div class="billing-clear" role="status"><span class="billing-clear-mark" aria-hidden="true">✓</span><span><strong>Todo al día</strong><span class="d-block text-muted small">No hay cobros ni renovaciones que requieran atención.</span></span></div>
+    }
+  </section>
+
   <div class="row">
     @for (card of summaryCards; track card.title) {
       <div class="col-md-6 col-xl-3">
@@ -19,6 +61,7 @@
               <p class="mb-2 text-muted text-uppercase f-w-500">{{ card.title }}</p>
               <h3 class="mb-1">{{ card.value }}</h3>
               <p class="mb-0 text-muted text-sm">{{ card.detail }}</p>
+              <a class="small d-inline-block mt-2" [routerLink]="card.route" [queryParams]="card.queryParams">{{ card.action }}</a>
             </div>
             <span class="dashboard-icon {{ card.tone }}">
               <i antIcon type="{{ card.icon }}" theme="outline"></i>
@@ -29,7 +72,7 @@
     }
 
     <div class="col-xl-7">
-      <app-card cardTitle="Distribucion de suscripciones">
+        <app-card cardTitle="Distribución de suscripciones vigentes">
         <div class="plan-summary">
           @for (plan of subscriptionEntries; track plan.code) {
             <div class="plan-row">
@@ -45,8 +88,8 @@
     </div>
 
     <div class="col-xl-5">
-      <app-card cardTitle="Administracion de la plataforma">
-        <p class="text-muted mb-3">Gestiona tenants, planes y el catalogo global desde las herramientas de SaaS.</p>
+      <app-card cardTitle="Administración de la plataforma">
+        <p class="text-muted mb-3">Gestiona empresas, planes y el catálogo global desde estas herramientas.</p>
         <div class="d-flex flex-wrap gap-2">
           <a routerLink="/admin/companies" class="btn btn-primary">Empresas</a>
           <a routerLink="/admin/plans" class="btn btn-outline-primary">Planes</a>
@@ -54,5 +97,6 @@
         </div>
       </app-card>
     </div>
+
   </div>
 }

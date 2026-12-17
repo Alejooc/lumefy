@@ -15,6 +15,7 @@ export class PriceListListComponent implements OnInit {
     private cdr = inject(ChangeDetectorRef);
     priceLists: PriceList[] = [];
     loading = false;
+    loadError = '';
 
     ngOnInit() {
         this.loadPriceLists();
@@ -22,14 +23,15 @@ export class PriceListListComponent implements OnInit {
 
     loadPriceLists() {
         this.loading = true;
+        this.loadError = '';
         this.priceListService.getPriceLists().subscribe({
             next: (data) => {
                 this.priceLists = data;
                 this.loading = false;
                 this.cdr.detectChanges();
             },
-            error: (err) => {
-                console.error('Error loading price lists', err);
+            error: () => {
+                this.loadError = 'No se pudieron cargar las listas de precios.';
                 this.loading = false;
                 this.cdr.detectChanges();
             }

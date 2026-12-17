@@ -1,4 +1,5 @@
 import unittest
+import base64
 import hashlib
 import hmac
 import os
@@ -59,6 +60,22 @@ class IntegrationScheduleSchemaTests(unittest.TestCase):
 
 
 class IntegrationProviderShapeTests(unittest.TestCase):
+    def test_flat_catalog_exposes_generated_variant_attributes_and_late_props(self):
+        source = SimpleNamespace(configuration={"catalog_transform": {
+            "mode": "flat_variants", "parent_path": "item", "variant_attribute_paths": ["color", "size"],
+        }})
+        rows = _normalize_catalog_rows(source, [
+            {"item": "A", "sku": "1", "size": "1.90"},
+            {"item": "B", "sku": "2", "size": "1.60", "color": "Azul",
+             "props": [{"property": "Material", "value": "Lino"}]},
+        ])
+        result = _suggest_mapping_from_sample(rows[0], rows)
+        self.assertEqual(result["mapping"]["product.attributes.props"], "props[]")
+        self.assertEqual(result["mapping"]["variant.attributes"], "variants[].attributes")
+        self.assertEqual(_collect_variant_attributes(
+            rows[1]["variants"][0], result["mapping"], "variants[]", {"variant.attributes": ["size"]}
+        ), {"size": "1.60"})
+
     def test_attribute_mapping_detects_individual_keys_in_product_and_variant_arrays(self):
         sample = {
             "id": "p-1",
@@ -183,6 +200,28 @@ class IntegrationProviderShapeTests(unittest.TestCase):
         self.assertTrue(details["event_key"].startswith("sha256:"))
         self.assertEqual(details["sync_type"], "INVENTORY")
 
+    def test_webhook_base64_signature_is_case_sensitive_and_timestamp_is_finite(self):
+        body = b'{"id":"event","type":"product.updated"}'
+        secret = "provider-webhook-secret"
+        signature = base64.b64encode(hmac.new(secret.encode(), body, hashlib.sha256).digest()).decode()
+        source = SimpleNamespace(
+            credentials={"webhook_secret": secret},
+            configuration={"webhook": {"enabled": True, "signature_encoding": "base64",
+                                       "timestamp_header": "X-Webhook-Timestamp"}},
+        )
+        import time
+        headers = {"X-Webhook-Signature": signature, "X-Webhook-Timestamp": str(time.time())}
+        self.assertEqual(verify_webhook_event(source, body, headers)["event_id"], "event")
+        changed = next(i for i, char in enumerate(signature) if char.isalpha())
+        headers["X-Webhook-Signature"] = signature[:changed] + signature[changed].swapcase() + signature[changed + 1:]
+        with self.assertRaises(IntegrationRequestError):
+            verify_webhook_event(source, body, headers)
+        headers["X-Webhook-Signature"] = signature
+        for timestamp in ("nan", "inf", "-inf"):
+            headers["X-Webhook-Timestamp"] = timestamp
+            with self.assertRaises(IntegrationRequestError):
+                verify_webhook_event(source, body, headers)
+
     def test_asset_base_url_keeps_the_provider_relative_path(self):
         source = SimpleNamespace(
             base_url="https://api.proveedor.test/api/external",
@@ -193,6 +232,12 @@ class IntegrationProviderShapeTests(unittest.TestCase):
             _asset_url(source, "products/12529/9_b4.jpg"),
             "https://cdn.proveedor.test/media/products/12529/9_b4.jpg",
         )
+        self.assertEqual(
+            _asset_url(source, "products/photo.jpg?size=large#hero"),
+            "https://cdn.proveedor.test/media/products/photo.jpg?size=large#hero",
+        )
+        self.assertEqual(_asset_url(source, "https://images.test/photo.jpg"), "https://images.test/photo.jpg")
+        self.assertIsNone(_asset_url(source, None))
 
     def test_catalog_accepts_provider_product_id_and_product_name_fields(self):
         item = {

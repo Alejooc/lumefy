@@ -1,0 +1,1151 @@
+"""Authenticated commercial flow against a private PostgreSQL schema."""
+import asyncio
+import json
+import os
+from unittest.mock import AsyncMock, patch
+from datetime import datetime, timedelta, timezone
+from urllib.parse import urlencode, urlsplit
+from uuid import UUID, uuid4
+from types import SimpleNamespace
+
+import pytest
+from fastapi import FastAPI, HTTPException
+from fastapi.exceptions import RequestValidationError
+from app.core.validation_errors import request_validation_error_handler
+from sqlalchemy import Enum, event, func, select, text
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+from sqlalchemy.schema import CreateTable
+
+from app.main import app as registered_app  # Register all mapped models.
+from app.api.v1.endpoints.audit import router as audit_router
+from app.api.v1.endpoints.notifications import router as notifications_router
+from app.api.v1.endpoints.notification_admin import router as notification_admin_router
+from app.api.v1.endpoints.plans import router as plans_router
+from app.api.v1.endpoints.system import router as system_router
+from app.models.notification import Notification
+from app.api.v1.endpoints.branches import router as branches_router
+from app.api.v1.endpoints.companies import router as companies_router
+from app.api.v1.endpoints.inventory_locations import router as locations_router
+from app.api.v1.endpoints.storefront_coupons import router as coupons_router
+from app.api.v1.endpoints.storefront_promotions import router as promotions_router
+from app.api.v1.endpoints.invoices import router as invoices_router
+from app.api.v1.endpoints.inventory import router as inventory_router
+from app.core.auth import create_access_token
+from seed_roles import DEFAULT_ROLE_TEMPLATES
+from app.api.v1.endpoints.pricelists import router as pricelists_router
+from app.api.v1.endpoints.brands import router as brands_router
+from app.api.v1.endpoints.categories import router as categories_router
+from app.api.v1.endpoints.units_of_measure import router as units_router
+from app.api.v1.endpoints.admin_users import router as admin_users_router
+from app.api.v1.endpoints.apps import router as apps_router
+from app.api.v1.endpoints.products import router as products_router, _purge_catalog_dependencies
+from app.api.v1.endpoints.warehouses import router as warehouses_router
+from app.api.v1.endpoints.procurement import router as procurement_router
+from app.api.v1.endpoints.search import router as search_router
+from app.api.v1.endpoints.accounting import router as accounting_router
+from app.models.accounting import ChartAccount, JournalEntry, JournalEntryStatus
+from app.api.v1.endpoints.stock_take import router as stock_take_router
+from app.api.v1.endpoints.sales import router as sales_router
+from app.api.v1.endpoints.admin import router as admin_router
+from app.api.v1.endpoints.clients import router as clients_router
+from app.api.v1.endpoints.opportunities import router as opportunities_router
+from app.api.v1.endpoints.dashboard import router as dashboard_router
+from app.api.v1.endpoints.logistics import router as logistics_router
+from app.api.v1.endpoints.pos import router as pos_router
+from app.api.v1.endpoints.purchases import router as purchases_router
+from app.api.v1.endpoints.returns import router as returns_router
+from app.api.v1.endpoints.reports import router as reports_router
+from app.api.v1.endpoints.suppliers import router as suppliers_router
+from app.api.v1.endpoints.login import router as login_router
+from app.api.v1.endpoints.manufacturing import router as manufacturing_router
+from app.api.v1.endpoints.storefront import router as storefront_router
+from app.core.database import Base, get_db
+from app.core.rate_limit import limiter
+from app.core.security import get_password_hash
+from app.models.branch import Branch
+from app.models.app_definition import AppDefinition
+from app.models.company_app_install import CompanyAppInstall
+from app.models.company import Company
+from app.models.client import Client
+from app.models.pricelist import PriceList
+from app.models.plan import Plan
+from app.models.saas_billing import SaaSBillingRecord
+from app.models.inventory import Inventory
+from app.models.inventory_movement import InventoryMovement, MovementType
+from app.models.product import Product
+from app.models.product_variant import ProductVariant
+from app.models.pos_checkout_request import POSCheckoutRequest
+from app.models.payment_request import PaymentRequestRecord
+from app.models.role import Role
+from app.models.sale import Sale
+from app.models.sale import SaleStatus
+from app.models.return_order import ReturnOrder
+from app.models.supplier import Supplier
+from app.models.storefront import Storefront, StorefrontOrder, PublishedProduct, StorePaymentGateway
+from app.models.user import User
+from app.models.warehouse import Warehouse
+from app.services.integration_inventory_writer import InventorySnapshotWriter
+
+
+async def request(app, method, url, token, body=None, *, form=False, idempotency_key=None, multipart=None):
+    parsed = urlsplit(url)
+    data = (urlencode(body) if form else json.dumps(body)).encode() if body is not None else b""
+    content_type = b"application/x-www-form-urlencoded" if form else b"application/json"
+    if multipart is not None:
+        filename, content = multipart
+        boundary = "lumefy-test-boundary"
+        data = (f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{filename}"'
+                '\r\nContent-Type: text/csv\r\n\r\n').encode() + content + f"\r\n--{boundary}--\r\n".encode()
+        content_type = f"multipart/form-data; boundary={boundary}".encode()
+    messages = []
+
+    async def receive():
+        return {"type": "http.request", "body": data, "more_body": False}
+
+    async def send(message):
+        messages.append(message)
+
+    await app({
+        "type": "http", "asgi": {"version": "3.0", "spec_version": "2.4"},
+        "http_version": "1.1", "method": method, "scheme": "http",
+        "path": parsed.path, "raw_path": parsed.path.encode(), "query_string": parsed.query.encode(),
+        "root_path": "", "server": ("test", 80), "client": ("127.0.0.1", 12345),
+        "headers": ([(b"authorization", f"Bearer {token}".encode())] if token else []) +
+                   ([(b"idempotency-key", idempotency_key.encode())] if idempotency_key else []) +
+                   [(b"content-type", content_type)],
+    }, receive, send)
+    status = next(m["status"] for m in messages if m["type"] == "http.response.start")
+    payload = b"".join(m.get("body", b"") for m in messages if m["type"] == "http.response.body")
+    return status, json.loads(payload)
+
+
+def test_authenticated_commercial_creation_and_isolation():
+    url = os.getenv("LUMEFY_TEST_DATABASE_URL")
+    if not url:
+        pytest.skip("LUMEFY_TEST_DATABASE_URL is not configured")
+    asyncio.run(exercise(url))
+
+
+async def exercise(url):
+    schema = "commercial_http_" + uuid4().hex
+    engine = create_async_engine(url, connect_args={"server_settings": {"search_path": schema}})
+    sessions = async_sessionmaker(engine, expire_on_commit=False)
+    app = FastAPI()
+    app.add_exception_handler(RequestValidationError, request_validation_error_handler)
+    app.state.limiter = limiter
+    app.include_router(audit_router, prefix="/audit")
+    app.include_router(notifications_router, prefix="/notifications")
+    app.include_router(notification_admin_router, prefix="/notification-admin")
+    app.include_router(plans_router, prefix="/plans")
+    app.include_router(system_router, prefix="/system")
+    app.include_router(branches_router, prefix="/branches")
+    app.include_router(companies_router, prefix="/companies")
+    app.include_router(locations_router, prefix="/inventory-locations")
+    app.include_router(coupons_router, prefix="/coupons")
+    app.include_router(promotions_router, prefix="/promotions")
+    app.include_router(invoices_router, prefix="/invoices")
+    app.include_router(inventory_router, prefix="/inventory")
+    app.include_router(login_router)
+    app.include_router(admin_router, prefix="/admin")
+    app.include_router(sales_router, prefix="/sales")
+    app.include_router(stock_take_router, prefix="/stock-take")
+    app.include_router(accounting_router, prefix="/accounting")
+    app.include_router(search_router, prefix="/search")
+    app.include_router(procurement_router, prefix="/procurement")
+    app.include_router(warehouses_router, prefix="/warehouses")
+    app.include_router(products_router, prefix="/products")
+    app.include_router(apps_router, prefix="/apps")
+    app.include_router(admin_users_router, prefix="/admin/users")
+    app.include_router(pricelists_router, prefix="/pricelists")
+    app.include_router(brands_router, prefix="/brands")
+    app.include_router(categories_router, prefix="/categories")
+    app.include_router(units_router, prefix="/units-of-measure")
+    app.include_router(clients_router, prefix="/clients")
+    app.include_router(opportunities_router, prefix="/opportunities")
+    app.include_router(dashboard_router, prefix="/dashboard")
+    app.include_router(logistics_router, prefix="/logistics")
+    app.include_router(pos_router, prefix="/pos")
+    app.include_router(purchases_router, prefix="/purchases")
+    app.include_router(returns_router, prefix="/returns")
+    app.include_router(reports_router, prefix="/reports")
+    app.include_router(suppliers_router, prefix="/suppliers")
+    app.include_router(storefront_router, prefix="/storefront")
+    app.include_router(manufacturing_router, prefix="/manufacturing")
+
+    async def database():
+        async with sessions() as db:
+            yield db
+
+    app.dependency_overrides[get_db] = database
+    company, other, role, branch, foreign_branch, warehouse, product, foreign_product, pos_app = (uuid4() for _ in range(9))
+    try:
+        async with engine.begin() as conn:
+            await conn.execute(text(f'CREATE SCHEMA "{schema}"'))
+            await conn.execute(text("CREATE EXTENSION IF NOT EXISTS unaccent WITH SCHEMA public"))
+            await conn.execute(text("""CREATE FUNCTION lumefy_unaccent(text) RETURNS text
+                LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$ SELECT public.unaccent($1) $$"""))
+            # Isolate endpoint behavior; migration constraints are verified separately.
+            enum_names = set()
+            for table in Base.metadata.tables.values():
+                for column in table.columns:
+                    if isinstance(column.type, Enum) and column.type.name not in enum_names:
+                        enum_names.add(column.type.name)
+                        enum_type = column.type.dialect_impl(conn.dialect)
+                        await conn.run_sync(enum_type.create, checkfirst=True)
+            for table in Base.metadata.tables.values():
+                await conn.execute(CreateTable(table, include_foreign_key_constraints=[]))
+            for index in Inventory.__table__.indexes:
+                if index.name == "uq_inventory_stock_identity":
+                    await conn.run_sync(index.create)
+            for index in POSCheckoutRequest.__table__.indexes:
+                await conn.run_sync(index.create)
+            for index in PaymentRequestRecord.__table__.indexes:
+                await conn.run_sync(index.create)
+        async with sessions.begin() as db:
+            db.add_all([Company(id=company, name="Empresa A"), Company(id=other, name="Empresa B"),
+                        Role(id=role, name="Ventas", company_id=company,
+                             permissions={"create_sales": True, "view_sales": True, "manage_sales": True, "manage_clients": True,
+                                          "view_reports": True, "manage_company": True, "view_inventory": True, "view_products": True,
+                                          "pos_access": True, "manage_inventory": True}),
+                        AppDefinition(id=pos_app, slug="pos_module", name="POS"),
+                        AppDefinition(id=uuid4(), slug="ecommerce", name="Ecommerce"),
+                        CompanyAppInstall(company_id=company, app_id=pos_app, is_enabled=True,
+                                          granted_scopes=["sales:create"]),
+                        User(email="seller@example.com", hashed_password=get_password_hash("test-password"),
+                             company_id=company, role_id=role),
+                        Branch(id=branch, name="A", company_id=company),
+                        Branch(id=foreign_branch, name="B", company_id=other),
+                        Warehouse(id=warehouse, name="Bodega A", code="A", branch_id=branch, company_id=company, is_default=True),
+                        Product(id=product, name="Producto A", price=10, company_id=company),
+                        Product(id=foreign_product, name="Producto B", price=20, company_id=other),
+                        Inventory(product_id=product, branch_id=branch, warehouse_id=warehouse,
+                                  company_id=company, quantity=10)])
+        await verify_role_http_matrix(sessions, app, company)
+        code, _ = await request(app, "POST", "/login/access-token", "", {
+            "username": "seller@example.com", "password": "incorrect"
+        }, form=True)
+        assert code == 400
+        code, login = await request(app, "POST", "/login/access-token", "", {
+            "username": "seller@example.com", "password": "test-password"
+        }, form=True)
+        assert code == 200, login
+        token = login["access_token"]
+        foreign_list = uuid4()
+        async with sessions.begin() as db:
+            db.add(PriceList(id=foreign_list, company_id=other, name="Lista ajena"))
+            foreign_client = Client(company_id=other, name="Cliente ajeno")
+            db.add(foreign_client)
+            await db.flush()
+            foreign_client_id = foreign_client.id
+        code, client = await request(app, "POST", "/clients/", token, {"name": "Cliente local"})
+        assert code == 200, client
+        code, _ = await request(app, "POST", "/clients/", token,
+                                {"name": "Lista ajena", "price_list_id": str(foreign_list)})
+        assert code == 404
+        code, _ = await request(app, "PUT", f"/clients/{client['id']}", token,
+                                {"price_list_id": str(foreign_list)})
+        assert code == 404
+        code, _ = await request(app, "POST", "/opportunities/", token,
+                                {"name": "Oportunidad ajena", "client_id": str(foreign_client_id)})
+        assert code == 404
+        code, opportunity = await request(app, "POST", "/opportunities/", token,
+                                          {"name": "Venta potencial", "client_id": client["id"]})
+        assert code == 200 and opportunity["client_name"] == "Cliente local", opportunity
+        code, _ = await request(app, "PUT", f"/opportunities/{opportunity['id']}", token, {"stage": "LOST"})
+        assert code == 400
+        code, updated = await request(app, "PUT", f"/opportunities/{opportunity['id']}", token, {"stage": "WON"})
+        assert code == 200 and updated["probability"] == 100, updated
+        status, steps = await request(app, "GET", "/dashboard/onboarding", token)
+        assert status == 200 and any(s["id"] == "first_sale" and not s["done"] for s in steps)
+        body = {"branch_id": str(branch), "items": [{"product_id": str(product), "quantity": 2, "price": 10}]}
+        status, sale = await request(app, "POST", "/sales/", token, body)
+        assert status == 200, sale
+        assert sale["total"] == 20 and sale["status"] == "DRAFT"
+        status, steps = await request(app, "GET", "/dashboard/onboarding", token)
+        assert status == 200 and any(s["id"] == "first_sale" and not s["done"] for s in steps)
+        confirmations = await asyncio.gather(*(
+            request(app, "PUT", f"/sales/{sale['id']}/status?status=CONFIRMED", token)
+            for _ in range(2)
+        ))
+        assert all(status == 200 and result["status"] == "CONFIRMED" for status, result in confirmations)
+        async with sessions() as db:
+            assert await db.scalar(select(Inventory.reserved_quantity).where(Inventory.product_id == product)) == 2
+            assert await db.scalar(select(func.count()).select_from(InventoryMovement).where(
+                InventoryMovement.type == MovementType.RESERVE)) == 1
+        sale_id, item_id = sale["id"], sale["items"][0]["id"]
+        async def transition(status):
+            code, result = await request(app, "PUT", f"/sales/{sale_id}/status?status={status}", token)
+            assert code == 200 and result["status"] == status, result
+        await transition("PICKING")
+        code, _ = await request(app, "POST", "/logistics/picking/update-item", token,
+                                {"sale_item_id": item_id, "quantity_picked": 2})
+        assert code == 200
+        await transition("PACKING")
+        code, result = await request(app, "POST", "/logistics/packages", token, {
+            "sale_id": sale_id, "items": [{"sale_item_id": item_id, "quantity": 2}]
+        })
+        assert code == 200, result
+        await transition("DISPATCHED")
+        for action, expected, payload in (("deliver", "DELIVERED", {}), ("complete", "COMPLETED", None)):
+            code, result = await request(app, "POST", f"/sales/{sale_id}/{action}", token, payload)
+            assert code == 200 and result["status"] == expected, result
+        code, steps = await request(app, "GET", "/dashboard/onboarding", token)
+        assert code == 200 and any(s["id"] == "first_sale" and s["done"] for s in steps)
+        for invalid in (
+            {**body, "branch_id": str(foreign_branch)},
+            {**body, "items": [{"product_id": str(foreign_product), "quantity": 1, "price": 20}]},
+        ):
+            status, _ = await request(app, "POST", "/sales/", token, invalid)
+            assert status == 404
+        async with sessions() as db:
+            assert await db.scalar(select(func.count()).select_from(Sale)) == 1
+            stock = (await db.execute(select(Inventory.quantity, Inventory.reserved_quantity)
+                                      .where(Inventory.product_id == product))).one()
+            assert tuple(stock) == (8, 0)
+        code, session = await request(app, "POST", "/pos/sessions/open", token,
+                                      {"branch_id": str(branch), "opening_amount": 100})
+        assert code == 200, session
+        checkout = {"idempotency_key": str(uuid4()), "branch_id": str(branch),
+                    "items": [{"product_id": str(product), "quantity": 1, "price": 10}],
+                    "payment_method": "CASH", "amount_paid": 10}
+        results = await asyncio.gather(*(request(app, "POST", "/pos/checkout", token, checkout) for _ in range(2)))
+        assert all(code == 200 for code, _ in results), results
+        assert results[0][1] == results[1][1]
+        code, closed = await request(app, "POST", f"/pos/sessions/{session['id']}/close", token,
+                                     {"counted_amount": 110})
+        assert code == 200 and closed["expected_amount"] == 110 and closed["over_short"] == 0, closed
+        async with sessions() as db:
+            assert await db.scalar(select(func.count()).select_from(Sale)) == 2
+            assert await db.scalar(select(Inventory.quantity).where(Inventory.product_id == product)) == 7
+        store_id, published_id, foreign_store, foreign_published = (uuid4() for _ in range(4))
+        async with sessions.begin() as db:
+            ecommerce_id = await db.scalar(select(AppDefinition.id).where(AppDefinition.slug == "ecommerce"))
+            db.add(CompanyAppInstall(company_id=company, app_id=ecommerce_id, is_enabled=True))
+            db.add(Storefront(id=store_id, company_id=company, name="Tienda", slug="demo",
+                              is_enabled=True, currency="COP", fulfillment_warehouse_id=warehouse))
+            db.add(Storefront(id=foreign_store, company_id=other, name="Otra tienda", slug="otra",
+                              is_enabled=False, currency="COP"))
+            db.add(PublishedProduct(id=published_id, storefront_id=store_id, product_id=product, slug="producto"))
+            db.add(PublishedProduct(id=foreign_published, storefront_id=foreign_store,
+                                    product_id=foreign_product, slug="ajeno"))
+            db.add(StorePaymentGateway(storefront_id=store_id, provider="cod", display_name="Contraentrega",
+                                       is_enabled=True, is_sandbox=True))
+        shipping_import = ("destinations.csv", b"state_name,state_code,city_name,city_code\nAntioquia,05,Medellin,05001\n")
+        import_path = f"/storefront/shipping/destinations/import?storefront_id={store_id}"
+        code, imported = await request(app, "POST", import_path, token, multipart=shipping_import)
+        assert code == 200 and imported["created"] == 1, imported
+        code, repeated = await request(app, "POST", import_path, token, multipart=shipping_import)
+        assert code == 200 and repeated["updated"] == 1 and repeated["created"] == 0, repeated
+        code, _ = await request(app, "POST", f"/storefront/shipping/destinations/import?storefront_id={foreign_store}",
+                                token, multipart=shipping_import)
+        assert code == 404
+        code, _ = await request(app, "POST", import_path, token, multipart=("invalid.csv", b"name\nX\n"))
+        assert code == 422
+        order = {"items": [{"published_product_id": str(published_id), "quantity": 1}],
+                 "customer": {"full_name": "Cliente Prueba", "email": "buyer@example.com"},
+                 "address": {"line1": "Calle 1"}, "payment_provider": "cod",
+                 "idempotency_key": str(uuid4())}
+        code, created = await request(app, "POST", f"/storefront/public/{store_id}/checkout/orders", "", order)
+        assert code == 200, created
+        cod_checkout = created
+        receipt_path = f"/storefront/public/{store_id}/checkout/purchase-receipt"
+        receipt_token = cod_checkout["purchase_tracking_token"]
+        code, receipt = await request(app, "POST", receipt_path, "", {"token": receipt_token})
+        assert code == 200 and receipt["order_id"] == cod_checkout["order_id"] and receipt["status"] == "pending"
+        code, _ = await request(app, "POST", f"/storefront/public/{foreign_store}/checkout/purchase-receipt",
+                                "", {"token": receipt_token})
+        assert code == 403
+        code, _ = await request(app, "POST", receipt_path, "", {"token": "invalid"})
+        assert code == 403
+        code, replay = await request(app, "POST", f"/storefront/public/{store_id}/checkout/orders", "", order)
+        assert code == 200 and replay["order_id"] == created["order_id"], replay
+        code, _ = await request(app, "GET", f"/storefront/public/{foreign_store}", "")
+        assert code == 404
+        code, _ = await request(app, "POST", f"/storefront/public/{store_id}/checkout/orders", "", {
+            **order, "idempotency_key": str(uuid4()),
+            "items": [{"published_product_id": str(foreign_published), "quantity": 1}],
+        })
+        assert code == 400
+        async with sessions() as db:
+            assert await db.scalar(select(func.count()).select_from(Sale)) == 3
+            assert await db.scalar(select(Inventory.reserved_quantity).where(Inventory.product_id == product)) == 1
+        finished = uuid4()
+        async with sessions.begin() as db:
+            db.add(Product(id=finished, name="Producto terminado", price=30, company_id=company))
+        code, bom = await request(app, "POST", "/manufacturing/boms", token, {
+            "product_id": str(finished), "quantity": 1,
+            "lines": [{"component_id": str(product), "quantity": 2}],
+        })
+        assert code == 200, bom
+        code, _ = await request(app, "POST", "/manufacturing/orders", token, {
+            "bom_id": bom["id"], "branch_id": str(foreign_branch), "quantity": 2,
+        })
+        assert code == 404
+        code, manufacturing = await request(app, "POST", "/manufacturing/orders", token, {
+            "bom_id": bom["id"], "branch_id": str(branch), "quantity": 2,
+        })
+        assert code == 200, manufacturing
+        for action, expected in (("confirm", "CONFIRMED"), ("complete", "DONE")):
+            code, result = await request(app, "POST", f"/manufacturing/orders/{manufacturing['id']}/{action}", token)
+            assert code == 200 and result["status"] == expected, result
+        async with sessions() as db:
+            stock = (await db.execute(select(Inventory.product_id, Inventory.quantity, Inventory.reserved_quantity)
+                                      .where(Inventory.company_id == company))).all()
+            assert {row.product_id: (row.quantity, row.reserved_quantity) for row in stock} == {
+                product: (3, 1), finished: (2, 0)
+            }
+        async with sessions.begin() as db:
+            foreign_user = User(id=uuid4(), email="foreign@example.com", hashed_password="unused", company_id=other)
+            db.add(foreign_user)
+            db.add(Sale(company_id=other, branch_id=foreign_branch, user_id=foreign_user.id,
+                        status=SaleStatus.CONFIRMED, total=9999))
+        code, summary = await request(app, "GET", "/reports/sales-summary", token)
+        assert code == 200, summary
+        initial_count = sum(row["count"] for row in summary)
+        initial_total = sum(row["total"] for row in summary)
+        for expired in (True, False):
+            until = datetime.now(timezone.utc) + timedelta(days=-1 if expired else 1)
+            code, quote = await request(app, "POST", "/sales/", token, {
+                "branch_id": str(branch), "status": "QUOTE", "valid_until": until.isoformat(),
+                "client_id": client["id"], "items": [{"product_id": str(product), "quantity": 1, "price": 10}],
+            })
+            assert code == 200, quote
+            code, result = await request(app, "PUT", f"/sales/{quote['id']}/status?status=CONFIRMED", token)
+            assert code == (409 if expired else 200), result
+            code, summary = await request(app, "GET", "/reports/sales-summary", token)
+            assert code == 200, summary
+            assert sum(row["count"] for row in summary) == initial_count + (0 if expired else 1)
+            assert sum(row["total"] for row in summary) == initial_total + (0 if expired else 10)
+        async with sessions() as db:
+            assert await db.scalar(select(Inventory.reserved_quantity).where(Inventory.product_id == product)) == 2
+        async with sessions.begin() as db:
+            db.add(User(email="platform@example.com", hashed_password=get_password_hash("test-password"),
+                        is_superuser=True))
+            db.add(Plan(code="PRO", name="Profesional", price=100, currency="USD"))
+        code, _ = await request(app, "GET", "/admin/billing", token)
+        assert code == 403
+        code, platform_login = await request(app, "POST", "/login/access-token", "", {
+            "username": "platform@example.com", "password": "test-password"
+        }, form=True)
+        assert code == 200, platform_login
+        platform_token = platform_login["access_token"]
+        now = datetime.now(timezone.utc)
+        charge = {"idempotency_key": str(uuid4()), "plan_code": "PRO", "period_start": now.isoformat(),
+                  "period_end": (now + timedelta(days=30)).isoformat(), "amount": 100, "reference": "QA-001"}
+        code, record = await request(app, "POST", f"/admin/companies/{company}/billing", platform_token, charge)
+        assert code == 201, record
+        code, replay = await request(app, "POST", f"/admin/companies/{company}/billing", platform_token, charge)
+        assert code == 201 and replay["id"] == record["id"], replay
+        checks = await asyncio.gather(*(request(app, "POST", f"/admin/billing/{record['id']}/verify",
+                                              platform_token, {"status": "PAID"}) for _ in range(2)))
+        assert all(code == 200 and result["status"] == "PAID" for code, result in checks), checks
+        async with sessions() as db:
+            assert await db.scalar(select(func.count()).select_from(SaaSBillingRecord)) == 1
+            renewed = await db.get(Company, company)
+            assert renewed.plan == "PRO"
+            assert datetime.fromisoformat(renewed.valid_until) == now + timedelta(days=30)
+        onboarding = {"name": "Empresa nueva", "plan": "PRO", "admin_email": "new-admin@example.com",
+                      "admin_password": "test-password", "admin_name": "Administradora"}
+        code, created_company = await request(app, "POST", "/admin/companies", platform_token, onboarding)
+        assert code == 200, created_company
+        new_id = created_company["company"]["id"]
+        code, _ = await request(app, "POST", "/admin/companies", platform_token, onboarding)
+        assert code == 400
+        code, new_login = await request(app, "POST", "/login/access-token", "", {
+            "username": "new-admin@example.com", "password": "test-password"
+        }, form=True)
+        assert code == 200, new_login
+        code, new_steps = await request(app, "GET", "/dashboard/onboarding", new_login["access_token"])
+        assert code == 200 and any(step["id"] == "warehouse" and step["done"] for step in new_steps), new_steps
+        code, _ = await request(app, "GET", "/admin/billing", new_login["access_token"])
+        assert code == 403
+        async with sessions() as db:
+            from uuid import UUID
+            tenant_id = UUID(new_id)
+            assert await db.scalar(select(func.count()).select_from(Branch).where(Branch.company_id == tenant_id)) == 1
+            assert await db.scalar(select(func.count()).select_from(Warehouse).where(Warehouse.company_id == tenant_id)) == 1
+        variant_product, variant_id = uuid4(), uuid4()
+        foreign_supplier = uuid4()
+        async with sessions.begin() as db:
+            db.add(Product(id=variant_product, company_id=company, name="Producto con variantes", price=20))
+            db.add(ProductVariant(id=variant_id, product_id=variant_product, company_id=company, name="Rojo"))
+            db.add(Supplier(id=foreign_supplier, company_id=other, name="Proveedor ajeno"))
+        code, supplier = await request(app, "POST", "/suppliers/", token, {"name": "Proveedor local"})
+        assert code == 200, supplier
+        purchase_body = {"branch_id": str(branch), "items": [
+            {"product_id": str(variant_product), "variant_id": str(variant_id), "quantity": 3, "unit_cost": 10}
+        ]}
+        purchase_body["supplier_id"] = supplier["id"]
+        code, _ = await request(app, "POST", "/purchases/", token,
+                                {**purchase_body, "supplier_id": str(foreign_supplier)})
+        assert code == 404
+        code, _ = await request(app, "POST", "/purchases/", token, {
+            **purchase_body, "items": [{**purchase_body["items"][0], "variant_id": str(uuid4())}]
+        })
+        assert code == 404
+        code, purchase = await request(app, "POST", "/purchases/", token, purchase_body)
+        assert code == 200 and purchase["items"][0]["variant_id"] == str(variant_id), purchase
+        for status in ("VALIDATION", "CONFIRMED"):
+            code, purchase = await request(app, "PUT", f"/purchases/{purchase['id']}/status?status={status}", token)
+            assert code == 200 and purchase["status"] == status, purchase
+        receipt = {"items": [{"item_id": purchase["items"][0]["id"], "qty_received": 1}]}
+        receipt_key = str(uuid4())
+        receipts = await asyncio.gather(*(request(app, "POST", f"/purchases/{purchase['id']}/receive", token, receipt,
+                                                  idempotency_key=receipt_key)
+                                          for _ in range(2)))
+        assert all(code == 200 for code, _ in receipts), receipts
+        assert all(result["items"][0]["received_qty"] == 1 for _, result in receipts)
+        code, _ = await request(app, "POST", f"/purchases/{purchase['id']}/receive", token,
+                                {"items": [{"item_id": purchase["items"][0]["id"], "qty_received": 2}]},
+                                idempotency_key=receipt_key)
+        assert code == 409
+        code, received = await request(app, "POST", f"/purchases/{purchase['id']}/receive", token,
+                                       {"items": [{"item_id": purchase["items"][0]["id"], "qty_received": 2}]},
+                                       idempotency_key=str(uuid4()))
+        assert code == 200 and received["status"] == "RECEIVED", received
+        async with sessions() as db:
+            assert await db.scalar(select(Inventory.quantity).where(Inventory.variant_id == variant_id,
+                                                                    Inventory.warehouse_id == warehouse)) == 3
+        return_body = {"sale_id": sale_id, "reason": "Producto defectuoso",
+                       "items": [{"sale_item_id": item_id, "quantity": 1}]}
+        return_key = str(uuid4())
+        returns = await asyncio.gather(*(request(app, "POST", "/returns", token, return_body,
+                                                idempotency_key=return_key) for _ in range(2)))
+        assert all(code == 200 for code, _ in returns), returns
+        assert returns[0][1]["id"] == returns[1][1]["id"]
+        code, _ = await request(app, "POST", "/returns", token, {**return_body, "reason": "Otro motivo"},
+                                idempotency_key=return_key)
+        assert code == 409
+        return_id = returns[0][1]["id"]
+        approvals = await asyncio.gather(*(request(app, "POST", f"/returns/{return_id}/approve", token)
+                                          for _ in range(2)))
+        assert sorted(code for code, _ in approvals) == [200, 400], approvals
+        async with sessions() as db:
+            assert await db.scalar(select(func.count()).select_from(ReturnOrder)) == 1
+            assert await db.scalar(select(Inventory.quantity).where(Inventory.product_id == product,
+                                                                   Inventory.warehouse_id == warehouse)) == 4
+            assert await db.scalar(select(func.count()).select_from(InventoryMovement).where(
+                InventoryMovement.reference_id == return_id, InventoryMovement.type == MovementType.IN
+            )) == 1
+        second_warehouse, foreign_warehouse = uuid4(), uuid4()
+        async with sessions.begin() as db:
+            db.add_all([
+                Warehouse(id=second_warehouse, name="Bodega secundaria", code="S", branch_id=branch, company_id=company),
+                Warehouse(id=foreign_warehouse, name="Bodega ajena", code="F", branch_id=foreign_branch, company_id=other),
+                Inventory(product_id=product, branch_id=branch, warehouse_id=second_warehouse, company_id=company, quantity=50),
+            ])
+        # Multiple warehouses require an explicit scope for manufacturing.
+        code, _ = await request(app, "POST", "/manufacturing/orders", token, {
+            "bom_id": bom["id"], "branch_id": str(branch), "warehouse_id": str(foreign_warehouse), "quantity": 1
+        })
+        assert code == 404
+        code, scoped = await request(app, "POST", "/manufacturing/orders", token, {
+            "bom_id": bom["id"], "branch_id": str(branch), "warehouse_id": str(second_warehouse), "quantity": 1
+        })
+        assert code == 200 and scoped["warehouse_id"] == str(second_warehouse), scoped
+        for action in ("confirm", "complete"):
+            code, result = await request(app, "POST", f"/manufacturing/orders/{scoped['id']}/{action}", token)
+            assert code == 200, result
+        async with sessions() as db:
+            assert await db.scalar(select(Inventory.quantity).where(
+                Inventory.product_id == product, Inventory.warehouse_id == second_warehouse)) == 48
+            assert await db.scalar(select(Inventory.quantity).where(
+                Inventory.product_id == finished, Inventory.warehouse_id == second_warehouse)) == 1
+        # Restore the fixture quantity before the stock-take scenario.
+        async with sessions.begin() as db:
+            stock = await db.scalar(select(Inventory).where(
+                Inventory.product_id == product, Inventory.warehouse_id == second_warehouse))
+            stock.quantity = 50
+        variant_product, variant_finished = uuid4(), uuid4()
+        component_variant, finished_variant, other_variant = uuid4(), uuid4(), uuid4()
+        async with sessions.begin() as db:
+            db.add_all([
+                Product(id=variant_product, name="Componente con variantes", price=10, company_id=company),
+                Product(id=variant_finished, name="Terminado con variantes", price=20, company_id=company),
+            ])
+            await db.flush()
+            db.add_all([
+                ProductVariant(id=component_variant, product_id=variant_product, name="Componente rojo", company_id=company),
+                ProductVariant(id=finished_variant, product_id=variant_finished, name="Terminado rojo", company_id=company),
+                ProductVariant(id=other_variant, product_id=variant_product, name="Componente azul", company_id=company),
+            ])
+            await db.flush()
+            db.add_all([
+                Inventory(product_id=variant_product, variant_id=component_variant, branch_id=branch,
+                          warehouse_id=second_warehouse, company_id=company, quantity=10, average_cost=3),
+                Inventory(product_id=variant_product, variant_id=other_variant, branch_id=branch,
+                          warehouse_id=second_warehouse, company_id=company, quantity=20),
+            ])
+        code, _ = await request(app, "POST", "/manufacturing/boms", token, {
+            "product_id": str(variant_finished), "variant_id": str(component_variant),
+            "lines": [{"component_id": str(variant_product), "variant_id": str(component_variant), "quantity": 2}]
+        })
+        assert code == 400
+        legacy_variant = uuid4()
+        async with sessions.begin() as db:
+            db.add(ProductVariant(id=legacy_variant, product_id=variant_product,
+                                  name="Variante heredada", company_id=None))
+        code, legacy_bom = await request(app, "POST", "/manufacturing/boms", token, {
+            "product_id": str(variant_finished),
+            "lines": [{"component_id": str(variant_product), "variant_id": str(legacy_variant), "quantity": 1}]
+        })
+        assert code == 200 and legacy_bom["lines"][0]["variant_id"] == str(legacy_variant), legacy_bom
+        code, variant_bom = await request(app, "POST", "/manufacturing/boms", token, {
+            "product_id": str(variant_finished), "variant_id": str(finished_variant),
+            "lines": [{"component_id": str(variant_product), "variant_id": str(component_variant), "quantity": 2}]
+        })
+        assert code == 200 and variant_bom["lines"][0]["variant_id"] == str(component_variant), variant_bom
+        async with sessions() as db:
+            with pytest.raises(HTTPException) as protected:
+                await _purge_catalog_dependencies(db, company_id=company, product_ids=[variant_product],
+                                                  variant_ids=[component_variant, other_variant])
+            assert protected.value.status_code == 409
+        for product_id, variant_id in ((variant_product, component_variant), (variant_finished, finished_variant)):
+            code, _ = await request(app, "DELETE", f"/products/{product_id}/variants/{variant_id}", token)
+            assert code == 409
+        code, variant_order = await request(app, "POST", "/manufacturing/orders", token, {
+            "bom_id": variant_bom["id"], "branch_id": str(branch),
+            "warehouse_id": str(second_warehouse), "quantity": 2
+        })
+        assert code == 200, variant_order
+        code, result = await request(app, "POST", f"/manufacturing/orders/{variant_order['id']}/confirm", token)
+        assert code == 200, result
+        async with sessions() as db:
+            with pytest.raises(HTTPException) as protected:
+                await _purge_catalog_dependencies(db, company_id=company, product_ids=[variant_finished],
+                                                  variant_ids=[finished_variant])
+            assert protected.value.status_code == 409
+        code, result = await request(app, "POST", f"/manufacturing/orders/{variant_order['id']}/complete", token)
+        assert code == 200, result
+        async with sessions() as db:
+            quantities = dict((await db.execute(select(Inventory.variant_id, Inventory.quantity).where(
+                Inventory.warehouse_id == second_warehouse,
+                Inventory.variant_id.in_([component_variant, finished_variant, other_variant])))).all())
+            assert quantities == {component_variant: 6, finished_variant: 2, other_variant: 20}
+            movements = (await db.execute(select(InventoryMovement.variant_id, InventoryMovement.quantity).where(
+                InventoryMovement.reference_id == variant_order["id"]))).all()
+            assert dict(movements) == {component_variant: -4, finished_variant: 2}
+        new_finished_variant = uuid4()
+        async with sessions.begin() as db:
+            db.add(ProductVariant(id=new_finished_variant, product_id=variant_finished,
+                                  name="Terminado compartido", company_id=company))
+        concurrent_orders = []
+        for component in (component_variant, other_variant):
+            code, shared_bom = await request(app, "POST", "/manufacturing/boms", token, {
+                "product_id": str(variant_finished), "variant_id": str(new_finished_variant),
+                "lines": [{"component_id": str(variant_product), "variant_id": str(component), "quantity": 1}]
+            })
+            assert code == 200, shared_bom
+            code, shared_order = await request(app, "POST", "/manufacturing/orders", token, {
+                "bom_id": shared_bom["id"], "branch_id": str(branch),
+                "warehouse_id": str(second_warehouse), "quantity": 1
+            })
+            assert code == 200, shared_order
+            code, result = await request(app, "POST", f"/manufacturing/orders/{shared_order['id']}/confirm", token)
+            assert code == 200, result
+            concurrent_orders.append(shared_order["id"])
+        completed = await asyncio.gather(*(request(app, "POST", f"/manufacturing/orders/{order_id}/complete", token)
+                                           for order_id in concurrent_orders))
+        assert [code for code, _ in completed] == [200, 200], completed
+        async with sessions() as db:
+            assert await db.scalar(select(Inventory.quantity).where(
+                Inventory.warehouse_id == second_warehouse, Inventory.variant_id == new_finished_variant)) == 2
+            assert await db.scalar(select(func.count()).select_from(Inventory).where(
+                Inventory.warehouse_id == second_warehouse, Inventory.variant_id == new_finished_variant)) == 1
+        async with sessions.begin() as db:
+            for stock in (await db.scalars(select(Inventory).where(
+                Inventory.warehouse_id == second_warehouse,
+                Inventory.variant_id.in_([component_variant, finished_variant, other_variant, new_finished_variant])))).all():
+                await db.delete(stock)
+        snapshot_product = uuid4()
+        async with sessions.begin() as db:
+            db.add(Product(id=snapshot_product, name="Producto de sincronización", price=1, company_id=company))
+            await db.flush()
+            db.add(Inventory(product_id=snapshot_product, branch_id=branch, warehouse_id=second_warehouse,
+                             company_id=company, quantity=5, reserved_quantity=0))
+        async with sessions() as reservation:
+            stock = await reservation.scalar(select(Inventory).where(
+                Inventory.product_id == snapshot_product).with_for_update())
+            stock.reserved_quantity = 3
+            await reservation.flush()
+            async def sync_snapshot():
+                async with sessions.begin() as db:
+                    writer = InventorySnapshotWriter(db, company, branch, second_warehouse,
+                                                     SimpleNamespace(inventory_updated=0))
+                    return await writer.upsert(SimpleNamespace(id=snapshot_product), None, 2)
+            pending = asyncio.create_task(sync_snapshot())
+            await asyncio.sleep(0.1)
+            assert not pending.done()
+            await reservation.commit()
+            assert not await pending
+        async with sessions() as db:
+            stock = await db.scalar(select(Inventory).where(Inventory.product_id == snapshot_product))
+            assert (stock.quantity, stock.reserved_quantity) == (5, 3)
+        code, _ = await request(app, "POST", "/stock-take/", token, {
+            "branch_id": str(branch), "warehouse_id": str(foreign_warehouse)
+        })
+        assert code == 409
+        code, take = await request(app, "POST", "/stock-take/", token, {
+            "branch_id": str(branch), "warehouse_id": str(second_warehouse)
+        })
+        assert code == 200 and take["warehouse_id"] == str(second_warehouse), take
+        item = next(item for item in take["items"] if item["product_id"] == str(product))
+        assert item["system_qty"] == 50
+        code, _ = await request(app, "PUT", f"/stock-take/{take['id']}/count", token, {
+            "items": [{"id": item["id"], "counted_qty": 51}]
+        })
+        assert code == 200
+        results = await asyncio.gather(*(request(app, "POST", f"/stock-take/{take['id']}/apply", token) for _ in range(2)))
+        assert sorted(code for code, _ in results) == [200, 400], results
+        async with sessions() as db:
+            assert await db.scalar(select(Inventory.quantity).where(Inventory.product_id == product, Inventory.warehouse_id == warehouse)) == 4
+            assert await db.scalar(select(Inventory.quantity).where(Inventory.product_id == product, Inventory.warehouse_id == second_warehouse)) == 51
+            assert await db.scalar(select(func.count()).select_from(InventoryMovement).where(
+                InventoryMovement.reference_id == take["id"], InventoryMovement.type == MovementType.ADJ
+            )) == 1
+        code, stale = await request(app, "POST", "/stock-take/", token, {
+            "branch_id": str(branch), "warehouse_id": str(second_warehouse)
+        })
+        assert code == 200, stale
+        item = next(item for item in stale["items"] if item["product_id"] == str(product))
+        code, _ = await request(app, "PUT", f"/stock-take/{stale['id']}/count", token, {
+            "items": [{"id": item["id"], "counted_qty": 53}]
+        })
+        assert code == 200
+        async with sessions.begin() as db:
+            inventory = await db.scalar(select(Inventory).where(Inventory.product_id == product, Inventory.warehouse_id == second_warehouse))
+            inventory.quantity = 52
+        code, _ = await request(app, "POST", f"/stock-take/{stale['id']}/apply", token)
+        assert code == 409
+        code, _ = await request(app, "POST", f"/stock-take/{stale['id']}/cancel", token)
+        assert code == 200
+        accounts = await asyncio.gather(*(request(app, "POST", "/accounting/accounts", token, {
+            "code": "1101", "name": "Caja", "account_type": "ASSET"
+        }) for _ in range(2)))
+        assert sorted(code for code, _ in accounts) == [200, 409], accounts
+        cash = next(body for code, body in accounts if code == 200)
+        code, income = await request(app, "POST", "/accounting/accounts", token, {
+            "code": "4101", "name": "Ingresos", "account_type": "INCOME"
+        })
+        assert code == 200, income
+        foreign_account = uuid4()
+        async with sessions.begin() as db:
+            db.add(ChartAccount(id=foreign_account, code="1101", name="Caja ajena", account_type="ASSET", company_id=other))
+        lines = [{"account_id": cash["id"], "debit": 0.3}, {"account_id": income["id"], "credit": 0.3}]
+        code, _ = await request(app, "POST", "/accounting/journals", token, {"lines": [{**lines[0], "debit": float("nan")}, lines[1]]})
+        assert code == 422
+        code, _ = await request(app, "POST", "/accounting/journals", token, {"lines": [lines[0], {**lines[1], "credit": 0.2}]})
+        assert code == 400
+        code, _ = await request(app, "POST", "/accounting/journals", token, {"lines": [lines[0], {**lines[1], "account_id": str(foreign_account)}]})
+        assert code == 404
+        code, journal = await request(app, "POST", "/accounting/journals", token, {"lines": lines})
+        assert code == 200 and len(journal["lines"]) == 2, journal
+        code, journals = await request(app, "GET", "/accounting/journals", token)
+        assert code == 200 and len(journals) == 1, journals
+        code, balance = await request(app, "GET", "/accounting/trial-balance", token)
+        assert code == 200 and len(balance) == 2, balance
+        assert sum(row["balance"] for row in balance) == 0
+        async with sessions.begin() as db:
+            db.add(JournalEntry(company_id=company, status=JournalEntryStatus.DRAFT))
+        code, balance = await request(app, "GET", "/accounting/trial-balance", token)
+        assert code == 200 and sum(row["debit"] for row in balance) == 0.3
+        limited_role = uuid4()
+        async with sessions.begin() as db:
+            db.add(Role(id=limited_role, name="Consulta", company_id=company, permissions={"view_products": True}))
+            db.add(User(email="limited@example.com", hashed_password=get_password_hash("test-password"),
+                        company_id=company, role_id=limited_role))
+            db.add(Client(company_id=company, name="Secreto buscable", email="secret@example.com"))
+            db.add(Product(company_id=other, name="Producto ajeno", price=1))
+        code, limited_login = await request(app, "POST", "/login/access-token", "", {
+            "username": "limited@example.com", "password": "test-password"
+        }, form=True)
+        assert code == 200
+        limited_token = limited_login["access_token"]
+        code, found = await request(app, "GET", "/search?q=Producto", limited_token)
+        assert code == 200 and found["products"] and not any(
+            item["title"] == "Producto ajeno" for item in found["products"]
+        )
+        assert not found["clients"] and not found["sales"] and not found["users"]
+        code, found = await request(app, "GET", "/search?q=Secreto", limited_token)
+        assert code == 200 and not any(found.values())
+        code, found = await request(app, "GET", "/search?q=Secreto", token)
+        assert code == 200 and found["clients"][0]["title"] == "Secreto buscable", found
+        code, found = await request(app, "GET", "/search?q=%25%25", token)
+        assert code == 200 and not any(found.values())
+        code, purchase_request = await request(app, "POST", "/procurement/requests", token, {
+            "branch_id": str(branch), "items": [{"product_id": str(product), "quantity": 2}]
+        })
+        assert code == 201, purchase_request
+        request_id = purchase_request["id"]
+        for status in ("SUBMITTED", "APPROVED"):
+            code, _ = await request(app, "PUT", f"/procurement/requests/{request_id}/status", token, {"status": status})
+            assert code == 200
+        suppliers = [uuid4(), uuid4(), uuid4()]
+        async with sessions.begin() as db:
+            db.add_all(Supplier(id=id_, company_id=company, name=f"Proveedor {i}") for i, id_ in enumerate(suppliers))
+        quote_ids = []
+        for i, supplier_id in enumerate(suppliers):
+            expiry = datetime.now(timezone.utc) + timedelta(days=-1 if i == 0 else 1)
+            code, quote = await request(app, "POST", f"/procurement/requests/{request_id}/quotes", token, {
+                "supplier_id": str(supplier_id), "valid_until": expiry.isoformat(),
+                "items": [{"product_id": str(product), "quantity": 2, "unit_cost": 5}]
+            })
+            assert code == 201, quote
+            quote_ids.append(quote["id"])
+        code, _ = await request(app, "POST", f"/procurement/quotes/{quote_ids[0]}/accept", token)
+        assert code == 409
+        accepted = await asyncio.gather(*(request(app, "POST", f"/procurement/quotes/{id_}/accept", token)
+                                           for id_ in quote_ids[1:]))
+        assert sorted(code for code, _ in accepted) == [200, 409], accepted
+        async with sessions() as db:
+            purchase_id = next(body["purchase_id"] for code, body in accepted if code == 200)
+            from uuid import UUID
+            from app.models.purchase import PurchaseOrder
+            assert await db.get(PurchaseOrder, UUID(purchase_id)) is not None
+        code, _ = await request(app, "POST", "/warehouses/", token, {
+            "branch_id": str(foreign_branch), "name": "Ajena", "code": "NO"
+        })
+        assert code == 404
+        created = await asyncio.gather(*(request(app, "POST", "/warehouses/", token, {
+            "branch_id": str(branch), "name": f"Bodega {i}", "code": f"NEW{i}", "is_default": True
+        }) for i in range(2)))
+        assert all(code == 200 for code, _ in created), created
+        code, warehouses = await request(app, "GET", f"/warehouses/?branch_id={branch}", token)
+        assert code == 200 and sum(item["is_default"] for item in warehouses) == 1
+        default = next(item for item in warehouses if item["is_default"])
+        code, _ = await request(app, "PUT", f"/warehouses/{default['id']}", token, {"is_default": False})
+        assert code == 409
+        code, _ = await request(app, "PUT", f"/warehouses/{default['id']}", token, {"code": "A"})
+        assert code == 409
+        async with sessions.begin() as db:
+            db.add(Plan(code="FREE", name="Gratis", price=0, limits={"products": 10}, duration_days=30))
+        registration = {"first_name": "Ana", "last_name": "Prueba", "email": "ana@example.com",
+                        "password": "test-password", "company_name": "Comercio nuevo"}
+        code, registered = await request(app, "POST", "/register", "", registration)
+        assert code == 200, registered
+        code, _ = await request(app, "POST", "/register", "", registration)
+        assert code == 400
+        new_token = registered["access_token"]
+        code, steps = await request(app, "GET", "/dashboard/onboarding", new_token)
+        assert code == 200 and all(step["done"] for step in steps if step["id"] in {"branch", "warehouse"})
+        assert any(step["id"] == "product" and not step["done"] for step in steps)
+        code, new_product = await request(app, "POST", "/products/", new_token, {
+            "name": "Producto inicial", "sku": "INICIAL", "price": 12
+        })
+        assert code == 200, new_product
+        code, branches = await request(app, "GET", "/warehouses/", new_token)
+        assert code == 200 and len(branches) == 1
+        new_branch = branches[0]["branch_id"]
+        code, _ = await request(app, "POST", "/apps/install/ecommerce", new_token, {})
+        assert code == 200
+        code, store = await request(app, "POST", "/storefront/", new_token, {
+            "name": "Comercio nuevo", "is_enabled": True, "fulfillment_warehouse_id": branches[0]["id"]
+        })
+        assert code == 200, store
+        code, publication = await request(app, "POST", "/storefront/published-products", new_token, {
+            "storefront_id": store["id"], "product_id": new_product["id"], "slug": "producto-inicial"
+        })
+        assert code == 200, publication
+        code, steps = await request(app, "GET", "/dashboard/onboarding", new_token)
+        assert code == 200 and any(step["id"] == "publication" and step["done"] for step in steps)
+        code, new_supplier = await request(app, "POST", "/suppliers/", new_token, {"name": "Proveedor inicial"})
+        assert code == 200, new_supplier
+        code, purchase = await request(app, "POST", "/purchases/", new_token, {
+            "branch_id": new_branch, "supplier_id": new_supplier["id"],
+            "items": [{"product_id": new_product["id"], "quantity": 6, "unit_cost": 5}]
+        })
+        assert code == 200, purchase
+        for status in ("VALIDATION", "CONFIRMED"):
+            code, purchase = await request(app, "PUT", f"/purchases/{purchase['id']}/status?status={status}", new_token)
+            assert code == 200, purchase
+        code, _ = await request(app, "POST", f"/purchases/{purchase['id']}/receive", new_token, {
+            "items": [{"item_id": purchase["items"][0]["id"], "qty_received": 6}]
+        }, idempotency_key=str(uuid4()))
+        assert code == 200
+        catalog_queries: list[str] = []
+        def record_catalog_query(_connection, _cursor, statement, _parameters, _context, _executemany):
+            catalog_queries.append(statement)
+        event.listen(engine.sync_engine, "before_cursor_execute", record_catalog_query)
+        try:
+            code, catalog = await request(app, "GET", f"/storefront/public/{store['id']}/products", "")
+            full_catalog_query_count = len(catalog_queries)
+            catalog_queries.clear()
+            code, compact_catalog = await request(app, "GET",
+                f"/storefront/public/{store['id']}/products?include_facets=false&page_size=1", "")
+            compact_catalog_query_count = len(catalog_queries)
+        finally:
+            event.remove(engine.sync_engine, "before_cursor_execute", record_catalog_query)
+        assert code == 200 and any(item["slug"] == "producto-inicial" for item in catalog["items"]), catalog
+        assert code == 200 and compact_catalog["total_products"] == catalog["total_products"], compact_catalog
+        assert compact_catalog["items"][0]["slug"] == "producto-inicial"
+        assert compact_catalog["items"][0]["price"] == catalog["items"][0]["price"]
+        assert compact_catalog_query_count < full_catalog_query_count, (
+            f"continued catalog queries={compact_catalog_query_count}; "
+            f"faceted catalog queries={full_catalog_query_count}"
+        )
+        code, filtered_catalog = await request(app, "GET",
+            f"/storefront/public/{store['id']}/products?q=producto&include_facets=true", "")
+        assert code == 200 and any(item["slug"] == "producto-inicial" for item in filtered_catalog["items"]), filtered_catalog
+        code, empty_catalog = await request(app, "GET",
+            f"/storefront/public/{store['id']}/products?q=sin-coincidencias&include_facets=true", "")
+        assert code == 200 and empty_catalog["total_products"] == 0, empty_catalog
+
+        code, _ = await request(app, "POST", "/storefront/payment-gateways", new_token, {
+            "storefront_id": store["id"], "provider": "cod", "display_name": "Contraentrega",
+            "is_enabled": True, "is_sandbox": True
+        })
+        assert code == 200
+        checkout = {"items": [{"published_product_id": publication["id"], "quantity": 1}],
+                    "customer": {"full_name": "Comprador de prueba", "email": "buyer@example.com"},
+                    "address": {"line1": "Calle 1"}, "payment_provider": "cod", "idempotency_key": str(uuid4())}
+        code, order = await request(app, "POST", f"/storefront/public/{store['id']}/checkout/orders", "", checkout)
+        assert code == 200, order
+        code, replay = await request(app, "POST", f"/storefront/public/{store['id']}/checkout/orders", "", checkout)
+        assert code == 200 and replay["order_id"] == order["order_id"]
+        code, first_sale = await request(app, "POST", "/sales/", new_token, {
+            "branch_id": new_branch, "items": [{"product_id": new_product["id"], "quantity": 1, "price": 12}]
+        })
+        assert code == 200, first_sale
+        code, _ = await request(app, "PUT", f"/sales/{first_sale['id']}/status?status=CONFIRMED", new_token)
+        assert code == 200
+        sale_id = first_sale["id"]
+        sale_item = first_sale["items"][0]["id"]
+        code, _ = await request(app, "PUT", f"/sales/{sale_id}/status?status=PICKING", new_token)
+        assert code == 200
+        code, _ = await request(app, "POST", "/logistics/picking/update-item", new_token,
+                                {"sale_item_id": sale_item, "quantity_picked": 1})
+        assert code == 200
+        code, _ = await request(app, "PUT", f"/sales/{sale_id}/status?status=PACKING", new_token)
+        assert code == 200
+        code, _ = await request(app, "POST", "/logistics/packages", new_token, {
+            "sale_id": sale_id, "items": [{"sale_item_id": sale_item, "quantity": 1}]
+        })
+        assert code == 200
+        code, _ = await request(app, "PUT", f"/sales/{sale_id}/status?status=DISPATCHED", new_token)
+        assert code == 200
+        code, _ = await request(app, "POST", f"/sales/{sale_id}/deliver", new_token, {})
+        assert code == 200
+        code, _ = await request(app, "POST", f"/sales/{first_sale['id']}/complete", new_token)
+        assert code == 200
+        code, steps = await request(app, "GET", "/dashboard/onboarding", new_token)
+        assert code == 200 and all(step["done"] for step in steps if step["id"] in {"branch", "warehouse", "product", "price", "first_sale"})
+        code, _ = await request(app, "POST", "/pricelists/", new_token, {
+            "name": "Ajena", "items": [{"product_id": str(product), "price": 9}]
+        })
+        assert code == 400
+        async with sessions.begin() as db:
+            own_user = await db.scalar(select(User.id).where(User.email == "ana@example.com"))
+            other_user = await db.scalar(select(User.id).where(User.email == "seller@example.com"))
+            own_notice = Notification(user_id=own_user, title="Aviso propio", message="Prueba")
+            other_notice = Notification(user_id=other_user, title="Aviso ajeno", message="Prueba")
+            db.add_all([own_notice, other_notice])
+            await db.flush()
+            own_notice_id, other_notice_id = str(own_notice.id), str(other_notice.id)
+        code, notices = await request(app, "GET", "/notifications/unread", new_token)
+        assert code == 200 and any(item["id"] == own_notice_id for item in notices)
+        assert not any(item["id"] == other_notice_id for item in notices)
+        code, _ = await request(app, "PUT", f"/notifications/{other_notice_id}/read", new_token)
+        assert code == 404
+        code, _ = await request(app, "PUT", f"/notifications/{own_notice_id}/read", new_token)
+        assert code == 200
+        code, audit = await request(app, "GET", f"/audit/?user_id={other_user}", new_token)
+        assert code == 200 and not audit
+        code, _ = await request(app, "GET", "/notification-admin/templates", new_token)
+        assert code == 403
+        code, _ = await request(app, "GET", "/notification-admin/templates", platform_token)
+        assert code == 200
+        code, _ = await request(app, "GET", "/plans/", "")
+        assert code == 200
+        code, _ = await request(app, "GET", "/plans/all", new_token)
+        assert code == 403
+        code, _ = await request(app, "GET", "/system/health", new_token)
+        assert code == 403
+        code, company_info = await request(app, "GET", "/companies/me", new_token)
+        assert code == 200 and company_info["id"] != str(company), company_info
+        code, new_branches = await request(app, "GET", "/branches/", new_token)
+        assert code == 200 and any(item["id"] == new_branch for item in new_branches)
+        location = {"branch_id": new_branch, "name": "Zona de despacho", "code": "DESPACHO", "is_dispatch_location": True}
+        results = await asyncio.gather(*(request(app, "POST", "/inventory-locations/", new_token, location) for _ in range(2)))
+        assert sorted(code for code, _ in results) == [200, 409], results
+        created_location = next(body for code, body in results if code == 200)
+        assert created_location["warehouse_id"]
+        code, _ = await request(app, "POST", "/inventory-locations/", token, location)
+        assert code == 404
+        code, locations = await request(app, "GET", "/inventory-locations/", token)
+        assert code == 200 and not any(item["id"] == created_location["id"] for item in locations)
+        code, _ = await request(app, "POST", "/inventory-locations/", new_token, {
+            **location, "code": "AJENA", "warehouse_id": str(warehouse)
+        })
+        assert code == 404
+        code, coupon = await request(app, "POST", "/coupons/", new_token, {
+            "storefront_id": store["id"], "code": "BIENVENIDA", "value": 10
+        })
+        assert code == 200, coupon
+        code, _ = await request(app, "POST", "/coupons/", token, {
+            "storefront_id": store["id"], "code": "AJENO", "value": 10
+        })
+        assert code in (403, 404)
+        code, promotion = await request(app, "POST", "/promotions/", new_token, {
+            "storefront_id": store["id"], "name": "Promoción inicial",
+            "target_type": "ORDER", "discount_type": "PERCENT", "discount_value": 10
+        })
+        assert code == 200, promotion
+        code, promotions = await request(app, "GET", f"/promotions/?storefront_id={store['id']}", new_token)
+        assert code == 200 and any(item["id"] == promotion["id"] for item in promotions)
+        code, invoice_client = await request(app, "POST", "/clients/", new_token, {"name": "Cliente de facturación"})
+        assert code == 200, invoice_client
+        invoice_sales = []
+        for _ in range(2):
+            code, sale = await request(app, "POST", "/sales/", new_token, {
+                "branch_id": new_branch, "client_id": invoice_client["id"],
+                "items": [{"product_id": new_product["id"], "quantity": 1, "price": 12}]
+            })
+            assert code == 200, sale
+            code, _ = await request(app, "PUT", f"/sales/{sale['id']}/status?status=CONFIRMED", new_token)
+            assert code == 200, _
+            invoice_sales.append(sale["id"])
+        invoices = await asyncio.gather(*(request(app, "POST", "/invoices/from-source", new_token,
+            {"type": "SALE", "sale_id": source}) for source in [invoice_sales[0], invoice_sales[0], invoice_sales[1]]))
+        assert sorted(code for code, _ in invoices) == [201, 201, 409], invoices
+        numbers = [body["number"] for code, body in invoices if code == 201]
+        assert len(set(numbers)) == 2, invoices
+        purchase_invoices = await asyncio.gather(*(request(app, "POST", "/invoices/from-source", new_token,
+            {"type": "PURCHASE", "purchase_id": purchase["id"]}) for _ in range(2)))
+        assert sorted(code for code, _ in purchase_invoices) == [201, 409], purchase_invoices
+        code, price_list = await request(app, "POST", "/pricelists/", new_token, {
+            "name": "Venta inicial", "items": [{"product_id": new_product["id"], "price": 11}]
+        })
+        assert code == 200 and price_list["items"][0]["price"] == 11, price_list
+        code, _ = await request(app, "GET", f"/pricelists/{price_list['id']}", token)
+        assert code == 404
+        code, brand = await request(app, "POST", "/brands/", new_token, {"name": "Marca inicial"})
+        assert code == 200, brand
+        code, brands = await request(app, "GET", "/brands/", token)
+        assert code == 200 and not any(item["id"] == brand["id"] for item in brands)
+        code, unit = await request(app, "POST", "/units-of-measure/", new_token, {"name": "Unidad", "abbreviation": "u"})
+        assert code == 200, unit
+        code, root = await request(app, "POST", "/categories/", new_token, {"name": "Raíz"})
+        assert code == 200, root
+        code, child = await request(app, "POST", "/categories/", new_token, {"name": "Hija", "parent_id": root["id"]})
+        assert code == 200, child
+        code, _ = await request(app, "POST", "/categories/", token, {"name": "Ajena", "parent_id": root["id"]})
+        assert code == 404
+        code, _ = await request(app, "PUT", f"/categories/{root['id']}", new_token, {"parent_id": child["id"]})
+        assert code == 400
+        code, _ = await request(app, "DELETE", f"/categories/{root['id']}", new_token)
+        assert code == 409
+        async with sessions() as db:
+            new_user = await db.scalar(select(User.id).where(User.email == "ana@example.com"))
+        code, _ = await request(app, "POST", f"/admin/users/{new_user}/impersonate", new_token, {"reason": "Soporte"})
+        assert code == 403
+        code, delegated = await request(app, "POST", f"/admin/users/{new_user}/impersonate", platform_token, {"reason": "Soporte"})
+        assert code == 200
+        delegated_token = delegated["access_token"]
+        code, _ = await request(app, "GET", "/dashboard/onboarding", delegated_token)
+        assert code == 200
+        code, _ = await request(app, "POST", "/admin/users/impersonation/end", delegated_token)
+        assert code == 200
+        code, _ = await request(app, "GET", "/dashboard/onboarding", delegated_token)
+        assert code == 401
+        code, _ = await request(app, "POST", "/apps/uninstall/ecommerce", new_token, {})
+        assert code == 200
+        code, _ = await request(app, "GET", "/storefront/", new_token)
+        assert code == 403
+        code, _ = await request(app, "GET", f"/storefront/public/{store['id']}/products", "")
+        assert code == 404
+        code, _ = await request(app, "POST", f"/storefront/public/{store['id']}/checkout/orders", "", checkout)
+        assert code == 404
+        code, _ = await request(app, "POST", "/products/bulk-publish", new_token, {
+            "storefront_id": store["id"], "product_ids": [new_product["id"]]
+        })
+        assert code == 403
+
+        # Verify the status endpoint links a provider result to the matching order.
+        async with sessions.begin() as db:
+            db.add(StorePaymentGateway(storefront_id=store_id, provider="wompi", display_name="Wompi",
+                                       is_enabled=True, is_sandbox=True))
+        provider_response = SimpleNamespace(status_code=200, json=lambda: {"data": {
+            "status": "APPROVED", "reference": cod_checkout["order_id"],
+            "amount_in_cents": int(round(cod_checkout["total"] * 100)), "currency": cod_checkout["currency"],
+        }})
+        with patch("app.api.v1.endpoints.storefront.requests.get", return_value=provider_response), \
+             patch("app.api.v1.endpoints.storefront._apply_gateway_payment_status",
+                   new=AsyncMock(return_value="approved")) as apply_payment:
+            status_path = f"/storefront/public/{store_id}/checkout/payment-status?provider=wompi&transaction_id=qa"
+            code, unmatched = await request(app, "GET", status_path, "")
+            assert code == 200 and unmatched["order_id"] is None and not apply_payment.await_count
+            async with sessions.begin() as db:
+                linked = await db.scalar(select(StorefrontOrder).where(StorefrontOrder.sale_id == UUID(cod_checkout["order_id"])))
+                linked.payment_provider = "wompi"
+            code, verified = await request(app, "GET", status_path, "")
+            assert code == 200 and verified["order_id"] == cod_checkout["order_id"]
+            assert verified["order_total"] == cod_checkout["total"] and verified["order_currency"] == cod_checkout["currency"]
+            assert apply_payment.await_count == 1
+        async with sessions.begin() as db:
+            linked = await db.scalar(select(StorefrontOrder).where(StorefrontOrder.sale_id == UUID(cod_checkout["order_id"])))
+            linked.payment_status = "approved"
+        code, receipt = await request(app, "POST", receipt_path, "", {"token": receipt_token})
+        assert code == 200 and receipt["status"] == "approved" and receipt["total"] == cod_checkout["total"]
+    finally:
+        async with engine.begin() as conn:
+            await conn.execute(text(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE'))
+        await engine.dispose()
+
+
+async def verify_role_http_matrix(sessions, app, company):
+    """Exercise real authentication and permissions for base and custom roles."""
+    templates = [(role["name"], role["permissions"]) for role in DEFAULT_ROLE_TEMPLATES]
+    templates.append(("PERSONALIZADO", {"view_products": True, "manage_inventory": True}))
+    password = get_password_hash("test-password")
+    async with sessions.begin() as db:
+        for name, permissions in templates:
+            role_id = uuid4()
+            db.add(Role(id=role_id, name=name, company_id=company, permissions=permissions))
+            db.add(User(email=f"matrix-{name.lower()}@example.com", hashed_password=password,
+                        company_id=company, role_id=role_id))
+    all_roles = {name for name, _ in templates}
+    read_sales = {"ADMINISTRADOR", "GERENTE", "VENTAS_POS", "LOGISTICA", "REPORTES"}
+    read_inventory = {"ADMINISTRADOR", "GERENTE", "LOGISTICA", "INVENTARIO_COMPRAS", "REPORTES"}
+    # LOGISTICA has view_inventory, while the custom role only manages inventory.
+    read_products = {"ADMINISTRADOR", "GERENTE", "VENTAS_POS", "INVENTARIO_COMPRAS", "PERSONALIZADO"}
+    sale_invoices = {"ADMINISTRADOR", "GERENTE", "LOGISTICA"}
+    purchase_invoices = {"ADMINISTRADOR", "GERENTE", "INVENTARIO_COMPRAS", "PERSONALIZADO"}
+    write_inventory = purchase_invoices
+    manage_clients = {"ADMINISTRADOR", "GERENTE", "VENTAS_POS"}
+    read_reports = {"ADMINISTRADOR", "GERENTE", "REPORTES"}
+    cases = [
+        ("GET", "/sales/", read_sales, None),
+        ("GET", "/inventory/", read_inventory, None),
+        ("GET", "/purchases/", read_inventory, None),
+        ("GET", "/products/", read_products, None),
+        ("GET", "/clients/", manage_clients, None),
+        ("GET", "/suppliers/", read_products, None),
+        ("GET", "/returns", read_sales, None),
+        ("GET", "/warehouses/", read_inventory, None),
+        ("GET", "/manufacturing/boms", write_inventory, None),
+        ("GET", "/companies/me", all_roles, None),
+        ("GET", "/companies/me/billing", all_roles, None),
+        ("GET", "/opportunities/", manage_clients, None),
+        ("GET", "/reports/sales-summary", read_reports, None),
+        ("GET", "/reports/inventory-value", read_reports, None),
+        ("GET", "/invoices/?type=SALE", sale_invoices, None),
+        ("GET", "/invoices/?type=PURCHASE", purchase_invoices, None),
+        ("POST", "/categories/", write_inventory, {"name": "Categoría de prueba de rol"}),
+        ("GET", "/admin/stats", set(), None),
+    ]
+    for name, _ in templates:
+        token = create_access_token({"sub": f"matrix-{name.lower()}@example.com", "auth_version": 0})
+        for method, path, allowed, body in cases:
+            status, result = await request(app, method, path, token, body)
+            expected = 200 if name in allowed else 403
+            assert status == expected, (name, method, path, status, result)
+    manage_sales = {"ADMINISTRADOR", "GERENTE", "LOGISTICA"}
+    missing_id = uuid4()
+    for name, _ in templates:
+        token = create_access_token({"sub": f"matrix-{name.lower()}@example.com", "auth_version": 0})
+        for path in (f"/returns/{missing_id}/approve", f"/returns/{missing_id}/reject",
+                     f"/sales/{missing_id}/complete"):
+            status, result = await request(app, "POST", path, token)
+            expected = 404 if name in manage_sales else 403
+            assert status == expected, (name, path, status, result)
+    assert len(all_roles) == 7

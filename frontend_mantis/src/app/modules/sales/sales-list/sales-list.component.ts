@@ -10,11 +10,12 @@ import { ExportService } from '../../../core/services/export.service';
 import { IntegrationService, IntegrationSource } from '../../../core/services/integration.service';
 import { StorefrontAdminService, Storefront } from '../../../core/services/storefront-admin.service';
 import { SkeletonComponent } from '../../../theme/shared/components/skeleton/skeleton.component';
+import { RequestFeedbackComponent } from '../../../theme/shared/components/request-feedback/request-feedback.component';
 
 @Component({
     selector: 'app-sales-list',
     standalone: true,
-    imports: [CommonModule, RouterModule, FormsModule, NgbDropdownModule, SkeletonComponent],
+    imports: [CommonModule, RouterModule, FormsModule, NgbDropdownModule, SkeletonComponent, RequestFeedbackComponent],
     templateUrl: './sales-list.component.html',
     styles: [`
         .status-badge { font-size: 0.8rem; padding: 5px 10px; border-radius: 4px; }
@@ -28,15 +29,24 @@ import { SkeletonComponent } from '../../../theme/shared/components/skeleton/ske
 export class SalesListComponent implements OnInit {
     sales: Sale[] = [];
     loading = false;
+    loadError: string | null = null;
     filterStatus = '';
     filterStorefrontId = '';
     filterPaymentStatus = '';
     filterPaymentProvider = '';
     onlineOnly = false;
     storefronts: Storefront[] = [];
+    storefrontsLoadError = '';
+    elegantHomeSourcesLoadError = '';
     canCreateSales = false;
+    canManageSales = false;
+    canManageInventory = false;
     canManageCompany = false;
     elegantHomeSources: IntegrationSource[] = [];
+    pageIndex = 0;
+    pageSize = 50;
+    hasNextPage = false;
+    private salesRequestId = 0;
 
     // Inject services
     private saleService = inject(SaleService);
@@ -48,6 +58,8 @@ export class SalesListComponent implements OnInit {
 
     ngOnInit() {
         this.canCreateSales = this.permissionService.hasPermission('create_sales');
+        this.canManageSales = this.permissionService.hasPermission('manage_sales');
+        this.canManageInventory = this.permissionService.hasPermission('manage_inventory');
         this.canManageCompany = this.permissionService.hasPermission('manage_company');
         this.loadSales();
         if (this.canManageCompany) {
@@ -57,30 +69,36 @@ export class SalesListComponent implements OnInit {
     }
 
     loadStorefronts() {
+        this.storefrontsLoadError = '';
         this.storefrontAdminService.getStorefronts().subscribe({
             next: (storefronts) => {
                 this.storefronts = storefronts;
                 this.cdr.detectChanges();
             },
             error: () => {
-                this.storefronts = [];
+                this.storefrontsLoadError = 'No se pudieron consultar las tiendas disponibles para filtrar.';
             }
         });
     }
 
     loadElegantHomeSources() {
+        this.elegantHomeSourcesLoadError = '';
         this.integrationService.listSources().subscribe({
             next: (sources) => {
                 this.elegantHomeSources = sources.filter((source) => source.provider_key === 'eleganthome' && source.is_active);
             },
             error: () => {
-                this.elegantHomeSources = [];
+                this.elegantHomeSourcesLoadError = 'No se pudo verificar la conexión con ElegantHome.';
             }
         });
     }
 
     async exportToElegantHome(sale: Sale) {
         if (sale.origin_channel === 'EXTERNAL_APP') return;
+        if (this.elegantHomeSourcesLoadError) {
+            await Swal.fire('Conexión sin verificar', 'Reintenta la consulta de integraciones antes de exportar la orden.', 'warning');
+            return;
+        }
         if (!this.elegantHomeSources.length) {
             await Swal.fire('Sin conexión', 'Instala ElegantHome y crea una conexión activa antes de exportar órdenes.', 'info');
             return;
@@ -125,25 +143,44 @@ export class SalesListComponent implements OnInit {
         });
     }
 
-    loadSales() {
+    loadSales(resetPage = true) {
+        if (resetPage) this.pageIndex = 0;
+        const requestId = ++this.salesRequestId;
+        this.loadError = null;
         this.loading = true;
         this.saleService.getSales(this.filterStatus, undefined, {
             storefrontId: this.filterStorefrontId || undefined,
             onlineOnly: this.onlineOnly,
             paymentStatus: this.filterPaymentStatus || undefined,
             paymentProvider: this.filterPaymentProvider || undefined
-        }).subscribe({
+        }, this.pageIndex * this.pageSize, this.pageSize + 1, true).subscribe({
             next: (data) => {
-                this.sales = data;
+                if (requestId !== this.salesRequestId) return;
+                this.hasNextPage = data.length > this.pageSize;
+                this.sales = data.slice(0, this.pageSize);
                 this.loading = false;
                 this.cdr.detectChanges(); // Force UI update
             },
             error: (e) => {
+                if (requestId !== this.salesRequestId) return;
                 console.error(e);
+                this.loadError = e?.error?.detail || 'No se pudieron cargar los pedidos. Intenta de nuevo.';
                 this.loading = false;
                 this.cdr.detectChanges();
             }
         });
+    }
+
+    previousPage(): void {
+        if (this.pageIndex === 0 || this.loading) return;
+        this.pageIndex -= 1;
+        this.loadSales(false);
+    }
+
+    nextPage(): void {
+        if (!this.hasNextPage || this.loading) return;
+        this.pageIndex += 1;
+        this.loadSales(false);
     }
 
     getStatusClass(status: string): string {
@@ -224,6 +261,12 @@ export class SalesListComponent implements OnInit {
         return sale.storefront_customer_name || sale.client?.name || 'Cliente ocasional';
     }
 
+    get emptyStateMessage(): string {
+        return this.canCreateSales
+            ? 'Crea una cotización o pedido para iniciar tu operación comercial.'
+            : 'No hay pedidos que coincidan con los filtros actuales.';
+    }
+
     isOnlineSale(sale: Sale): boolean {
         return Boolean(sale.storefront_id || sale.storefront_customer_email || sale.origin_channel === 'STOREFRONT');
     }
@@ -241,9 +284,9 @@ export class SalesListComponent implements OnInit {
                 this.loading = true;
                 this.saleService.deleteSale(id).subscribe({
                     next: () => {
-                        this.sales = this.sales.filter(s => s.id !== id);
                         this.loading = false;
-                        this.cdr.detectChanges();
+                        if (this.sales.length === 1 && this.pageIndex > 0) this.pageIndex -= 1;
+                        this.loadSales(false);
                         Swal.fire('Eliminado', 'La venta ha sido eliminada.', 'success');
                     },
                     error: (err) => {

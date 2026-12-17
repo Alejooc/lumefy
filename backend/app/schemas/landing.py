@@ -24,9 +24,9 @@ class LandingSocial(BaseModel):
     linkedin: Optional[str] = None
 
 class LandingContact(BaseModel):
-    email: str = "contacto@jaofy.com"
-    phone: str = "+57 300 123 4567"
-    address: str = "Calle 123, Bogota"
+    email: Optional[str] = None
+    phone: Optional[str] = None
+    address: Optional[str] = None
 
 from app.schemas.plan import Plan as PlanSchema
 

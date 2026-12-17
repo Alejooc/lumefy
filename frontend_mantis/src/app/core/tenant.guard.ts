@@ -18,7 +18,9 @@ export class TenantGuard implements CanActivate {
       return true;
     }
 
-    this.router.navigate([user?.is_superuser ? '/admin/dashboard' : '/dashboard/default']);
+    this.router.navigate([user?.is_superuser ? '/admin/dashboard' : '/access-denied'], {
+      queryParams: user?.is_superuser ? undefined : { company: 'required' }
+    });
     return false;
   }
 }

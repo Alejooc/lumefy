@@ -72,9 +72,9 @@ async def create_opportunity(
 ) -> Any:
     payload = opportunity_in.model_dump()
     await _validate_relations(db, payload, current_user.company_id)
+    payload["owner_id"] = payload.get("owner_id") or current_user.id
     opportunity = Opportunity(
         **payload,
-        owner_id=payload.get("owner_id") or current_user.id,
         company_id=current_user.company_id,
         created_by_id=current_user.id,
         updated_by_id=current_user.id,
@@ -109,5 +109,9 @@ async def update_opportunity(
         setattr(opportunity, field, value)
     opportunity.updated_by_id = current_user.id
     await db.commit()
-    await db.refresh(opportunity)
-    return _serialize(opportunity)
+    # Reload related records after changing their foreign keys.
+    result = await db.execute(select(Opportunity).options(
+        selectinload(Opportunity.client), selectinload(Opportunity.owner)
+    ).where(Opportunity.id == opportunity_id, Opportunity.company_id == current_user.company_id)
+      .execution_options(populate_existing=True))
+    return _serialize(result.scalars().one())

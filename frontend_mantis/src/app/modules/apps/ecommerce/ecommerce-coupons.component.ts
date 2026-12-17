@@ -55,7 +55,7 @@ export class EcommerceCouponsComponent implements OnInit {
   form: CouponForm = this.emptyForm();
 
   ngOnInit(): void {
-    if (!this.permissions.hasPermission('manage_company')) {
+    if (!this.permissions.hasPermission('manage_storefront_promotions')) {
       this.errorMessage = 'No tienes permiso para administrar cupones.';
       return;
     }

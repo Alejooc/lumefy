@@ -15,6 +15,8 @@ import { LogisticsService, PackageType } from '../logistics.service';
 export class PackageTypesComponent implements OnInit {
     packageTypes: PackageType[] = [];
     loading = false;
+    loadError = '';
+    hasLoaded = false;
     editMode = false;
     form: Partial<PackageType> = { name: '', width: 0, height: 0, length: 0, max_weight: 0 };
     editingId: string | null = null;
@@ -30,15 +32,17 @@ export class PackageTypesComponent implements OnInit {
 
     loadTypes() {
         this.loading = true;
+        this.loadError = '';
         this.logisticsService.getPackageTypes().subscribe({
             next: (data) => {
                 this.packageTypes = data;
+                this.hasLoaded = true;
                 this.loading = false;
                 this.cdr.detectChanges();
             },
             error: () => {
                 this.loading = false;
-                this.swal.error('Error', 'No se pudieron cargar los tipos de empaque');
+                this.loadError = 'No se pudieron cargar los tipos de empaque.';
             }
         });
     }
@@ -53,7 +57,7 @@ export class PackageTypesComponent implements OnInit {
             this.editingId = null;
             this.form = { name: '', width: 0, height: 0, length: 0, max_weight: 0 };
         }
-        this.modalService.open(content, { centered: true });
+        this.modalService.open(content, { centered: true, ariaLabelledBy: 'package-type-modal-title' });
     }
 
     save() {

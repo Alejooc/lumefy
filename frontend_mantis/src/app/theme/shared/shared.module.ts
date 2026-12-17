@@ -4,6 +4,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 // project import
 import { CardComponent } from './components/card/card.component';
+import { RequestFeedbackComponent } from './components/request-feedback/request-feedback.component';
 
 // third party
 import { NgScrollbarModule } from 'ngx-scrollbar';
@@ -42,6 +43,7 @@ import { RouterModule } from '@angular/router';
     FormsModule,
     ReactiveFormsModule,
     CardComponent,
+    RequestFeedbackComponent,
     NgSelectModule,
     IconDirective
   ],
@@ -60,6 +62,7 @@ import { RouterModule } from '@angular/router';
     FormsModule,
     ReactiveFormsModule,
     CardComponent,
+    RequestFeedbackComponent,
     IconDirective,
     HasPermissionDirective
   ]

@@ -143,7 +143,7 @@ def enqueue_storefront_purchase_tracking(
     if not (storefront_order.tracking_consent_analytics or storefront_order.tracking_consent_marketing):
         return
 
-    order_code = str(sale.id).split("-")[0].upper()
+    order_code = str(sale.id)
     payload = {
         "name": "purchase",
         "sale_id": str(sale.id),

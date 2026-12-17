@@ -17,21 +17,35 @@ export class InventoryLotsComponent implements OnInit {
   selectedBranchId = '';
   search = '';
   loading = false;
+  loadError = '';
+  branchesLoadError = '';
+  hasLoaded = false;
+  private lotsRequestId = 0;
 
   private readonly inventory = inject(InventoryService);
   private readonly branchService = inject(BranchService);
   private readonly cdr = inject(ChangeDetectorRef);
 
   ngOnInit(): void {
-    this.branchService.getBranches().subscribe({ next: branches => { this.branches = branches; this.cdr.detectChanges(); } });
+    this.loadBranches();
     this.loadLots();
   }
 
+  loadBranches(): void {
+    this.branchesLoadError = '';
+    this.branchService.getBranches().subscribe({
+      next: branches => { this.branches = branches; this.cdr.detectChanges(); },
+      error: () => { this.branchesLoadError = 'No se pudieron cargar las sucursales.'; this.cdr.detectChanges(); }
+    });
+  }
+
   loadLots(): void {
+    const requestId = ++this.lotsRequestId;
     this.loading = true;
+    this.loadError = '';
     this.inventory.getLots(this.selectedBranchId || undefined).subscribe({
-      next: lots => { this.lots = lots; this.loading = false; this.cdr.detectChanges(); },
-      error: () => { this.loading = false; this.cdr.detectChanges(); }
+      next: lots => { if (requestId !== this.lotsRequestId) return; this.lots = lots; this.hasLoaded = true; this.loading = false; this.cdr.detectChanges(); },
+      error: () => { if (requestId !== this.lotsRequestId) return; this.loadError = 'No se pudieron cargar los lotes y seriales.'; this.loading = false; this.cdr.detectChanges(); }
     });
   }
 

@@ -25,6 +25,20 @@ type BillingRecord = {
   rejection_reason?: string | null;
 };
 
+type PlanUsageResponse = {
+  plan_code: string;
+  plan_name: string;
+  limits: Record<string, number | null>;
+  usage: Record<string, number>;
+};
+
+type PlanResourceUsage = {
+  key: string;
+  label: string;
+  used: number;
+  limit: number | null;
+};
+
 @Component({
     selector: 'app-billing-list',
     standalone: true,
@@ -37,31 +51,84 @@ export class BillingListComponent implements OnInit {
     readonly authService = inject(AuthService);
     subscription: SubscriptionSummary | null = null;
     records: BillingRecord[] = [];
+    resourceUsage: PlanResourceUsage[] = [];
     loading = true;
     billingLoading = true;
+    usageLoading = true;
+    usageError = '';
+    subscriptionError = '';
+    billingError = '';
 
     ngOnInit(): void {
+      this.loadSubscription();
+      this.loadPlanUsage();
+    }
+
+    loadSubscription(): void {
+      this.loading = true;
+      this.subscriptionError = '';
       this.api.get<SubscriptionSummary>('/companies/me').subscribe({
         next: (company) => {
           this.subscription = company;
           this.loading = false;
           this.loadBillingHistory();
         },
-        error: () => {
+        error: (err) => {
+          this.subscriptionError = err?.error?.detail || 'No se pudo cargar tu suscripción.';
           this.loading = false;
-          this.billingLoading = false;
         }
       });
     }
 
+    loadPlanUsage(): void {
+      this.usageLoading = true;
+      this.usageError = '';
+      this.api.get<PlanUsageResponse>('/companies/me/plan-usage').subscribe({
+        next: (response) => {
+          const labels: Record<string, string> = {
+            users: 'Usuarios',
+            products: 'Productos',
+            branches: 'Sucursales',
+            storefronts: 'Tiendas online',
+            apps: 'Apps instaladas'
+          };
+          this.resourceUsage = Object.keys(labels)
+            .filter((key) => response.usage[key] !== undefined)
+            .map((key) => ({
+              key,
+              label: labels[key],
+              used: response.usage[key],
+              limit: response.limits[key] ?? null
+            }));
+          this.usageLoading = false;
+        },
+        error: (err) => {
+          this.usageError = err?.error?.detail || 'No se pudo cargar el consumo del plan.';
+          this.usageLoading = false;
+        }
+      });
+    }
+
+    usagePercent(resource: PlanResourceUsage): number {
+      if (resource.limit === null) return 0;
+      if (resource.limit <= 0) return resource.used > 0 ? 100 : 0;
+      return Math.min(Math.round((resource.used / resource.limit) * 100), 100);
+    }
+
+    usageLabel(resource: PlanResourceUsage): string {
+      return resource.limit === null ? `${resource.used} · Sin límite` : `${resource.used} de ${resource.limit}`;
+    }
+
     loadBillingHistory(): void {
+      this.billingLoading = true;
+      this.billingError = '';
       this.api.get<BillingRecord[]>('/companies/me/billing').subscribe({
         next: (records) => {
           this.records = records;
           this.billingLoading = false;
         },
-        error: () => {
-          this.records = [];
+        error: (err) => {
+          this.billingError = err?.error?.detail || 'No se pudo cargar el historial de pagos.';
           this.billingLoading = false;
         }
       });

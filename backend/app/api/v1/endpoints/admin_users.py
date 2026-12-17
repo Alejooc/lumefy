@@ -1,7 +1,7 @@
 from typing import Any, List
 from fastapi import APIRouter, Body, Depends, HTTPException
 from sqlalchemy.orm import Session
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, select
 from app.core import auth, security
 from app.core.database import get_db
 from app.models.user import User
@@ -79,7 +79,7 @@ async def read_users(
     if not current_user.is_superuser:
         raise HTTPException(status_code=403, detail="Not enough permissions")
         
-    query = select(User).where(or_(User.role_id.is_not(None), User.is_superuser == True))
+    query = select(User)
     
     if search:
         search_term = f"%{search}%"
@@ -112,8 +112,9 @@ async def impersonate_user(
     result = await db.execute(
         select(User).where(
             User.id == user_id,
-            User.is_active == True,
-            or_(User.role_id.is_not(None), User.is_superuser == True),
+            User.is_active.is_(True),
+            User.is_superuser.is_(False),
+            User.company_id.is_not(None),
         )
     )
     target_user = result.scalars().first()
@@ -180,7 +181,10 @@ async def impersonate_company(
     # match fell back to the first company user, which could be a limited role.
     query = select(User).join(User.role).where(
         User.company_id == company_id,
-        User.is_active == True,
+        User.is_active.is_(True),
+        User.is_superuser.is_(False),
+        Role.company_id == company_id,
+        Role.is_active.is_(True),
         func.upper(Role.name).in_(["ADMINISTRADOR", "ADMIN", "ADMINISTRATOR"]),
     ).order_by(User.created_at.asc())
     result = await db.execute(query)

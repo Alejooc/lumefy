@@ -1,5 +1,5 @@
 from typing import List, Literal, Optional
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from uuid import UUID
 from datetime import datetime
 from enum import Enum
@@ -19,14 +19,14 @@ class ReturnType(str, Enum):
 # --- Create ---
 class ReturnItemCreate(BaseModel):
     sale_item_id: UUID
-    quantity: float  # quantity to return
+    quantity: float = Field(gt=0, allow_inf_nan=False)
 
 
 class ReturnOrderCreate(BaseModel):
     sale_id: UUID
     reason: Optional[str] = None
     notes: Optional[str] = None
-    items: List[ReturnItemCreate]
+    items: List[ReturnItemCreate] = Field(min_length=1)
 
 
 class RefundConfirmation(BaseModel):

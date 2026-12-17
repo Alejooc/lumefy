@@ -1,6 +1,8 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { attributeChoices } from './attribute-selection';
+import { integrationPreflightLabel } from './preflight-labels';
 import { Subscription, map, switchMap, takeWhile, timer } from 'rxjs';
 import {
   IntegrationMapping,
@@ -416,13 +418,14 @@ export class IntegrationListComponent implements OnInit, OnDestroy {
         api_key_header: this.form.api_key_header.trim() || 'X-API-Key',
         asset_base_url: this.form.asset_base_url.trim(),
         endpoints,
-        catalog_transform: Object.keys(existingTransform).length ? existingTransform : {
+        catalog_transform: {
           mode: 'flat_variants',
           parent_path: 'item',
           variant_external_id_path: 'id',
           variant_sku_path: 'sku',
           variant_name_paths: ['color', 'size'],
-          variant_attribute_paths: ['color', 'size']
+          variant_attribute_paths: ['color', 'size'],
+          ...existingTransform
         },
         collections: {
           ...existingCollections,
@@ -511,6 +514,10 @@ export class IntegrationListComponent implements OnInit, OnDestroy {
     });
   }
 
+  preflightCheckLabel(code: string): string {
+    return integrationPreflightLabel(code);
+  }
+
   detectMapping(source: IntegrationSource): void {
     this.mappingRunningId = source.id;
     this.mappingSourceId = source.id;
@@ -526,10 +533,7 @@ export class IntegrationListComponent implements OnInit, OnDestroy {
             .filter((suggestion) => suggestion.kind === 'attributes' && suggestion.attribute_keys.length)
             .map((suggestion) => {
               const savedSelection = result.attribute_selection?.[suggestion.canonical];
-              const selectedKeys = savedSelection === undefined ? suggestion.attribute_keys : savedSelection;
-              return [suggestion.canonical, Object.fromEntries(
-                suggestion.attribute_keys.map((key) => [key, selectedKeys.includes(key)])
-              )];
+              return [suggestion.canonical, attributeChoices(suggestion.attribute_keys, savedSelection)];
             })
         );
       },
@@ -729,7 +733,7 @@ export class IntegrationListComponent implements OnInit, OnDestroy {
     request.subscribe({
       next: (run) => {
         this.activeRuns[this.runKey(source.id, syncType)] = run;
-        this.swal.success('Sincronización en cola', 'Puedes seguir trabajando mientras Jaofy procesa los datos.');
+        this.swal.success('Sincronización en cola', 'Puedes seguir trabajando mientras Lumefy procesa los datos.');
         this.pollRun(source, run);
       },
       error: (error) => {

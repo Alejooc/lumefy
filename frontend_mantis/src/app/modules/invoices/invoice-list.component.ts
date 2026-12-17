@@ -1,45 +1,73 @@
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { PermissionService } from '../../core/services/permission.service';
+import { InvoicePaymentPayload, PaymentAttempt, PaymentAttempts, paymentIdentity } from '../../core/services/payment-attempts';
+import { choosePaymentRecovery } from '../../core/services/payment-recovery';
+import { AuthService } from '../../core/services/auth.service';
 import Swal from 'sweetalert2';
 
 import { Invoice, InvoiceService, InvoiceStatus, InvoiceType } from '../../core/services/invoice.service';
 import { SkeletonComponent } from '../../theme/shared/components/skeleton/skeleton.component';
+import { RequestFeedbackComponent } from '../../theme/shared/components/request-feedback/request-feedback.component';
 
 @Component({
   selector: 'app-invoice-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, SkeletonComponent],
-  templateUrl: './invoice-list.component.html'
+  imports: [CommonModule, FormsModule, SkeletonComponent, RequestFeedbackComponent],
+  templateUrl: './invoice-list.component.html',
+  styles: [`
+    .btn-primary { background-color: #0958d9; border-color: #0958d9; color: #fff; }
+    :is(button, input, select):focus-visible { outline: 2px solid #0958d9; outline-offset: 2px; }
+  `]
 })
 export class InvoiceListComponent implements OnInit {
   invoices: Invoice[] = [];
   loading = false;
+  loadError = '';
+  hasLoaded = false;
   filterType = '';
   filterStatus = '';
   sourceType: InvoiceType = 'SALE';
   sourceId = '';
   dueDate = '';
 
+  private readonly permissions = inject(PermissionService);
+  private readonly auth = inject(AuthService);
+  readonly currencyCode = this.auth.currentCompanyValue?.currency || this.auth.currentUserValue?.company?.currency || 'USD';
+  private readonly payments = new PaymentAttempts<InvoicePaymentPayload>('invoice', paymentIdentity(this.auth.currentUserValue));
+  readonly invoiceTypes: InvoiceType[] = [
+    ...(this.canManageCompany || this.permissions.hasPermission('manage_sales') ? ['SALE' as const] : []),
+    ...(this.canManageCompany || this.permissions.hasPermission('manage_inventory') ? ['PURCHASE' as const] : [])
+  ];
+  private get canManageCompany(): boolean { return this.permissions.hasPermission('manage_company'); }
   private readonly invoiceService = inject(InvoiceService);
   private readonly cdr = inject(ChangeDetectorRef);
 
   ngOnInit(): void {
+    if (this.invoiceTypes.length) this.sourceType = this.invoiceTypes[0];
+    if (this.invoiceTypes.length === 1) this.filterType = this.invoiceTypes[0];
     this.loadInvoices();
   }
 
   loadInvoices(): void {
     this.loading = true;
+    this.loadError = '';
     this.invoiceService.list(
       this.filterType ? this.filterType as InvoiceType : undefined,
       this.filterStatus ? this.filterStatus as InvoiceStatus : undefined
     ).subscribe({
       next: (invoices) => {
         this.invoices = invoices;
+        this.hasLoaded = true;
         this.loading = false;
         this.cdr.detectChanges();
       },
-      error: (error) => this.handleError(error)
+      error: () => {
+        this.loading = false;
+        this.loadError = 'No se pudieron cargar las facturas. Revisa tu conexión e inténtalo de nuevo.';
+        this.cdr.detectChanges();
+      }
     });
   }
 
@@ -82,13 +110,37 @@ export class InvoiceListComponent implements OnInit {
     });
   }
 
+  get pendingPayments(): string[] { return this.payments.pendingScopes(); }
+
+  hasPendingPayment(id: string): boolean { return !!this.payments.get(id); }
+
+  async recoverPayment(id: string): Promise<void> {
+    const attempt = this.payments.get(id);
+    if (!attempt || this.loading) return;
+    const action = await choosePaymentRecovery(attempt.payload.amount, this.currencyCode);
+    if (action === 'discard') { this.payments.confirmed(id); this.cdr.detectChanges(); }
+    if (action === 'retry') this.sendPayment(id, attempt);
+  }
+
+  private sendPayment(id: string, attempt: PaymentAttempt<InvoicePaymentPayload>): void {
+    this.loading = true;
+    this.invoiceService.registerPayment(id, attempt.payload, attempt.key).subscribe({
+      next: () => { this.payments.confirmed(id); this.loadInvoices(); Swal.fire('Pago registrado', 'El saldo de la factura fue actualizado.', 'success'); },
+      error: (error) => this.handleError(error)
+    });
+  }
+
   pay(invoice: Invoice): void {
+    if (this.hasPendingPayment(invoice.id)) { void this.recoverPayment(invoice.id); return; }
     const pending = invoice.total - invoice.amount_paid;
     Swal.fire({
       title: `Registrar pago · ${invoice.number}`,
-      html: `<input id="paymentAmount" class="swal2-input" type="number" min="0.01" step="0.01" value="${pending}">
+      html: `<label for="paymentAmount">Importe</label>
+             <input id="paymentAmount" class="swal2-input" type="number" min="0.01" step="0.01" value="${pending}">
+             <label for="paymentMethod">Método de pago</label>
              <select id="paymentMethod" class="swal2-select"><option value="CASH">Efectivo</option><option value="CARD">Tarjeta</option><option value="TRANSFER">Transferencia</option></select>
-             <input id="paymentReference" class="swal2-input" placeholder="Referencia (opcional)">`,
+             <label for="paymentReference">Referencia opcional</label>
+             <input id="paymentReference" class="swal2-input">`,
       showCancelButton: true,
       confirmButtonText: 'Registrar pago',
       preConfirm: () => {
@@ -103,11 +155,7 @@ export class InvoiceListComponent implements OnInit {
       }
     }).then((result) => {
       if (!result.isConfirmed || !result.value) return;
-      this.loading = true;
-      this.invoiceService.registerPayment(invoice.id, result.value).subscribe({
-        next: () => { this.loadInvoices(); Swal.fire('Pago registrado', 'El saldo de la factura fue actualizado.', 'success'); },
-        error: (error) => this.handleError(error)
-      });
+      this.sendPayment(invoice.id, this.payments.start(invoice.id, result.value));
     });
   }
 
@@ -124,6 +172,11 @@ export class InvoiceListComponent implements OnInit {
 
   statusClass(status: InvoiceStatus): string {
     return ({ DRAFT: 'bg-secondary', POSTED: 'bg-primary', PARTIALLY_PAID: 'bg-warning text-dark', PAID: 'bg-success', CANCELLED: 'bg-danger' } as Record<InvoiceStatus, string>)[status];
+  }
+
+  statusLabel(status: InvoiceStatus): string {
+    return ({ DRAFT: 'Borrador', POSTED: 'Contabilizada', PARTIALLY_PAID: 'Pago parcial',
+      PAID: 'Pagada', CANCELLED: 'Cancelada' } as Record<InvoiceStatus, string>)[status];
   }
 
   private handleError(error: unknown): void {

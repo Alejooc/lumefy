@@ -30,9 +30,9 @@ export interface LandingSocial {
 }
 
 export interface LandingContact {
-    email: string;
-    phone: string;
-    address: string;
+    email?: string | null;
+    phone?: string | null;
+    address?: string | null;
 }
 
 export interface Plan {

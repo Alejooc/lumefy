@@ -1,0 +1,7 @@
+<svg width="212" height="48" viewBox="0 0 212 48" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="lumefy-title">
+  <title id="lumefy-title">Lumefy</title>
+  <rect x="2" y="5" width="38" height="38" rx="12" fill="#0B2A55"/>
+  <path d="M12 14H20V30H31V37H12V14Z" fill="#18B6C9"/>
+  <circle cx="31" cy="14" r="4" fill="#9AD832"/>
+  <text x="52" y="33" fill="#0B2A55" font-family="'Avenir Next', 'Segoe UI', sans-serif" font-size="27" font-weight="700" letter-spacing="-1.1">Lumefy</text>
+</svg>

@@ -2,7 +2,7 @@
   <div class="receipt">
     <div class="header text-center mb-3">
       <!-- Optional Logo -->
-      <h4 class="mb-1">{{ company?.name || 'Jaofy ERP' }}</h4>
+      <h4 class="mb-1">{{ company?.name || 'Lumefy ERP' }}</h4>
       @if (company?.nif) {
         <p class="mb-0 text-muted small">NIT/NIF: {{ company?.nif }}</p>
       }
@@ -44,9 +44,14 @@
       <div class="dashed-line mt-2 mb-2"></div>
       <div class="d-flex justify-content-between small">
         <span>Método de Pago:</span>
-        <span>{{ sale.payment_method }}</span>
+        <span>{{ paymentMethodLabel(sale.payment_method) }}</span>
       </div>
-      @if (sale.payment_method !== 'CREDIT') {
+      @if (sale.payment_method === 'MIXED') {
+        @for (split of sale.payment_splits || []; track split.method) {
+          <div class="d-flex justify-content-between small"><span>{{ paymentMethodLabel(split.method) }}:</span><span>{{ split.amount | currency }}</span></div>
+        }
+        <div class="d-flex justify-content-between small"><span>Efectivo recibido:</span><span>{{ sale.cash_received | currency }}</span></div>
+      } @else if (sale.payment_method !== 'CREDIT') {
         <div class="d-flex justify-content-between small">
           <span>Pagó con:</span>
           <span>{{ sale.amount_paid | currency }}</span>
@@ -61,7 +66,6 @@
     </div>
     <div class="text-center mt-4">
       <p class="small mb-1">¡Gracias por su compra!</p>
-      <p class="small text-muted">jaofy.com</p>
     </div>
   </div>
 }

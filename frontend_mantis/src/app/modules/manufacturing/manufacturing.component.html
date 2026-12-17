@@ -1,4 +1,68 @@
-<div class="row g-3"><div class="col-12"><app-card cardTitle="Producción"><div class="row g-3">
-<div class="col-lg-6"><h6>Lista de materiales</h6><select class="form-select mb-2" [(ngModel)]="bom.product_id"><option value="">Producto terminado</option>@for(p of products;track p.id){<option [value]="p.id">{{p.name}}</option>}</select><input class="form-control mb-2" type="number" min="1" [(ngModel)]="bom.quantity" placeholder="Unidades producidas por BOM">@for(line of bom.lines;track $index;let i=$index){<div class="input-group mb-2"><select class="form-select" [(ngModel)]="line.component_id"><option value="">Componente</option>@for(p of products;track p.id){<option [value]="p.id">{{p.name}}</option>}</select><input class="form-control" style="max-width:110px" type="number" min="0.001" [(ngModel)]="line.quantity"><button class="btn btn-outline-danger" (click)="removeLine(i)">×</button></div>}<button class="btn btn-outline-secondary btn-sm me-2" (click)="addLine()">+ Componente</button><button class="btn btn-primary btn-sm" (click)="createBom()">Guardar BOM</button></div>
-<div class="col-lg-6"><h6>Nueva orden</h6><select class="form-select mb-2" [(ngModel)]="order.bom_id"><option value="">Lista de materiales</option>@for(b of boms;track b.id){<option [value]="b.id">{{productName(b.product_id)}} · {{b.quantity}} u.</option>}</select><select class="form-select mb-2" [(ngModel)]="order.branch_id"><option value="">Sucursal</option>@for(b of branches;track b.id){<option [value]="b.id">{{b.name}}</option>}</select><input class="form-control mb-2" type="number" min="1" [(ngModel)]="order.quantity" placeholder="Cantidad a producir"><button class="btn btn-primary" (click)="createOrder()">Crear orden</button></div>
-</div><hr><h6>Órdenes de fabricación</h6><div class="table-responsive"><table class="table"><thead><tr><th>Producto</th><th>Sucursal</th><th>Cantidad</th><th>Estado</th><th></th></tr></thead><tbody>@for(o of orders;track o.id){<tr><td>{{orderProductName(o)}}</td><td>{{branchName(o.branch_id)}}</td><td>{{o.quantity}}</td><td><span class="badge bg-secondary">{{o.status}}</span></td><td class="d-flex gap-1">@if(o.status==='DRAFT'){<button class="btn btn-outline-primary btn-sm" (click)="confirm(o)">Confirmar</button><button class="btn btn-outline-danger btn-sm" (click)="cancel(o)">Cancelar</button>}@if(o.status==='CONFIRMED'){<button class="btn btn-success btn-sm" (click)="complete(o)">Completar</button><button class="btn btn-outline-danger btn-sm" (click)="cancel(o)">Cancelar</button>}</td></tr>}@if(!loading&&orders.length===0){<tr><td colspan="5" class="text-center text-muted">No hay órdenes.</td></tr>}</tbody></table></div></app-card></div></div>
+<div class="row g-3">
+  <div class="col-12">
+    <app-card cardTitle="Producción">
+      <div class="row g-3">
+        <div class="col-lg-6">
+          <h6>Lista de materiales</h6>
+          @if (loading.products) { <p class="text-muted">Cargando productos…</p> }
+          @if (loadErrors.products) {
+            <app-request-feedback [error]="loadErrors.products || ''" (retry)="loadProducts()"></app-request-feedback>
+          }
+          @if (loaded.products && !loading.products) {
+            @if (products.length === 0) { <p class="text-muted">Agrega productos antes de configurar una lista de materiales.</p> }
+            <select class="form-select mb-2" aria-label="Producto terminado" [ngModel]="bom.product_id" (ngModelChange)="selectFinishedProduct($event)" [disabled]="products.length === 0"><option value="">Producto terminado</option>@for (p of products; track p.id) { <option [value]="p.id">{{ p.name }}</option> }</select>
+            @if (variants(bom.product_id).length) {
+              <select class="form-select mb-2" aria-label="Variante del producto terminado" [(ngModel)]="bom.variant_id">
+                <option value="">Selecciona una variante</option>
+                @for (v of variants(bom.product_id); track v.id) { <option [value]="v.id">{{ v.name }}</option> }
+              </select>
+            }
+            <input class="form-control mb-2" type="number" min="1" aria-label="Unidades producidas" [(ngModel)]="bom.quantity" placeholder="Unidades producidas por BOM">
+            @for (line of bom.lines; track $index; let i = $index) {
+              <div class="input-group mb-2"><select class="form-select" [attr.aria-label]="'Componente ' + (i + 1)" [ngModel]="line.component_id" (ngModelChange)="selectComponent(i, $event)" [disabled]="products.length === 0"><option value="">Componente</option>@for (p of products; track p.id) { <option [value]="p.id">{{ p.name }}</option> }</select><input class="form-control" style="max-width:110px" type="number" min="0.001" [attr.aria-label]="'Cantidad del componente ' + (i + 1)" [(ngModel)]="line.quantity"><button class="btn btn-outline-danger" [attr.aria-label]="'Quitar componente ' + (i + 1)" (click)="removeLine(i)">×</button></div>
+              @if (variants(line.component_id).length) {
+                <select class="form-select mb-2" [attr.aria-label]="'Variante del componente ' + (i + 1)" [(ngModel)]="line.variant_id">
+                  <option value="">Selecciona una variante</option>
+                  @for (v of variants(line.component_id); track v.id) { <option [value]="v.id">{{ v.name }}</option> }
+                </select>
+              }
+            }
+            <button class="btn btn-outline-secondary btn-sm me-2" (click)="addLine()">+ Componente</button>
+            <button class="btn btn-primary btn-sm" (click)="createBom()" [disabled]="!validBom">Guardar BOM</button>
+          }
+        </div>
+        <div class="col-lg-6">
+          <h6>Nueva orden</h6>
+          @if (loading.boms || loading.branches) { <p class="text-muted">Cargando listas y sucursales…</p> }
+          @if (loadErrors.boms) { <app-request-feedback [error]="loadErrors.boms || ''" (retry)="loadBoms()"></app-request-feedback> }
+          @if (loadErrors.branches) { <app-request-feedback [error]="loadErrors.branches || ''" (retry)="loadBranches()"></app-request-feedback> }
+          @if (loaded.boms && loaded.branches && !loading.boms && !loading.branches) {
+            @if (boms.length === 0) { <p class="text-muted">Crea una lista de materiales antes de generar una orden.</p> }
+            @if (branches.length === 0) { <p class="text-muted">Configura una sucursal antes de generar una orden.</p> }
+            <select class="form-select mb-2" aria-label="Lista de materiales" [(ngModel)]="order.bom_id" [disabled]="boms.length === 0"><option value="">Lista de materiales</option>@for (b of boms; track b.id) { <option [value]="b.id">{{ bomName(b) }} · {{ b.quantity }} u.</option> }</select>
+            <select class="form-select mb-2" aria-label="Sucursal" [ngModel]="order.branch_id" (ngModelChange)="selectBranch($event)" [disabled]="branches.length === 0"><option value="">Sucursal</option>@for (b of branches; track b.id) { <option [value]="b.id">{{ b.name }}</option> }</select>
+            @if (warehousesError) { <app-request-feedback error="No se pudieron cargar las bodegas." (retry)="loadWarehouses()"></app-request-feedback> }
+            <select class="form-select mb-2" aria-label="Bodega de fabricación" [(ngModel)]="order.warehouse_id" [disabled]="!order.branch_id || warehousesLoading || warehousesError">
+              <option value="">Ubicación única de la sucursal</option>
+              @for (w of branchWarehouses; track w.id) { <option [value]="w.id">{{ w.name }}</option> }
+            </select>
+            <input class="form-control mb-2" type="number" min="1" aria-label="Cantidad a producir" [(ngModel)]="order.quantity" placeholder="Cantidad a producir">
+            <button class="btn btn-primary" (click)="createOrder()" [disabled]="boms.length === 0 || branches.length === 0 || warehousesLoading || warehousesError">Crear orden</button>
+          }
+        </div>
+      </div>
+      <hr>
+      <div class="d-flex align-items-center justify-content-between"><h6>Órdenes de fabricación</h6>@if (loadErrors.orders) { <button class="btn btn-outline-secondary btn-sm" (click)="loadOrders()">Reintentar</button> }</div>
+      @if (loading.orders) { <p class="text-muted">Cargando órdenes…</p> }
+      @if (loadErrors.orders) { <app-request-feedback [error]="loadErrors.orders || ''" (retry)="loadOrders()"></app-request-feedback> }
+      @if (loaded.orders && !loading.orders && !loadErrors.orders) {
+        @if (orders.length === 0) { <div class="text-center text-muted py-3">No hay órdenes de fabricación todavía.</div> }
+        @else {
+          <div class="table-responsive"><table class="table"><thead><tr><th>Producto</th><th>Sucursal</th><th>Cantidad</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+            @for (o of orders; track o.id) { <tr><td>{{ orderProductName(o) }}</td><td>{{ branchName(o.branch_id) }} · {{ warehouseName(o.warehouse_id) }}</td><td>{{ o.quantity }}</td><td><span class="badge bg-secondary">{{ o.status }}</span></td><td class="d-flex gap-1">@if (o.status === 'DRAFT') { <button class="btn btn-outline-primary btn-sm" (click)="confirm(o)">Confirmar</button><button class="btn btn-outline-danger btn-sm" (click)="cancel(o)">Cancelar</button> } @if (o.status === 'CONFIRMED') { <button class="btn btn-success btn-sm" (click)="complete(o)">Completar</button><button class="btn btn-outline-danger btn-sm" (click)="cancel(o)">Cancelar</button> }</td></tr> }
+          </tbody></table></div>
+        }
+      }
+    </app-card>
+  </div>
+</div>

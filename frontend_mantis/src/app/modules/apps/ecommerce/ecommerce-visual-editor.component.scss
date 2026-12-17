@@ -240,3 +240,26 @@
 .visual-editor-repeat-card__top { justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 .visual-editor-repeat-card__top strong { color: var(--editor-ink); font-size: 10px; }
 .visual-editor-repeat-remove { padding: 0; border: 0; background: transparent; color: var(--bs-danger, #dc3545); font-size: 9px; }
+
+@media (max-width: 991.98px) {
+  .visual-editor-shell button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .visual-editor-field .form-control,
+  .visual-editor-field .form-select { min-height: 44px; }
+
+  .visual-editor-mode-button,
+  .visual-editor-icon-action,
+  .visual-editor-selector-toggle--icon,
+  .visual-editor-exit,
+  .visual-editor-panel-toggle {
+    width: 44px;
+    height: 44px;
+    flex-basis: 44px;
+  }
+
+  .visual-editor-action { min-height: 44px; }
+  .visual-editor-action--save { width: 44px; }
+}

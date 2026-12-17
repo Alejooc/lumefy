@@ -3,11 +3,20 @@
     <app-card [cardTitle]="'Inventario'">
       <ng-template #headerOptionsTemplate>
         <div class="d-flex flex-wrap align-items-center gap-2">
-          <select class="form-select form-select-sm" style="width: 200px;" [(ngModel)]="selectedBranchId"
+          <label class="visually-hidden" for="inventoryBranch">Sucursal</label>
+          <select id="inventoryBranch" class="form-select form-select-sm inventory-filter" [(ngModel)]="selectedBranchId"
             (ngModelChange)="onBranchChange()">
             <option value="">Todas las sucursales</option>
             @for (b of branches; track b) {
               <option [value]="b.id">{{ b.name }}</option>
+            }
+          </select>
+          <label class="visually-hidden" for="inventoryWarehouse">Bodega</label>
+          <select id="inventoryWarehouse" class="form-select form-select-sm inventory-filter" [(ngModel)]="selectedWarehouseId"
+            (ngModelChange)="onWarehouseChange()">
+            <option value="">Todas las bodegas</option>
+            @for (warehouse of availableWarehouses; track warehouse.id) {
+              <option [value]="warehouse.id">{{ warehouse.name }} · {{ warehouse.code }}</option>
             }
           </select>
           <div class="btn-group btn-group-sm">
@@ -18,18 +27,37 @@
               <i class="ti ti-file-text"></i> CSV
             </button>
           </div>
-          <button class="btn btn-primary btn-sm" routerLink="/inventory/movement">
+          @if (canManageInventory) { <button class="btn btn-primary btn-sm" routerLink="/inventory/movement">
             <i class="ti ti-plus"></i> Nuevo Movimiento
+          </button> }
+          <button class="btn btn-outline-primary btn-sm" routerLink="/inventory/transfers">
+            <i class="ti ti-arrows-left-right"></i> Traslados
           </button>
         </div>
       </ng-template>
 
-      <div class="table-responsive">
+      <div class="inventory-listing">
+        @if (branchesError || warehousesError) {
+          <div class="alert alert-warning" role="alert">
+            No se pudieron cargar {{ branchesError && warehousesError ? 'las sucursales ni las bodegas' : branchesError ? 'las sucursales' : 'las bodegas' }}.
+            <button class="btn btn-sm btn-outline-warning ms-2" (click)="loadBranches()" [disabled]="branchesError === false">Reintentar sucursales</button>
+            <button class="btn btn-sm btn-outline-warning ms-2" (click)="loadWarehouses()" [disabled]="warehousesError === false">Reintentar bodegas</button>
+          </div>
+        }
+        @if (inventoryError) {
+          <app-request-feedback [error]="inventoryError" (retry)="loadInventory()"></app-request-feedback>
+        }
         @if (valuation) {
           <div class="alert alert-info d-flex justify-content-between align-items-center mb-3">
-            <span><i class="ti ti-currency-dollar me-1"></i>Valor del inventario {{ selectedBranchId ? 'en la sucursal' : 'total' }}</span>
+            <span><i class="ti ti-currency-dollar me-1"></i>Valor del inventario {{ selectedWarehouseId ? 'en la bodega' : selectedBranchId ? 'en la sucursal' : 'total' }}</span>
             <strong>{{ valuation.total_value | currency }}</strong>
           </div>
+        }
+        @if (valuationError) {
+          <div class="alert alert-warning">No se pudo cargar la valoración. <button class="btn btn-sm btn-link" (click)="loadValuation()">Reintentar</button></div>
+        }
+        @if (replenishmentError) {
+          <div class="alert alert-warning">No se pudieron cargar las sugerencias de reabastecimiento. <button class="btn btn-sm btn-link" (click)="loadReplenishmentSuggestions()">Reintentar</button></div>
         }
         @if (replenishmentSuggestions.length) {
           <div class="alert alert-warning d-flex align-items-start gap-2 mb-3">
@@ -41,12 +69,43 @@
             </div>
           </div>
         }
+        @if (inventoryItems.length > 0) {
+        <div class="inventory-cards" aria-label="Existencias por producto y bodega">
+          @for (item of inventoryItems; track item.id) {
+            <article class="inventory-item-card">
+              <header>
+                <div><h6>{{ item.product?.name || 'Producto #' + item.product_id }}</h6>
+                  <span>{{ item.variant?.name || 'Producto base' }}{{ item.variant?.sku ? ' · SKU ' + item.variant.sku : '' }}</span></div>
+                <span class="badge" [ngClass]="stockBadgeClass(item)">{{ availableQuantity(item) }} disponibles</span>
+              </header>
+              <dl>
+                <div><dt>Existencia física</dt><dd>{{ item.quantity }} <span class="text-muted">· reservado {{ item.reserved_quantity }}</span></dd></div>
+                <div><dt>Valor del inventario</dt><dd>{{ (item.quantity * item.average_cost) | currency }}</dd></div>
+                <div><dt>Sucursal y bodega</dt><dd>{{ item.branch?.name || 'Sucursal #' + item.branch_id }} · {{ item.warehouse?.name || (item.warehouse_id ? 'Bodega #' + item.warehouse_id : 'Sin bodega') }}</dd></div>
+                <div><dt>Costo promedio</dt><dd>{{ item.average_cost | currency }}</dd></div>
+                <div><dt>Ubicación</dt><dd>{{ item.location || 'Sin ubicación' }}</dd></div>
+                <div><dt>Lote · caducidad</dt><dd>{{ item.batch_number || 'Sin lote' }} · {{ item.expiry_date || 'Sin fecha' }}</dd></div>
+              </dl>
+              <button class="btn btn-outline-primary btn-sm" [routerLink]="['/inventory/history', item.product_id]"
+                [queryParams]="{branchId: item.branch_id, variantId: item.variant_id || null}">
+                <i class="ti ti-list"></i>Ver movimientos
+              </button>
+            </article>
+          }
+        </div>
+        } @else if (isLoading) {
+          <div class="inventory-mobile-loading" role="status">Cargando existencias…</div>
+        } @else if (!isLoading && !inventoryError) {
+          <div class="inventory-mobile-empty" role="status"><i class="ti ti-package" aria-hidden="true"></i><strong>No hay existencias registradas</strong><span>Crea un movimiento de entrada para comenzar.</span></div>
+        }
+        <div class="table-responsive inventory-desktop-table">
         <table class="table table-hover">
           <thead>
             <tr>
               <th>Producto</th>
               <th>Variante</th>
               <th>Sucursal</th>
+              <th>Bodega</th>
               <th>Disponible</th>
               <th>Costo Promedio</th>
               <th>Valor</th>
@@ -69,10 +128,11 @@
                   }
                 </td>
                 <td>{{ item.branch?.name || 'Sucursal #' + item.branch_id }}</td>
+                <td>{{ item.warehouse?.name || (item.warehouse_id ? 'Bodega #' + item.warehouse_id : 'Sin bodega') }}</td>
                 <td>
                   <span class="badge"
-                    [ngClass]="{'bg-success': item.quantity > 10, 'bg-warning text-dark': item.quantity > 0 && item.quantity <= 10, 'bg-danger': item.quantity <= 0}">
-                    {{ item.quantity - item.reserved_quantity }}
+                  [ngClass]="stockBadgeClass(item)">
+                    {{ availableQuantity(item) }}
                   </span>
                   <small class="d-block text-muted mt-1">Físico: {{ item.quantity }} · Reservado: {{ item.reserved_quantity }}</small>
                 </td>
@@ -90,9 +150,9 @@
                 </td>
               </tr>
             }
-            @if (inventoryItems.length === 0 && !isLoading) {
+            @if (inventoryItems.length === 0 && !isLoading && !inventoryError) {
               <tr>
-                <td colspan="10" class="text-center text-muted py-4">
+                <td colspan="11" class="text-center text-muted py-4">
                   No hay registros de inventario.
                   <br>
                     <small>Crea un movimiento de entrada para comenzar.</small>
@@ -110,6 +170,7 @@
             </div>
           }
         </div>
+      </div>
       </app-card>
     </div>
   </div>

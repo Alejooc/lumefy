@@ -14,19 +14,19 @@
           <div class="row mb-3">
             <div class="col-md-6">
               <label class="form-label">Nombre</label>
-              <input type="text" class="form-control" formControlName="name"
+              <input aria-label="Nombre" type="text" class="form-control" formControlName="name"
                 [class.is-invalid]="priceListForm.get('name')?.invalid && priceListForm.get('name')?.touched">
               </div>
               <div class="col-md-3">
                 <label class="form-label">Tipo</label>
-                <select class="form-select" formControlName="type">
+                <select aria-label="Tipo" class="form-select" formControlName="type">
                   <option value="SALE">Venta (Clientes)</option>
                   <option value="PURCHASE">Compra (Proveedores)</option>
                 </select>
               </div>
               <div class="col-md-3">
                 <label class="form-label">Moneda</label>
-                <select class="form-select" formControlName="currency">
+                <select aria-label="Moneda" class="form-select" formControlName="currency">
                   <option value="USD">USD</option>
                   <option value="EUR">EUR</option>
                   <option value="COP">COP</option>
@@ -38,7 +38,7 @@
             <div class="row g-3 mb-3">
               <div class="col-md-3">
                 <label class="form-label">Base del cálculo</label>
-                <select class="form-select" formControlName="base_source">
+                <select aria-label="Base del cálculo" class="form-select" formControlName="base_source">
                   <option value="INTERNAL_PRICE">Precio interno</option>
                   <option value="INTERNAL_COST">Costo interno</option>
                   <option value="EXTERNAL_PRICE">Precio del proveedor</option>
@@ -47,7 +47,7 @@
               </div>
               <div class="col-md-3">
                 <label class="form-label">Regla</label>
-                <select class="form-select" formControlName="pricing_mode">
+                <select aria-label="Regla" class="form-select" formControlName="pricing_mode">
                   <option value="FIXED">Precios fijos / manuales</option>
                   <option value="MARKUP_PERCENT">Aumento porcentual</option>
                   <option value="MARKUP_AMOUNT">Aumento por valor</option>
@@ -55,27 +55,27 @@
               </div>
               <div class="col-md-3">
                 <label class="form-label">Ajuste global</label>
-                <input type="number" class="form-control" formControlName="adjustment_value" min="-1000000" step="0.01">
+                <input aria-label="Ajuste global" type="number" class="form-control" formControlName="adjustment_value" min="-1000000" step="0.01">
               </div>
               <div class="col-md-3">
                 <label class="form-label">Tipo de redondeo</label>
-                <select class="form-select" formControlName="rounding_mode">
+                <select aria-label="Tipo de redondeo" class="form-select" formControlName="rounding_mode">
                   <option value="NEAREST">Múltiplo más cercano</option>
                   <option value="ENDING_900">Terminar en 900</option>
                 </select>
               </div>
               <div class="col-md-3">
                 <label class="form-label">Redondear a</label>
-                <input type="number" class="form-control" formControlName="rounding_step" min="0" step="100">
+                <input aria-label="Redondear a" type="number" class="form-control" formControlName="rounding_step" min="0" step="100">
                 <small class="text-muted">Solo aplica con “Múltiplo más cercano”.</small>
               </div>
               <div class="col-md-3">
                 <label class="form-label">Margen mínimo (%)</label>
-                <input type="number" class="form-control" formControlName="min_margin_percent" min="0" step="0.1">
+                <input aria-label="Margen mínimo (%)" type="number" class="form-control" formControlName="min_margin_percent" min="0" step="0.1">
               </div>
               <div class="col-md-9">
                 <label class="form-label">Origen predeterminado</label>
-                <select class="form-select" formControlName="source_id">
+                <select aria-label="Origen predeterminado" class="form-select" formControlName="source_id">
                   <option [ngValue]="null">Sin origen externo</option>
                   @for (source of sources; track source.id) {
                     <option [value]="source.id">{{ source.name }}</option>
@@ -121,7 +121,7 @@
                     <div class="row g-3">
                       <div class="col-md-4">
                         <label class="form-label small">Origen / proveedor</label>
-                        <select class="form-select" [(ngModel)]="rule.source_id" [ngModelOptions]="{standalone: true}">
+                        <select aria-label="Origen / proveedor" class="form-select" [(ngModel)]="rule.source_id" [ngModelOptions]="{standalone: true}">
                           <option value="">Seleccionar origen</option>
                           @for (source of sources; track source.id) {
                             <option [value]="source.id">{{ source.name }}</option>
@@ -130,7 +130,7 @@
                       </div>
                       <div class="col-md-4">
                         <label class="form-label small">Base del cálculo</label>
-                        <select class="form-select" [(ngModel)]="rule.base_source" [ngModelOptions]="{standalone: true}">
+                        <select aria-label="Base del cálculo" class="form-select" [(ngModel)]="rule.base_source" [ngModelOptions]="{standalone: true}">
                           <option value="EXTERNAL_PRICE">Precio del proveedor</option>
                           <option value="EXTERNAL_COST">Costo del proveedor</option>
                           <option value="INTERNAL_PRICE">Precio interno</option>
@@ -139,7 +139,7 @@
                       </div>
                       <div class="col-md-4">
                         <label class="form-label small">Regla</label>
-                        <select class="form-select" [(ngModel)]="rule.pricing_mode" [ngModelOptions]="{standalone: true}">
+                        <select aria-label="Regla" class="form-select" [(ngModel)]="rule.pricing_mode" [ngModelOptions]="{standalone: true}">
                           <option value="MARKUP_PERCENT">Aumento porcentual</option>
                           <option value="MARKUP_AMOUNT">Aumento por valor</option>
                           <option value="FIXED">Precio interno</option>
@@ -154,19 +154,19 @@
                       </div>
                       <div class="col-md-4">
                         <label class="form-label small">Tipo de redondeo</label>
-                        <select class="form-select" [(ngModel)]="rule.rounding_mode" [ngModelOptions]="{standalone: true}">
+                        <select aria-label="Tipo de redondeo" class="form-select" [(ngModel)]="rule.rounding_mode" [ngModelOptions]="{standalone: true}">
                           <option value="NEAREST">Múltiplo más cercano</option>
                           <option value="ENDING_900">Terminar en 900</option>
                         </select>
                       </div>
                       <div class="col-md-4">
                         <label class="form-label small">Redondear a</label>
-                        <input type="number" class="form-control" [(ngModel)]="rule.rounding_step" [ngModelOptions]="{standalone: true}" min="0" step="100">
+                        <input aria-label="Redondear a" type="number" class="form-control" [(ngModel)]="rule.rounding_step" [ngModelOptions]="{standalone: true}" min="0" step="100">
                         <small class="text-muted">Solo aplica con múltiplo.</small>
                       </div>
                       <div class="col-md-4">
                         <label class="form-label small">Margen mínimo (%)</label>
-                        <input type="number" class="form-control" [(ngModel)]="rule.min_margin_percent" [ngModelOptions]="{standalone: true}" min="0" step="0.1" placeholder="Opcional">
+                        <input aria-label="Margen mínimo (%)" type="number" class="form-control" [(ngModel)]="rule.min_margin_percent" [ngModelOptions]="{standalone: true}" min="0" step="0.1" placeholder="Opcional">
                       </div>
                     </div>
                   </div>
@@ -233,11 +233,11 @@
                     <div class="row g-2 align-items-end">
                       <div class="col-md-3">
                         <label class="form-label small">Porcentaje</label>
-                        <input type="number" class="form-control" [(ngModel)]="globalPercent" [ngModelOptions]="{standalone: true}" min="-100" step="0.1">
+                        <input aria-label="Porcentaje" type="number" class="form-control" [(ngModel)]="globalPercent" [ngModelOptions]="{standalone: true}" min="-100" step="0.1">
                       </div>
                       <div class="col-md-3">
                         <label class="form-label small">Base</label>
-                        <select class="form-select" [(ngModel)]="globalBaseSource" [ngModelOptions]="{standalone: true}">
+                        <select aria-label="Base" class="form-select" [(ngModel)]="globalBaseSource" [ngModelOptions]="{standalone: true}">
                           <option value="EXTERNAL_PRICE">Precio externo</option>
                           <option value="EXTERNAL_COST">Costo externo</option>
                           <option value="INTERNAL_PRICE">Precio interno</option>

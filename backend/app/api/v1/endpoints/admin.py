@@ -1,9 +1,13 @@
 from typing import Any, List
 from datetime import datetime, timedelta, timezone
+import hashlib
+import json
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import func, or_, select
+from sqlalchemy.exc import IntegrityError
 from app.core.database import get_db
+from app.core.audit import log_activity
 from app.models.company import Company
 from app.models.user import User
 from app.models.branch import Branch
@@ -11,6 +15,7 @@ from app.models.warehouse import Warehouse
 from app.models.role import Role
 from app.models.plan import Plan
 from app.models.saas_billing import SaaSBillingRecord
+from app.services.saas_collections import saas_collections
 from app.models.system_setting import SystemSetting
 from app.schemas import system_setting as setting_schemas
 from app.schemas import company as schemas
@@ -24,6 +29,23 @@ import uuid
 # Or we can check current_user.is_superuser
 
 router = APIRouter()
+
+
+def _saas_billing_payload_hash(billing_in: billing_schemas.SaaSBillingRecordCreate) -> str:
+    payload = billing_in.model_dump(mode="json", exclude={"idempotency_key"})
+    return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+async def _existing_saas_billing_record(db, company_id: uuid.UUID, billing_in: billing_schemas.SaaSBillingRecordCreate):
+    record = await db.scalar(select(SaaSBillingRecord).where(
+        SaaSBillingRecord.company_id == company_id,
+        SaaSBillingRecord.idempotency_key == billing_in.idempotency_key,
+    ))
+    if not record:
+        return None
+    if record.payload_hash != _saas_billing_payload_hash(billing_in):
+        raise HTTPException(status_code=409, detail="La clave idempotente ya fue usada con otros datos de cobro")
+    return billing_schemas.SaaSBillingRecordOut.model_validate(record)
 
 
 def _subscription_is_current(*, is_active: bool, status: str | None, valid_until: str | None) -> bool:
@@ -240,6 +262,7 @@ async def read_admin_stats(
         "mrr_currency": display_currency,
         "mrr_by_currency": mrr_by_currency,
         "mrr_is_estimate": True,
+        "collections": await saas_collections(db),
         "unpriced_active_subscriptions": unpriced_active_subscriptions,
         "active_subscription_count": sum(active_subscriptions.values()),
         "paid_subscription_count": paid_subscription_count,
@@ -329,6 +352,9 @@ async def create_company_billing_record(
     company = await db.scalar(select(Company).where(Company.id == company_id))
     if not company:
         raise HTTPException(status_code=404, detail="Company not found")
+    replay = await _existing_saas_billing_record(db, company_id, billing_in)
+    if replay:
+        return replay
     plan = await _resolve_active_plan(db, billing_in.plan_code)
 
     if billing_in.reference:
@@ -339,9 +365,15 @@ async def create_company_billing_record(
             )
         )
         if duplicate:
+            # A concurrent retry with the same idempotency key may have
+            # committed after the initial replay lookup but before this
+            # reference check. Prefer the replay result over a false conflict.
+            replay = await _existing_saas_billing_record(db, company_id, billing_in)
+            if replay:
+                return replay
             raise HTTPException(status_code=409, detail="Ya existe un cobro con esa referencia para la empresa")
 
-    record_data = billing_in.model_dump()
+    record_data = billing_in.model_dump(exclude={"idempotency_key"})
     record_data.update(
         {
             "plan_code": plan.code,
@@ -351,11 +383,22 @@ async def create_company_billing_record(
             "company_id": company_id,
             "created_by_id": current_user.id,
             "updated_by_id": current_user.id,
+            "idempotency_key": billing_in.idempotency_key,
+            "payload_hash": _saas_billing_payload_hash(billing_in),
         }
     )
     record = SaaSBillingRecord(**record_data)
     db.add(record)
-    await db.flush()
+    try:
+        await db.flush()
+    except IntegrityError:
+        await db.rollback()
+        replay = await _existing_saas_billing_record(db, company_id, billing_in)
+        if replay:
+            return replay
+        if billing_in.reference:
+            raise HTTPException(status_code=409, detail="Ya existe un cobro con esa referencia para la empresa")
+        raise
     await log_activity(
         db,
         action="SAAS_BILLING_CREATED",

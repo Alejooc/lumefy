@@ -91,7 +91,7 @@ export class EcommercePaymentsComponent implements OnInit {
     whatsapp: {
       label: 'Comprar por WhatsApp', description: 'Envía el carrito y los datos del pedido al WhatsApp comercial configurado.',
       defaultName: 'Comprar por WhatsApp', accent: 'emerald', merchantLabel: 'WhatsApp comercial', merchantPlaceholder: 'Ej. 573001234567',
-      publicLabel: 'Etiqueta opcional', publicPlaceholder: 'Ej. Ventas Jaofy',
+      publicLabel: 'Etiqueta opcional', publicPlaceholder: 'Ej. Ventas Lumefy',
       secretLabel: 'Secreto', secretPlaceholder: 'No requerido'
     },
     cod: {
@@ -191,7 +191,7 @@ export class EcommercePaymentsComponent implements OnInit {
   showEditor = false;
 
   ngOnInit(): void {
-    if (!this.permissions.hasPermission('manage_company')) {
+    if (!this.permissions.hasPermission('manage_storefront_payments')) {
       this.accessDenied = true;
       this.loadError = 'Tu usuario no tiene permiso para administrar el ecommerce.';
       this.swal.error('Sin permiso', 'No puedes administrar ecommerce.');

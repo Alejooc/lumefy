@@ -14,7 +14,7 @@
           <div class="row mb-3">
             <div class="col-md-6">
               <label class="form-label">Nombre</label>
-              <input type="text" class="form-control" formControlName="name"
+              <input aria-label="Nombre" type="text" class="form-control" formControlName="name"
                 [class.is-invalid]="supplierForm.get('name')?.invalid && supplierForm.get('name')?.touched">
                 @if (supplierForm.get('name')?.invalid && supplierForm.get('name')?.touched) {
                   <div
@@ -25,14 +25,14 @@
               </div>
               <div class="col-md-6">
                 <label class="form-label">NIT / RUT / Tax ID</label>
-                <input type="text" class="form-control" formControlName="tax_id">
+                <input aria-label="NIT / RUT / Tax ID" type="text" class="form-control" formControlName="tax_id">
               </div>
             </div>
 
             <div class="row mb-3">
               <div class="col-md-6">
                 <label class="form-label">Lista de Precios Predeterminada</label>
-                <select class="form-select" formControlName="price_list_id">
+                <select aria-label="Lista de Precios Predeterminada" class="form-select" formControlName="price_list_id">
                   <option [value]="null">Ninguna</option>
                   @for (pl of priceLists; track pl) {
                     <option [value]="pl.id">{{ pl.name }} ({{ pl.currency }})
@@ -46,17 +46,17 @@
             <div class="row mb-3">
               <div class="col-md-6">
                 <label class="form-label">Email</label>
-                <input type="email" class="form-control" formControlName="email">
+                <input aria-label="Email" type="email" class="form-control" formControlName="email">
               </div>
               <div class="col-md-6">
                 <label class="form-label">Teléfono</label>
-                <input type="text" class="form-control" formControlName="phone">
+                <input aria-label="Teléfono" type="text" class="form-control" formControlName="phone">
               </div>
             </div>
 
             <div class="mb-3">
               <label class="form-label">Dirección</label>
-              <textarea class="form-control" formControlName="address" rows="3"></textarea>
+              <textarea aria-label="Dirección" class="form-control" formControlName="address" rows="3"></textarea>
             </div>
 
             <div class="d-flex justify-content-end">

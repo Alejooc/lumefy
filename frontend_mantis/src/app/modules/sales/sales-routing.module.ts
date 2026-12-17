@@ -3,15 +3,16 @@ import { RouterModule, Routes } from '@angular/router';
 import { SalesListComponent } from './sales-list/sales-list.component';
 import { SalesFormComponent } from './sales-form/sales-form.component';
 import { SalesViewComponent } from './sales-view/sales-view.component';
+import { PermissionGuard } from 'src/app/core/permission.guard';
 
 const routes: Routes = [
     {
         path: '',
         children: [
             { path: '', component: SalesListComponent },
-            { path: 'quote', component: SalesFormComponent }, // Create Quote
-            { path: 'order', component: SalesFormComponent }, // Create Order directly?
-            { path: 'edit/:id', component: SalesFormComponent },
+            { path: 'quote', canActivate: [PermissionGuard], data: { requiredPermission: 'create_sales' }, component: SalesFormComponent },
+            { path: 'order', canActivate: [PermissionGuard], data: { requiredPermission: 'create_sales' }, component: SalesFormComponent },
+            { path: 'edit/:id', canActivate: [PermissionGuard], data: { requiredPermission: 'manage_sales' }, component: SalesFormComponent },
             { path: 'view/:id', component: SalesViewComponent }
         ]
     }

@@ -56,9 +56,11 @@ export class ApiService {
         });
     }
 
-    post<T>(path: string, body: unknown = {}): Observable<T> {
+    post<T>(path: string, body: unknown = {}, idempotencyKey?: string): Observable<T> {
         const isFormData = body instanceof FormData;
-        return this.http.post<T>(`${environment.apiUrl}${path}`, body, { headers: this.getHeaders(isFormData) });
+        let headers = this.getHeaders(isFormData);
+        if (idempotencyKey) headers = headers.set('Idempotency-Key', idempotencyKey);
+        return this.http.post<T>(`${environment.apiUrl}${path}`, body, { headers });
     }
 
     postWithProgress<T>(path: string, body: FormData): Observable<HttpEvent<T>> {

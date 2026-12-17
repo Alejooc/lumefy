@@ -1,19 +1,21 @@
 <div class="row">
   <div class="col-sm-12">
     <div class="card">
-      <div class="card-header d-flex justify-content-between align-items-center">
-        <h5>Devoluciones</h5>
-        <div class="d-flex gap-2">
-          <select class="form-select form-select-sm" [(ngModel)]="filterStatus" (change)="loadReturns()"
-            style="width: 160px;">
+      <div class="card-header d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2">
+        <h5 class="mb-0">Devoluciones</h5>
+        <div class="d-flex flex-column flex-sm-row gap-2 w-100 w-sm-auto">
+          <select aria-label="Estado de devolución" class="form-select form-select-sm" [(ngModel)]="filterStatus" (change)="loadReturns()"
+            style="width: 160px; max-width: 100%;">
             <option value="">Todos</option>
             <option value="PENDING">Pendientes</option>
             <option value="APPROVED">Aprobadas</option>
             <option value="REJECTED">Rechazadas</option>
           </select>
-          <button class="btn btn-primary btn-sm" (click)="createReturn()">
-            <i class="ti ti-plus me-1"></i>Nueva Devolución
-          </button>
+          @if (canManageSales) {
+            <button class="btn btn-primary btn-sm" (click)="createReturn()">
+              <i class="ti ti-plus me-1"></i>Nueva Devolución
+            </button>
+          }
         </div>
       </div>
       <div class="card-body">
@@ -25,15 +27,44 @@
           </div>
         }
 
-        @if (!loading && returns.length === 0) {
+        @if (!loading && errorMessage) {
+          <app-request-feedback [error]="errorMessage" (retry)="loadReturns()"></app-request-feedback>
+        }
+
+        @if (!loading && !errorMessage && returns.length === 0) {
           <div class="text-center py-5">
             <i class="ti ti-corner-up-left" style="font-size: 3rem; color: var(--bs-secondary);"></i>
-            <p class="text-muted mt-2">No hay devoluciones registradas</p>
+            <p class="text-muted mt-2">{{ filterStatus ? 'No hay devoluciones con este estado.' : 'Aún no hay devoluciones registradas.' }}</p>
           </div>
         }
 
-        @if (!loading && returns.length > 0) {
-          <div class="table-responsive">
+        @if (!loading && !errorMessage && returns.length > 0) {
+          <div class="d-lg-none">
+            @for (ret of returns; track ret) {
+              <article class="card mb-3">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between align-items-start gap-2">
+                    <a [routerLink]="['/returns/view', ret.id]" class="fw-semibold text-break">Devolución {{ ret.id | slice:0:8 }}</a>
+                    <span [ngClass]="getStatusBadge(ret.status)">{{ getStatusLabel(ret.status) }}</span>
+                  </div>
+                  <dl class="row mt-3 mb-0">
+                    <div class="col-6 mb-2"><dt class="small text-muted">Venta</dt><dd class="mb-0"><a [routerLink]="['/sales/view', ret.sale_id]">{{ ret.sale_id | slice:0:8 }}</a></dd></div>
+                    <div class="col-6 mb-2"><dt class="small text-muted">Tipo</dt><dd class="mb-0">{{ getTypeLabel(ret.return_type) }}</dd></div>
+                    <div class="col-12 mb-2"><dt class="small text-muted">Motivo</dt><dd class="mb-0 text-break">{{ ret.reason || '—' }}</dd></div>
+                    <div class="col-6 mb-2"><dt class="small text-muted">Reembolso</dt><dd class="mb-0 fw-bold">{{ formatCurrency(ret.total_refund) }}</dd></div>
+                    <div class="col-6 mb-2"><dt class="small text-muted">Pago online</dt><dd class="mb-0"><span class="badge" [class]="ret.refund_status === 'REFUNDED' ? 'bg-success' : ret.refund_status === 'PENDING' ? 'bg-warning text-dark' : 'bg-secondary'">{{ ret.refund_status === 'REFUNDED' ? 'Reembolsado' : ret.refund_status === 'PENDING' ? 'Pendiente' : 'No aplica' }}</span></dd></div>
+                    @if (ret.refund_reference) { <div class="col-12 mb-2"><dt class="small text-muted">Referencia</dt><dd class="mb-0 text-break">{{ ret.refund_reference }}</dd></div> }
+                    <div class="col-6"><dt class="small text-muted">Creado por</dt><dd class="mb-0">{{ ret.creator?.full_name || '—' }}</dd></div>
+                    <div class="col-6"><dt class="small text-muted">Fecha</dt><dd class="mb-0">{{ ret.created_at | date:'short' }}</dd></div>
+                  </dl>
+                  @if (canManageSales && ret.status === 'PENDING') {
+                    <div class="d-flex gap-2 mt-3"><button class="btn btn-sm btn-outline-success" (click)="approveReturn(ret)"><i class="ti ti-check me-1"></i>Aprobar</button><button class="btn btn-sm btn-outline-danger" (click)="rejectReturn(ret)"><i class="ti ti-x me-1"></i>Rechazar</button></div>
+                  }
+                </div>
+              </article>
+            }
+          </div>
+          <div class="table-responsive d-none d-lg-block">
             <table class="table table-hover align-middle">
               <thead>
                 <tr>
@@ -46,15 +77,13 @@
                   <th>Pago online</th>
                   <th>Creado por</th>
                   <th>Fecha</th>
-                  <th class="text-center">Acciones</th>
+                  @if (canManageSales) { <th class="text-center">Acciones</th> }
                 </tr>
               </thead>
               <tbody>
                 @for (ret of returns; track ret) {
                   <tr>
-                    <td>
-                      <code>{{ ret.id | slice:0:8 }}</code>
-                    </td>
+                    <td><a [routerLink]="['/returns/view', ret.id]" class="text-decoration-none"><code>{{ ret.id | slice:0:8 }}</code></a></td>
                     <td>
                       <a [routerLink]="['/sales/view', ret.sale_id]" class="text-decoration-none">
                         {{ ret.sale_id | slice:0:8 }}
@@ -78,7 +107,7 @@
                     </td>
                     <td>{{ ret.creator?.full_name || '—' }}</td>
                     <td>{{ ret.created_at | date:'short' }}</td>
-                    <td class="text-center">
+                    @if (canManageSales) { <td class="text-center">
                       @if (ret.status === 'PENDING') {
                         <div class="btn-group btn-group-sm">
                           <button class="btn btn-outline-success" (click)="approveReturn(ret)"
@@ -101,7 +130,7 @@
                           <i class="ti ti-circle-x"></i>
                         </span>
                       }
-                    </td>
+                    </td> }
                   </tr>
                 }
               </tbody>

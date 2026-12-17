@@ -4,7 +4,8 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 
-import { getPublicTrackingIntegrations, sendPublicTrackingEvent } from "@/lib/storefront-api";
+import { CONFIRMED_PURCHASE_STATUSES, purchaseReceiptDecision } from "@/lib/verified-purchase";
+import { StorefrontApiError, getPurchaseReceipt, getPublicTrackingIntegrations, sendPublicTrackingEvent } from "@/lib/storefront-api";
 import type { PublicTrackingEventRequest, PublicTrackingIntegration } from "@/types/storefront";
 
 export type TrackingItem = {
@@ -59,15 +60,8 @@ declare global {
 
 const CLIENT_ID_STORAGE_KEY = "lumefy-tracking-client-id-v1";
 const PURCHASE_STORAGE_KEY = "lumefy-pending-purchase-v1";
+const PURCHASE_RECEIPT_KEY = "lumefy-pending-purchase-receipt-v1";
 const STOREFRONT_TRACKING_POLICY: TrackingConsent = { analytics: true, marketing: true };
-const CONFIRMED_PAYMENT_STATUSES = new Set([
-  "approved",
-  "approved_partial",
-  "approved_stock_unavailable",
-  "paid",
-  "succeeded",
-  "success",
-]);
 const MAX_PENDING_EVENTS = 50;
 const initializedIntegrations = new Set<string>();
 let activeIntegrations: PublicTrackingIntegration[] = [];
@@ -378,9 +372,38 @@ export function trackStorefrontEvent(event: StorefrontTrackingEvent): void {
   dispatchTrackingEvent(normalizedEvent);
 }
 
-export function rememberPendingStorefrontPurchase(event: StorefrontTrackingEvent): void {
+export function rememberPendingStorefrontPurchase(
+  event: StorefrontTrackingEvent,
+  verification?: { storefrontId: string; token: string },
+): void {
   if (typeof window === "undefined" || !event.transaction_id) return;
   window.sessionStorage.setItem(PURCHASE_STORAGE_KEY, JSON.stringify(event));
+  if (verification) {
+    window.sessionStorage.setItem(PURCHASE_RECEIPT_KEY, JSON.stringify({ ...verification, orderId: event.transaction_id }));
+  } else {
+    window.sessionStorage.removeItem(PURCHASE_RECEIPT_KEY);
+  }
+}
+
+export async function verifyPendingStorefrontPurchase(
+  orderId: string, signal?: AbortSignal,
+): Promise<"confirmed" | "pending" | "unavailable"> {
+  if (typeof window === "undefined") return "unavailable";
+  try {
+    const stored = JSON.parse(window.sessionStorage.getItem(PURCHASE_RECEIPT_KEY) || "null") as
+      { storefrontId: string; token: string; orderId: string } | null;
+    if (!stored || stored.orderId !== orderId || !stored.storefrontId || !stored.token) return "unavailable";
+    const receipt = await getPurchaseReceipt(stored.storefrontId, stored.token, signal);
+    if (signal?.aborted) return "unavailable";
+    const decision = purchaseReceiptDecision(receipt, orderId);
+    if (decision !== "confirmed") return decision;
+    trackPendingStorefrontPurchase(orderId, receipt.status, { currency: receipt.currency, value: receipt.total });
+    window.sessionStorage.removeItem(PURCHASE_RECEIPT_KEY);
+    return "confirmed";
+  } catch (error) {
+    if (signal?.aborted || (error instanceof StorefrontApiError && error.status < 500)) return "unavailable";
+    return "pending";
+  }
 }
 
 export function trackPendingStorefrontPurchase(
@@ -390,7 +413,7 @@ export function trackPendingStorefrontPurchase(
 ): void {
   if (typeof window === "undefined" || !transactionId) return;
   const normalizedStatus = (paymentStatus || "pending").toLowerCase();
-  if (!CONFIRMED_PAYMENT_STATUSES.has(normalizedStatus)) return;
+  if (!CONFIRMED_PURCHASE_STATUSES.has(normalizedStatus)) return;
 
   const sentKey = `${PURCHASE_STORAGE_KEY}:sent:${transactionId}`;
   if (window.sessionStorage.getItem(sentKey)) return;
@@ -405,12 +428,13 @@ export function trackPendingStorefrontPurchase(
     pendingEvent = null;
   }
 
-  const event: StorefrontTrackingEvent = pendingEvent || {
+  const event: StorefrontTrackingEvent = {
+    ...pendingEvent,
     name: "purchase",
     event_id: `purchase:${transactionId}`,
     transaction_id: transactionId,
-    currency: fallback?.currency,
-    value: fallback?.value,
+    currency: fallback?.currency || pendingEvent?.currency,
+    value: fallback?.value ?? pendingEvent?.value,
   };
   window.sessionStorage.setItem(sentKey, "1");
   window.sessionStorage.removeItem(PURCHASE_STORAGE_KEY);

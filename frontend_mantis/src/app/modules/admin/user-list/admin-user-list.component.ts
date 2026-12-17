@@ -12,11 +12,14 @@ import Swal from 'sweetalert2';
     selector: 'app-admin-user-list',
     standalone: true,
     imports: [CommonModule, RouterModule, SharedModule, FormsModule],
-    templateUrl: './admin-user-list.component.html'
+    templateUrl: './admin-user-list.component.html',
+    styleUrls: ['./admin-user-list.component.scss']
 })
 export class AdminUserListComponent implements OnInit {
     users: AdminUser[] = [];
     loading = false;
+    loadError = '';
+    hasLoaded = false;
     searchTerm = '';
 
     private adminService = inject(AdminService);
@@ -31,15 +34,17 @@ export class AdminUserListComponent implements OnInit {
 
     loadUsers() {
         this.loading = true;
-        this.adminService.getUsers(this.searchTerm).subscribe({
+        this.loadError = '';
+        this.adminService.getUsers(this.searchTerm, true).subscribe({
             next: (data) => {
                 this.users = data;
+                this.hasLoaded = true;
                 this.loading = false;
                 this.cdr.detectChanges();
             },
-            error: (err) => {
-                console.error(err);
+            error: () => {
                 this.loading = false;
+                this.loadError = 'No se pudieron cargar los usuarios de la plataforma.';
                 this.cdr.detectChanges();
             }
         });

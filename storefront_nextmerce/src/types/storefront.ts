@@ -26,6 +26,7 @@ export type PublicStorefront = {
   name: string;
   slug: string;
   subdomain?: string | null;
+  canonical_domain?: string | null;
   theme_key: string;
   theme_settings: Record<string, unknown>;
   theme_document?: Record<string, unknown>;
@@ -350,6 +351,7 @@ export type CheckoutCreateOrderResponse = {
   shipping_method_id?: string | null;
   shipping_method_name?: string | null;
   shipping_quote_required?: boolean;
+  purchase_tracking_token?: string | null;
 };
 
 export type PaymentIntentRequest = {
@@ -357,6 +359,7 @@ export type PaymentIntentRequest = {
   amount: number;
   currency: string;
   order_id?: string | null;
+  quote_resume_token?: string | null;
   customer_email?: string | null;
   customer_full_name?: string | null;
   customer_phone?: string | null;
@@ -387,4 +390,13 @@ export type PaymentStatusResponse = {
   status_message?: string | null;
   order_id?: string | null;
   order_code?: string | null;
+  order_total?: number | null;
+  order_currency?: string | null;
+};
+
+export type PublicPurchaseReceipt = {
+  order_id: string;
+  status: string;
+  total: number;
+  currency: string;
 };

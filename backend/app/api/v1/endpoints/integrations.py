@@ -20,6 +20,7 @@ from app.services.integration_service import (
     IntegrationRequestError,
     IntegrationSyncConflict,
     _attribute_cleanup_keys,
+    _retain_unseen_attribute_choices,
     enqueue_sync,
     preflight_source,
     preview_source,
@@ -30,6 +31,7 @@ from app.services.integration_service import (
     verify_webhook_event,
 )
 from app.services.integration_orders import export_sale_to_source
+from app.services.integration_webhooks import MAX_WEBHOOK_BODY_BYTES
 from app.models.sale import Sale, SaleItem
 from sqlalchemy.orm import selectinload
 
@@ -388,6 +390,10 @@ async def confirm_mapping(
     next_attribute_selection = payload.attribute_selection or (
         (source.configuration or {}).get("attribute_selection") or {}
     )
+    next_attribute_keys, next_attribute_selection = _retain_unseen_attribute_choices(
+        previous_attribute_keys, (source.configuration or {}).get("attribute_selection") or {},
+        previous_mapping, next_attribute_keys, next_attribute_selection, payload.mapping,
+    )
     all_attribute_keys = {
         canonical: list(dict.fromkeys(
             previous_attribute_keys.get(canonical, []) + next_attribute_keys.get(canonical, [])
@@ -591,16 +597,24 @@ async def receive_source_webhook(
         raise HTTPException(status_code=404, detail="Webhook no encontrado")
     content_length = request.headers.get("content-length")
     try:
-        if content_length and int(content_length) > 1024 * 1024:
+        if content_length and int(content_length) > MAX_WEBHOOK_BODY_BYTES:
             raise HTTPException(status_code=413, detail="El webhook supera el tamaño máximo permitido")
     except ValueError as exc:
         raise HTTPException(status_code=400, detail="El tamaño del webhook no es válido") from exc
-    body = await request.body()
+    # Content-Length may be absent or inaccurate for streamed requests.
+    chunks = bytearray()
+    async for chunk in request.stream():
+        if len(chunks) + len(chunk) > MAX_WEBHOOK_BODY_BYTES:
+            raise HTTPException(status_code=413, detail="El webhook supera el tamaño máximo permitido")
+        chunks.extend(chunk)
+    body = bytes(chunks)
     try:
         details = verify_webhook_event(source, body, request.headers)
     except IntegrationRequestError as exc:
         raise HTTPException(status_code=exc.status_code or 400, detail=str(exc)) from exc
 
+    # Rollback expires ORM instances even with expire_on_commit=False.
+    source_id_value = source.id
     event = IntegrationWebhookEvent(
         company_id=source.company_id,
         source_id=source.id,
@@ -619,12 +633,14 @@ async def receive_source_webhook(
         await db.rollback()
         existing = (await db.execute(
             select(IntegrationWebhookEvent).where(
-                IntegrationWebhookEvent.source_id == source.id,
+                IntegrationWebhookEvent.source_id == source_id_value,
                 IntegrationWebhookEvent.event_key == details["event_key"],
             ).limit(1)
         )).scalars().first()
         if not existing:
             raise HTTPException(status_code=409, detail="No se pudo registrar el evento webhook")
+        if existing.payload_hash != details["payload_hash"]:
+            raise HTTPException(status_code=409, detail="El identificador del evento ya se usó con otro contenido")
         return {
             "accepted": True,
             "duplicate": True,
@@ -642,6 +658,7 @@ async def receive_source_webhook(
             None,
             sync_type=details["sync_type"],
             trigger_type="WEBHOOK",
+            commit=False,
         )
         event.sync_run_id = run.id
         event.status = "QUEUED"

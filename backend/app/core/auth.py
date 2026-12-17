@@ -5,12 +5,14 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 import jwt
 from jwt.exceptions import PyJWTError
+from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from app.core.config import settings
 from app.core.database import get_db
 from app.schemas.token import TokenPayload
 from app.models.user import User
+from app.models.audit import AuditLog
 from app.models.storefront_customer import StorefrontCustomerAccount
 from app.core.audit import set_impersonation_context
 
@@ -65,7 +67,17 @@ async def get_current_user(token: str = Depends(oauth2_scheme), db: AsyncSession
     try:
         payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
         token_data = TokenPayload(**payload)
-    except (PyJWTError, AttributeError):
+        # Reset, MFA challenge and storefront tokens cannot authenticate panel requests.
+        if payload.get("type") is not None or payload.get("scope") not in (None, "impersonation"):
+            raise credentials_exception
+        if payload.get("scope") == "impersonation" and not all(payload.get(key) for key in (
+            "impersonated_by_user_id", "impersonation_session_id", "impersonation_started_at",
+            "impersonation_reason"
+        )):
+            raise credentials_exception
+        if payload.get("scope") == "impersonation" and payload.get("auth_version") is None:
+            raise credentials_exception
+    except (PyJWTError, ValidationError, AttributeError):
         raise credentials_exception
 
     result = await db.execute(select(User).where(User.email == token_data.sub))
@@ -75,6 +87,10 @@ async def get_current_user(token: str = Depends(oauth2_scheme), db: AsyncSession
         raise credentials_exception
     if not user.is_active:
         raise HTTPException(status_code=403, detail="Inactive user")
+    if user.role and user.role.company_id is not None and user.role.company_id != user.company_id:
+        raise HTTPException(status_code=403, detail="Invalid company role")
+    if user.role and not user.role.is_active:
+        raise HTTPException(status_code=403, detail="Inactive role")
 
     # Tokens issued after the MFA/session-revocation migration carry the
     # user's current version. Once MFA is enabled, legacy tokens without a
@@ -90,7 +106,21 @@ async def get_current_user(token: str = Depends(oauth2_scheme), db: AsyncSession
             raise credentials_exception
 
     if payload.get("scope") == "impersonation":
-        operator_id = payload.get("impersonated_by_user_id")
+        try:
+            operator_id = UUID(str(payload.get("impersonated_by_user_id")))
+            session_id = str(UUID(str(payload.get("impersonation_session_id"))))
+        except (ValueError, TypeError, AttributeError):
+            raise credentials_exception
+        operator = await db.scalar(select(User.id).where(
+            User.id == operator_id, User.is_active.is_(True), User.is_superuser.is_(True)
+        ))
+        ended = await db.scalar(select(AuditLog.id).where(
+            AuditLog.entity_type == "ImpersonationSession", AuditLog.entity_id == session_id,
+            AuditLog.action == "IMPERSONATION_END", AuditLog.user_id == user.id,
+        ).limit(1))
+        if not operator or ended:
+            raise credentials_exception
+        operator_id = str(operator_id)
         session_id = payload.get("impersonation_session_id")
         started_at = payload.get("impersonation_started_at")
         reason = payload.get("impersonation_reason")

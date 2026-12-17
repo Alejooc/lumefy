@@ -1,6 +1,12 @@
 <div class="row">
   <div class="col-sm-12">
     <app-card [cardTitle]="isEditMode ? 'Editar categoría' : 'Nueva categoría'">
+      @if (loadError) {
+        <div class="alert alert-danger" role="alert">{{ loadError }} <button type="button" class="btn btn-sm btn-outline-danger ms-2" (click)="retryLoad()">Reintentar</button></div>
+      }
+      @if (isLoading) {
+        <div class="text-center p-3" role="status">Cargando datos guardados…</div>
+      }
       <form [formGroup]="form" (ngSubmit)="onSubmit()">
         <div class="form-group row mb-3">
           <label class="col-lg-3 col-form-label">Nombre</label>
@@ -28,7 +34,7 @@
           <div class="form-group row">
             <label class="col-lg-3 col-form-label"></label>
             <div class="col-lg-9">
-              <button type="submit" class="btn btn-primary me-2">Guardar categoría</button>
+              @if (canManageInventory) { <button type="submit" class="btn btn-primary me-2" [disabled]="isLoading || (isEditMode && (!recordLoaded || !!loadError))">Guardar categoría</button> }
               <button type="button" class="btn btn-secondary" (click)="onCancel()">Cancelar</button>
             </div>
           </div>

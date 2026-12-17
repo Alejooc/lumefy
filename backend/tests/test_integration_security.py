@@ -1,6 +1,7 @@
 import socket
 import unittest
 from io import BytesIO
+from email.message import Message
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 from urllib import error as urlerror
@@ -10,6 +11,7 @@ from app.services.integration_service import (
     IntegrationRequestError,
     _asset_url_matches_source,
     _preflight_auth,
+    _request_asset_sync,
     _request_json_sync,
     _url_for,
     validate_source,
@@ -77,6 +79,7 @@ class IntegrationSecurityTests(unittest.TestCase):
 
         self.assertTrue(_asset_url_matches_source(source, "https://panel.example/api/external/products/1/a.jpg"))
         self.assertFalse(_asset_url_matches_source(source, "https://panel.example/other/products/1/a.jpg"))
+        self.assertFalse(_asset_url_matches_source(source, "https://panel.example/api/external-evil/products/1/a.jpg"))
         self.assertFalse(_asset_url_matches_source(source, "https://other.example/api/external/products/1/a.jpg"))
 
     @patch("app.services.integration_service.time.sleep")
@@ -138,8 +141,65 @@ class IntegrationSecurityTests(unittest.TestCase):
         response = Response()
         build_opener.return_value = SimpleNamespace(open=Mock(return_value=response))
 
-        with patch.object(settings, "INTEGRATION_MAX_RESPONSE_BYTES", 4), self.assertRaises(IntegrationRequestError) as error:
+        with (
+            patch.object(settings, "INTEGRATION_MAX_RESPONSE_BYTES", 4),
+            self.assertRaises(IntegrationRequestError) as error,
+        ):
             _request_json_sync("https://supplier.example/products", {})
+
+        self.assertEqual(error.exception.status_code, 413)
+
+    @patch("app.services.integration_service.urlrequest.build_opener")
+    @patch("app.services.integration_service._validate_outbound_url")
+    def test_image_request_requires_image_content_type(self, validate_url, build_opener):
+        class Response:
+            headers = Message()
+
+            def getcode(self):
+                return 200
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return None
+
+        response = Response()
+        response.headers["Content-Type"] = "text/html"
+        build_opener.return_value = SimpleNamespace(open=Mock(return_value=response))
+
+        with self.assertRaises(IntegrationRequestError) as error:
+            _request_asset_sync("https://supplier.example/image", {"Authorization": "Bearer test"})
+
+        self.assertEqual(error.exception.status_code, 200)
+
+    @patch("app.services.integration_service.urlrequest.build_opener")
+    @patch("app.services.integration_service._validate_outbound_url")
+    def test_image_request_rejects_oversized_payload(self, validate_url, build_opener):
+        class Response:
+            headers = Message()
+
+            def getcode(self):
+                return 200
+
+            def read(self, limit=None):
+                return b"large"
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return None
+
+        response = Response()
+        response.headers["Content-Type"] = "image/png"
+        build_opener.return_value = SimpleNamespace(open=Mock(return_value=response))
+
+        with (
+            patch("app.services.integration_service.MAX_PROXY_ASSET_BYTES", 4),
+            self.assertRaises(IntegrationRequestError) as error,
+        ):
+            _request_asset_sync("https://supplier.example/image", {})
 
         self.assertEqual(error.exception.status_code, 413)
 

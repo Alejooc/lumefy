@@ -14,6 +14,8 @@ export class SendNotificationComponent implements OnInit {
     private adminService = inject(AdminService);
 
     loading = false;
+    usersLoading = false;
+    usersLoadError = '';
     notification: ManualNotificationPayload = {
         target_all: false,
         user_id: null,
@@ -29,8 +31,17 @@ export class SendNotificationComponent implements OnInit {
     }
 
     loadUsers() {
-        this.adminService.getUsers().subscribe((res) => {
-            this.users = res;
+        this.usersLoading = true;
+        this.usersLoadError = '';
+        this.adminService.getUsers('', true).subscribe({
+            next: (res) => {
+                this.users = res;
+                this.usersLoading = false;
+            },
+            error: () => {
+                this.usersLoading = false;
+                this.usersLoadError = 'No se pudieron cargar los usuarios. Puedes reintentar o enviar a todos.';
+            }
         });
     }
 

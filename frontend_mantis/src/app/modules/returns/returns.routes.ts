@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { PermissionGuard } from '../../core/permission.guard';
 
 export const routes: Routes = [
     {
@@ -7,6 +8,8 @@ export const routes: Routes = [
     },
     {
         path: 'new',
+        canActivate: [PermissionGuard],
+        data: { requiredPermission: 'manage_sales' },
         loadComponent: () => import('./return-form/return-form.component').then(c => c.ReturnFormComponent)
     },
     {

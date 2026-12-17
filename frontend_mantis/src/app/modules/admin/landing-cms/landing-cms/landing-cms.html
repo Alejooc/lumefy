@@ -1,10 +1,17 @@
-@if (!isLoading && config) {
+@if (loadError && !isLoading) {
+  <div class="alert alert-danger" role="alert">
+    {{ loadError }}
+    <button type="button" class="btn btn-sm btn-outline-danger ms-2" (click)="loadConfig()">Reintentar</button>
+  </div>
+} @else if (isLoading) {
+  <div class="text-center p-5" role="status"><span class="spinner-border text-primary"></span><span class="visually-hidden">Cargando configuración...</span></div>
+} @else if (config) {
   <div class="row">
     <div class="col-sm-12">
       <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">
           <h5>Editor Landing Page</h5>
-          <button class="btn btn-primary" (click)="saveConfig()">
+          <button class="btn btn-primary" (click)="saveConfig()" [disabled]="isLoading || !!loadError || !config">
             <i class="ti ti-device-floppy me-2"></i>Guardar Cambios
           </button>
         </div>
@@ -33,23 +40,23 @@
               <div class="row">
                 <div class="col-md-6 mb-3">
                   <label class="form-label">Título Principal</label>
-                  <input type="text" class="form-control" [(ngModel)]="config.hero.title">
+                  <input aria-label="Título Principal" type="text" class="form-control" [(ngModel)]="config.hero.title">
                 </div>
                 <div class="col-md-6 mb-3">
                   <label class="form-label">Subtítulo</label>
-                  <textarea class="form-control" rows="3" [(ngModel)]="config.hero.subtitle"></textarea>
+                  <textarea aria-label="Subtítulo" class="form-control" rows="3" [(ngModel)]="config.hero.subtitle"></textarea>
                 </div>
                 <div class="col-md-4 mb-3">
                   <label class="form-label">Texto Botón CTA</label>
-                  <input type="text" class="form-control" [(ngModel)]="config.hero.cta_text">
+                  <input aria-label="Texto Botón CTA" type="text" class="form-control" [(ngModel)]="config.hero.cta_text">
                 </div>
                 <div class="col-md-4 mb-3">
                   <label class="form-label">Enlace Botón CTA</label>
-                  <input type="text" class="form-control" [(ngModel)]="config.hero.cta_link">
+                  <input aria-label="Enlace Botón CTA" type="text" class="form-control" [(ngModel)]="config.hero.cta_link">
                 </div>
                 <div class="col-md-4 mb-3">
                   <label class="form-label">URL Imagen Hero</label>
-                  <input type="text" class="form-control" [(ngModel)]="config.hero.image_url">
+                  <input aria-label="URL Imagen Hero" type="text" class="form-control" [(ngModel)]="config.hero.image_url">
                 </div>
               </div>
               <div class="alert alert-info mt-3">
@@ -109,11 +116,11 @@
                     <div class="card border p-3">
                       <div class="mb-2">
                         <label class="form-label small">Nombre Cliente</label>
-                        <input type="text" class="form-control form-control-sm" [(ngModel)]="client.name">
+                        <input aria-label="Nombre Cliente" type="text" class="form-control form-control-sm" [(ngModel)]="client.name">
                       </div>
                       <div class="mb-2">
                         <label class="form-label small">URL Logo</label>
-                        <input type="text" class="form-control form-control-sm"
+                        <input aria-label="URL Logo" type="text" class="form-control form-control-sm"
                           [(ngModel)]="client.logo_url">
                         </div>
                         <button class="btn btn-danger btn-sm w-100" (click)="removeClient(i)">Eliminar</button>
@@ -140,15 +147,15 @@
                     <div class="row">
                       <div class="col-md-4 mb-3">
                         <label class="form-label">Email</label>
-                        <input type="text" class="form-control" [(ngModel)]="config.contact.email">
+                        <input aria-label="Email" type="text" class="form-control" [(ngModel)]="config.contact.email">
                       </div>
                       <div class="col-md-4 mb-3">
                         <label class="form-label">Teléfono</label>
-                        <input type="text" class="form-control" [(ngModel)]="config.contact.phone">
+                        <input aria-label="Teléfono" type="text" class="form-control" [(ngModel)]="config.contact.phone">
                       </div>
                       <div class="col-md-4 mb-3">
                         <label class="form-label">Dirección</label>
-                        <input type="text" class="form-control" [(ngModel)]="config.contact.address">
+                        <input aria-label="Dirección" type="text" class="form-control" [(ngModel)]="config.contact.address">
                       </div>
                     </div>
                   </div>

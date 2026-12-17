@@ -1,24 +1,32 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 // Triggering Angular recompilation
 import { CommonModule } from '@angular/common';
-import { RouterModule, ActivatedRoute, Router } from '@angular/router';
+import { RouterModule, ActivatedRoute } from '@angular/router';
 import { ReturnService, ReturnOrder } from '../../../core/services/return.service';
+import { AuthService } from '../../../core/services/auth.service';
+import { PermissionService } from '../../../core/services/permission.service';
+import { RequestFeedbackComponent } from '../../../theme/shared/components/request-feedback/request-feedback.component';
 import Swal from 'sweetalert2';
 
 @Component({
     selector: 'app-return-view',
     standalone: true,
-    imports: [CommonModule, RouterModule],
+    imports: [CommonModule, RouterModule, RequestFeedbackComponent],
     templateUrl: './return-view.component.html'
 })
 export class ReturnViewComponent implements OnInit {
     returnOrder: ReturnOrder | null = null;
     loading = false;
+    errorMessage = '';
+    canRetryLoad = true;
+    private returnId: string | null = null;
 
     private route = inject(ActivatedRoute);
-    private router = inject(Router);
     private returnService = inject(ReturnService);
     private cdr = inject(ChangeDetectorRef);
+    private auth = inject(AuthService);
+    private permissions = inject(PermissionService);
+    get canManageSales() { return this.permissions.hasPermission('manage_sales'); }
 
     ngOnInit() {
         this.route.paramMap.subscribe(params => {
@@ -30,23 +38,36 @@ export class ReturnViewComponent implements OnInit {
     }
 
     loadReturn(id: string) {
+        this.returnId = id;
+        this.returnOrder = null;
+        this.canRetryLoad = true;
         this.loading = true;
+        this.errorMessage = '';
         this.returnService.getReturn(id).subscribe({
             next: (data) => {
+                if (this.returnId !== id) return;
                 this.returnOrder = data;
                 this.loading = false;
                 this.cdr.detectChanges();
             },
-            error: () => {
+            error: (error) => {
+                if (this.returnId !== id) return;
                 this.loading = false;
+                this.canRetryLoad = ![403, 404].includes(error?.status);
+                this.errorMessage = error?.status === 403 ? 'No tienes permiso para ver esta devolución.'
+                    : error?.status === 404 ? 'Esta devolución ya no está disponible.'
+                    : 'No pudimos cargar esta devolución.';
                 this.cdr.detectChanges();
-                Swal.fire('Error', 'No se pudo cargar la devolución', 'error');
-                this.router.navigate(['/returns']);
             }
         });
     }
 
+    retryLoad() {
+        if (this.returnId) this.loadReturn(this.returnId);
+    }
+
     approveReturn(ret: ReturnOrder) {
+        if (!this.canManageSales) return;
         Swal.fire({
             title: 'Aprobar Devolución',
             text: `¿Aprobar esta devolución por ${this.formatCurrency(ret.total_refund)}? El inventario será restaurado.`,
@@ -75,6 +96,7 @@ export class ReturnViewComponent implements OnInit {
     }
 
     rejectReturn(ret: ReturnOrder) {
+        if (!this.canManageSales) return;
         Swal.fire({
             title: 'Rechazar Devolución',
             text: '¿Estás seguro de rechazar esta devolución?',
@@ -103,6 +125,7 @@ export class ReturnViewComponent implements OnInit {
     }
 
     registerRefund(ret: ReturnOrder) {
+        if (!this.canManageSales) return;
         Swal.fire({
             title: 'Registrar reembolso manual',
             text: `La devolución aprobada es por ${this.formatCurrency(ret.total_refund)}. Escribe la referencia de la transferencia o reverso realizado.`,
@@ -141,8 +164,18 @@ export class ReturnViewComponent implements OnInit {
         }
     }
 
+    getStatusLabel(status: string): string {
+        switch (status) {
+            case 'PENDING': return 'Pendiente';
+            case 'APPROVED': return 'Aprobada';
+            case 'REJECTED': return 'Rechazada';
+            default: return status;
+        }
+    }
+
     formatCurrency(value: number): string {
-        return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(value);
+        const currency = this.auth.currentCompanyValue?.currency || this.auth.currentUserValue?.company?.currency || 'USD';
+        return new Intl.NumberFormat('es-CO', { style: 'currency', currency, minimumFractionDigits: 0 }).format(value);
     }
 
     getRefundStatusLabel(status?: string): string {

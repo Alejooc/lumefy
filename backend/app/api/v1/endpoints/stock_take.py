@@ -1,7 +1,9 @@
 from typing import Any, List
 from uuid import UUID
+from math import isclose
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select, func
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -11,9 +13,11 @@ from app.models.inventory import Inventory
 from app.models.inventory_movement import InventoryMovement, MovementType
 from app.models.product import Product
 from app.models.branch import Branch
+from app.models.warehouse import Warehouse
 from app.models.user import User
 from app.core.permissions import PermissionChecker
 from app.schemas import stock_take as schemas
+from app.services.inventory_stock import lock_sale_inventory
 
 router = APIRouter()
 
@@ -25,7 +29,7 @@ async def list_stock_takes(
 ) -> Any:
     """List all stock takes for this company."""
     query = select(StockTake).options(
-        selectinload(StockTake.branch)
+        selectinload(StockTake.branch), selectinload(StockTake.warehouse)
     ).where(
         StockTake.company_id == current_user.company_id
     ).order_by(StockTake.created_at.desc())
@@ -43,10 +47,12 @@ async def list_stock_takes(
         summary = schemas.StockTakeSummary(
             id=take.id,
             branch_id=take.branch_id,
+            warehouse_id=take.warehouse_id,
             status=take.status,
             notes=take.notes,
             created_at=take.created_at,
             branch=take.branch,
+            warehouse=take.warehouse,
             item_count=count
         )
         summaries.append(summary)
@@ -74,9 +80,23 @@ async def create_stock_take(
     if not branch_result.scalar_one_or_none():
         raise HTTPException(status_code=404, detail="Sucursal no encontrada")
 
+    warehouse_query = select(Warehouse).where(
+        Warehouse.company_id == current_user.company_id,
+        Warehouse.branch_id == stock_take_in.branch_id,
+        Warehouse.is_active.is_(True),
+    )
+    if stock_take_in.warehouse_id:
+        warehouse_query = warehouse_query.where(Warehouse.id == stock_take_in.warehouse_id)
+    else:
+        warehouse_query = warehouse_query.where(Warehouse.is_default.is_(True))
+    warehouse = (await db.execute(warehouse_query)).scalars().first()
+    if not warehouse:
+        raise HTTPException(status_code=409, detail="Selecciona una bodega activa de la sucursal")
+
     # Create the stock take header
     stock_take = StockTake(
         branch_id=stock_take_in.branch_id,
+        warehouse_id=warehouse.id,
         user_id=current_user.id,
         company_id=current_user.company_id,
         status=StockTakeStatus.IN_PROGRESS,
@@ -90,6 +110,8 @@ async def create_stock_take(
     # stock that was found but never registered in the system.
     inv_query = select(Inventory).where(
         Inventory.branch_id == stock_take_in.branch_id,
+        Inventory.company_id == current_user.company_id,
+        Inventory.warehouse_id == warehouse.id,
     )
     inv_result = await db.execute(inv_query)
     quantities_by_product = {
@@ -146,7 +168,7 @@ async def update_counts(
     """Update counted quantities for items in a stock take."""
     # Verify stock take exists and is in progress
     result = await db.execute(
-        select(StockTake).where(StockTake.id == stock_take_id, StockTake.company_id == current_user.company_id)
+        select(StockTake).where(StockTake.id == stock_take_id, StockTake.company_id == current_user.company_id).with_for_update()
     )
     stock_take = result.scalars().first()
     if not stock_take:
@@ -154,6 +176,8 @@ async def update_counts(
     if stock_take.status != StockTakeStatus.IN_PROGRESS:
         raise HTTPException(status_code=400, detail="Stock take is not in progress")
 
+    if len({item.id for item in count_in.items}) != len(count_in.items):
+        raise HTTPException(status_code=400, detail="No repitas líneas de conteo")
     for item_update in count_in.items:
         if item_update.counted_qty is not None and item_update.counted_qty < 0:
             raise HTTPException(status_code=400, detail="La cantidad contada no puede ser negativa")
@@ -165,9 +189,10 @@ async def update_counts(
             )
         )
         item = item_result.scalars().first()
-        if item:
-            item.counted_qty = item_update.counted_qty
-            item.difference = (item_update.counted_qty or 0) - item.system_qty
+        if not item:
+            raise HTTPException(status_code=404, detail="Línea de conteo no encontrada")
+        item.counted_qty = item_update.counted_qty
+        item.difference = item_update.counted_qty - item.system_qty if item_update.counted_qty is not None else 0
 
     await db.commit()
     return await _get_stock_take_detail(db, stock_take_id, current_user.company_id)
@@ -183,34 +208,47 @@ async def apply_stock_take(
     Apply the stock take: generate ADJ movements for all items with differences.
     """
     result = await db.execute(
-        select(StockTake).where(StockTake.id == stock_take_id, StockTake.company_id == current_user.company_id)
+        select(StockTake).where(StockTake.id == stock_take_id, StockTake.company_id == current_user.company_id).with_for_update()
     )
     stock_take = result.scalars().first()
     if not stock_take:
         raise HTTPException(status_code=404, detail="Stock take not found")
     if stock_take.status != StockTakeStatus.IN_PROGRESS:
         raise HTTPException(status_code=400, detail="Stock take is not in progress")
+    if not stock_take.warehouse_id:
+        raise HTTPException(status_code=409, detail="Este conteo anterior no identifica una bodega. Crea uno nuevo con una bodega.")
+
+    warehouse = (await db.execute(select(Warehouse.id).where(
+        Warehouse.id == stock_take.warehouse_id,
+        Warehouse.company_id == current_user.company_id,
+        Warehouse.branch_id == stock_take.branch_id,
+        Warehouse.is_active.is_(True),
+    ))).scalar_one_or_none()
+    if not warehouse:
+        raise HTTPException(status_code=409, detail="La bodega del conteo ya no está activa")
 
     # Load items
     items_result = await db.execute(
-        select(StockTakeItem).options(selectinload(StockTakeItem.product)).where(StockTakeItem.stock_take_id == stock_take_id)
+        select(StockTakeItem).options(selectinload(StockTakeItem.product)).where(
+            StockTakeItem.stock_take_id == stock_take_id, StockTakeItem.company_id == current_user.company_id
+        ).order_by(StockTakeItem.product_id, StockTakeItem.variant_id)
     )
     items = items_result.scalars().all()
+    if not any(item.counted_qty is not None for item in items):
+        raise HTTPException(status_code=400, detail="Guarda al menos una cantidad contada antes de aplicar")
 
     for item in items:
         if item.counted_qty is None:
             continue  # Skip uncounted items
         # Get current inventory
-        inv_result = await db.execute(
-            select(Inventory).where(
-                Inventory.product_id == item.product_id,
-                Inventory.branch_id == stock_take.branch_id,
-                Inventory.variant_id == item.variant_id if item.variant_id else Inventory.variant_id.is_(None),
-            )
+        inv = await lock_sale_inventory(
+            db, company_id=current_user.company_id, branch_id=stock_take.branch_id,
+            warehouse_id=stock_take.warehouse_id, product_id=item.product_id, variant_id=item.variant_id,
         )
-        inv = inv_result.scalars().first()
 
         previous_stock = inv.quantity if inv else 0.0
+        if not isclose(previous_stock, item.system_qty, rel_tol=1e-9, abs_tol=1e-9):
+            raise HTTPException(status_code=409, detail="El stock cambió desde que se inició el conteo. Cancela y crea uno nuevo.")
         new_stock = item.counted_qty
         reserved_quantity = inv.reserved_quantity if inv else 0.0
         if new_stock < reserved_quantity:
@@ -230,6 +268,7 @@ async def apply_stock_take(
                 product_id=item.product_id,
                 variant_id=item.variant_id,
                 branch_id=stock_take.branch_id,
+                warehouse_id=stock_take.warehouse_id,
                 quantity=new_stock,
                 company_id=current_user.company_id,
             )
@@ -240,6 +279,7 @@ async def apply_stock_take(
             product_id=item.product_id,
             variant_id=item.variant_id,
             branch_id=stock_take.branch_id,
+            warehouse_id=stock_take.warehouse_id,
             user_id=current_user.id,
             type=MovementType.ADJ,
             quantity=adjustment_qty,
@@ -253,7 +293,11 @@ async def apply_stock_take(
 
     # Mark as completed
     stock_take.status = StockTakeStatus.COMPLETED
-    await db.commit()
+    try:
+        await db.commit()
+    except IntegrityError as exc:
+        await db.rollback()
+        raise HTTPException(status_code=409, detail="El inventario cambió durante el conteo. Revisa la bodega.") from exc
 
     return await _get_stock_take_detail(db, stock_take_id, current_user.company_id)
 
@@ -266,7 +310,7 @@ async def cancel_stock_take(
 ) -> Any:
     """Cancel a stock take without applying changes."""
     result = await db.execute(
-        select(StockTake).where(StockTake.id == stock_take_id, StockTake.company_id == current_user.company_id)
+        select(StockTake).where(StockTake.id == stock_take_id, StockTake.company_id == current_user.company_id).with_for_update()
     )
     stock_take = result.scalars().first()
     if not stock_take:
@@ -284,6 +328,7 @@ async def _get_stock_take_detail(db: AsyncSession, stock_take_id: UUID, company_
     """Helper to load a stock take with all relationships."""
     query = select(StockTake).options(
         selectinload(StockTake.branch),
+        selectinload(StockTake.warehouse),
         selectinload(StockTake.items).selectinload(StockTakeItem.product).options(
             selectinload(Product.images),
             selectinload(Product.variants),

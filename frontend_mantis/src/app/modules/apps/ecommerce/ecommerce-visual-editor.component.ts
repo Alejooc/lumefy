@@ -4,7 +4,16 @@ import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
+import { AccessibleDialogDirective } from 'src/app/core/directives/accessible-dialog.directive';
 import { RouterLink } from '@angular/router';
+import { appendDocumentHistory, snapshotDocument } from './theme-document-history';
+import { applyVisualMediaTarget, brandingMediaPreviewUrl, VisualMediaTarget } from './theme-editor-media';
+import { duplicateThemeSection, moveThemeItem } from './theme-section-copy';
+import {
+  CustomEmbedMaxWidth, CustomEmbedAlignment, SectionDesignWidth, SectionDesignBackground,
+  SectionDesignText, SectionDesignShadow, designWidth, designBackground, designText, designShadow,
+  designColor, designRadius, embedHeight, embedWidth, embedAlignment
+} from './theme-editor-settings';
 
 import { EcommerceContextService } from 'src/app/core/services/ecommerce-context.service';
 import {
@@ -48,26 +57,6 @@ type VisualSectionSpacing = 'theme' | 'compact' | 'balanced' | 'airy';
 type VisualSidebarMode = 'sections' | 'settings' | 'section' | 'add';
 type VisualGlobalArea = 'announcement' | 'header' | 'footer';
 type CustomEmbedMode = 'html' | 'iframe';
-type CustomEmbedMaxWidth = 'narrow' | 'content' | 'wide' | 'full';
-type CustomEmbedAlignment = 'left' | 'center' | 'right';
-type SectionDesignWidth = 'theme' | 'narrow' | 'wide' | 'full';
-type SectionDesignBackground = 'theme' | 'surface' | 'primary' | 'accent' | 'custom';
-type SectionDesignText = 'theme' | 'inverse' | 'custom';
-type SectionDesignShadow = 'none' | 'soft' | 'lifted';
-
-type VisualMediaTarget =
- | 'branding_logo'
- | 'branding_mobile_logo'
- | 'branding_favicon'
- | 'hero'
- | 'hero_promo'
- | `hero_slide:${number}`
-  | `feature:${number}`
- | 'countdown_background'
-  | 'countdown_product'
-  | 'newsletter_background'
-  | `banner:${number}`
-  | `testimonial:${number}`;
 
 interface VisualSection extends StorefrontThemeSection {
   type: VisualSectionType;
@@ -251,7 +240,7 @@ interface VisualLinkOption {
 @Component({
   selector: 'app-ecommerce-visual-editor',
   standalone: true,
-  imports: [CommonModule, FormsModule, DragDropModule, RouterLink, EcommerceEditorPagePickerComponent],
+  imports: [CommonModule, FormsModule, DragDropModule, RouterLink, EcommerceEditorPagePickerComponent, AccessibleDialogDirective],
   templateUrl: './ecommerce-visual-editor.component.html',
   styleUrls: ['./ecommerce-visual-editor.component.scss']
 })
@@ -279,6 +268,8 @@ export class EcommerceVisualEditorComponent implements OnInit, OnDestroy {
   collections: StoreCollection[] = [];
   publishedProducts: PublishedProduct[] = [];
   mediaAssets: StorefrontMediaAsset[] = [];
+  mediaAssetsLoading = false;
+  mediaAssetsLoadError = '';
   selectedStorefrontId = '';
   storefront: Storefront | null = null;
   theme: StorefrontThemeDocument | null = null;
@@ -359,7 +350,7 @@ export class EcommerceVisualEditorComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     window.addEventListener('message', this.onWindowMessage);
     window.addEventListener('beforeunload', this.onBeforeUnload);
-    if (!this.permissions.hasPermission('manage_company')) {
+    if (!this.permissions.hasPermission('manage_storefront_content')) {
       this.swal.error('Sin permiso', 'No puedes administrar el diseño del ecommerce.');
       return;
     }
@@ -392,33 +383,32 @@ export class EcommerceVisualEditorComponent implements OnInit, OnDestroy {
 
   get sectionDesignWidth(): SectionDesignWidth {
     const value = this.sectionDesignValue('width');
-    return value === 'narrow' || value === 'wide' || value === 'full' ? value : 'theme';
+    return designWidth(value);
   }
 
   get sectionDesignBackground(): SectionDesignBackground {
     const value = this.sectionDesignValue('background');
-    return value === 'surface' || value === 'primary' || value === 'accent' || value === 'custom' ? value : 'theme';
+    return designBackground(value);
   }
 
   get sectionDesignBackgroundColor(): string {
     const value = this.sectionDesignValue('background_color');
-    return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value : '#FFFFFF';
+    return designColor(value, '#FFFFFF');
   }
 
   get sectionDesignText(): SectionDesignText {
     const value = this.sectionDesignValue('text');
-    return value === 'inverse' || value === 'custom' ? value : 'theme';
+    return designText(value);
   }
 
   get sectionDesignTextColor(): string {
     const value = this.sectionDesignValue('text_color');
-    return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value : '#1C274C';
+    return designColor(value, '#1C274C');
   }
 
   get sectionDesignRadius(): number {
     const value = this.sectionDesignValue('radius');
-    const numeric = Number(value);
-    return Number.isFinite(numeric) ? Math.max(0, Math.min(64, numeric)) : 16;
+    return designRadius(value);
   }
 
   get sectionDesignRadiusUsesTheme(): boolean {
@@ -428,7 +418,7 @@ export class EcommerceVisualEditorComponent implements OnInit, OnDestroy {
 
   get sectionDesignShadow(): SectionDesignShadow {
     const value = this.sectionDesignValue('shadow');
-    return value === 'soft' || value === 'lifted' ? value : 'none';
+    return designShadow(value);
   }
 
   get sectionDesignHideMobile(): boolean {
@@ -436,28 +426,27 @@ export class EcommerceVisualEditorComponent implements OnInit, OnDestroy {
   }
 
   setSectionDesignWidth(value: string): void {
-    this.updateSectionDesign('width', value === 'narrow' || value === 'wide' || value === 'full' ? value : 'theme');
+    this.updateSectionDesign('width', designWidth(value));
   }
 
   setSectionDesignBackground(value: string): void {
-    this.updateSectionDesign('background', value === 'surface' || value === 'primary' || value === 'accent' || value === 'custom' ? value : 'theme');
+    this.updateSectionDesign('background', designBackground(value));
   }
 
   setSectionDesignBackgroundColor(value: string): void {
-    this.updateSectionDesign('background_color', /^#[0-9a-f]{6}$/i.test(value) ? value.toUpperCase() : '#FFFFFF');
+    this.updateSectionDesign('background_color', designColor(value, '#FFFFFF', true));
   }
 
   setSectionDesignText(value: string): void {
-    this.updateSectionDesign('text', value === 'inverse' || value === 'custom' ? value : 'theme');
+    this.updateSectionDesign('text', designText(value));
   }
 
   setSectionDesignTextColor(value: string): void {
-    this.updateSectionDesign('text_color', /^#[0-9a-f]{6}$/i.test(value) ? value.toUpperCase() : '#1C274C');
+    this.updateSectionDesign('text_color', designColor(value, '#1C274C', true));
   }
 
   setSectionDesignRadius(value: string | number): void {
-    const numeric = Number(value);
-    this.updateSectionDesign('radius', Number.isFinite(numeric) ? Math.max(0, Math.min(64, numeric)) : 16);
+    this.updateSectionDesign('radius', designRadius(value));
   }
 
   toggleSectionDesignRadius(): void {
@@ -465,7 +454,7 @@ export class EcommerceVisualEditorComponent implements OnInit, OnDestroy {
   }
 
   setSectionDesignShadow(value: string): void {
-    this.updateSectionDesign('shadow', value === 'soft' || value === 'lifted' ? value : 'none');
+    this.updateSectionDesign('shadow', designShadow(value));
   }
 
   setSectionDesignHideMobile(value: boolean): void {
@@ -505,18 +494,17 @@ export class EcommerceVisualEditorComponent implements OnInit, OnDestroy {
   }
 
   get customEmbedHeight(): number {
-    const value = Number(this.selectedSection?.settings?.['iframe_height']);
-    return Number.isFinite(value) ? Math.max(240, Math.min(900, value)) : 420;
+    return embedHeight(this.selectedSection?.settings?.['iframe_height']);
   }
 
   get customEmbedMaxWidth(): CustomEmbedMaxWidth {
     const value = this.selectedSection?.settings?.['max_width'];
-    return value === 'narrow' || value === 'wide' || value === 'full' ? value : 'content';
+    return embedWidth(value);
   }
 
   get customEmbedAlignment(): CustomEmbedAlignment {
     const value = this.selectedSection?.settings?.['alignment'];
-    return value === 'left' || value === 'right' ? value : 'center';
+    return embedAlignment(value);
   }
 
   setCustomEmbedMode(value: string): void {
@@ -545,22 +533,19 @@ export class EcommerceVisualEditorComponent implements OnInit, OnDestroy {
 
   setCustomEmbedHeight(value: string | number): void {
     if (!this.selectedSection || this.selectedSection.type !== 'custom_embed') return;
-    const height = Number(value);
-    this.selectedSection.settings['iframe_height'] = Number.isFinite(height)
-      ? Math.max(240, Math.min(900, height))
-      : 420;
+    this.selectedSection.settings['iframe_height'] = embedHeight(value);
     this.markDirty();
   }
 
   setCustomEmbedMaxWidth(value: string): void {
     if (!this.selectedSection || this.selectedSection.type !== 'custom_embed') return;
-    this.selectedSection.settings['max_width'] = value === 'narrow' || value === 'wide' || value === 'full' ? value : 'content';
+    this.selectedSection.settings['max_width'] = embedWidth(value);
     this.markDirty();
   }
 
   setCustomEmbedAlignment(value: string): void {
     if (!this.selectedSection || this.selectedSection.type !== 'custom_embed') return;
-    this.selectedSection.settings['alignment'] = value === 'left' || value === 'right' ? value : 'center';
+    this.selectedSection.settings['alignment'] = embedAlignment(value);
     this.markDirty();
   }
 
@@ -799,41 +784,20 @@ export class EcommerceVisualEditorComponent implements OnInit, OnDestroy {
   }
 
   useMediaAsset(url: string): void {
-    if (this.mediaTarget === 'branding_logo') {
-      this.globalSettings.branding.logo_url = url;
-    } else if (this.mediaTarget === 'branding_mobile_logo') {
-      this.globalSettings.branding.mobile_logo_url = url;
-    } else if (this.mediaTarget === 'branding_favicon') {
-      this.globalSettings.branding.favicon_url = url;
-    } else if (this.mediaTarget === 'hero') {
-      this.heroImage = url;
-    } else if (this.mediaTarget.startsWith('hero_slide:')) {
-      const index = Number(this.mediaTarget.slice('hero_slide:'.length));
-      const slide = this.heroSlides[index];
-      if (slide) slide.image = url;
-   } else if (this.mediaTarget === 'hero_promo') {
-     this.promoImage = url;
-    } else if (this.mediaTarget.startsWith('feature:')) {
-      const index = Number(this.mediaTarget.slice('feature:'.length));
-      const feature = this.features[index];
-      if (feature) feature.image = url;
-   } else if (this.mediaTarget.startsWith('banner:')) {
-      const index = Number(this.mediaTarget.slice('banner:'.length));
-      const banner = this.promoBanners[index];
-      if (banner) banner.image_url = url;
-    } else if (this.mediaTarget === 'countdown_background') {
-      this.countdown.background_image_url = url;
-    } else if (this.mediaTarget === 'countdown_product') {
-      this.countdown.product_image_url = url;
-    } else if (this.mediaTarget === 'newsletter_background') {
-      this.newsletter.background_image_url = url;
-    } else if (this.mediaTarget.startsWith('testimonial:')) {
-      const index = Number(this.mediaTarget.slice('testimonial:'.length));
-      const testimonial = this.testimonials.items?.[index];
-      if (testimonial) testimonial.author_image = url;
-    } else {
-      return;
-    }
+    applyVisualMediaTarget(this.mediaTarget, url, {
+      brandingLogo: (value) => this.globalSettings.branding.logo_url = value,
+      brandingMobileLogo: (value) => this.globalSettings.branding.mobile_logo_url = value,
+      brandingFavicon: (value) => this.globalSettings.branding.favicon_url = value,
+      hero: (value) => this.heroImage = value,
+      heroPromo: (value) => this.promoImage = value,
+      heroSlide: (index, value) => { const slide = this.heroSlides[index]; if (slide) slide.image = value; },
+      feature: (index, value) => { const item = this.features[index]; if (item) item.image = value; },
+      banner: (index, value) => { const banner = this.promoBanners[index]; if (banner) banner.image_url = value; },
+      countdownBackground: (value) => this.countdown.background_image_url = value,
+      countdownProduct: (value) => this.countdown.product_image_url = value,
+      newsletterBackground: (value) => this.newsletter.background_image_url = value,
+      testimonial: (index, value) => { const item = this.testimonials.items?.[index]; if (item) item.author_image = value; },
+    });
     this.markDirty();
   }
 
@@ -842,16 +806,7 @@ export class EcommerceVisualEditorComponent implements OnInit, OnDestroy {
   }
 
   brandingMediaPreviewUrl(value: string | null | undefined): string {
-    const normalized = (value || '').trim();
-    if (!normalized) return '';
-
-    const matchingAsset = this.mediaAssets.find((asset) => asset.url.trim() === normalized);
-    if (matchingAsset) return this.mediaAssetPreviewUrl(matchingAsset);
-
-    // Keep manually configured public URLs previewable without exposing the
-    // value in the editor UI. Local media uses the authenticated blob above.
-    if (/^(https?:\/\/|data:image\/)/i.test(normalized)) return normalized;
-    return '';
+    return brandingMediaPreviewUrl(value, this.mediaAssets, (asset) => this.mediaAssetPreviewUrl(asset));
   }
 
   private loadMediaPreviews(assets: StorefrontMediaAsset[], storefrontId: string): void {
@@ -1090,10 +1045,9 @@ export class EcommerceVisualEditorComponent implements OnInit, OnDestroy {
   }
 
   movePromoBanner(index: number, direction: -1 | 1): void {
-    const targetIndex = index + direction;
-    if (!this.promoBanners[index] || targetIndex < 0 || targetIndex >= this.promoBanners.length) return;
-    const [banner] = this.promoBanners.splice(index, 1);
-    this.promoBanners.splice(targetIndex, 0, banner);
+    const moved = moveThemeItem(this.promoBanners, index, direction);
+    if (!moved) return;
+    this.document.legacy_home.promo_banners = moved;
     this.ensureMediaTarget();
     this.markDirty();
   }
@@ -1145,11 +1099,9 @@ export class EcommerceVisualEditorComponent implements OnInit, OnDestroy {
 
   moveTestimonial(index: number, direction: -1 | 1): void {
     const items = this.testimonials.items || [];
-    const targetIndex = index + direction;
-    if (!items[index] || targetIndex < 0 || targetIndex >= items.length) return;
-    const [testimonial] = items.splice(index, 1);
-    items.splice(targetIndex, 0, testimonial);
-    this.testimonials.items = items;
+    const moved = moveThemeItem(items, index, direction);
+    if (!moved) return;
+    this.testimonials.items = moved;
     this.ensureMediaTarget();
     this.markDirty();
   }
@@ -1200,10 +1152,9 @@ export class EcommerceVisualEditorComponent implements OnInit, OnDestroy {
   }
 
   moveFeature(index: number, direction: -1 | 1): void {
-    const targetIndex = index + direction;
-    if (!this.featuresForEditing[index] || targetIndex < 0 || targetIndex >= this.featuresForEditing.length) return;
-    const [feature] = this.featuresForEditing.splice(index, 1);
-    this.featuresForEditing.splice(targetIndex, 0, feature);
+    const moved = moveThemeItem(this.featuresForEditing, index, direction);
+    if (!moved) return;
+    this.document.legacy_home.features = moved;
     this.ensureMediaTarget();
     this.markDirty();
   }
@@ -1330,12 +1281,7 @@ export class EcommerceVisualEditorComponent implements OnInit, OnDestroy {
 
   duplicateSection(section: VisualSection, event?: Event): void {
     event?.stopPropagation();
-    const copy: VisualSection = {
-      ...section,
-      id: `${section.type}-${Date.now()}`,
-      settings: { ...(section.settings || {}) },
-      blocks: (section.blocks || []).map((block) => ({ ...block }))
-    };
+    const copy = duplicateThemeSection(section, `${section.type}-${Date.now()}`);
     const index = this.document.sections.findIndex((item) => item.id === section.id);
     this.document.sections.splice(index + 1, 0, copy);
     this.selectedSectionId = copy.id;
@@ -1455,12 +1401,11 @@ export class EcommerceVisualEditorComponent implements OnInit, OnDestroy {
   }
 
   moveHeroSlide(index: number, direction: -1 | 1): void {
-    const targetIndex = index + direction;
-    if (!this.heroSlides[index] || targetIndex < 0 || targetIndex >= this.heroSlides.length) return;
-    const [slide] = this.heroSlides.splice(index, 1);
-    this.heroSlides.splice(targetIndex, 0, slide);
-    this.selectedHeroSlideIndex = targetIndex;
-    this.mediaTarget = `hero_slide:${targetIndex}`;
+    const moved = moveThemeItem(this.heroSlides, index, direction);
+    if (!moved) return;
+    this.document.legacy_home.hero_slides = moved;
+    this.selectedHeroSlideIndex = index + direction;
+    this.mediaTarget = `hero_slide:${this.selectedHeroSlideIndex}`;
     this.markDirty();
   }
 
@@ -1655,6 +1600,8 @@ export class EcommerceVisualEditorComponent implements OnInit, OnDestroy {
     this.publishedProducts = [];
     this.clearMediaPreviewUrls();
     this.mediaAssets = [];
+    this.mediaAssetsLoading = false;
+    this.mediaAssetsLoadError = '';
     this.previewUrl = '';
     this.safePreviewUrl = null;
     this.previewOrigin = '';
@@ -1696,17 +1643,7 @@ export class EcommerceVisualEditorComponent implements OnInit, OnDestroy {
         }
       }
     });
-    this.storefrontService.getMediaAssets(storefrontId).subscribe({
-      next: (assets) => {
-        if (this.storefront?.id === storefrontId) {
-          this.mediaAssets = assets;
-          this.loadMediaPreviews(assets, storefrontId);
-        }
-      },
-      error: () => {
-        if (this.storefront?.id === storefrontId) this.mediaAssets = [];
-      }
-    });
+    this.loadMediaAssets(storefrontId);
     this.storefrontService.getThemeDocument(this.storefront.id).subscribe({
       next: (theme) => {
         this.theme = theme;
@@ -1721,6 +1658,27 @@ export class EcommerceVisualEditorComponent implements OnInit, OnDestroy {
       error: (err) => {
         this.loading = false;
         this.errorMessage = err?.error?.detail || 'No se pudo cargar el editor visual.';
+      }
+    });
+  }
+
+  loadMediaAssets(storefrontId = this.storefront?.id): void {
+    if (!storefrontId) return;
+    this.mediaAssetsLoading = true;
+    this.mediaAssetsLoadError = '';
+    this.storefrontService.getMediaAssets(storefrontId).subscribe({
+      next: (assets) => {
+        if (this.storefront?.id === storefrontId) {
+          this.mediaAssets = assets;
+          this.mediaAssetsLoading = false;
+          this.loadMediaPreviews(assets, storefrontId);
+        }
+      },
+      error: () => {
+        if (this.storefront?.id === storefrontId) {
+          this.mediaAssetsLoading = false;
+          this.mediaAssetsLoadError = 'No se pudo cargar la biblioteca de imágenes.';
+        }
       }
     });
   }
@@ -1800,7 +1758,7 @@ export class EcommerceVisualEditorComponent implements OnInit, OnDestroy {
   }
 
   private snapshot(value: unknown): Record<string, unknown> {
-    return JSON.parse(JSON.stringify(value)) as Record<string, unknown>;
+    return snapshotDocument(value);
   }
 
   private resetHistory(): void {
@@ -1816,8 +1774,7 @@ export class EcommerceVisualEditorComponent implements OnInit, OnDestroy {
       return;
     }
     if (current === this.historyCurrent) return;
-    this.undoStack.push(JSON.parse(this.historyCurrent) as Record<string, unknown>);
-    if (this.undoStack.length > this.maxHistoryEntries) this.undoStack.shift();
+    appendDocumentHistory(this.undoStack, this.historyCurrent, this.maxHistoryEntries);
     this.redoStack = [];
     this.historyCurrent = current;
   }
@@ -1826,8 +1783,7 @@ export class EcommerceVisualEditorComponent implements OnInit, OnDestroy {
     const next = this.normalizeDocument(input);
     const nextSerialized = JSON.stringify(next);
     if (this.historyCurrent && this.historyCurrent !== nextSerialized) {
-      this.undoStack.push(JSON.parse(this.historyCurrent) as Record<string, unknown>);
-      if (this.undoStack.length > this.maxHistoryEntries) this.undoStack.shift();
+      appendDocumentHistory(this.undoStack, this.historyCurrent, this.maxHistoryEntries);
     }
     this.document = next;
     this.clampHeroSlideSelection();

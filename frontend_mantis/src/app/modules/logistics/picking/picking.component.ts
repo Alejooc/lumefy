@@ -16,6 +16,7 @@ export class PickingComponent implements OnInit {
     saleId: string | null = null;
     sale: Sale | null = null;
     loading = false;
+    loadError = '';
 
     private route = inject(ActivatedRoute);
     private router = inject(Router);
@@ -31,6 +32,7 @@ export class PickingComponent implements OnInit {
     loadSale() {
         if (!this.saleId) return;
         this.loading = true;
+        this.loadError = '';
         this.saleService.getSale(this.saleId).subscribe({
             next: (data) => {
                 this.sale = data;
@@ -39,8 +41,8 @@ export class PickingComponent implements OnInit {
             },
             error: () => {
                 this.loading = false;
+                this.loadError = 'No se pudo cargar la venta para preparar el pedido.';
                 this.cdr.detectChanges();
-                Swal.fire('Error', 'No se pudo cargar la venta', 'error');
             }
         });
     }

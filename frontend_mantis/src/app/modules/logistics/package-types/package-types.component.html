@@ -9,7 +9,9 @@
   </div>
 </div>
 
-@if (!loading) {
+@if (loadError) { <div class="alert alert-danger" role="alert">{{ loadError }} <button class="btn btn-link p-0" (click)="loadTypes()">Reintentar</button></div> }
+
+@if (!loading && hasLoaded && !loadError) {
   <div class="row">
     @for (type of packageTypes; track type) {
       <div class="col-md-4 col-sm-6 mb-3">
@@ -65,32 +67,32 @@
 <!-- Modal Form -->
 <ng-template #formModal let-modal>
   <div class="modal-header">
-    <h5 class="modal-title">{{ editMode ? 'Editar' : 'Nuevo' }} Tipo de Empaque</h5>
-    <button type="button" class="btn-close" (click)="modal.dismiss()"></button>
+    <h5 class="modal-title" id="package-type-modal-title">{{ editMode ? 'Editar' : 'Nuevo' }} Tipo de Empaque</h5>
+    <button type="button" class="btn-close" aria-label="Cerrar tipo de empaque" (click)="modal.dismiss()"></button>
   </div>
   <div class="modal-body">
     <div class="mb-3">
-      <label class="form-label">Nombre *</label>
-      <input type="text" class="form-control" [(ngModel)]="form.name"
+      <label class="form-label" for="package-type-name">Nombre *</label>
+      <input id="package-type-name" ngbAutofocus type="text" class="form-control" [(ngModel)]="form.name"
         placeholder="Ej: Caja Grande, Bolsa Pequeña...">
       </div>
       <div class="row">
         <div class="col-4 mb-3">
-          <label class="form-label">Ancho (cm)</label>
-          <input type="number" class="form-control" [(ngModel)]="form.width" min="0">
+          <label class="form-label" for="package-type-width">Ancho (cm)</label>
+          <input id="package-type-width" type="number" class="form-control" [(ngModel)]="form.width" min="0">
         </div>
         <div class="col-4 mb-3">
-          <label class="form-label">Alto (cm)</label>
-          <input type="number" class="form-control" [(ngModel)]="form.height" min="0">
+          <label class="form-label" for="package-type-height">Alto (cm)</label>
+          <input id="package-type-height" type="number" class="form-control" [(ngModel)]="form.height" min="0">
         </div>
         <div class="col-4 mb-3">
-          <label class="form-label">Largo (cm)</label>
-          <input type="number" class="form-control" [(ngModel)]="form.length" min="0">
+          <label class="form-label" for="package-type-length">Largo (cm)</label>
+          <input id="package-type-length" type="number" class="form-control" [(ngModel)]="form.length" min="0">
         </div>
       </div>
       <div class="mb-3">
-        <label class="form-label">Peso Máximo (kg)</label>
-        <input type="number" class="form-control" [(ngModel)]="form.max_weight" min="0" step="0.1">
+        <label class="form-label" for="package-type-max-weight">Peso Máximo (kg)</label>
+        <input id="package-type-max-weight" type="number" class="form-control" [(ngModel)]="form.max_weight" min="0" step="0.1">
       </div>
     </div>
     <div class="modal-footer">

@@ -11,6 +11,12 @@ export interface AdminStats {
     mrr_currency: string | null;
     mrr_by_currency: Record<string, number>;
     mrr_is_estimate: boolean;
+    collections?: {
+        period_start: string;
+        period_end: string;
+        received_by_currency: Record<string, string>;
+        pending_review_by_currency: Record<string, string>;
+    };
     active_subscription_count: number;
     paid_subscription_count: number;
     unpriced_active_subscriptions: number;
@@ -76,6 +82,7 @@ export interface SaaSBillingPortfolioItem {
 }
 
 export interface SaaSBillingRecordPayload {
+    idempotency_key: string;
     plan_code: string;
     period_start: string;
     period_end: string;
@@ -139,16 +146,19 @@ export class AdminService {
 
     private apiUrl = `${environment.apiUrl}/admin`;
 
-    getStats(): Observable<AdminStats> {
-        return this.http.get<AdminStats>(`${this.apiUrl}/stats`);
+    getStats(suppressGlobalError = false): Observable<AdminStats> {
+        const headers = suppressGlobalError ? new HttpHeaders({ 'X-Suppress-Error': 'true' }) : undefined;
+        return this.http.get<AdminStats>(`${this.apiUrl}/stats`, headers ? { headers } : {});
     }
 
-    getSettings(): Observable<SystemSetting[]> {
-        return this.http.get<SystemSetting[]>(`${this.apiUrl}/settings`);
+    getSettings(suppressGlobalError = false): Observable<SystemSetting[]> {
+        const headers = suppressGlobalError ? new HttpHeaders({ 'X-Suppress-Error': 'true' }) : undefined;
+        return this.http.get<SystemSetting[]>(`${this.apiUrl}/settings`, headers ? { headers } : {});
     }
 
-    updateSettings(settings: Array<Pick<SystemSetting, 'key' | 'value' | 'group' | 'is_public'>>): Observable<SystemSetting[]> {
-        return this.http.put<SystemSetting[]>(`${this.apiUrl}/settings/bulk`, settings);
+    updateSettings(settings: Array<Pick<SystemSetting, 'key' | 'value' | 'group' | 'is_public'>>, suppressGlobalError = false): Observable<SystemSetting[]> {
+        const headers = suppressGlobalError ? new HttpHeaders({ 'X-Suppress-Error': 'true' }) : undefined;
+        return this.http.put<SystemSetting[]>(`${this.apiUrl}/settings/bulk`, settings, headers ? { headers } : {});
     }
 
     getPublicSettings(): Observable<SystemSetting[]> {
@@ -163,18 +173,16 @@ export class AdminService {
         return this.http.post<ImpersonationResponse>(`${this.apiUrl}/users/${userId}/impersonate`, { reason });
     }
 
-    getUsers(search: string = ''): Observable<AdminUser[]> {
+    getUsers(search: string = '', suppressGlobalError = false): Observable<AdminUser[]> {
         let params = '';
         if (search) params = `?search=${search}`;
-        return this.http.get<AdminUser[]>(`${this.apiUrl}/users${params}`);
+        const headers = suppressGlobalError ? new HttpHeaders({ 'X-Suppress-Error': 'true' }) : undefined;
+        return this.http.get<AdminUser[]>(`${this.apiUrl}/users${params}`, headers ? { headers } : {});
     }
 
-    extendSubscription(companyId: string, data: { valid_until: string, plan?: string }): Observable<unknown> {
-        return this.http.put<unknown>(`${this.apiUrl}/companies/${companyId}`, data);
-    }
-
-    getBillingPortfolio(): Observable<SaaSBillingPortfolioItem[]> {
-        return this.http.get<SaaSBillingPortfolioItem[]>(`${this.apiUrl}/billing`);
+    getBillingPortfolio(suppressGlobalError = false): Observable<SaaSBillingPortfolioItem[]> {
+        const headers = suppressGlobalError ? new HttpHeaders({ 'X-Suppress-Error': 'true' }) : undefined;
+        return this.http.get<SaaSBillingPortfolioItem[]>(`${this.apiUrl}/billing`, headers ? { headers } : {});
     }
 
     getCompanyBillingRecords(companyId: string): Observable<SaaSBillingRecord[]> {
@@ -219,8 +227,9 @@ export class AdminService {
     }
 
     // --- Notification Admin ---
-    getNotificationTemplates(): Observable<NotificationTemplate[]> {
-        return this.http.get<NotificationTemplate[]>(`${this.apiUrl}/notifications/templates`);
+    getNotificationTemplates(suppressGlobalError = false): Observable<NotificationTemplate[]> {
+        const headers = suppressGlobalError ? new HttpHeaders({ 'X-Suppress-Error': 'true' }) : undefined;
+        return this.http.get<NotificationTemplate[]>(`${this.apiUrl}/notifications/templates`, headers ? { headers } : {});
     }
 
     createNotificationTemplate(data: Omit<NotificationTemplate, 'id'>): Observable<NotificationTemplate> {

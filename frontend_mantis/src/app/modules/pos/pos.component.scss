@@ -166,6 +166,14 @@
 }
 
 @media (max-width: 768px) {
+  .pos-card-header .btn,
+  .pos-card-header .form-select {
+    min-height: 44px;
+  }
+  .pos-card-header > .d-flex > .btn:first-child {
+    width: 44px;
+    min-width: 44px;
+  }
   .pos-mobile-tabs {
     display: flex;
   }

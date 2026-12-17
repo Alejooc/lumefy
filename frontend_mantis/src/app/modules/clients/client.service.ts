@@ -100,8 +100,8 @@ export class ClientService {
         return this.api.get<ClientStatement>(`/clients/${id}/statement`);
     }
 
-    registerPayment(id: string, payment: ClientPaymentPayload): Observable<ClientStatement> {
-        return this.api.post<ClientStatement>(`/clients/${id}/payments`, payment);
+    registerPayment(id: string, payment: ClientPaymentPayload, key?: string): Observable<ClientStatement> {
+        return this.api.post<ClientStatement>(`/clients/${id}/payments`, payment, key);
     }
 
     // Activities

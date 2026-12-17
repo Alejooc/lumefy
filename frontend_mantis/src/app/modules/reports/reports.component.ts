@@ -138,6 +138,7 @@ export class ReportsComponent implements OnInit {
     filterBranchId = '';
 
     branches: Branch[] = [];
+    branchesLoadError = false;
     activeTab = 'general';
 
     salesChartOptions: Partial<ReportChartOptions>;
@@ -188,6 +189,8 @@ export class ReportsComponent implements OnInit {
     };
 
     isLoading = false;
+    reportLoadErrors: string[] = [];
+    private loadGeneration = 0;
     currencySymbol = '$';
 
     constructor() {
@@ -238,15 +241,20 @@ export class ReportsComponent implements OnInit {
     }
 
     loadBranches() {
+        this.branchesLoadError = false;
         this.api.get<BranchListResponse | Branch[]>('/branches?limit=100').subscribe({
             next: (data) => {
+                this.branchesLoadError = false;
                 if (Array.isArray(data)) {
                     this.branches = data;
                 } else {
                     this.branches = data.items || [];
                 }
             },
-            error: () => undefined
+            error: () => {
+                this.branchesLoadError = true;
+                this.cdr.detectChanges();
+            }
         });
     }
 
@@ -296,14 +304,29 @@ export class ReportsComponent implements OnInit {
     }
 
     loadData() {
+        const generation = ++this.loadGeneration;
+        this.reportLoadErrors = [];
         this.isLoading = true;
+        this.salesSummary = [];
+        this.topProducts = [];
+        this.inventoryValue = { total_items: 0, total_value: 0, low_stock_items: 0 };
+        this.financialSummary = { revenue: 0, cost: 0, profit: 0, margin: 0 };
+        this.inventoryTurnover = [];
+        this.salesByCategory = [];
+        this.dailyClose = { ...this.dailyClose, date: '', sales_count: 0, gross_sales: 0, payments_cash: 0, payments_card: 0, payments_credit: 0, returns_count: 0, total_refunds: 0, net_sales: 0, sessions_opened_count: 0, sessions_closed_count: 0, opening_amount_total: 0, expected_amount_total: 0, counted_amount_total: 0, over_short_total: 0, open_sessions_now: 0 };
+        this.posOperations = { ...this.posOperations, date: '', sessions_opened: 0, sessions_closed: 0, sessions_reopened: 0, sessions_open_now: 0, expected_total: 0, counted_total: 0, over_short_total: 0, alert_sessions_count: 0, payments_cash: 0, payments_card: 0, payments_credit: 0, top_cashiers: [] };
+        this.salesChartOptions = { ...this.salesChartOptions, series: [{ name: 'Ingresos', data: [] }], xaxis: { categories: [] } };
+        this.topProductsChartOptions = { ...this.topProductsChartOptions, series: [], labels: [] };
+        this.categoryChartOptions = { ...this.categoryChartOptions, series: [], labels: [] };
         this.cdr.detectChanges();
 
         const params = this.getQueryParams();
         let requestsCompleted = 0;
         const totalRequests = 8;
 
-        const checkCompleted = () => {
+        const checkCompleted = (failedReport?: string) => {
+            if (generation !== this.loadGeneration) return;
+            if (failedReport) this.reportLoadErrors = [...this.reportLoadErrors, failedReport];
             requestsCompleted += 1;
             if (requestsCompleted >= totalRequests) {
                 this.isLoading = false;
@@ -313,6 +336,7 @@ export class ReportsComponent implements OnInit {
 
         this.api.get<SalesSummaryRow[]>(`/reports/sales-summary${params}`).subscribe({
             next: (data) => {
+                if (generation !== this.loadGeneration) return;
                 this.salesSummary = data;
                 this.salesChartOptions = {
                     ...this.salesChartOptions,
@@ -321,11 +345,12 @@ export class ReportsComponent implements OnInit {
                 };
                 checkCompleted();
             },
-            error: () => checkCompleted()
+            error: () => checkCompleted('Evolución de ingresos')
         });
 
         this.api.get<TopProductRow[]>(`/reports/top-products${params}&limit=5`).subscribe({
             next: (data) => {
+                if (generation !== this.loadGeneration) return;
                 this.topProducts = data;
                 this.topProductsChartOptions = {
                     ...this.topProductsChartOptions,
@@ -334,37 +359,41 @@ export class ReportsComponent implements OnInit {
                 };
                 checkCompleted();
             },
-            error: () => checkCompleted()
+            error: () => checkCompleted('Productos más vendidos')
         });
 
         this.api
             .get<InventoryValueSummary>(`/reports/inventory-value${this.filterBranchId ? '?branch_id=' + this.filterBranchId : ''}`)
             .subscribe({
                 next: (data) => {
+                    if (generation !== this.loadGeneration) return;
                     this.inventoryValue = data;
                     checkCompleted();
                 },
-                error: () => checkCompleted()
+                error: () => checkCompleted('Valor del inventario')
             });
 
         this.api.get<FinancialSummary>(`/reports/financial-summary${params}`).subscribe({
             next: (data) => {
+                if (generation !== this.loadGeneration) return;
                 this.financialSummary = data;
                 checkCompleted();
             },
-            error: () => checkCompleted()
+            error: () => checkCompleted('Resumen financiero')
         });
 
         this.api.get<InventoryTurnoverRow[]>(`/reports/inventory-turnover${params}&limit=10&sort_by=highest`).subscribe({
             next: (data) => {
+                if (generation !== this.loadGeneration) return;
                 this.inventoryTurnover = data;
                 checkCompleted();
             },
-            error: () => checkCompleted()
+            error: () => checkCompleted('Rotación de inventario')
         });
 
         this.api.get<SalesByCategoryRow[]>(`/reports/sales-by-category${params}`).subscribe({
             next: (data) => {
+                if (generation !== this.loadGeneration) return;
                 this.salesByCategory = data;
                 this.categoryChartOptions = {
                     ...this.categoryChartOptions,
@@ -373,23 +402,25 @@ export class ReportsComponent implements OnInit {
                 };
                 checkCompleted();
             },
-            error: () => checkCompleted()
+            error: () => checkCompleted('Ventas por categoría')
         });
 
         this.api.get<DailyCloseSummary>(`/reports/daily-close${this.getDailyCloseParams()}`).subscribe({
             next: (data) => {
+                if (generation !== this.loadGeneration) return;
                 this.dailyClose = data;
                 checkCompleted();
             },
-            error: () => checkCompleted()
+            error: () => checkCompleted('Cierre diario')
         });
 
         this.api.get<PosOperationsSummary>(`/reports/pos-operations${this.getPosOperationsParams()}`).subscribe({
             next: (data) => {
+                if (generation !== this.loadGeneration) return;
                 this.posOperations = data;
                 checkCompleted();
             },
-            error: () => checkCompleted()
+            error: () => checkCompleted('Operación POS')
         });
     }
 

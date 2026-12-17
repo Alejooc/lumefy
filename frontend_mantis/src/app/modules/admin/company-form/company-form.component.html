@@ -5,11 +5,16 @@
         <h5>{{ isEditMode ? 'Editar Empresa' : 'Nueva Empresa' }}</h5>
       </div>
       <div class="card-body">
+        @if (isEditMode && companyLoadError) {
+          <div class="alert alert-danger" role="alert">{{ companyLoadError }} El guardado está bloqueado para no reemplazar la empresa con un formulario incompleto. <button type="button" class="btn btn-sm btn-outline-danger ms-2" (click)="retryCompanyLoad()">Reintentar</button></div>
+        } @else if (isEditMode && loading && !editRecordLoaded) {
+          <div class="alert alert-info" role="status">Cargando datos actuales de la empresa…</div>
+        }
         <form [formGroup]="companyForm" (ngSubmit)="onSubmit()">
           <div class="row">
             <div class="col-md-6 mb-3">
               <label class="form-label">Nombre Empresa</label>
-              <input type="text" class="form-control" formControlName="name">
+              <input aria-label="Nombre Empresa" type="text" class="form-control" formControlName="name">
               @if (companyForm.get('name')?.touched && companyForm.get('name')?.errors?.['required']) {
                 <div
                   class="text-danger small">
@@ -19,25 +24,25 @@
             </div>
             <div class="col-md-6 mb-3">
               <label class="form-label">ID Fiscal (RUC/NIT)</label>
-              <input type="text" class="form-control" formControlName="tax_id">
+              <input aria-label="ID Fiscal (RUC/NIT)" type="text" class="form-control" formControlName="tax_id">
             </div>
           </div>
 
           <div class="row">
             <div class="col-md-6 mb-3">
               <label class="form-label">Email Admin</label>
-              <input type="email" class="form-control" formControlName="email">
+              <input aria-label="Email Admin" type="email" class="form-control" formControlName="email">
             </div>
             <div class="col-md-6 mb-3">
               <label class="form-label">Teléfono</label>
-              <input type="text" class="form-control" formControlName="phone">
+              <input aria-label="Teléfono" type="text" class="form-control" formControlName="phone">
             </div>
           </div>
 
           <div class="row">
             <div class="col-md-12 mb-3">
               <label class="form-label">Dirección</label>
-              <input type="text" class="form-control" formControlName="address">
+              <input aria-label="Dirección" type="text" class="form-control" formControlName="address">
             </div>
           </div>
 
@@ -47,7 +52,7 @@
             <div class="row">
               <div class="col-md-4 mb-3">
                 <label class="form-label">Plan</label>
-                <select class="form-select" formControlName="plan" [disabled]="plansLoading || plans.length === 0">
+                <select aria-label="Plan" class="form-select" formControlName="plan" [disabled]="plansLoading || plans.length === 0">
                   <option value="">{{ plansLoading ? 'Cargando planes…' : 'Selecciona un plan' }}</option>
                   @for (plan of plans; track plan.id) {
                     <option [value]="plan.code">{{ plan.name }} ({{ plan.code }})</option>
@@ -59,7 +64,7 @@
               </div>
               <div class="col-md-4 mb-3">
                 <label class="form-label">Válido Hasta</label>
-                <input type="date" class="form-control" formControlName="valid_until">
+                <input aria-label="Válido Hasta" type="date" class="form-control" formControlName="valid_until">
               </div>
               <div class="col-md-4 mb-3 d-flex align-items-end">
                 <div class="form-check form-switch">
@@ -80,12 +85,12 @@
                     <div class="row">
                       <div class="col-md-4 mb-3">
                         <label class="form-label">Nombre</label>
-                        <input type="text" class="form-control" formControlName="admin_name"
+                        <input aria-label="Nombre" type="text" class="form-control" formControlName="admin_name"
                           placeholder="Nombre del administrador">
                         </div>
                         <div class="col-md-4 mb-3">
                           <label class="form-label">Email de Acceso</label>
-                          <input type="email" class="form-control" formControlName="admin_email"
+                          <input aria-label="Email de Acceso" type="email" class="form-control" formControlName="admin_email"
                             placeholder="admin@empresa.com">
                             @if (companyForm.get('admin_email')?.touched && companyForm.get('admin_email')?.errors?.['required']) {
                               <div
@@ -102,7 +107,7 @@
                           </div>
                           <div class="col-md-4 mb-3">
                             <label class="form-label">Contraseña</label>
-                            <input type="password" class="form-control" formControlName="admin_password"
+                            <input aria-label="Contraseña" type="password" class="form-control" formControlName="admin_password"
                               placeholder="Mínimo 6 caracteres">
                               @if (companyForm.get('admin_password')?.touched && companyForm.get('admin_password')?.errors?.['minlength']) {
                                 <div
@@ -116,7 +121,7 @@
                       }
 
                       <div class="mt-4">
-                        <button type="submit" class="btn btn-primary me-2" [disabled]="loading || companyForm.invalid">
+                        <button type="submit" class="btn btn-primary me-2" [disabled]="loading || companyForm.invalid || (isEditMode && !editRecordLoaded)">
                           {{ isEditMode ? 'Actualizar' : 'Crear' }}
                         </button>
                         <button type="button" class="btn btn-secondary"

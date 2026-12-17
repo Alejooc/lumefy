@@ -39,3 +39,10 @@ body {
     margin-right: 0px;
   }
 }
+
+@media (max-width: 239.98px) {
+  .pc-container .coded-content {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}

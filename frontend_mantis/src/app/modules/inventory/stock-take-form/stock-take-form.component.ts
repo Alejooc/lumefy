@@ -1,17 +1,20 @@
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { switchMap } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { SharedModule } from '../../../theme/shared/shared.module';
+import { RequestFeedbackComponent } from '../../../theme/shared/components/request-feedback/request-feedback.component';
 import { SweetAlertService } from '../../../theme/shared/services/sweet-alert.service';
 import { InventoryService, StockTake, StockTakeItem } from '../inventory.service';
+import { PermissionService } from '../../../core/services/permission.service';
 
 @Component({
     selector: 'app-stock-take-form',
     templateUrl: './stock-take-form.component.html',
     styleUrls: ['./stock-take-form.component.scss'],
     standalone: true,
-    imports: [CommonModule, FormsModule, SharedModule]
+    imports: [CommonModule, FormsModule, SharedModule, RequestFeedbackComponent]
 })
 export class StockTakeFormComponent implements OnInit {
     private route = inject(ActivatedRoute);
@@ -19,19 +22,26 @@ export class StockTakeFormComponent implements OnInit {
     private inventoryService = inject(InventoryService);
     private swal = inject(SweetAlertService);
     private cdr = inject(ChangeDetectorRef);
+    private permissions = inject(PermissionService);
 
     stockTake: StockTake | null = null;
+    stockTakeId = '';
     isLoading = true;
+    loadError = '';
     isSaving = false;
     searchTerm = '';
 
+    get canManageInventory(): boolean { return this.permissions.hasPermission('manage_inventory'); }
+
     ngOnInit(): void {
         const id = this.route.snapshot.paramMap.get('id');
-        if (id) this.loadStockTake(id);
+        if (id) { this.stockTakeId = id; this.loadStockTake(id); }
+        else { this.isLoading = false; this.loadError = 'No se encontró la toma de inventario solicitada.'; }
     }
 
     loadStockTake(id: string) {
         this.isLoading = true;
+        this.loadError = '';
         this.inventoryService.getStockTake(id).subscribe({
             next: (data) => {
                 this.stockTake = data;
@@ -39,8 +49,9 @@ export class StockTakeFormComponent implements OnInit {
                 this.cdr.detectChanges();
             },
             error: () => {
-                this.swal.error('Error', 'No se pudo cargar la toma de inventario');
-                this.router.navigate(['/inventory/stock-take']);
+                this.isLoading = false;
+                this.loadError = 'No se pudo cargar la toma de inventario. Revisa tu conexión e inténtalo de nuevo.';
+                this.cdr.detectChanges();
             }
         });
     }
@@ -73,15 +84,10 @@ export class StockTakeFormComponent implements OnInit {
     }
 
     saveCounts() {
-        if (!this.stockTake) return;
+        if (!this.stockTake || !this.canManageInventory) return;
         this.isSaving = true;
 
-        const items = this.stockTake.items
-            .filter((item) => item.counted_qty !== null && item.counted_qty !== undefined)
-            .map((item) => ({
-                id: item.id,
-                counted_qty: Number(item.counted_qty)
-            }));
+        const items = this.countUpdates();
 
         this.inventoryService.updateStockTakeCounts(this.stockTake.id, items).subscribe({
             next: (data) => {
@@ -97,8 +103,15 @@ export class StockTakeFormComponent implements OnInit {
         });
     }
 
+    private countUpdates() {
+        return (this.stockTake?.items || []).map(item => ({
+            id: item.id,
+            counted_qty: item.counted_qty == null ? null : Number(item.counted_qty)
+        }));
+    }
+
     applyAdjustments() {
-        if (!this.stockTake) return;
+        if (!this.stockTake || !this.canManageInventory) return;
         this.swal
             .confirm(
                 'Aplicar ajustes',
@@ -107,7 +120,10 @@ export class StockTakeFormComponent implements OnInit {
             .then((result) => {
                 if (!result.isConfirmed || !this.stockTake) return;
                 this.isSaving = true;
-                this.inventoryService.applyStockTake(this.stockTake.id).subscribe({
+                const id = this.stockTake.id;
+                this.inventoryService.updateStockTakeCounts(id, this.countUpdates()).pipe(
+                    switchMap(() => this.inventoryService.applyStockTake(id))
+                ).subscribe({
                     next: (data) => {
                         this.stockTake = data;
                         this.isSaving = false;
@@ -123,7 +139,7 @@ export class StockTakeFormComponent implements OnInit {
     }
 
     cancelTake() {
-        if (!this.stockTake) return;
+        if (!this.stockTake || !this.canManageInventory) return;
         this.swal.confirm('Cancelar toma', 'Esto cancelara la toma de inventario sin aplicar cambios.').then((result) => {
             if (!result.isConfirmed || !this.stockTake) return;
             this.inventoryService.cancelStockTake(this.stockTake.id).subscribe({

@@ -31,11 +31,13 @@ class InventoryCreate(InventoryBase):
 from app.schemas.product import Product
 from app.schemas.product_variant import ProductVariant
 from app.schemas.branch import Branch
+from app.schemas.warehouse import Warehouse
 
 class Inventory(InventoryBase):
     id: UUID
     product: Optional[Product] = None
     branch: Optional[Branch] = None
+    warehouse: Optional[Warehouse] = None
     
     class Config:
         from_attributes = True

@@ -1,6 +1,7 @@
 from typing import Any, List
 from io import BytesIO
 from decimal import Decimal, InvalidOperation
+from math import isfinite
 import uuid
 from fastapi import APIRouter, Depends, HTTPException, File, UploadFile
 from fastapi.responses import StreamingResponse
@@ -76,22 +77,22 @@ async def _validate_source(db: AsyncSession, source_id, company_id) -> None:
 
 
 def _parse_excel_number(value: Any) -> float | None:
-    if value in (None, ""):
+    if value is None or isinstance(value, bool) or value == "":
         return None
-    if isinstance(value, (int, float, Decimal)):
-        return float(value)
     normalized = str(value).strip().replace("$", "").replace(" ", "")
     if not normalized:
         return None
-    # Accept both 1234.56 and Colombian-style 1.234,56 values.
+    # Accept decimal dots and Colombian-style thousands and decimal separators.
     if "," in normalized and "." in normalized:
         normalized = normalized.replace(".", "").replace(",", ".")
     elif "," in normalized:
         normalized = normalized.replace(",", ".")
     try:
-        return float(normalized)
-    except (TypeError, ValueError, InvalidOperation):
+        number = float(normalized)
+        return number if isfinite(number) and number >= 0 else None
+    except (TypeError, ValueError, OverflowError):
         return None
+
 
 @router.get("/", response_model=List[schemas.PriceList])
 async def read_pricelists(

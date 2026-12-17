@@ -5,8 +5,13 @@
   </div>
 }
 
-@if (!isLoading && client) {
-  <div>
+@if (!isLoading && clientLoadError) {
+  <app-request-feedback [error]="clientLoadError" (retry)="loadClient()"></app-request-feedback>
+  <a class="btn btn-outline-secondary" routerLink="/clients">Volver a clientes</a>
+}
+
+@if (!isLoading && !clientLoadError && client) {
+  <div [attr.inert]="showPaymentModal ? '' : null" [attr.aria-hidden]="showPaymentModal ? 'true' : null">
     <!-- Header with Metrics -->
     <div class="row mb-4">
       <div class="col-md-4">
@@ -25,8 +30,14 @@
         <div class="card bg-success text-white mb-3">
           <div class="card-body">
             <h6 class="text-white opacity-75">Ventas Totales (LTV)</h6>
-            <h2 class="text-white mb-0">{{ currencySymbol }} {{ stats?.total_sales | number:'1.2-2' }}</h2>
-            <small class="opacity-75">{{ stats?.order_count }} pedidos realizados</small>
+            @if (statsLoadError) {
+              <div class="small">{{ statsLoadError }} <button type="button" class="btn btn-sm btn-light mt-1" (click)="loadStats()">Reintentar</button></div>
+            } @else if (isLoadingStats) {
+              <span class="spinner-border spinner-border-sm" role="status"><span class="visually-hidden">Cargando métricas…</span></span>
+            } @else if (stats) {
+              <h2 class="text-white mb-0">{{ currencySymbol }} {{ stats.total_sales | number:'1.2-2' }}</h2>
+              <small class="opacity-75">{{ stats.order_count }} pedidos realizados</small>
+            } @else { <span>Sin métricas disponibles</span> }
           </div>
         </div>
       </div>
@@ -142,7 +153,7 @@
                 <form [formGroup]="activityForm" (ngSubmit)="submitActivity()">
                   <div class="mb-3">
                     <label class="form-label">Tipo</label>
-                    <select class="form-select" formControlName="type">
+                    <select aria-label="Tipo" class="form-select" formControlName="type">
                       <option value="NOTE">Nota Interna</option>
                       <option value="CALL">Llamada</option>
                       <option value="MEETING">Reunión</option>
@@ -151,7 +162,7 @@
                   </div>
                   <div class="mb-3">
                     <label class="form-label">Contenido</label>
-                    <textarea class="form-control" formControlName="content" rows="4"
+                    <textarea aria-label="Contenido" class="form-control" formControlName="content" rows="4"
                     placeholder="¿Qué pasó con el cliente?"
                     [class.is-invalid]="activityForm.get('content')?.invalid && activityForm.get('content')?.touched"></textarea>
                     @if (activityForm.get('content')?.errors?.['required']) {
@@ -187,7 +198,10 @@
                     <div class="spinner-border text-primary"></div>
                   </div>
                 }
-                @if (!isLoadingTimeline) {
+                @if (timelineLoadError) {
+                  <div class="alert alert-danger" role="alert">{{ timelineLoadError }} <button type="button" class="btn btn-sm btn-outline-danger ms-2" (click)="loadTimeline()">Reintentar</button></div>
+                }
+                @if (!isLoadingTimeline && !timelineLoadError) {
                   <div class="timeline-feed">
                     @for (item of timeline; track item) {
                       <div
@@ -239,7 +253,10 @@
                 <div class="spinner-border text-primary"></div>
               </div>
             }
-            @if (!isLoadingSales) {
+            @if (salesLoadError) {
+              <div class="alert alert-danger" role="alert">{{ salesLoadError }} <button type="button" class="btn btn-sm btn-outline-danger ms-2" (click)="loadSales()">Reintentar</button></div>
+            }
+            @if (!isLoadingSales && !salesLoadError) {
               <div class="table-responsive">
                 <table class="table table-hover align-middle">
                   <thead>
@@ -285,9 +302,9 @@
           <app-card [cardTitle]="'Estado Financiero'" [showHeader]="true">
             <div class="d-flex justify-content-between align-items-center mb-3">
               <p class="text-muted mb-0">Movimientos de cargos y abonos.</p>
-              <button class="btn btn-primary" (click)="openPaymentModal()"
-                [disabled]="client.current_balance <= 0">
-                <i class="ti ti-currency-dollar me-1"></i> Registrar Abono
+              <button class="btn btn-primary" (click)="openPaymentModal($event)"
+                [disabled]="isSubmittingPayment || (!hasPendingPayment && (client.current_balance <= 0 || !statement || isLoadingStatement || !!statementLoadError))">
+                <i class="ti ti-currency-dollar me-1"></i> {{ hasPendingPayment ? 'Revisar pago pendiente' : 'Registrar abono' }}
               </button>
             </div>
             @if (isLoadingStatement) {
@@ -295,7 +312,10 @@
                 <div class="spinner-border text-primary"></div>
               </div>
             }
-            @if (!isLoadingStatement) {
+            @if (statementLoadError) {
+              <div class="alert alert-danger" role="alert">{{ statementLoadError }} <button type="button" class="btn btn-sm btn-outline-danger ms-2" (click)="loadStatement()">Reintentar</button></div>
+            }
+            @if (!isLoadingStatement && statement) {
               <div class="table-responsive">
                 <table class="table table-hover">
                   <thead>
@@ -330,6 +350,9 @@
                         <td class="text-end fw-bold">{{ entry.balance_after | number:'1.2-2' }}</td>
                       </tr>
                     }
+                    @if (statement && statement.entries.length === 0) {
+                      <tr><td colspan="6" class="text-center text-muted">No hay movimientos registrados para este cliente.</td></tr>
+                    }
                   </tbody>
                 </table>
               </div>
@@ -344,12 +367,13 @@
 
 <!-- Modal Registrar Abono (same as before) -->
 <div class="modal" tabindex="-1" [ngClass]="{'show d-block': showPaymentModal}"
-  style="background-color: rgba(0,0,0,0.5);">
+  style="background-color: rgba(0,0,0,0.5);" role="dialog" aria-modal="true"
+  aria-labelledby="client-payment-title" (keydown)="onPaymentModalKeydown($event)">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content border-0 shadow-lg">
       <div class="modal-header bg-primary text-white">
-        <h5 class="modal-title text-white">Registrar Abono</h5>
-        <button type="button" class="btn-close btn-close-white" (click)="closePaymentModal()"></button>
+        <h5 class="modal-title text-white" id="client-payment-title">Registrar Abono</h5>
+        <button type="button" class="btn-close btn-close-white" aria-label="Cerrar registro de abono" (click)="closePaymentModal()"></button>
       </div>
       <div class="modal-body p-4">
         <div
@@ -364,10 +388,10 @@
 
         <form [formGroup]="paymentForm">
           <div class="mb-3">
-            <label class="form-label fw-bold">Monto a abonar</label>
+            <label class="form-label fw-bold" for="client-payment-amount">Monto a abonar</label>
             <div class="input-group">
               <span class="input-group-text">{{ currencySymbol }}</span>
-              <input type="number" class="form-control form-control-lg" formControlName="amount"
+              <input id="client-payment-amount" type="number" class="form-control form-control-lg" formControlName="amount"
                 [class.is-invalid]="paymentForm.get('amount')?.invalid && paymentForm.get('amount')?.touched">
             </div>
             @if (paymentForm.get('amount')?.errors?.['required']) {
@@ -382,8 +406,8 @@
             }
           </div>
           <div class="mb-3">
-            <label class="form-label fw-bold">Método / Referencia</label>
-            <input type="text" class="form-control" formControlName="reference_id"
+            <label class="form-label fw-bold" for="client-payment-reference">Método / Referencia</label>
+            <input id="client-payment-reference" type="text" class="form-control" formControlName="reference_id"
               placeholder="Nro de comprobante"
               [class.is-invalid]="paymentForm.get('reference_id')?.invalid && paymentForm.get('reference_id')?.touched">
             @if (paymentForm.get('reference_id')?.errors?.['maxlength']) {
@@ -393,8 +417,8 @@
             }
             </div>
             <div class="mb-3">
-              <label class="form-label fw-bold">Notas del pago</label>
-              <textarea class="form-control" formControlName="description" rows="2"
+              <label class="form-label fw-bold" for="client-payment-description">Notas del pago</label>
+              <textarea id="client-payment-description" class="form-control" formControlName="description" rows="2"
                 [class.is-invalid]="paymentForm.get('description')?.invalid && paymentForm.get('description')?.touched"></textarea>
               @if (paymentForm.get('description')?.errors?.['required']) {
                 <div class="invalid-feedback">

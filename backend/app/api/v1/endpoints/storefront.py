@@ -1,17 +1,14 @@
-import hashlib
-import hmac
+from functools import partial
 import asyncio
 import secrets
-import base64
 import json
 import logging
 import mimetypes
 from pathlib import Path
 from html import escape
 import re
-import unicodedata
 import uuid
-from urllib.parse import quote, urlsplit
+from urllib.parse import quote, urlencode, urlsplit
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from typing import Any, List
@@ -20,16 +17,25 @@ import dns.resolver
 
 from fastapi import APIRouter, Depends, File, HTTPException, Request, Response, UploadFile
 from fastapi.responses import FileResponse
-from sqlalchemy import and_, delete, func, or_, select
+from sqlalchemy import and_, delete, exists, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import load_only, selectinload
-from sqlalchemy.orm.attributes import set_committed_value
 
+from app.services.storefront_webhook_signatures import (
+    _safe_string, _format_payu_confirmation_amount, _has_valid_payu_confirmation_signature,
+    _has_valid_mercadopago_webhook_signature, _has_valid_basic_auth,
+    _read_wompi_event_property, _has_valid_wompi_event_signature,
+)
+from app.services.storefront_variant_facets import (
+    _split_variant_tokens, _normalized_variant_attributes, _is_measure_label,
+    _extract_variant_facets, _available_variant_facets, _variant_attribute,
+)
 from app.core import auth, security
 from app.core.audit import log_activity, log_sale_event
 from app.core.database import get_db
 from app.core.permissions import PermissionChecker
+from app.core.storefront_access import StorefrontPermissionChecker, public_ecommerce_enabled
 from app.core.plan_limits import PlanLimitChecker
 from app.core.config import settings
 from app.core.rate_limit import limiter
@@ -45,6 +51,8 @@ from app.models.product import Product
 from app.models.product_image import ProductImage
 from app.models.product_variant import ProductVariant
 from app.models.user import User
+from app.models.audit import AuditLog
+from app.models.integration import IntegrationSource, IntegrationSyncRun
 from app.models.client import Client
 from app.models.pricelist import PriceList
 from app.models.app_definition import AppDefinition
@@ -53,20 +61,50 @@ from app.models.storefront_customer import StorefrontCustomerAccount
 from app.models.storefront_newsletter import StorefrontNewsletterSubscription
 from app.services.email import EmailService
 from app.services.outbox import enqueue_outbox_event
-from app.services.storefront_payment_expiry import payment_pending_deadline
+from app.services.storefront_payment_expiry import (
+    REJECTED_PAYMENT_STATUSES,
+    describe_ignored_payment_status_update,
+    payment_pending_deadline,
+    should_ignore_payment_status_update,
+)
+from app.services.storefront_readiness import summarize_payment_readiness
+from app.services.storefront_checkout_inventory import validate_checkout_inventory as _validate_checkout_inventory
+from app.services.storefront_checkout_products import (
+    load_checkout_products as _load_checkout_products, published_unit_price as _published_unit_price,
+)
+from app.services.storefront_catalog_filters import CatalogFilters, matches_catalog_filters, catalog_sort_key
+from app.services.storefront_catalog_facets import compute_catalog_facet_counts
+from app.services.storefront_catalog_facet_response import build_catalog_facet_response
+from app.services.storefront_catalog_context import (
+    apply_catalog_stock_context, build_catalog_product_contexts, sort_and_paginate_catalog_products,
+)
+from app.services.storefront_catalog_query import (
+    normalize_catalog_sort as _normalize_catalog_sort,
+    normalize_catalog_text as _normalize_catalog_text,
+    slugify_catalog_text as _slugify_catalog_text,
+    normalize_product_type_label as _normalize_product_type_label,
+    parse_multi_query_param as _parse_multi_query_param,
+    parse_uuid_query_list as _parse_uuid_query_list,
+)
+from app.services.storefront_catalog_public_query import build_public_catalog_query
+from app.services.storefront_catalog_relations import (
+    attach_public_catalog_relations,
+    attach_visible_product_images,
+)
+from app.services.storefront_simple_catalog import (
+    get_storefront_stock_map as _get_storefront_stock_map,
+    read_simple_public_catalog as _read_simple_public_catalog,
+)
+from app.services.storefront_fulfillment import (
+    resolve_storefront_fulfillment_warehouse as _resolve_storefront_fulfillment_warehouse,
+    resolve_default_user_for_company as _resolve_default_user_for_company,
+)
+from app.services.inventory_stock import lock_sale_inventory
 from app.services.storefront_promotions import (
     apply_promotion,
-    apply_buy_x_get_y_promotions,
-    calculate_order_promotion,
     consume_code_usage,
-    customer_has_used_code,
     get_storefront_promotion_by_code,
-    load_storefront_order_promotion,
-    load_storefront_buy_x_get_y_promotions,
     load_storefront_promotion_context,
-    load_storefront_shipping_promotion,
-    meets_minimum_requirement,
-    promotion_cart_totals,
 )
 from app.models.storefront import (
     PublishedProduct,
@@ -82,7 +120,6 @@ from app.models.storefront import (
     StorefrontDomain,
     StorefrontOrder,
 )
-from app.models.storefront_coupon import StorefrontCoupon
 from app.models.storefront_promotion import StorefrontPromotion
 from app.models.storefront_theme import (
     StorefrontThemeDocument as StorefrontThemeDocumentModel,
@@ -107,9 +144,67 @@ from app.services.storefront_theme import (
     normalize_search_document,
     validate_template_key,
 )
+from app.services.storefront_gateway_validation import (
+    ADDI_MINIMUM_AMOUNT_COP,
+    SUPPORTED_PUBLIC_PAYMENT_PROVIDERS,
+    _gateway_checkout_flow,
+    _validate_payment_gateway_provider,
+    _validate_addi_checkout_amount,
+    _validate_gateway_checkout_configuration,
+)
+from app.services.storefront_payment_payloads import (
+    build_addi_application_payload,
+    GatewayPayloadError,
+    build_mercadopago_preference,
+    build_payu_checkout_payload,
+    build_sistecredito_redirect,
+    build_wompi_checkout_payload,
+)
+from app.services.storefront_gateway_http import request_gateway
+from app.services.storefront_payment_flows import (
+    PaymentFlowError,
+    build_sandbox_checkout_fallback,
+    prepare_local_payment_flow,
+)
+from app.services.storefront_notifications import build_payment_status_email, build_shipping_quote_email
+from app.services.storefront_provider_clients import (
+    PaymentProviderError,
+    create_addi_checkout_url,
+    create_mercadopago_checkout_url,
+    fetch_wompi_transaction,
+)
+from app.services.storefront_quote_tokens import (
+    _create_shipping_quote_resume_token, _validate_shipping_quote_resume_token,
+)
+from app.services.storefront_checkout_totals import (
+    _resolve_public_checkout_adjustments, _calculate_checkout_tax,
+)
 from app.services.storefront_checkout import normalize_checkout_settings
+from app.services.storefront_checkout_response import build_checkout_order_response as _build_checkout_order_response
+from app.services.storefront_checkout_validation import checkout_details_error
+from app.services.storefront_checkout_orders import (
+    find_idempotent_checkout_order,
+    lock_storefront_checkout_order_for_payment,
+)
+from app.services.storefront_branding import serialize_public_branding as _serialize_public_branding
+from app.services.storefront_whatsapp import (
+    build_whatsapp_order_message as _build_whatsapp_order_message,
+    format_whatsapp_money as _format_whatsapp_money,
+)
+from app.services.storefront_order_status import map_sale_status_to_order_status as _map_sale_status_to_order_status
+from app.services.storefront_purchase_receipts import (
+    create_purchase_tracking_token, verify_purchase_tracking_token,
+)
+from app.services.storefront_catalog import (
+    serialize_public_product as _serialize_public_product,
+    public_product_starting_price as _public_product_starting_price,
+    safe_float as _safe_float,
+)
+from app.services.storefront_shipping_import import (
+    SHIPPING_IMPORT_MAX_BYTES, ShippingImportError, read_shipping_import,
+    parse_shipping_import_row, shipping_destination_name_key as _shipping_destination_name_key,
+)
 from app.services.storefront_shipping import (
-    calculate_shipping,
     ensure_default_shipping_configuration,
     validate_shipping_rule_values,
 )
@@ -119,9 +214,32 @@ from app.services.storefront_tracking import (
     enqueue_storefront_purchase_tracking,
     enqueue_storefront_tracking_event,
 )
+from app.services.storefront_operation_exceptions import (
+    build_integration_failure_exception as _build_integration_failure_exception,
+    build_late_payment_approval_exception as _build_late_payment_approval_exception,
+    build_storefront_order_exception as _build_storefront_order_exception,
+    select_late_payment_approval_events as _select_late_payment_approval_events,
+)
+from app.services.storefront_public_assets import (
+    contains_public_asset as _contains_public_asset_service,
+    normalize_public_asset_url as _normalize_public_asset_url_service,
+    resolve_public_asset_path as _resolve_public_asset_path_service,
+)
+from app.services.storefront_domains import (
+    domain_verification_record as _domain_verification_record_service,
+    domain_verification_value as _domain_verification_value_service,
+    normalize_custom_domain as _normalize_custom_domain_service,
+    serialize_domain as _serialize_domain_service,
+)
+from app.services.storefront_identifiers import (
+    RESERVED_STOREFRONT_SUBDOMAINS,
+    available_storefront_slug as _available_storefront_slug,
+    available_storefront_subdomain as _available_storefront_subdomain,
+    slugify_storefront as _slugify_storefront,
+)
 from app.services.storefront_collections import (
-    COLLECTION_RULE_FIELDS,
     COLLECTION_RULE_OPERATORS,
+    validate_collection_rule,
     preview_collection_rules,
     reconcile_automated_collections,
     reconcile_products_collections,
@@ -129,9 +247,272 @@ from app.services.storefront_collections import (
 
 router = APIRouter()
 
+
+@router.get("/operations/exceptions")
+async def get_storefront_operation_exceptions(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(StorefrontPermissionChecker("view_storefront")),
+) -> dict[str, Any]:
+    """Return unresolved storefront payment/shipping and integration issues for this tenant."""
+    order_result = await db.execute(
+        select(StorefrontOrder, Sale.status, Sale.total)
+        .join(Sale, Sale.id == StorefrontOrder.sale_id)
+        .where(
+            StorefrontOrder.company_id == current_user.company_id,
+            or_(
+                StorefrontOrder.payment_status == "approved_stock_unavailable",
+                StorefrontOrder.shipping_quote_required.is_(True),
+            ),
+        )
+        .order_by(StorefrontOrder.created_at.desc())
+        .limit(100)
+    )
+    exceptions: list[dict[str, Any]] = []
+    for order, sale_status, sale_total in order_result.all():
+        exceptions.append(_build_storefront_order_exception(order, sale_status, sale_total))
+
+    # The webhook already writes a durable audit event when a provider approves
+    # a terminal payment. Dedupe repeated callback warnings by sale in this view.
+    audit_rows = (await db.execute(
+        select(AuditLog).where(
+            AuditLog.company_id == current_user.company_id,
+            AuditLog.action == "PAYMENT_STATUS_IGNORED",
+            AuditLog.entity_type == "Sale",
+        ).order_by(AuditLog.created_at.desc()).limit(200)
+    )).scalars().all()
+    known_sales = {item["sale_id"] for item in exceptions}
+    late_approval_events = _select_late_payment_approval_events(audit_rows, known_sales)
+
+    candidate_event_ids = [str(event.id) for event, *_ in late_approval_events if getattr(event, "id", None)]
+    resolved_result = await db.execute(
+        select(AuditLog.entity_id).where(
+            AuditLog.company_id == current_user.company_id,
+            AuditLog.action == "LATE_PAYMENT_ALERT_RESOLVED",
+            AuditLog.entity_type == "LatePaymentResolution",
+            AuditLog.entity_id.in_(candidate_event_ids),
+        )
+    )
+    resolved_event_ids = set(resolved_result.scalars().all())
+    for event, details, metadata, received, sale_id in late_approval_events:
+        if str(event.id) in resolved_event_ids or sale_id in known_sales:
+            continue
+        known_sales.add(sale_id)
+        exceptions.append(
+            _build_late_payment_approval_exception(event, details, metadata, received, sale_id)
+        )
+
+    recovered_run = IntegrationSyncRun.__table__.alias("recovered_integration_sync_run")
+    run_rows = (await db.execute(
+        select(IntegrationSyncRun, IntegrationSource.name)
+        .join(IntegrationSource, IntegrationSource.id == IntegrationSyncRun.source_id)
+        .where(
+            IntegrationSource.company_id == current_user.company_id,
+            IntegrationSyncRun.status.in_(["FAILED", "ERROR"]),
+            ~exists(
+                select(1).select_from(recovered_run).where(
+                    recovered_run.c.source_id == IntegrationSyncRun.source_id,
+                    recovered_run.c.sync_type == IntegrationSyncRun.sync_type,
+                    recovered_run.c.status == "SUCCESS",
+                    recovered_run.c.created_at >= IntegrationSyncRun.created_at,
+                )
+            ),
+        )
+        .order_by(IntegrationSyncRun.created_at.desc())
+        .limit(30)
+    )).all()
+    integration_failures = [
+        _build_integration_failure_exception(run, source_name)
+        for run, source_name in run_rows
+    ]
+
+    return {
+        "storefront_exceptions": exceptions[:100],
+        "integration_failures": integration_failures,
+        "storefront_exception_count": len(exceptions),
+        "integration_failure_count": len(integration_failures),
+    }
+
+
+@router.post("/operations/orders/{sale_id}/shipping-quote")
+async def quote_storefront_shipping(
+    sale_id: uuid.UUID,
+    payload: schemas.StorefrontShippingQuoteRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(PermissionChecker("manage_sales")),
+) -> dict[str, Any]:
+    """Price quoted freight atomically and return a short-lived customer payment link."""
+    sale = await db.scalar(
+        select(Sale).where(
+            Sale.id == sale_id,
+            Sale.company_id == current_user.company_id,
+            Sale.origin_channel == "STOREFRONT",
+        ).with_for_update()
+    )
+    if not sale:
+        raise HTTPException(status_code=404, detail="El pedido ecommerce no existe.")
+    storefront_order = await db.scalar(
+        select(StorefrontOrder)
+        .options(selectinload(StorefrontOrder.storefront))
+        .where(
+            StorefrontOrder.sale_id == sale.id,
+            StorefrontOrder.company_id == current_user.company_id,
+            StorefrontOrder.is_active == True,
+        )
+        .with_for_update()
+    )
+    if not storefront_order or not storefront_order.storefront:
+        raise HTTPException(status_code=404, detail="El pedido no tiene una orden de tienda activa.")
+    if not storefront_order.shipping_quote_required or sale.status != SaleStatus.QUOTE:
+        raise HTTPException(status_code=409, detail="Este pedido ya no espera una cotización de envío.")
+
+    primary_domain = await db.scalar(
+        select(StorefrontDomain.domain).where(
+            StorefrontDomain.storefront_id == storefront_order.storefront_id,
+            StorefrontDomain.company_id == current_user.company_id,
+            StorefrontDomain.is_active == True,
+            StorefrontDomain.is_primary == True,
+            StorefrontDomain.is_verified == True,
+        ).limit(1)
+    )
+    storefront_base = (
+        f"https://{primary_domain.strip().lower()}"
+        if primary_domain
+        else (_storefront_preview_url(storefront_order.storefront) or "").rstrip("/")
+    )
+    if not storefront_base:
+        raise HTTPException(status_code=409, detail="Configura una URL pública para la tienda antes de enviar el enlace de pago.")
+
+    shipping_amount = float(payload.shipping_amount)
+    tax = _calculate_checkout_tax(
+        storefront_order.storefront,
+        float(sale.subtotal or 0),
+        float(sale.discount or 0),
+        shipping_amount,
+    )
+    total = max(0.0, float(sale.subtotal or 0) - float(sale.discount or 0) + shipping_amount + tax)
+    if storefront_order.payment_provider == "addi":
+        _validate_addi_checkout_amount(storefront_order.currency, total)
+
+    sale.shipping_cost = shipping_amount
+    sale.tax = tax
+    sale.total = total
+    sale.updated_by_id = current_user.id
+    storefront_order.shipping_quote_required = False
+    storefront_order.quote_resume_required = True
+    storefront_order.payment_status = "quoted"
+    storefront_order.payment_pending_until = datetime.now(timezone.utc) + timedelta(days=7)
+    storefront_order.updated_by_id = current_user.id
+    db.add(Payment(
+        sale_id=sale.id,
+        method=storefront_order.payment_provider,
+        amount=total,
+        reference=None,
+        company_id=current_user.company_id,
+        created_by_id=current_user.id,
+        updated_by_id=current_user.id,
+    ))
+    await log_sale_event(
+        db,
+        sale_id=str(sale.id),
+        company_id=current_user.company_id,
+        event_type="SHIPPING_QUOTED",
+        title="Envío cotizado",
+        description=f"Costo de envío registrado: {shipping_amount:.2f} {storefront_order.currency}.",
+        status="pending",
+        provider=storefront_order.payment_provider,
+        metadata={"shipping_amount": shipping_amount, "tax": tax, "total": total, "note": payload.note},
+        user_id=current_user.id,
+    )
+    resume_token = _create_shipping_quote_resume_token(storefront_order.storefront_id, sale.id, total)
+    resume_query = urlencode({
+        'order_id': str(sale.id),
+        'storefront_id': str(storefront_order.storefront_id),
+        'order_code': str(sale.id)[:8].upper(),
+        'status': sale.status.value,
+        'total': f'{total:.2f}',
+        'currency': storefront_order.currency,
+        'payment_provider': storefront_order.payment_provider,
+        'payment_status': 'quoted',
+        'quote_resume_token': resume_token,
+    })
+    resume_url = f"{storefront_base}/checkout/success?{resume_query}"
+    db.add_all((sale, storefront_order))
+    await db.commit()
+    email_sent = await _send_storefront_shipping_quote_email(storefront_order, resume_url)
+    return {
+        "sale_id": str(sale.id),
+        "shipping": shipping_amount,
+        "tax": tax,
+        "total": total,
+        "currency": storefront_order.currency,
+        "payment_status": storefront_order.payment_status,
+        "resume_expires_at": storefront_order.payment_pending_until.isoformat(),
+        "resume_url": resume_url,
+        "notification_attempted": email_sent,
+    }
+
+
+@router.post("/operations/exceptions/payment-events/{audit_event_id}/resolve")
+async def resolve_late_payment_alert(
+    audit_event_id: uuid.UUID,
+    payload: schemas.StorefrontLatePaymentResolutionRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront")),
+) -> dict[str, Any]:
+    """Close only the operational alert; never mutate payment, sale, or stock."""
+    source_event = await db.scalar(
+        select(AuditLog).where(
+            AuditLog.id == audit_event_id,
+            AuditLog.company_id == current_user.company_id,
+            AuditLog.action == "PAYMENT_STATUS_IGNORED",
+            AuditLog.entity_type == "Sale",
+        ).with_for_update()
+    )
+    if not source_event:
+        raise HTTPException(status_code=404, detail="La excepción de pago no existe.")
+    source_details = source_event.details or {}
+    metadata = source_details.get("metadata") or {}
+    if str(metadata.get("received") or "").lower() not in {"approved", "approved_partial"}:
+        raise HTTPException(status_code=409, detail="El evento no corresponde a una aprobación tardía pendiente.")
+
+    existing_resolution = await db.scalar(
+        select(AuditLog).where(
+            AuditLog.company_id == current_user.company_id,
+            AuditLog.action == "LATE_PAYMENT_ALERT_RESOLVED",
+            AuditLog.entity_type == "LatePaymentResolution",
+            AuditLog.entity_id == str(source_event.id),
+        )
+    )
+    if existing_resolution:
+        return {
+            "resolved": True,
+            "audit_event_id": str(source_event.id),
+            "resolution_event_id": str(existing_resolution.id),
+            "note": (existing_resolution.details or {}).get("note"),
+        }
+
+    resolution = AuditLog(
+        user_id=current_user.id,
+        company_id=current_user.company_id,
+        action="LATE_PAYMENT_ALERT_RESOLVED",
+        entity_type="LatePaymentResolution",
+        entity_id=str(source_event.id),
+        details={"sale_id": source_event.entity_id, "note": payload.note.strip()},
+        created_at=datetime.now(timezone.utc),
+    )
+    db.add(resolution)
+    await db.commit()
+    await db.refresh(resolution)
+    return {
+        "resolved": True,
+        "audit_event_id": str(source_event.id),
+        "resolution_event_id": str(resolution.id),
+        "note": payload.note.strip(),
+    }
+
 PUBLIC_STOREFRONT_CACHE_MAX_AGE = 60
 PUBLIC_CATALOG_CACHE_MAX_AGE = 15
-ADDI_MINIMUM_AMOUNT_COP = 50_000
+
 
 
 def _set_public_cache_headers(response: Response, preview_token: str | None, max_age: int) -> None:
@@ -147,16 +528,10 @@ logger = logging.getLogger(__name__)
 # Providers that have a complete checkout path in this application. New
 # providers must add a signed intent and payment-status verification before
 # being exposed to customers.
-SUPPORTED_PUBLIC_PAYMENT_PROVIDERS = {
-    "wompi", "payu", "mercadopago", "addi", "sistecredito",
-    "whatsapp", "cod", "manual_transfer",
-}
+
 # Keep authenticated media reads/deletes aligned with the same shared static
 # volume used by the upload service (/app/static in production).
 STATIC_ASSET_ROOT = upload_root().parent
-RESERVED_STOREFRONT_SUBDOMAINS = {
-    "www", "api", "admin", "app", "panel", "mail", "static", "cdn", "support", "help",
-}
 MAX_STOREFRONT_MEDIA_ASSETS = 200
 
 
@@ -184,48 +559,18 @@ def _platform_storefront_host_and_port() -> tuple[str, int | None]:
 
 
 def _normalize_public_asset_url(value: Any) -> str | None:
-    if not isinstance(value, str):
-        return None
-    candidate = value.strip()
-    if not candidate:
-        return None
-    if candidate.startswith("/static/"):
-        return candidate
-    try:
-        parsed = urlsplit(candidate)
-    except ValueError:
-        return None
-    return parsed.path if parsed.path.startswith("/static/") else None
+    return _normalize_public_asset_url_service(value)
 
 
 def _contains_public_asset(value: Any, asset_url: str) -> bool:
-    if isinstance(value, str):
-        return _normalize_public_asset_url(value) == asset_url
-    if isinstance(value, dict):
-        return any(_contains_public_asset(item, asset_url) for item in value.values())
-    if isinstance(value, (list, tuple)):
-        return any(_contains_public_asset(item, asset_url) for item in value)
-    return False
+    return _contains_public_asset_service(value, asset_url)
 
 
 def _resolve_public_asset_path(asset_path: str) -> tuple[str, Path]:
-    parts = [part for part in asset_path.strip("/").split("/") if part]
-    if (
-        len(parts) < 2
-        or parts[0] != "static"
-        or any(part in {".", ".."} or "\\" in part for part in parts)
-    ):
+    result = _resolve_public_asset_path_service(asset_path, STATIC_ASSET_ROOT)
+    if result is None:
         raise HTTPException(status_code=404, detail="Asset not found")
-
-    relative_path = Path(*parts[1:])
-    root = STATIC_ASSET_ROOT.resolve()
-    candidate = (root / relative_path).resolve()
-    if root not in candidate.parents or not candidate.is_file():
-        raise HTTPException(status_code=404, detail="Asset not found")
-    media_type = mimetypes.guess_type(candidate.name)[0] or ""
-    if not media_type.startswith("image/"):
-        raise HTTPException(status_code=404, detail="Asset not found")
-    return "/" + "/".join(parts), candidate
+    return result
 
 
 async def _public_asset_is_referenced(
@@ -301,62 +646,28 @@ async def _public_asset_is_referenced(
             storefront.seo_settings,
         )
     )
-def _safe_float(value: Any, default: float = 0.0) -> float:
-    try:
-        if value is None:
-            return default
-        return float(value)
-    except (TypeError, ValueError):
-        return default
-
-
 def _normalize_custom_domain(value: str) -> str:
     """Accept a host only; never a URL, wildcard, port, or local address."""
-    domain = (value or "").strip().lower().rstrip(".")
-    if not domain or "://" in domain or "/" in domain or ":" in domain or "@" in domain:
-        raise HTTPException(status_code=422, detail="Ingresa solo el dominio, por ejemplo tienda.midominio.com.")
     try:
-        domain = domain.encode("idna").decode("ascii")
-    except UnicodeError as exc:
-        raise HTTPException(status_code=422, detail="El dominio no es válido.") from exc
-    if len(domain) > 253 or domain in {"localhost", "127.0.0.1"} or "." not in domain:
-        raise HTTPException(status_code=422, detail="Ingresa un dominio público válido.")
-    for label in domain.split("."):
-        if not label or len(label) > 63 or not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?", label):
-            raise HTTPException(status_code=422, detail="El dominio no es válido.")
-    return domain
+        return _normalize_custom_domain_service(value)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 def _domain_verification_record(domain: str) -> str:
-    return f"_lumefy-verification.{domain}"
+    return _domain_verification_record_service(domain)
 
 
 def _domain_verification_value(token: str) -> str:
-    return f"lumefy-verification={token}"
+    return _domain_verification_value_service(token)
 
 
 def _serialize_domain(domain: StorefrontDomain) -> schemas.StorefrontDomain:
-    token = domain.verification_token
-    return schemas.StorefrontDomain(
-        id=domain.id,
-        storefront_id=domain.storefront_id,
-        domain=domain.domain,
-        is_primary=domain.is_primary,
-        is_verified=domain.is_verified,
-        verification_token=token,
-        verification_record=_domain_verification_record(domain.domain) if token else None,
-        verification_value=_domain_verification_value(token) if token else None,
-        verified_at=domain.verified_at,
-        provisioning_status=domain.provisioning_status,
-        provisioning_attempts=domain.provisioning_attempts,
-        provisioning_error=domain.provisioning_error,
-        provisioning_next_attempt_at=domain.provisioning_next_attempt_at,
-        provisioning_last_attempt_at=domain.provisioning_last_attempt_at,
-        provisioned_at=domain.provisioned_at,
-        company_id=domain.company_id,
-        created_at=domain.created_at,
-        updated_at=domain.updated_at,
-        is_active=domain.is_active,
+    return _serialize_domain_service(
+        domain,
+        response_factory=schemas.StorefrontDomain,
+        record_builder=_domain_verification_record,
+        value_builder=_domain_verification_value,
     )
 
 
@@ -392,275 +703,6 @@ async def _verify_domain_txt_record(domain: StorefrontDomain) -> bool:
     return expected in records
 
 
-async def _resolve_public_checkout_adjustments(
-    db: AsyncSession,
-    storefront: Storefront,
-    payload: Any,
-    subtotal: float,
-    rows: list[Any] | None = None,
-    customer_email: str | None = None,
-) -> tuple[float, Any]:
-    """Calculate checkout adjustments exclusively from storefront server settings."""
-    discount = _safe_float(getattr(payload, "discount_amount", 0))
-    shipping = _safe_float(getattr(payload, "shipping_amount", 0))
-    coupon_code = _safe_string(getattr(payload, "coupon_code", None))
-
-    if discount < 0 or shipping < 0:
-        raise HTTPException(status_code=400, detail="Checkout adjustments cannot be negative")
-    if discount > 0 or shipping > 0:
-        raise HTTPException(
-            status_code=400,
-            detail="Descuentos, cupones y envío deben calcularse con las reglas configuradas de la tienda",
-        )
-    calculated_discount = 0.0
-    promotion = None
-    shipping_promotion = None
-    now = datetime.now(timezone.utc)
-    if coupon_code:
-        promotion = await get_storefront_promotion_by_code(
-            db,
-            storefront.id,
-            coupon_code,
-            now=now,
-            customer_email=customer_email,
-        )
-        if promotion:
-            promotion_subtotal, quantity = await promotion_cart_totals(db, promotion, rows or [])
-            if not meets_minimum_requirement(promotion, subtotal=promotion_subtotal, quantity=quantity):
-                if promotion.minimum_requirement == "AMOUNT":
-                    raise HTTPException(
-                        status_code=400,
-                        detail=f"La promoción requiere una compra mínima de {promotion.minimum_amount:g} en los productos seleccionados",
-                    )
-                raise HTTPException(
-                    status_code=400,
-                    detail=f"La promoción requiere al menos {promotion.minimum_quantity:g} artículos",
-                )
-            if customer_email and await customer_has_used_code(db, promotion, customer_email):
-                if promotion.once_per_customer:
-                    raise HTTPException(status_code=400, detail="Ya utilizaste esta promoción anteriormente")
-            if promotion.target_type == "ORDER":
-                calculated_discount = calculate_order_promotion(subtotal, promotion)
-            if promotion.combines_with_order and promotion.target_type != "ORDER":
-                order_promotion = await load_storefront_order_promotion(
-                    db,
-                    storefront.id,
-                    now=now,
-                    customer_email=customer_email,
-                )
-                if order_promotion and meets_minimum_requirement(
-                    order_promotion,
-                    subtotal=subtotal,
-                    quantity=quantity,
-                ):
-                    calculated_discount = calculate_order_promotion(subtotal, order_promotion)
-            if promotion.combines_with_shipping and promotion.target_type != "SHIPPING":
-                shipping_promotion = await load_storefront_shipping_promotion(
-                    db,
-                    storefront.id,
-                    now=now,
-                    customer_email=customer_email,
-                )
-                if shipping_promotion and not meets_minimum_requirement(
-                    shipping_promotion,
-                    subtotal=subtotal,
-                    quantity=quantity,
-                ):
-                    shipping_promotion = None
-        elif coupon_code:
-            coupon = await db.scalar(select(StorefrontCoupon).where(
-                StorefrontCoupon.storefront_id == storefront.id,
-                StorefrontCoupon.code == coupon_code.upper(),
-                StorefrontCoupon.company_id == storefront.company_id,
-                StorefrontCoupon.is_active == True,
-                StorefrontCoupon.is_enabled == True,
-            ))
-            if not coupon or (coupon.starts_at and coupon.starts_at > now) or (coupon.ends_at and coupon.ends_at < now):
-                raise HTTPException(status_code=400, detail="Cupón inválido o vencido")
-            if subtotal < coupon.minimum_amount:
-                raise HTTPException(status_code=400, detail=f"El cupón requiere una compra mínima de {coupon.minimum_amount:g}")
-            calculated_discount = subtotal * coupon.value / 100 if coupon.discount_type == "PERCENT" else coupon.value
-            calculated_discount = min(subtotal, calculated_discount)
-    elif rows is not None:
-        promotion = await load_storefront_order_promotion(
-            db,
-            storefront.id,
-            now=now,
-            customer_email=customer_email,
-        )
-        if promotion and meets_minimum_requirement(
-            promotion,
-            subtotal=subtotal,
-            quantity=sum(float(row.quantity or 0) for row in rows),
-        ):
-            calculated_discount = calculate_order_promotion(subtotal, promotion)
-        shipping_promotion = await load_storefront_shipping_promotion(
-            db,
-            storefront.id,
-            now=now,
-            customer_email=customer_email,
-        )
-        if shipping_promotion and not meets_minimum_requirement(
-            shipping_promotion,
-            subtotal=subtotal,
-            quantity=sum(float(row.quantity or 0) for row in rows),
-        ):
-            shipping_promotion = None
-    if rows is None:
-        settings = storefront.checkout_settings or {}
-        flat_shipping = max(0.0, _safe_float(settings.get("flat_shipping_rate")))
-        free_shipping_threshold = max(0.0, _safe_float(settings.get("free_shipping_threshold")))
-        calculated_shipping = 0.0 if free_shipping_threshold and subtotal >= free_shipping_threshold else flat_shipping
-        return calculated_discount, calculated_shipping
-
-    shipping = await calculate_shipping(
-        db,
-        storefront,
-        rows,
-        subtotal,
-        address=getattr(payload, "address", None),
-        payment_provider=getattr(payload, "payment_provider", None),
-        method_id=getattr(payload, "shipping_method_id", None),
-    )
-    if (promotion and promotion.target_type == "SHIPPING") or shipping_promotion:
-        shipping = 0.0
-    return calculated_discount, shipping
-
-
-def _calculate_checkout_tax(
-    storefront: Storefront,
-    subtotal: float,
-    discount: float,
-    shipping: float,
-) -> float:
-    """Calculate tax only from the storefront's server-side checkout policy."""
-    config = storefront.checkout_settings or {}
-    rate = max(0.0, _safe_float(config.get("tax_rate")))
-    if not rate:
-        return 0.0
-    taxable_amount = max(0.0, subtotal - discount)
-    if bool(config.get("tax_shipping")):
-        taxable_amount += max(0.0, shipping)
-    divisor = 1 + (rate / 100)
-    if bool(config.get("tax_included")):
-        return round(taxable_amount - (taxable_amount / divisor), 2)
-    return round(taxable_amount * (rate / 100), 2)
-
-
-def _safe_string(value: Any) -> str | None:
-    if value is None:
-        return None
-    text = str(value).strip()
-    return text or None
-
-
-def _slugify_storefront(value: str) -> str:
-    """Create a URL-safe, deterministic identifier from a store name."""
-    normalized = unicodedata.normalize("NFKD", value or "")
-    ascii_value = normalized.encode("ascii", "ignore").decode("ascii").lower()
-    slug = re.sub(r"[^a-z0-9]+", "-", ascii_value).strip("-")
-    return (slug or "tienda")[:48].rstrip("-")
-
-
-async def _available_storefront_slug(db: AsyncSession, company_id: uuid.UUID, name: str) -> str:
-    """Generate a company-local slug, retaining old URLs when a store is renamed."""
-    base = _slugify_storefront(name)
-    candidate = base
-    suffix = 2
-    while await db.scalar(
-        select(Storefront.id).where(
-            Storefront.company_id == company_id,
-            func.lower(Storefront.slug) == candidate.lower(),
-        ).limit(1)
-    ):
-        candidate = f"{base[: max(1, 48 - len(str(suffix)) - 1)]}-{suffix}"
-        suffix += 1
-    return candidate
-
-
-async def _available_storefront_subdomain(db: AsyncSession, name: str) -> str:
-    """Generate a globally unique platform subdomain, including inactive rows."""
-    base = _slugify_storefront(name)
-    if base in RESERVED_STOREFRONT_SUBDOMAINS:
-        base = f"{base}-store"
-    candidate = base
-    suffix = 2
-    while await db.scalar(
-        select(Storefront.id).where(
-            Storefront.subdomain.is_not(None),
-            func.lower(Storefront.subdomain) == candidate.lower(),
-        ).limit(1)
-    ):
-        candidate = f"{base[: max(1, 48 - len(str(suffix)) - 1)]}-{suffix}"
-        suffix += 1
-    return candidate
-
-
-def _format_payu_confirmation_amount(value: Any) -> str:
-    """Match PayU's confirmation-signature amount formatting exactly."""
-    try:
-        amount = Decimal(str(value)).quantize(Decimal("0.01"))
-    except (InvalidOperation, ValueError, TypeError) as exc:
-        raise HTTPException(status_code=400, detail="Invalid PayU confirmation amount") from exc
-    return f"{amount:.1f}" if amount == amount.quantize(Decimal("1")) else f"{amount:.2f}"
-
-
-def _has_valid_payu_confirmation_signature(payload: dict[str, Any], api_key: str | None) -> bool:
-    """Validate PayU's MD5 confirmation signature before touching an order."""
-    if not api_key:
-        return False
-    merchant_id = _safe_string(payload.get("merchant_id"))
-    reference_sale = _safe_string(payload.get("reference_sale"))
-    currency = _safe_string(payload.get("currency"))
-    state_pol = _safe_string(payload.get("state_pol"))
-    received_signature = _safe_string(payload.get("sign"))
-    if not all((merchant_id, reference_sale, currency, state_pol, received_signature)):
-        return False
-    try:
-        amount = _format_payu_confirmation_amount(payload.get("value"))
-    except HTTPException:
-        return False
-    raw = f"{api_key}~{merchant_id}~{reference_sale}~{amount}~{currency}~{state_pol}"
-    expected_signature = hashlib.md5(raw.encode("utf-8")).hexdigest()
-    return hmac.compare_digest(expected_signature.lower(), received_signature.lower())
-
-
-def _has_valid_mercadopago_webhook_signature(
-    payload: dict[str, Any],
-    signature_header: str | None,
-    request_id: str | None,
-    secret: str | None,
-) -> bool:
-    """Validate Mercado Pago's HMAC notification manifest when a secret is configured."""
-    if not secret or not signature_header or not request_id:
-        return False
-    parts: dict[str, str] = {}
-    for item in signature_header.split(","):
-        key, separator, value = item.strip().partition("=")
-        if separator and key and value:
-            parts[key.strip()] = value.strip()
-    timestamp = parts.get("ts")
-    received_signature = parts.get("v1")
-    data = payload.get("data") or {}
-    payment_id = _safe_string(data.get("id") if isinstance(data, dict) else None)
-    if not timestamp or not received_signature or not payment_id:
-        return False
-    manifest = f"id:{payment_id};request-id:{request_id};ts:{timestamp};"
-    expected_signature = hmac.new(secret.encode("utf-8"), manifest.encode("utf-8"), hashlib.sha256).hexdigest()
-    return hmac.compare_digest(expected_signature.lower(), received_signature.lower())
-
-
-def _has_valid_basic_auth(
-    authorization: str | None,
-    username: str | None,
-    password: str | None,
-) -> bool:
-    if not authorization or not username or not password:
-        return False
-    expected = base64.b64encode(f"{username}:{password}".encode("utf-8")).decode("ascii")
-    return hmac.compare_digest(authorization, f"Basic {expected}")
-
-
 async def _get_storefront_order_for_payment_webhook(
     db: AsyncSession,
     storefront_id: uuid.UUID,
@@ -693,6 +735,8 @@ async def _apply_gateway_payment_status(
     provider: str,
     status: str,
     transaction_id: str,
+    *,
+    source: str = "webhook",
 ) -> str:
     """Persist a verified provider result and safely confirm inventory once."""
     sale = storefront_order.sale
@@ -700,14 +744,15 @@ async def _apply_gateway_payment_status(
         raise HTTPException(status_code=404, detail="Checkout order not found")
     normalized_status = status.lower()
     previous_status = (storefront_order.payment_status or "").lower()
-    if previous_status == "approved" and normalized_status != "approved":
+    if should_ignore_payment_status_update(previous_status, normalized_status):
+        ignored_details = describe_ignored_payment_status_update(previous_status, normalized_status)
         await log_sale_event(
             db,
             sale_id=str(sale.id),
             company_id=str(sale.company_id),
             event_type="PAYMENT_STATUS_IGNORED",
-            title="Actualización de pago ignorada",
-            description="Se recibió un estado posterior distinto a un pago ya aprobado.",
+            title=ignored_details["title"],
+            description=ignored_details["description"],
             status="warning",
             provider=provider,
             reference=transaction_id,
@@ -715,27 +760,6 @@ async def _apply_gateway_payment_status(
         )
         await db.commit()
         return "ignored"
-    if previous_status in {"expired", "declined", "rejected", "cancelled"} and normalized_status in {
-        "approved",
-        "approved_partial",
-    }:
-        # A late provider approval must never resurrect a cancelled order or
-        # silently consume stock. Keep it visible for manual reconciliation.
-        await log_sale_event(
-            db,
-            sale_id=str(sale.id),
-            company_id=str(sale.company_id),
-            event_type="PAYMENT_STATUS_IGNORED",
-            title="Pago posterior requiere conciliación",
-            description="El proveedor aprobó un pedido cuyo plazo ya terminó o que fue cancelado.",
-            status="warning",
-            provider=provider,
-            reference=transaction_id,
-            metadata={"current": previous_status, "received": normalized_status},
-        )
-        await db.commit()
-        return "ignored"
-
     payment = await db.scalar(
         select(Payment).where(
             Payment.sale_id == sale.id,
@@ -748,7 +772,7 @@ async def _apply_gateway_payment_status(
         db.add(payment)
 
     storefront_order.payment_status = normalized_status
-    if normalized_status == "approved":
+    if normalized_status in {"approved", "approved_partial"}:
         if not await _reserve_storefront_sale(db, sale):
             storefront_order.payment_status = "approved_stock_unavailable"
     elif normalized_status in {"declined", "cancelled", "expired", "rejected"} and sale.status in {
@@ -759,6 +783,8 @@ async def _apply_gateway_payment_status(
         await _cancel_storefront_sale_and_release_reservation(db, sale)
 
     final_status = (storefront_order.payment_status or normalized_status).lower()
+    if final_status in {"approved", "approved_partial", "approved_stock_unavailable", *REJECTED_PAYMENT_STATUSES}:
+        storefront_order.quote_resume_required = False
     if previous_status != final_status:
         await log_sale_event(
             db,
@@ -782,7 +808,7 @@ async def _apply_gateway_payment_status(
             db,
             storefront_order,
             sale,
-            source=f"{provider}_webhook",
+            source=f"{provider}_{source}",
             transaction_id=transaction_id,
         )
 
@@ -807,28 +833,7 @@ async def _send_storefront_payment_status_email(storefront_order: StorefrontOrde
     sale = storefront_order.sale
     if not storefront or not sale or not storefront_order.customer_email:
         return
-    status = (storefront_order.payment_status or "pending").lower()
-    order_code = str(sale.id).split("-")[0].upper()
-    if status == "approved":
-        title = "Pago confirmado"
-        message = "Confirmamos tu pago. Prepararemos el pedido y te avisaremos cuando avance."
-    elif status == "approved_stock_unavailable":
-        title = "Pago recibido; pedido en revisión"
-        message = "Recibimos tu pago y el equipo revisará la disponibilidad antes de preparar el pedido."
-    else:
-        title = "No pudimos confirmar el pago"
-        message = "El pago no se completó. Puedes intentar de nuevo con otro método de pago."
-    subject = f"{storefront.name} · {title} · Pedido #{order_code}"
-    html_content = f"""
-    <html><body style="font-family:Arial,sans-serif;color:#1f2937">
-      <div style="max-width:560px;margin:0 auto;padding:24px;border:1px solid #e5e7eb;border-radius:12px">
-        <h2 style="margin:0 0 16px">{escape(title)}</h2>
-        <p>Hola {escape(storefront_order.customer_name)},</p>
-        <p>{escape(message)}</p>
-        <p><strong>Pedido:</strong> #{order_code}<br/><strong>Total:</strong> {escape(storefront_order.currency)} {float(sale.total):,.2f}</p>
-      </div>
-    </body></html>
-    """
+    subject, html_content = build_payment_status_email(storefront_order)
     try:
         await EmailService.send_email(storefront_order.customer_email, subject, html_content)
     except Exception:
@@ -837,75 +842,23 @@ async def _send_storefront_payment_status_email(storefront_order: StorefrontOrde
         return
 
 
-def _pick_first(*values: Any) -> Any:
-    for value in values:
-        if isinstance(value, str):
-            text = value.strip()
-            if text:
-                return text
-            continue
-        if value is not None:
-            return value
-    return None
-
-
-def _theme_dict(storefront: Storefront) -> dict:
-    return storefront.theme_settings if isinstance(storefront.theme_settings, dict) else {}
-
-
-def _branding_dict(storefront: Storefront) -> dict:
-    theme_settings = _theme_dict(storefront)
-    branding = theme_settings.get("branding")
-    return branding if isinstance(branding, dict) else {}
-
-
-def _social_links_payload(storefront: Storefront) -> dict:
-    theme_settings = _theme_dict(storefront)
-    branding = _branding_dict(storefront)
-    social_links = branding.get("social_links")
-    if not isinstance(social_links, dict):
-        social_links = theme_settings.get("social_links")
-    if not isinstance(social_links, dict):
-        social_links = {}
-
-    return {
-        "facebook": _pick_first(social_links.get("facebook"), branding.get("facebook"), theme_settings.get("facebook")),
-        "twitter": _pick_first(social_links.get("twitter"), branding.get("twitter"), theme_settings.get("twitter")),
-        "instagram": _pick_first(social_links.get("instagram"), branding.get("instagram"), theme_settings.get("instagram")),
-        "linkedin": _pick_first(social_links.get("linkedin"), branding.get("linkedin"), theme_settings.get("linkedin")),
-    }
-
-
-def _promo_banners_payload(storefront: Storefront) -> list[dict]:
-    theme_settings = _theme_dict(storefront)
-    branding = _branding_dict(storefront)
-    banners = branding.get("promo_banners")
-    if not isinstance(banners, list):
-        banners = theme_settings.get("promo_banners")
-    if not isinstance(banners, list):
-        return []
-
-    payload: list[dict] = []
-    for index, banner in enumerate(banners):
-        if not isinstance(banner, dict):
-            continue
-        title = _safe_string(banner.get("title"))
-        if not title:
-            continue
-        payload.append(
-            {
-                "id": _safe_string(banner.get("id")) or f"promo-{index + 1}",
-                "title": title,
-                "subtitle": _safe_string(banner.get("subtitle")),
-                "description": _safe_string(banner.get("description")),
-                "cta_label": _safe_string(banner.get("cta_label")) or "Buy Now",
-                "cta_href": _safe_string(banner.get("cta_href")) or "#",
-                "image_url": _safe_string(banner.get("image_url")),
-                "background_color": _safe_string(banner.get("background_color")),
-                "accent_color": _safe_string(banner.get("accent_color")),
-            }
-        )
-    return payload
+async def _send_storefront_shipping_quote_email(
+    storefront_order: StorefrontOrder,
+    resume_url: str,
+) -> bool:
+    """Notify the buyer after a durable quote; SMTP failure never rolls it back."""
+    if not storefront_order.customer_email:
+        return False
+    storefront = storefront_order.storefront
+    sale = storefront_order.sale
+    if not storefront or not sale:
+        return False
+    subject, html_content = build_shipping_quote_email(storefront_order, resume_url)
+    try:
+        await EmailService.send_email(storefront_order.customer_email, subject, html_content)
+        return True
+    except Exception:
+        return False
 
 
 async def _get_company_for_storefront(db: AsyncSession, storefront: Storefront) -> Company | None:
@@ -918,32 +871,6 @@ async def _get_company_for_storefront(db: AsyncSession, storefront: Storefront) 
         )
     )
     return result.scalars().first()
-
-
-def _serialize_public_branding(storefront: Storefront, company: Company | None) -> schemas.PublicStorefrontBranding:
-    theme_settings = _theme_dict(storefront)
-    branding = _branding_dict(storefront)
-    support_address = _pick_first(
-        branding.get("support_address"),
-        theme_settings.get("support_address"),
-        company.address if company else None,
-    )
-    footer_text = _pick_first(
-        branding.get("footer_text"),
-        theme_settings.get("footer_text"),
-        f"{storefront.name}. Todos los derechos reservados.",
-    )
-
-    return schemas.PublicStorefrontBranding(
-        logo_url=_pick_first(branding.get("logo_url"), theme_settings.get("logo_url"), company.logo_url if company else None),
-        support_phone=_pick_first(branding.get("support_phone"), theme_settings.get("support_phone"), company.phone if company else None),
-        support_email=_pick_first(branding.get("support_email"), theme_settings.get("support_email"), company.email if company else None),
-        support_address=support_address,
-        website=_pick_first(branding.get("website"), theme_settings.get("website"), company.website if company else None),
-        footer_text=footer_text,
-        social_links=_social_links_payload(storefront),
-        promo_banners=_promo_banners_payload(storefront),
-    )
 
 
 def _serialize_public_account_user(
@@ -995,120 +922,8 @@ def _extract_note_value(notes: str | None, key: str) -> str | None:
     return None
 
 
-def _map_sale_status_to_order_status(status: SaleStatus | str) -> str:
-    value = status.value if isinstance(status, SaleStatus) else str(status)
-    normalized = value.lower()
-    if normalized in {"delivered", "completed"}:
-        return "delivered"
-    if normalized in {"cancelled"}:
-        return "on-hold"
-    return "processing"
-
-
 def _normalize_checkout_text(value: Any) -> str | None:
     return _safe_string(value)
-
-
-def _format_whatsapp_money(currency: str, value: Any) -> str:
-    amount = _safe_float(value)
-    normalized_currency = (currency or "USD").upper()
-    if normalized_currency == "COP":
-        return f"{normalized_currency} ${amount:,.0f}".replace(",", ".")
-    return f"{normalized_currency} {amount:,.2f}"
-
-
-def _build_whatsapp_order_message(
-    storefront: Storefront,
-    storefront_order: StorefrontOrder,
-    sale: Sale,
-    payment_display_name: str,
-) -> str:
-    """Build the complete customer order summary used by the WhatsApp handoff."""
-    currency = (storefront_order.currency or storefront.currency or "USD").upper()
-    order_code = str(sale.id).split("-")[0].upper()
-    lines = [
-        f"Hola, quiero confirmar mi compra en {storefront.name}.",
-        f"Pedido: #{order_code}",
-        "",
-        "*Detalle del carrito:*",
-    ]
-
-    for index, item in enumerate(sale.items or [], start=1):
-        product_name = (item.product.name if item.product else "Producto").strip()
-        variant_name = (item.variant.name if item.variant else "").strip()
-        variant_label = f" | Variante: {variant_name}" if variant_name else ""
-        product_sku = (item.variant.sku if item.variant and item.variant.sku else None) or (
-            item.product.sku if item.product and item.product.sku else None
-        )
-        sku_label = f" | SKU: {product_sku}" if product_sku else ""
-        lines.extend([
-            f"{index}. {product_name}{variant_label}{sku_label}",
-            f"   Cantidad: {item.quantity:g} | Unitario: {_format_whatsapp_money(currency, item.price)}",
-            f"   Total línea: {_format_whatsapp_money(currency, item.total)}",
-        ])
-
-    lines.extend([
-        "",
-        "*Resumen del pago:*",
-        f"Subtotal: {_format_whatsapp_money(currency, sale.subtotal)}",
-        f"Descuento: {_format_whatsapp_money(currency, sale.discount)}",
-        f"Envío: {_format_whatsapp_money(currency, sale.shipping_cost)}",
-        f"Impuestos: {_format_whatsapp_money(currency, sale.tax)}",
-        f"*Total: {_format_whatsapp_money(currency, sale.total)}*",
-        f"Método de pago: {payment_display_name}",
-        "",
-        "*Datos del cliente:*",
-        f"Nombre: {storefront_order.customer_name}",
-        f"Correo: {storefront_order.customer_email}",
-    ])
-
-    if storefront_order.customer_phone:
-        lines.append(f"Teléfono: {storefront_order.customer_phone}")
-    if storefront_order.customer_document_id:
-        lines.append(f"Documento: {storefront_order.customer_document_id}")
-
-    lines.extend([
-        "",
-        "*Datos de envío:*",
-        f"Dirección: {storefront_order.shipping_line1}",
-        f"Ciudad: {storefront_order.shipping_city or 'No especificada'}",
-        f"Departamento/Estado: {storefront_order.shipping_state or 'No especificado'}",
-        f"País: {storefront_order.shipping_country or 'No especificado'}",
-    ])
-    if storefront_order.shipping_postal_code:
-        lines.append(f"Código postal: {storefront_order.shipping_postal_code}")
-    if storefront_order.shipping_method_name:
-        lines.append(f"Método de envío: {storefront_order.shipping_method_name}")
-    if storefront_order.shipping_rule_name:
-        lines.append(f"Tarifa de envío: {storefront_order.shipping_rule_name}")
-    if storefront_order.buyer_note:
-        lines.extend(["", f"*Notas:* {storefront_order.buyer_note}"])
-
-    return "\n".join(lines)
-
-
-def _build_checkout_order_response(
-    storefront: Storefront,
-    sale: Sale,
-    payment_provider: str,
-    payment_status: str = "pending",
-) -> schemas.PublicCheckoutCreateOrderResponse:
-    return schemas.PublicCheckoutCreateOrderResponse(
-        order_id=sale.id,
-        order_code=str(sale.id).split("-")[0].upper(),
-        status=str(sale.status.value if isinstance(sale.status, SaleStatus) else sale.status),
-        currency=storefront.currency,
-        subtotal=float(sale.subtotal or 0.0),
-        discount=float(sale.discount or 0.0),
-        shipping=float(sale.shipping_cost or 0.0),
-        tax=float(sale.tax or 0.0),
-        total=float(sale.total or 0.0),
-        payment_provider=payment_provider,
-        payment_status=payment_status,
-        shipping_method_id=getattr(sale.__dict__.get("storefront_order"), "shipping_method_id", None),
-        shipping_method_name=getattr(sale.__dict__.get("storefront_order"), "shipping_method_name", None),
-        shipping_quote_required=bool(getattr(sale.__dict__.get("storefront_order"), "shipping_quote_required", False)),
-    )
 
 
 async def _get_storefront_customer_account_by_email(
@@ -1184,171 +999,6 @@ def _storefront_reset_link(storefront: Storefront, token: str) -> str:
     return f"{base_url}/password/reset?token={token}&storefront_id={storefront.id}"
 
 
-def _split_variant_tokens(value: str | None) -> list[str]:
-    if not value:
-        return []
-    # Keep hyphens intact in dimension labels (for example,
-    # "Doble - 1.40 x 1.90"), while still supporting simple "Rojo - XL"
-    # names from integrations.
-    # Commas inside decimal dimensions are part of the value (for example,
-    # "0,40 X 0,70 Aprox."). Only treat a comma followed by whitespace as a
-    # separator used by simpler integrations such as "Rojo, XL".
-    normalized = re.sub(r",\s+", "/", value.replace("|", "/"))
-    tokens: list[str] = []
-    for part in normalized.split("/"):
-        compact = part.strip()
-        if not compact:
-            continue
-        if "-" in compact and not re.search(r"\d+(?:[.,]\d+)?\s*[x×]\s*\d+(?:[.,]\d+)?", compact):
-            hyphen_parts = [item.strip() for item in compact.split("-") if item.strip()]
-            if len(hyphen_parts) > 1:
-                tokens.extend(hyphen_parts)
-                continue
-        tokens.append(compact)
-    return tokens
-
-
-def _normalized_variant_attributes(variant: ProductVariant) -> dict[str, Any]:
-    attributes = variant.attributes if isinstance(variant.attributes, dict) else {}
-    return {str(key).strip().lower(): value for key, value in attributes.items()}
-
-
-def _is_measure_label(value: str) -> bool:
-    normalized = unicodedata.normalize("NFD", value.lower())
-    normalized = "".join(char for char in normalized if unicodedata.category(char) != "Mn")
-    return bool(
-        re.search(r"\b(?:xs|s|m|l|xl|xxl|xxxl|2xl|3xl|4xl|5xl)\b", normalized)
-        or re.search(
-            r"\b(?:doble|sencilla|queen|king|semidoble|individual|matrimonial|twin|full)\b",
-            normalized,
-        )
-        or re.fullmatch(r"\d+(?:[.,]\d+)?", normalized)
-        or re.search(r"\d+(?:[.,]\d+)?\s*[x×]\s*\d+(?:[.,]\d+)?", normalized)
-    )
-
-
-def _extract_variant_facets(variants: list[ProductVariant] | None) -> tuple[list[str], list[str]]:
-    if not variants:
-        return [], []
-
-    sizes: list[str] = []
-    colors: list[str] = []
-    seen_sizes: set[str] = set()
-    seen_colors: set[str] = set()
-
-    for variant in variants:
-        attributes = _normalized_variant_attributes(variant)
-        explicit_size = next(
-            (
-                str(attributes[key]).strip()
-                for key in ("size", "sizes", "talla", "tallas", "medida", "medidas")
-                if attributes.get(key) not in (None, "")
-            ),
-            None,
-        )
-        explicit_color = next(
-            (
-                str(attributes[key]).strip()
-                for key in ("color", "colour", "colored")
-                if attributes.get(key) not in (None, "")
-            ),
-            None,
-        )
-
-        # Prefer explicit attributes. If an integration only sends a variant
-        # name, retain the complete measure instead of splitting its numbers
-        # into unrelated color facets.
-        name = str(variant.name or "").strip()
-        name_tokens = _split_variant_tokens(name)
-        measure_tokens = [token for token in name_tokens if _is_measure_label(token)]
-        if explicit_size:
-            # When the explicit value is only "Doble" but the variant name
-            # carries the useful dimensions, expose the complete label.
-            matching_name_measure = [
-                token
-                for token in measure_tokens
-                if explicit_size.lower() in token.lower()
-            ]
-            measure_tokens = matching_name_measure or [explicit_size]
-        elif not measure_tokens and _is_measure_label(name):
-            measure_tokens = [name]
-
-        for value in measure_tokens:
-            if value and value.lower() not in {item.lower() for item in seen_sizes}:
-                seen_sizes.add(value)
-                sizes.append(value)
-
-        color_tokens = [explicit_color] if explicit_color else []
-        if not explicit_color and not _is_measure_label(name):
-            color_tokens = name_tokens
-        elif not explicit_color:
-            color_tokens.extend(token for token in name_tokens if not _is_measure_label(token))
-        for token in color_tokens:
-            compact = (token or "").strip()
-            if not compact or _is_measure_label(compact):
-                continue
-            title = compact.title()
-            if title.lower() not in {item.lower() for item in seen_colors}:
-                seen_colors.add(title)
-                colors.append(title)
-
-    return sizes, colors
-
-
-def _available_variant_facets(
-    product: Product,
-    variant_stock: dict[uuid.UUID, float],
-    product_stock: float = 0.0,
-) -> tuple[list[str], list[str]]:
-    variants = product.variants or []
-    if not product.track_inventory:
-        return _extract_variant_facets(variants)
-
-    if variant_stock:
-        available_variants = [
-            variant
-            for variant in variants
-            if variant_stock.get(variant.id, 0.0) > 0
-        ]
-    elif product_stock > 0:
-        # Some catalogs keep stock at product level. In that case stock is
-        # shared by its variants, so preserve all defined combinations.
-        available_variants = variants
-    else:
-        available_variants = []
-    return _extract_variant_facets(available_variants)
-
-
-def _variant_attribute(variant: ProductVariant, *keys: str) -> str | None:
-    attributes = variant.attributes if isinstance(variant.attributes, dict) else {}
-    normalized = {str(key).strip().lower(): value for key, value in attributes.items()}
-    for key in keys:
-        value = normalized.get(key)
-        if value is not None and str(value).strip():
-            return str(value).strip()
-    return None
-
-
-def _published_unit_price(
-    published_product: PublishedProduct,
-    product: Product,
-    variant: ProductVariant | None,
-    pricing: ProductPricing | None = None,
-) -> float:
-    base_price = pricing.base_price if pricing else float(product.price or 0)
-    raw_price = (
-        pricing.variant_prices.get(variant.id, float(variant.price) if variant.price is not None else base_price + float(variant.price_extra or 0))
-        if variant and pricing
-        else float(variant.price) if variant and variant.price is not None
-        else float(product.price or 0) + float(variant.price_extra or 0) if variant
-        else base_price if pricing else float(product.price or 0)
-    )
-    unit_price = _safe_float(published_product.price_override, raw_price)
-    if variant and published_product.price_override is not None and base_price:
-        unit_price = float(published_product.price_override) + (raw_price - base_price)
-    return max(0.0, unit_price)
-
-
 def _serialize_admin_published_product(published_product: PublishedProduct) -> schemas.PublishedProduct:
     base_price = None
     if published_product.product and published_product.product.price is not None:
@@ -1372,178 +1022,6 @@ def _serialize_admin_published_product(published_product: PublishedProduct) -> s
         updated_at=published_product.updated_at,
         is_active=published_product.is_active,
     )
-
-
-def _serialize_public_product(
-    published_product: PublishedProduct,
-    product: Product,
-    stock_map: dict[tuple[uuid.UUID, uuid.UUID | None], float] | None = None,
-    *,
-    compact: bool = False,
-    pricing: ProductPricing | None = None,
-    promotion: StorefrontPromotion | None = None,
-) -> schemas.PublicProduct:
-    title = (published_product.custom_title or product.name or "").strip()
-    seo_title = (getattr(published_product, "seo_title", None) or title).strip() or title
-    seo_description = None
-    if not compact:
-        seo_description = (
-            getattr(published_product, "seo_description", None)
-            or getattr(published_product, "custom_description", None)
-            or product.description
-            or ""
-        ).strip() or None
-    # Catalog cards do not render descriptions. Some provider descriptions
-    # contain complete HTML galleries, so sending them with every page makes
-    # the RSC payload unnecessarily large. Detail pages still receive the
-    # complete description through the default ``compact=False`` path.
-    description = (
-        (published_product.custom_description or product.description or "").strip() or None
-        if not compact
-        else None
-    )
-    base_price = pricing.base_price if pricing else float(product.price or 0)
-    stock_map = stock_map or {}
-    variants: list[schemas.PublicProductVariant] = []
-    for variant in product.variants or []:
-        regular_variant_price = _published_unit_price(published_product, product, variant, pricing)
-        variant_price, _variant_discount = apply_promotion(regular_variant_price, promotion)
-        variant_stock = max(0.0, _safe_float(stock_map.get((product.id, variant.id), 0.0)))
-        variant_compare_at = (
-            float(published_product.compare_at_price)
-            if published_product.compare_at_price is not None
-            else None
-        )
-        if promotion and regular_variant_price > variant_price:
-            variant_compare_at = max(variant_compare_at or 0.0, regular_variant_price)
-        variants.append(
-            schemas.PublicProductVariant(
-                id=variant.id,
-                name=(variant.name or "").strip(),
-                sku=variant.sku,
-                attributes=variant.attributes if isinstance(variant.attributes, dict) else {},
-                price=variant_price,
-                compare_at_price=variant_compare_at,
-                promotion_name=promotion.name if promotion else None,
-                promotion_discount_type=promotion.discount_type if promotion else None,
-                promotion_discount_value=float(promotion.discount_value) if promotion else None,
-                promotion_discount_percent=(
-                    float(promotion.discount_value)
-                    if promotion and promotion.discount_type == "PERCENT"
-                    else None
-                ),
-                in_stock=not bool(product.track_inventory) or variant_stock > 0,
-                stock_quantity=variant_stock if product.track_inventory else None,
-            )
-        )
-    regular_product_price = min(
-        (_published_unit_price(published_product, product, variant, pricing) for variant in product.variants or []),
-        default=_published_unit_price(published_product, product, None, pricing),
-    )
-    price, _product_discount = apply_promotion(regular_product_price, promotion)
-    compare_at_price = (
-        _safe_float(published_product.compare_at_price)
-        if published_product.compare_at_price is not None
-        else None
-    )
-    if promotion and regular_product_price > price:
-        compare_at_price = max(compare_at_price or 0.0, regular_product_price)
-    image_url = published_product.product.image_url or product.image_url
-    gallery: list[str] = []
-    seen_gallery: set[str] = set()
-    for candidate in [image_url, *(img.image_url for img in sorted(product.images or [], key=lambda item: item.order))]:
-        normalized_candidate = str(candidate or "").strip()
-        candidate_key = normalized_candidate.casefold()
-        if normalized_candidate and candidate_key not in seen_gallery:
-            seen_gallery.add(candidate_key)
-            gallery.append(normalized_candidate)
-    if compact:
-        # Listing cards only use the primary and hover image. Keep detail
-        # responses unchanged while avoiding needless gallery URLs in pages.
-        gallery = gallery[:2]
-    available_sizes, available_colors = _extract_variant_facets(product.variants or [])
-    is_tracked = bool(product.track_inventory)
-    if variants:
-        available_stock = sum(float(variant.stock_quantity or 0) for variant in variants) if is_tracked else None
-    else:
-        available_stock = max(0.0, _safe_float(stock_map.get((product.id, None), 0.0))) if is_tracked else None
-    return schemas.PublicProduct(
-        id=published_product.id,
-        product_id=product.id,
-        slug=published_product.slug,
-        title=title,
-        description=description,
-        category_name=product.category.name if getattr(product, "category", None) else None,
-        brand_name=product.brand.name if getattr(product, "brand", None) else None,
-        product_type=product.product_type,
-        available_sizes=available_sizes,
-        available_colors=available_colors,
-        variants=variants,
-        image_url=image_url,
-        gallery=gallery,
-        price=price,
-        base_price=base_price,
-        compare_at_price=compare_at_price,
-        promotion_name=promotion.name if promotion else None,
-        promotion_discount_type=promotion.discount_type if promotion else None,
-        promotion_discount_value=float(promotion.discount_value) if promotion else None,
-        promotion_discount_percent=(
-            float(promotion.discount_value)
-            if promotion and promotion.discount_type == "PERCENT"
-            else None
-        ),
-        is_featured=bool(published_product.is_featured),
-        show_stock=is_tracked,
-        in_stock=not is_tracked or bool(available_stock and available_stock > 0),
-        stock_quantity=available_stock,
-        seo_title=seo_title,
-        seo_description=seo_description,
-    )
-
-
-def _public_product_starting_price(
-    published_product: PublishedProduct,
-    product: Product,
-    pricing: ProductPricing | None = None,
-    promotion: StorefrontPromotion | None = None,
-) -> float:
-    """Return the lowest sellable variant price used by catalog filters/sort."""
-    base_price = pricing.base_price if pricing else float(product.price or 0)
-    if not product.variants:
-        regular_price = _published_unit_price(published_product, product, None, pricing)
-        return apply_promotion(regular_price, promotion)[0]
-    prices = [
-        apply_promotion(_published_unit_price(published_product, product, variant, pricing), promotion)[0]
-        for variant in product.variants
-    ]
-    return min(prices, default=_safe_float(published_product.price_override, base_price))
-
-
-def _normalize_catalog_sort(value: str | None) -> str:
-    normalized = (value or "latest").strip().lower()
-    allowed = {"latest", "best-selling", "price-low", "price-high", "oldest"}
-    return normalized if normalized in allowed else "latest"
-
-
-def _normalize_catalog_text(value: str | None) -> str:
-    return "".join(
-        char for char in unicodedata.normalize("NFD", value or "") if unicodedata.category(char) != "Mn"
-    ).lower()
-
-
-def _slugify_catalog_text(value: str | None) -> str:
-    """Build a stable, URL-friendly value for public catalog facets."""
-    return re.sub(r"[^a-z0-9]+", "-", _normalize_catalog_text(value).strip()).strip("-")
-
-
-def _normalize_product_type_label(value: str | None) -> str:
-    if not value:
-        return "Otro"
-    return " ".join(part.capitalize() for part in str(value).lower().split("_"))
-
-
-def _parse_multi_query_param(value: str | None) -> list[str]:
-    return [item.strip() for item in (value or "").split(",") if item.strip()]
 
 
 async def _resolve_public_category_ids(
@@ -1588,20 +1066,6 @@ async def _resolve_public_category_ids(
     return resolved_ids
 
 
-def _parse_uuid_query_list(value: str | None, limit: int = 24) -> list[uuid.UUID]:
-    parsed: list[uuid.UUID] = []
-    for item in _parse_multi_query_param(value):
-        try:
-            candidate = uuid.UUID(item)
-        except (ValueError, AttributeError):
-            continue
-        if candidate not in parsed:
-            parsed.append(candidate)
-        if len(parsed) >= limit:
-            break
-    return parsed
-
-
 async def _get_public_storefront_by_id(
     db: AsyncSession,
     storefront_id: uuid.UUID,
@@ -1614,6 +1078,7 @@ async def _get_public_storefront_by_id(
         select(Storefront).where(
             Storefront.id == storefront_id,
             Storefront.is_active == True,
+            public_ecommerce_enabled(),
             or_(
                 Storefront.is_enabled == True,
                 and_(
@@ -1645,6 +1110,7 @@ async def _get_public_storefront_by_subdomain(
         select(Storefront).where(
             Storefront.subdomain == normalized_subdomain,
             Storefront.is_active == True,
+            public_ecommerce_enabled(),
             or_(
                 Storefront.is_enabled == True,
                 and_(
@@ -1680,6 +1146,7 @@ async def _get_public_storefront_by_domain(
             StorefrontDomain.is_active == True,
             StorefrontDomain.is_verified == True,
             Storefront.is_active == True,
+            public_ecommerce_enabled(),
             or_(
                 Storefront.is_enabled == True,
                 and_(
@@ -1695,6 +1162,14 @@ async def _get_public_storefront_by_domain(
     return storefront
 
 
+async def _primary_public_domain(db: AsyncSession, storefront_id: uuid.UUID) -> str | None:
+    return await db.scalar(select(StorefrontDomain.domain).where(
+        StorefrontDomain.storefront_id == storefront_id, StorefrontDomain.is_active.is_(True),
+        StorefrontDomain.is_verified.is_(True), StorefrontDomain.is_primary.is_(True),
+        StorefrontDomain.provisioning_status == "ACTIVE",
+    ).order_by(StorefrontDomain.domain).limit(1))
+
+
 async def _get_storefront_for_certificate_by_subdomain(
     db: AsyncSession,
     subdomain: str,
@@ -1705,6 +1180,7 @@ async def _get_storefront_for_certificate_by_subdomain(
         select(Storefront).where(
             Storefront.subdomain == normalized_subdomain,
             Storefront.is_active == True,
+            public_ecommerce_enabled(),
         )
     )
     storefront = result.scalars().first()
@@ -1727,6 +1203,7 @@ async def _get_storefront_for_certificate_by_domain(
             StorefrontDomain.is_active == True,
             StorefrontDomain.is_verified == True,
             Storefront.is_active == True,
+            public_ecommerce_enabled(),
         )
     )
     storefront = result.scalars().first()
@@ -2187,68 +1664,6 @@ def _serialize_admin_payment_gateway(gateway: StorePaymentGateway) -> schemas.St
     return response
 
 
-def _gateway_checkout_flow(provider: str, extra_config: dict | None = None) -> str:
-    if provider in {"manual_transfer", "cod"}:
-        return "manual"
-    if provider == "whatsapp":
-        return "whatsapp"
-    if provider == "wompi":
-        return "form_redirect"
-    return "external_redirect"
-
-
-def _validate_payment_gateway_provider(provider: str) -> str:
-    normalized = (provider or "").strip().lower()
-    if normalized not in SUPPORTED_PUBLIC_PAYMENT_PROVIDERS:
-        raise HTTPException(
-            status_code=400,
-            detail="Unsupported payment provider.",
-        )
-    return normalized
-
-
-def _validate_addi_checkout_amount(currency: str, amount: float) -> None:
-    normalized_currency = (currency or "").strip().upper()
-    if normalized_currency != "COP":
-        raise HTTPException(status_code=400, detail="Addi checkout only supports COP")
-    if amount < ADDI_MINIMUM_AMOUNT_COP:
-        raise HTTPException(
-            status_code=400,
-            detail="Para pagar con Addi, el monto mínimo de la compra es de $50.000 COP",
-        )
-
-
-def _validate_gateway_checkout_configuration(gateway: StorePaymentGateway) -> None:
-    """Fail before creating an order when an enabled provider is incomplete."""
-    config = gateway.extra_config or {}
-    if gateway.provider == "whatsapp":
-        number = "".join(char for char in str(config.get("whatsapp_number") or "") if char.isdigit())
-        if len(number) < 8:
-            raise HTTPException(status_code=400, detail="Configura el número de WhatsApp antes de activar esta forma de pago")
-    elif gateway.provider == "addi":
-        has_credentials = bool(gateway.public_key and gateway.secret_key_encrypted)
-        if has_credentials:
-            required = ("callback_url", "callback_username", "callback_password")
-            if not all(str(config.get(key) or "").strip() for key in required):
-                raise HTTPException(
-                    status_code=400,
-                    detail="Configura callback URL y credenciales de notificación de Addi antes de activarla",
-                )
-        elif not gateway.is_sandbox:
-            raise HTTPException(
-                status_code=400,
-                detail="Configura Client ID y Client secret de Addi antes de activar esta forma de pago",
-            )
-    elif gateway.provider == "sistecredito":
-        if not str(config.get("checkout_url") or "").strip().startswith("https://"):
-            if gateway.is_sandbox:
-                return
-            raise HTTPException(
-                status_code=400,
-                detail=f"Configura la URL segura de checkout de {gateway.display_name} antes de activarla",
-            )
-
-
 async def _resolve_default_branch_for_company(db: AsyncSession, company_id: uuid.UUID) -> Branch:
     result = await db.execute(
         select(Branch).where(
@@ -2263,26 +1678,6 @@ async def _resolve_default_branch_for_company(db: AsyncSession, company_id: uuid
     return branch
 
 
-async def _get_storefront_stock_map(
-    db: AsyncSession,
-    storefront: Storefront,
-    product_ids: list[uuid.UUID],
-    warehouse: Warehouse | None = None,
-) -> dict[tuple[uuid.UUID, uuid.UUID | None], float]:
-    if not product_ids:
-        return {}
-    warehouse = warehouse or await _resolve_storefront_fulfillment_warehouse(db, storefront)
-    result = await db.execute(
-        select(Inventory.product_id, Inventory.variant_id, Inventory.quantity, Inventory.reserved_quantity).where(
-            Inventory.warehouse_id == warehouse.id,
-            Inventory.product_id.in_(product_ids),
-        )
-    )
-    stock: dict[tuple[uuid.UUID, uuid.UUID | None], float] = {}
-    for product_id, variant_id, quantity, reserved_quantity in result.all():
-        key = (product_id, variant_id)
-        stock[key] = stock.get(key, 0.0) + max(0.0, _safe_float(quantity) - _safe_float(reserved_quantity))
-    return stock
 
 
 def _public_product_has_available_stock(
@@ -2302,231 +1697,6 @@ def _public_product_has_available_stock(
         product_id == product.id and quantity > 0
         for (product_id, _variant_id), quantity in stock_map.items()
     )
-
-
-async def _resolve_storefront_fulfillment_warehouse(db: AsyncSession, storefront: Storefront) -> Warehouse:
-    if not storefront.fulfillment_warehouse_id:
-        raise HTTPException(status_code=400, detail="Configura una bodega de fulfillment para la tienda")
-    warehouse = await db.scalar(
-        select(Warehouse).join(Branch).where(
-            Warehouse.id == storefront.fulfillment_warehouse_id,
-            Warehouse.is_active == True,
-            Warehouse.allows_ecommerce == True,
-            Branch.company_id == storefront.company_id,
-        )
-    )
-    if not warehouse:
-        raise HTTPException(status_code=400, detail="La bodega de fulfillment de la tienda no está disponible")
-    return warehouse
-
-
-async def _resolve_default_user_for_company(db: AsyncSession, company_id: uuid.UUID) -> User:
-    result = await db.execute(
-        select(User).where(
-            User.company_id == company_id,
-            User.is_active == True,
-            or_(User.role_id.is_not(None), User.is_superuser == True),
-        ).order_by(User.created_at.asc())
-    )
-    user = result.scalars().first()
-    if not user:
-        raise HTTPException(status_code=400, detail="No active user available to register ecommerce orders")
-    return user
-
-
-async def _load_checkout_products(
-    db: AsyncSession,
-    storefront_id: uuid.UUID,
-    items: list[schemas.PublicCheckoutItemInput],
-    promotion_code: str | None = None,
-    customer_email: str | None = None,
-) -> tuple[list[schemas.PublicCheckoutPreviewItem], float]:
-    if not items:
-        raise HTTPException(status_code=400, detail="At least one item is required")
-
-    merged: dict[tuple[uuid.UUID, uuid.UUID | None], float] = {}
-    for item in items:
-        if item.quantity <= 0:
-            raise HTTPException(status_code=400, detail="Item quantity must be greater than zero")
-        key = (item.published_product_id, item.variant_id)
-        merged[key] = merged.get(key, 0.0) + float(item.quantity)
-
-    published_ids = list({published_id for published_id, _variant_id in merged})
-    result = await db.execute(
-        select(PublishedProduct)
-        .options(
-            selectinload(PublishedProduct.product),
-            selectinload(PublishedProduct.product).selectinload(Product.category),
-            selectinload(PublishedProduct.product).selectinload(Product.brand),
-            selectinload(PublishedProduct.product).selectinload(Product.variants),
-        )
-        .where(
-            PublishedProduct.storefront_id == storefront_id,
-            PublishedProduct.id.in_(published_ids),
-            PublishedProduct.is_active == True,
-            PublishedProduct.is_published == True,
-        )
-    )
-    published_map: dict[uuid.UUID, PublishedProduct] = {item.id: item for item in result.scalars().all()}
-
-    if len(published_map) != len(published_ids):
-        raise HTTPException(status_code=400, detail="One or more products are not available in this storefront")
-
-    price_list_id = await db.scalar(select(Storefront.price_list_id).where(Storefront.id == storefront_id))
-    pricing_context = await load_price_list_context(
-        db,
-        price_list_id,
-        [published.product_id for published in published_map.values()],
-    )
-    explicit_promotion = (
-        await get_storefront_promotion_by_code(
-            db,
-            storefront_id,
-            promotion_code,
-            customer_email=customer_email,
-        )
-        if promotion_code
-        else None
-    )
-    include_automatic = not (
-        explicit_promotion
-        and not explicit_promotion.combines_with_product
-        and explicit_promotion.target_type in {"COLLECTION", "PRODUCT", "ORDER", "SHIPPING"}
-    )
-    buy_get_promotions = await load_storefront_buy_x_get_y_promotions(
-        db,
-        storefront_id,
-        code=promotion_code,
-        customer_email=customer_email,
-    )
-    if (
-        explicit_promotion
-        and explicit_promotion.promotion_type != "BUY_X_GET_Y"
-        and not explicit_promotion.combines_with_product
-    ):
-        buy_get_promotions = []
-    if any(not promotion.combines_with_product for promotion in buy_get_promotions):
-        include_automatic = False
-    promotion_context = await load_storefront_promotion_context(
-        db,
-        storefront_id,
-        published_ids,
-        code=promotion_code,
-        include_automatic=include_automatic,
-        include_minimum=True,
-        customer_email=customer_email,
-    )
-
-    rows: list[schemas.PublicCheckoutPreviewItem] = []
-    subtotal = 0.0
-    for (published_id, variant_id), quantity in merged.items():
-        published = published_map[published_id]
-        product = published.product
-        if not product:
-            raise HTTPException(status_code=400, detail="One or more products are not available")
-        variant = None
-        if variant_id:
-            variant = next((entry for entry in product.variants or [] if entry.id == variant_id), None)
-            if not variant:
-                raise HTTPException(status_code=400, detail=f"La variante seleccionada no pertenece a '{product.name}'")
-        elif product.variants:
-            # A product with exactly one variant is unambiguous. Older carts
-            # may not have persisted its variant id, so resolve that legacy
-            # entry instead of blocking checkout. Products with multiple
-            # options still require an explicit customer selection.
-            if len(product.variants) == 1:
-                variant = product.variants[0]
-                variant_id = variant.id
-            else:
-                raise HTTPException(status_code=400, detail=f"Selecciona una variante para '{product.name}'")
-        pricing = resolve_product_pricing(pricing_context, product)
-        original_unit_price = _published_unit_price(published, product, variant, pricing)
-        promotion = promotion_context.by_published_product.get(published.id)
-        unit_price, promotion_discount_amount = apply_promotion(original_unit_price, promotion)
-        line_subtotal = unit_price * quantity
-        subtotal += line_subtotal
-        rows.append(
-            schemas.PublicCheckoutPreviewItem(
-                published_product_id=published.id,
-                product_id=product.id,
-                variant_id=variant_id,
-                slug=published.slug,
-                title=(product.name or "").strip(),
-                variant_name=variant.name if variant else None,
-                quantity=quantity,
-                unit_price=unit_price,
-                line_subtotal=line_subtotal,
-                original_unit_price=original_unit_price,
-                promotion_discount_amount=promotion_discount_amount,
-                promotion_name=promotion.name if promotion else None,
-                promotion_discount_type=promotion.discount_type if promotion else None,
-                promotion_discount_value=float(promotion.discount_value) if promotion else None,
-                promotion_discount_percent=(
-                    float(promotion.discount_value)
-                    if promotion and promotion.discount_type == "PERCENT"
-                    else None
-                ),
-            )
-        )
-
-    # A product/collection promotion with a minimum requirement cannot be
-    # shown as active in the catalog, where the cart is unknown. At checkout
-    # we have the full cart, so remove it when its selected target does not
-    # reach the configured minimum.
-    minimum_promotions = {
-        promotion.id: promotion
-        for promotion in promotion_context.by_published_product.values()
-        if promotion.minimum_requirement != "NONE"
-    }
-    for promotion in minimum_promotions.values():
-        promotion_subtotal, promotion_quantity = await promotion_cart_totals(db, promotion, rows)
-        if meets_minimum_requirement(
-            promotion,
-            subtotal=promotion_subtotal,
-            quantity=promotion_quantity,
-        ):
-            continue
-        for row in rows:
-            row_promotion = promotion_context.by_published_product.get(row.published_product_id)
-            if row_promotion and row_promotion.id == promotion.id:
-                row.unit_price = row.original_unit_price or 0.0
-                row.line_subtotal = row.unit_price * row.quantity
-                row.promotion_discount_amount = 0.0
-                row.promotion_name = None
-                row.promotion_discount_percent = None
-    await apply_buy_x_get_y_promotions(db, rows, buy_get_promotions)
-    subtotal = sum(float(row.line_subtotal or 0.0) for row in rows)
-    return rows, subtotal
-
-
-async def _validate_checkout_inventory(
-    db: AsyncSession,
-    warehouse_id: uuid.UUID,
-    rows: list[schemas.PublicCheckoutPreviewItem],
-) -> None:
-    """Prevent a storefront draft from being created for unavailable physical stock."""
-    for row in rows:
-        product_result = await db.execute(select(Product).where(Product.id == row.product_id))
-        product = product_result.scalars().first()
-        if not product or not product.track_inventory:
-            continue
-
-        inventory_query = select(Inventory.quantity, Inventory.reserved_quantity).where(
-            Inventory.product_id == product.id,
-            Inventory.warehouse_id == warehouse_id,
-        )
-        if row.variant_id:
-            inventory_query = inventory_query.where(Inventory.variant_id == row.variant_id)
-        else:
-            inventory_query = inventory_query.where(Inventory.variant_id.is_(None))
-        inventory_result = await db.execute(inventory_query)
-        inventory_row = inventory_result.one_or_none()
-        available = (_safe_float(inventory_row[0]) - _safe_float(inventory_row[1])) if inventory_row else 0.0
-        if available < row.quantity:
-            raise HTTPException(
-                status_code=400,
-                detail=f"Stock insuficiente para '{row.title}'. Disponible: {available:g}",
-            )
 
 
 async def _tracked_sale_items(db: AsyncSession, sale: Sale) -> list[tuple[SaleItem, Product]]:
@@ -2586,16 +1756,14 @@ async def _reserve_storefront_sale(db: AsyncSession, sale: Sale) -> bool:
 
     inventories: dict[tuple[uuid.UUID, uuid.UUID | None], Inventory] = {}
     for (product_id, variant_id), requested_quantity in requested_by_product.items():
-        result = await db.execute(
-            select(Inventory)
-            .where(
-                Inventory.product_id == product_id,
-                Inventory.warehouse_id == sale.warehouse_id,
-                Inventory.variant_id == variant_id if variant_id else Inventory.variant_id.is_(None),
-            )
-            .with_for_update()
+        inventory = await lock_sale_inventory(
+            db,
+            company_id=sale.company_id,
+            branch_id=sale.branch_id,
+            warehouse_id=sale.warehouse_id,
+            product_id=product_id,
+            variant_id=variant_id,
         )
-        inventory = result.scalars().first()
         available = (inventory.quantity - inventory.reserved_quantity) if inventory else 0
         if available < requested_quantity:
             return False
@@ -2747,47 +1915,10 @@ async def _cancel_storefront_sale_and_release_reservation(
     return True
 
 
-def _read_wompi_event_property(data: dict[str, Any], path: str) -> Any:
-    """Read a dynamic Wompi signature property relative to the event data."""
-    current: Any = data
-    parts = [part for part in (path or "").split(".") if part]
-    if parts and parts[0] == "data":
-        parts = parts[1:]
-    for part in parts:
-        if not isinstance(current, dict) or part not in current:
-            return None
-        current = current[part]
-    return current
-
-
-def _has_valid_wompi_event_signature(
-    event: dict[str, Any],
-    events_secret: str | None,
-    provided_checksum: str | None = None,
-) -> bool:
-    """Validate Wompi's dynamic SHA256 event checksum without fixed fields."""
-    signature = event.get("signature") if isinstance(event.get("signature"), dict) else {}
-    properties = signature.get("properties") if isinstance(signature.get("properties"), list) else []
-    checksum = provided_checksum or signature.get("checksum")
-    timestamp = event.get("timestamp")
-    if not events_secret or not properties or not checksum or timestamp is None:
-        return False
-
-    values: list[str] = []
-    data = event.get("data") if isinstance(event.get("data"), dict) else {}
-    for property_path in properties:
-        value = _read_wompi_event_property(data, str(property_path))
-        if value is None:
-            return False
-        values.append(str(value))
-    expected = hashlib.sha256(("".join(values) + str(timestamp) + events_secret).encode("utf-8")).hexdigest()
-    return hmac.compare_digest(expected.lower(), str(checksum).strip().lower())
-
-
 @router.get("/", response_model=List[schemas.Storefront])
 async def read_storefronts(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("view_storefront")),
 ) -> Any:
     result = await db.execute(
         select(Storefront).where(
@@ -2803,7 +1934,7 @@ async def create_storefront(
     *,
     db: AsyncSession = Depends(get_db),
     storefront_in: schemas.StorefrontCreate,
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront")),
     _plan: User = Depends(PlanLimitChecker(resource="storefronts", count_model=Storefront)),
 ) -> Any:
     # A company owns one public storefront.  Keeping the rule in the write
@@ -2879,7 +2010,7 @@ async def update_storefront(
     db: AsyncSession = Depends(get_db),
     storefront_id: uuid.UUID,
     storefront_in: schemas.StorefrontUpdate,
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront")),
 ) -> Any:
     storefront = await _get_storefront_or_404(db, storefront_id, current_user.company_id)
     # Repair legacy rows created before automatic URLs were introduced without
@@ -2959,7 +2090,7 @@ async def read_theme_component_registry(
     storefront_id: uuid.UUID,
     template_key: str = "home",
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("view_storefront")),
 ) -> dict[str, Any]:
     """Return the safe component palette available to the current tenant."""
     await _get_storefront_or_404(db, storefront_id, current_user.company_id)
@@ -2971,7 +2102,7 @@ async def read_theme_component_registry(
 async def read_storefront_media(
     storefront_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("view_storefront")),
 ) -> list[schemas.StorefrontMediaAsset]:
     """List only images owned by the current company's storefront."""
     storefront = await _get_storefront_or_404(db, storefront_id, current_user.company_id)
@@ -2990,7 +2121,7 @@ async def read_storefront_media_asset(
     storefront_id: uuid.UUID,
     asset_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("view_storefront")),
 ) -> FileResponse:
     """Serve one uploaded image through the authenticated tenant boundary."""
     storefront = await _get_storefront_or_404(db, storefront_id, current_user.company_id)
@@ -3017,7 +2148,7 @@ async def upload_storefront_media(
     storefront_id: uuid.UUID,
     file: UploadFile = File(...),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront_content")),
 ) -> schemas.StorefrontMediaAsset:
     """Upload a validated image and register it under one storefront tenant."""
     storefront = await _get_storefront_or_404(db, storefront_id, current_user.company_id)
@@ -3092,7 +2223,7 @@ async def create_theme_preview_session(
     storefront_id: uuid.UUID,
     template_key: str,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront_content")),
 ) -> schemas.StorefrontThemePreviewSession:
     template_key = _theme_template_or_422(template_key)
     storefront = await _get_storefront_or_404(db, storefront_id, current_user.company_id)
@@ -3116,7 +2247,7 @@ async def read_theme_document(
     storefront_id: uuid.UUID,
     template_key: str,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("view_storefront")),
 ) -> schemas.StorefrontThemeDocument:
     template_key = _theme_template_or_422(template_key)
     storefront = await _get_storefront_or_404(db, storefront_id, current_user.company_id)
@@ -3138,7 +2269,7 @@ async def save_theme_draft(
     template_key: str,
     draft_in: schemas.StorefrontThemeDraftUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront_content")),
 ) -> schemas.StorefrontThemeDocument:
     template_key = _theme_template_or_422(template_key)
     storefront = await _get_storefront_or_404(db, storefront_id, current_user.company_id)
@@ -3186,7 +2317,7 @@ async def publish_theme_document(
     template_key: str,
     publish_in: schemas.StorefrontThemePublishRequest | None = None,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront_content")),
 ) -> schemas.StorefrontThemeDocument:
     template_key = _theme_template_or_422(template_key)
     storefront = await _get_storefront_or_404(db, storefront_id, current_user.company_id)
@@ -3248,7 +2379,7 @@ async def read_theme_revisions(
     storefront_id: uuid.UUID,
     template_key: str,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("view_storefront")),
 ) -> list[schemas.StorefrontThemeRevision]:
     template_key = _theme_template_or_422(template_key)
     storefront = await _get_storefront_or_404(db, storefront_id, current_user.company_id)
@@ -3273,7 +2404,7 @@ async def restore_theme_revision(
     revision_id: uuid.UUID,
     restore_in: schemas.StorefrontThemeRestoreRequest | None = None,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront_content")),
 ) -> schemas.StorefrontThemeDocument:
     template_key = _theme_template_or_422(template_key)
     storefront = await _get_storefront_or_404(db, storefront_id, current_user.company_id)
@@ -3336,7 +2467,7 @@ async def restore_theme_revision(
 async def read_storefront_readiness(
     storefront_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("view_storefront")),
 ) -> Any:
     """Return the operational prerequisites that must be met before selling online."""
     storefront = await _get_storefront_or_404(db, storefront_id, current_user.company_id)
@@ -3350,27 +2481,80 @@ async def read_storefront_readiness(
         )
     )
     published_products = products_result.scalars().all()
-    stock_map = await _get_storefront_stock_map(
-        db,
-        storefront,
-        [item.product_id for item in published_products],
+    fulfillment_warehouse: Warehouse | None = None
+    fulfillment_issue: str | None = None
+    try:
+        fulfillment_warehouse = await _resolve_storefront_fulfillment_warehouse(db, storefront)
+    except HTTPException as exc:
+        fulfillment_issue = str(exc.detail)
+
+    # Avoid turning a missing warehouse into a misleading "out of stock"
+    # result. Readiness reports the actual configuration problem separately.
+    stock_map = (
+        await _get_storefront_stock_map(
+            db,
+            storefront,
+            [item.product_id for item in published_products],
+            warehouse=fulfillment_warehouse,
+        )
+        if fulfillment_warehouse and published_products
+        else {}
     )
     out_of_stock_count = sum(
         1
         for item in published_products
-        if item.product and item.product.track_inventory and sum(
+        if fulfillment_warehouse and item.product and item.product.track_inventory and sum(
             value for (product_id, _variant_id), value in stock_map.items() if product_id == item.product_id
         ) <= 0
     )
     gateways_result = await db.execute(
-        select(StorePaymentGateway.id).where(
+        select(StorePaymentGateway).where(
             StorePaymentGateway.storefront_id == storefront.id,
             StorePaymentGateway.is_active == True,
             StorePaymentGateway.is_enabled == True,
             StorePaymentGateway.provider.in_(SUPPORTED_PUBLIC_PAYMENT_PROVIDERS),
         )
     )
-    enabled_gateways = len(gateways_result.scalars().all())
+    configured_gateways = gateways_result.scalars().all()
+    enabled_gateway_modes: list[bool] = []
+    gateway_configuration_issues: list[str] = []
+    for gateway in configured_gateways:
+        try:
+            _validate_gateway_checkout_configuration(gateway)
+        except HTTPException:
+            # Keep readiness actionable without returning provider secrets or
+            # raw configuration values to the client.
+            gateway_configuration_issues.append(
+                f"Completa la configuración de {gateway.display_name} antes de habilitarla para vender."
+            )
+            continue
+        enabled_gateway_modes.append(gateway.is_sandbox)
+    payment_readiness = summarize_payment_readiness(enabled_gateway_modes)
+    sandbox_gateways = int(payment_readiness["sandbox_payment_gateways"])
+    production_gateways = int(payment_readiness["production_payment_gateways"])
+
+    primary_domain_result = await db.execute(
+        select(StorefrontDomain.domain, StorefrontDomain.is_verified)
+        .where(
+            StorefrontDomain.storefront_id == storefront.id,
+            StorefrontDomain.is_active == True,
+            StorefrontDomain.is_primary == True,
+        )
+        .order_by(StorefrontDomain.created_at.asc())
+        .limit(1)
+    )
+    primary_domain = primary_domain_result.first()
+    primary_custom_domain_status = (
+        "not_configured"
+        if not primary_domain
+        else "verified" if primary_domain.is_verified else "pending_verification"
+    )
+    primary_domain_issue = (
+        "Verifica el dominio personalizado principal para habilitar la venta en producción."
+        if primary_custom_domain_status == "pending_verification"
+        else None
+    )
+
     issues: list[str] = []
     if not storefront.is_enabled:
         issues.append("La tienda está en borrador.")
@@ -3378,19 +2562,32 @@ async def read_storefront_readiness(
         issues.append("Publica al menos un producto.")
     if out_of_stock_count:
         issues.append(f"{out_of_stock_count} producto(s) publicado(s) no tienen stock.")
-    if not enabled_gateways:
-        issues.append("Activa al menos una forma de pago.")
-
-    try:
-        await _resolve_storefront_fulfillment_warehouse(db, storefront)
-    except HTTPException as exc:
-        issues.append(str(exc.detail))
+    if payment_readiness["payment_issue"]:
+        issues.append(str(payment_readiness["payment_issue"]))
+    issues.extend(gateway_configuration_issues)
+    if fulfillment_issue:
+        issues.append(fulfillment_issue)
+    if primary_domain_issue:
+        issues.append(primary_domain_issue)
 
     return {
         "ready": not issues,
+        # A pending custom primary domain blocks production readiness, while
+        # the platform subdomain remains usable for a sandbox walkthrough.
+        "sandbox_ready": (
+            sandbox_gateways > 0
+            and storefront.is_enabled
+            and bool(published_products)
+            and out_of_stock_count == 0
+            and fulfillment_issue is None
+        ),
         "published_products": len(published_products),
         "out_of_stock_products": out_of_stock_count,
-        "enabled_payment_gateways": enabled_gateways,
+        "enabled_payment_gateways": int(payment_readiness["enabled_payment_gateways"]),
+        "sandbox_payment_gateways": sandbox_gateways,
+        "production_payment_gateways": production_gateways,
+        "primary_custom_domain": primary_domain.domain if primary_domain else None,
+        "primary_custom_domain_status": primary_custom_domain_status,
         "issues": issues,
     }
 
@@ -3399,7 +2596,7 @@ async def read_storefront_readiness(
 async def read_storefront_domains(
     db: AsyncSession = Depends(get_db),
     storefront_id: uuid.UUID | None = None,
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("view_storefront")),
 ) -> Any:
     query = select(StorefrontDomain).where(
         StorefrontDomain.company_id == current_user.company_id,
@@ -3425,7 +2622,7 @@ async def create_storefront_domain(
     *,
     db: AsyncSession = Depends(get_db),
     domain_in: schemas.StorefrontDomainCreate,
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront")),
 ) -> Any:
     await _get_storefront_or_404(db, domain_in.storefront_id, current_user.company_id)
     normalized_domain = _normalize_custom_domain(domain_in.domain)
@@ -3500,7 +2697,7 @@ async def update_storefront_domain(
     db: AsyncSession = Depends(get_db),
     domain_id: uuid.UUID,
     domain_in: schemas.StorefrontDomainUpdate,
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront")),
 ) -> Any:
     result = await db.execute(
         select(StorefrontDomain).where(
@@ -3536,7 +2733,7 @@ async def verify_storefront_domain(
     *,
     db: AsyncSession = Depends(get_db),
     domain_id: uuid.UUID,
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront")),
 ) -> Any:
     domain = await db.scalar(
         select(StorefrontDomain).where(
@@ -3574,7 +2771,7 @@ async def retry_storefront_domain_provisioning(
     *,
     db: AsyncSession = Depends(get_db),
     domain_id: uuid.UUID,
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront")),
 ) -> Any:
     domain = await db.scalar(
         select(StorefrontDomain).where(
@@ -3606,7 +2803,7 @@ async def delete_storefront_domain(
     *,
     db: AsyncSession = Depends(get_db),
     domain_id: uuid.UUID,
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront")),
 ) -> Any:
     result = await db.execute(
         select(StorefrontDomain).where(
@@ -3637,7 +2834,7 @@ async def delete_storefront_domain(
 async def read_collections(
     db: AsyncSession = Depends(get_db),
     storefront_id: uuid.UUID | None = None,
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("view_storefront")),
 ) -> Any:
     query = select(StoreCollection).where(
         StoreCollection.company_id == current_user.company_id,
@@ -3655,7 +2852,7 @@ async def create_collection(
     *,
     db: AsyncSession = Depends(get_db),
     collection_in: schemas.StoreCollectionCreate,
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront_content")),
 ) -> Any:
     await _get_storefront_or_404(db, collection_in.storefront_id, current_user.company_id)
     collection = StoreCollection(
@@ -3676,7 +2873,7 @@ async def update_collection(
     db: AsyncSession = Depends(get_db),
     collection_id: uuid.UUID,
     collection_in: schemas.StoreCollectionUpdate,
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront_content")),
 ) -> Any:
     collection = await _get_collection_or_404(db, collection_id, current_user.company_id)
     for field, value in collection_in.model_dump(exclude_unset=True).items():
@@ -3692,7 +2889,7 @@ async def update_collection(
 async def read_collection_rules(
     collection_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("view_storefront")),
 ) -> Any:
     await _get_collection_or_404(db, collection_id, current_user.company_id)
     result = await db.execute(
@@ -3708,28 +2905,17 @@ async def read_collection_rules(
 
 
 def _validate_collection_rule(rule: schemas.StoreCollectionRuleCreate) -> None:
-    if rule.field not in COLLECTION_RULE_FIELDS or rule.operator not in COLLECTION_RULE_OPERATORS:
-        raise HTTPException(status_code=422, detail="La regla de colección no es válida.")
-    if not rule.value.strip():
-        raise HTTPException(status_code=422, detail="Cada regla debe tener un valor.")
-    numeric_fields = {"price", "inventory"}
-    numeric_operators = {"equals", "not_equals", "greater_than", "less_than", "greater_or_equal", "less_or_equal"}
-    if rule.field in numeric_fields:
-        if rule.operator not in numeric_operators:
-            raise HTTPException(status_code=422, detail="Precio e inventario solo admiten comparaciones numéricas.")
-        try:
-            float(rule.value.replace(",", ".").strip())
-        except ValueError as exc:
-            raise HTTPException(status_code=422, detail="El valor de precio o inventario debe ser numérico.") from exc
-    elif rule.operator in numeric_operators:
-        raise HTTPException(status_code=422, detail="La comparación numérica solo aplica a precio e inventario.")
+    try:
+        validate_collection_rule(rule)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @router.post("/collections/rules/preview", response_model=schemas.StoreCollectionRulesPreviewResponse)
 async def preview_collection_rule_draft(
     preview_in: schemas.StoreCollectionRulesPreviewRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront_content")),
 ) -> Any:
     await _get_storefront_or_404(db, preview_in.storefront_id, current_user.company_id)
     for rule in preview_in.rules:
@@ -3778,7 +2964,7 @@ async def replace_collection_rules(
     collection_id: uuid.UUID,
     rules_in: schemas.StoreCollectionRulesUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront_content")),
 ) -> Any:
     collection = await _get_collection_or_404(db, collection_id, current_user.company_id)
     for rule in rules_in.rules:
@@ -3840,7 +3026,7 @@ async def replace_collection_rules(
 async def apply_collection_rules(
     collection_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront_content")),
 ) -> Any:
     collection = await _get_collection_or_404(db, collection_id, current_user.company_id)
     if collection.collection_mode != "automated":
@@ -3863,7 +3049,7 @@ async def add_product_to_collection(
     db: AsyncSession = Depends(get_db),
     collection_id: uuid.UUID,
     link_in: schemas.StoreCollectionProductCreate,
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront_content")),
 ) -> Any:
     collection = await _get_collection_or_404(db, collection_id, current_user.company_id)
     if collection.collection_mode == "automated":
@@ -3907,7 +3093,7 @@ async def add_product_to_collection(
 async def read_collection_products(
     collection_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("view_storefront")),
 ) -> Any:
     await _get_collection_or_404(db, collection_id, current_user.company_id)
     result = await db.execute(
@@ -3928,7 +3114,7 @@ async def remove_product_from_collection(
     collection_id: uuid.UUID,
     published_product_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront_content")),
 ) -> Any:
     collection = await _get_collection_or_404(db, collection_id, current_user.company_id)
     result = await db.execute(
@@ -3957,7 +3143,7 @@ async def restore_automated_collection_product(
     collection_id: uuid.UUID,
     published_product_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront_content")),
 ) -> Any:
     collection = await _get_collection_or_404(db, collection_id, current_user.company_id)
     if collection.collection_mode != "automated":
@@ -3992,7 +3178,7 @@ async def restore_automated_collection_product(
 async def read_published_products(
     db: AsyncSession = Depends(get_db),
     storefront_id: uuid.UUID | None = None,
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("view_storefront")),
 ) -> Any:
     query = (
         select(PublishedProduct)
@@ -4014,7 +3200,7 @@ async def create_published_product(
     *,
     db: AsyncSession = Depends(get_db),
     published_product_in: schemas.PublishedProductCreate,
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront_content")),
 ) -> Any:
     await _get_storefront_or_404(db, published_product_in.storefront_id, current_user.company_id)
     product_result = await db.execute(
@@ -4053,7 +3239,7 @@ async def update_published_product(
     db: AsyncSession = Depends(get_db),
     published_product_id: uuid.UUID,
     published_product_in: schemas.PublishedProductUpdate,
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront_content")),
 ) -> Any:
     published_product = await _get_published_product_or_404(db, published_product_id, current_user.company_id)
     for field, value in published_product_in.model_dump(exclude_unset=True).items():
@@ -4076,7 +3262,7 @@ async def update_published_product(
 async def read_navigation(
     db: AsyncSession = Depends(get_db),
     storefront_id: uuid.UUID | None = None,
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("view_storefront")),
 ) -> Any:
     query = select(StoreNavigationItem).where(
         StoreNavigationItem.company_id == current_user.company_id,
@@ -4094,7 +3280,7 @@ async def create_navigation_item(
     *,
     db: AsyncSession = Depends(get_db),
     item_in: schemas.StoreNavigationItemCreate,
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront_content")),
 ) -> Any:
     await _get_storefront_or_404(db, item_in.storefront_id, current_user.company_id)
     if item_in.parent_id:
@@ -4117,7 +3303,7 @@ async def update_navigation_item(
     db: AsyncSession = Depends(get_db),
     navigation_item_id: uuid.UUID,
     item_in: schemas.StoreNavigationItemUpdate,
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront_content")),
 ) -> Any:
     item = await _get_navigation_item_or_404(db, navigation_item_id, current_user.company_id)
     for field, value in item_in.model_dump(exclude_unset=True).items():
@@ -4134,7 +3320,7 @@ async def delete_navigation_item(
     *,
     db: AsyncSession = Depends(get_db),
     navigation_item_id: uuid.UUID,
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront_content")),
 ) -> Any:
     item = await _get_navigation_item_or_404(db, navigation_item_id, current_user.company_id)
     await _deactivate_navigation_branch(db, item, current_user.id)
@@ -4146,7 +3332,7 @@ async def delete_navigation_item(
 async def read_payment_gateways(
     db: AsyncSession = Depends(get_db),
     storefront_id: uuid.UUID | None = None,
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("view_storefront")),
 ) -> Any:
     query = select(StorePaymentGateway).where(
         StorePaymentGateway.company_id == current_user.company_id,
@@ -4164,7 +3350,7 @@ async def create_payment_gateway(
     *,
     db: AsyncSession = Depends(get_db),
     gateway_in: schemas.StorePaymentGatewayCreate,
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront_payments")),
 ) -> Any:
     await _get_storefront_or_404(db, gateway_in.storefront_id, current_user.company_id)
     payload = gateway_in.model_dump()
@@ -4245,7 +3431,7 @@ def _validate_shipping_method_payload(payload: dict) -> None:
 async def read_shipping_config(
     db: AsyncSession = Depends(get_db),
     storefront_id: uuid.UUID | None = None,
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("view_storefront")),
 ) -> Any:
     if not storefront_id:
         raise HTTPException(status_code=422, detail="Selecciona una tienda")
@@ -4282,7 +3468,7 @@ async def read_shipping_config(
 async def create_shipping_destination(
     destination_in: schemas.StorefrontShippingDestinationCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront")),
 ) -> Any:
     await _get_storefront_or_404(db, destination_in.storefront_id, current_user.company_id)
     payload = destination_in.model_dump()
@@ -4311,91 +3497,21 @@ async def create_shipping_destination(
     return destination
 
 
-def _normalize_import_column(value: Any) -> str:
-    text = unicodedata.normalize("NFKD", str(value or ""))
-    text = "".join(char for char in text if not unicodedata.combining(char))
-    return re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")
-
-
-def _import_cell_text(value: Any) -> str:
-    if value is None:
-        return ""
-    try:
-        import pandas as pd
-        if pd.isna(value):
-            return ""
-    except (TypeError, ValueError):
-        pass
-    return str(value).strip()
-
-
-def _import_cell_code(value: Any) -> str:
-    text = _import_cell_text(value)
-    if text.endswith(".0") and text[:-2].isdigit():
-        text = text[:-2]
-    return text
-
-
-def _shipping_destination_name_key(value: str | None) -> str:
-    text = unicodedata.normalize("NFKD", str(value or ""))
-    text = "".join(char for char in text if not unicodedata.combining(char))
-    return re.sub(r"\s+", " ", text).strip().casefold()
-
-
 @router.post("/shipping/destinations/import", response_model=dict)
 async def import_shipping_destinations(
     storefront_id: uuid.UUID,
     file: UploadFile = File(...),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront")),
 ) -> Any:
     """Import shipping departments/cities from an Excel or CSV file."""
     await _get_storefront_or_404(db, storefront_id, current_user.company_id)
 
-    filename = (file.filename or "").lower()
-    if not filename.endswith((".csv", ".xls", ".xlsx")):
-        raise HTTPException(status_code=400, detail="Formato inválido. Usa un archivo .xlsx, .xls o .csv.")
-
-    content = await file.read()
-    if not content:
-        raise HTTPException(status_code=400, detail="El archivo está vacío.")
-    if len(content) > 10 * 1024 * 1024:
-        raise HTTPException(status_code=413, detail="El archivo no puede superar 10 MB.")
-
-    import io
-    import pandas as pd
-
+    content = await file.read(SHIPPING_IMPORT_MAX_BYTES + 1)
     try:
-        source = io.BytesIO(content)
-        if filename.endswith(".csv"):
-            dataframe = pd.read_csv(source, dtype=object)
-        else:
-            dataframe = pd.read_excel(source, dtype=object)
-    except Exception as exc:
-        raise HTTPException(status_code=422, detail=f"No se pudo leer el archivo: {exc}") from exc
-
-    if dataframe.empty:
-        raise HTTPException(status_code=422, detail="El archivo no contiene filas para importar.")
-    if len(dataframe.index) > 10000:
-        raise HTTPException(status_code=422, detail="El archivo no puede contener más de 10.000 filas.")
-
-    aliases = {
-        "country_code": {"country_code", "codigo_pais", "pais", "country"},
-        "state_code": {"state_code", "department_code", "departamento_codigo", "codigo_departamento", "depto_codigo", "codigo_depto"},
-        "state_name": {"state_name", "department", "departamento", "department_name", "nombre_departamento", "depto", "depto_nombre"},
-        "city_code": {"city_code", "municipality_code", "municipio_codigo", "codigo_municipio", "codigo_ciudad", "city_id"},
-        "city_name": {"city_name", "city", "municipality", "municipio", "ciudad", "nombre_ciudad", "nombre_municipio"},
-        "destination_type": {"destination_type", "tipo_destino", "tipo"},
-        "sort_order": {"sort_order", "orden", "prioridad"},
-    }
-    normalized_columns = {_normalize_import_column(column): column for column in dataframe.columns}
-    selected_columns: dict[str, Any] = {}
-    for field, field_aliases in aliases.items():
-        source_column = next((normalized_columns[alias] for alias in field_aliases if alias in normalized_columns), None)
-        if source_column is not None:
-            selected_columns[field] = source_column
-    if "state_name" not in selected_columns:
-        raise HTTPException(status_code=422, detail="Falta una columna de departamento. Usa state_name o departamento.")
+        dataframe, selected_columns = read_shipping_import(file.filename or "", content)
+    except ShippingImportError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
 
     existing_result = await db.execute(
         select(StorefrontShippingDestination).where(
@@ -4428,33 +3544,17 @@ async def import_shipping_destinations(
     for index, row in dataframe.iterrows():
         row_number = int(index) + 2
         try:
-            def cell(field: str) -> str:
-                return _import_cell_text(row.get(selected_columns[field])) if field in selected_columns else ""
-
-            state_name = cell("state_name")
-            if not state_name:
+            parsed = parse_shipping_import_row(row, selected_columns)
+            if parsed is None:
                 skipped_count += 1
                 continue
-            country_code = _import_cell_code(cell("country_code")) or "CO"
-            country_code = country_code.upper()
-            state_code = _import_cell_code(cell("state_code"))
-            city_code = _import_cell_code(cell("city_code"))
-            city_name = cell("city_name")
-            destination_type = cell("destination_type").casefold()
-            if destination_type in {"departamento", "department", "depto"}:
-                destination_type = "department"
-            elif destination_type in {"ciudad", "city", "municipio", "municipality"}:
-                destination_type = "city"
-            else:
-                destination_type = "city" if city_name or city_code else "department"
-            if destination_type == "department":
-                city_code = ""
-                city_name = ""
-            elif not city_name and not city_code:
-                raise ValueError("una ciudad requiere city_name/ciudad o city_code/codigo_ciudad")
-
-            sort_order_text = cell("sort_order")
-            sort_order = int(float(sort_order_text)) if sort_order_text else 0
+            country_code = parsed["country_code"]
+            state_code = parsed["state_code"]
+            state_name = parsed["state_name"]
+            city_code = parsed["city_code"]
+            city_name = parsed["city_name"]
+            destination_type = parsed["destination_type"]
+            sort_order = parsed["sort_order"]
             identity_code = (country_code, state_code.casefold(), city_code.casefold(), destination_type)
             identity_name = (
                 country_code,
@@ -4517,7 +3617,7 @@ async def update_shipping_destination(
     destination_id: uuid.UUID,
     destination_in: schemas.StorefrontShippingDestinationUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront")),
 ) -> Any:
     destination = await _get_shipping_destination_or_404(db, destination_id, current_user.company_id)
     for field, value in destination_in.model_dump(exclude_unset=True).items():
@@ -4546,7 +3646,7 @@ async def update_shipping_destination(
 async def delete_shipping_destination(
     destination_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront")),
 ) -> Any:
     destination = await _get_shipping_destination_or_404(db, destination_id, current_user.company_id)
     destination.is_active = False
@@ -4560,7 +3660,7 @@ async def delete_shipping_destination(
 async def create_shipping_method(
     method_in: schemas.StorefrontShippingMethodCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront")),
 ) -> Any:
     await _get_storefront_or_404(db, method_in.storefront_id, current_user.company_id)
     payload = method_in.model_dump()
@@ -4587,7 +3687,7 @@ async def update_shipping_method(
     method_id: uuid.UUID,
     method_in: schemas.StorefrontShippingMethodUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront")),
 ) -> Any:
     method = await _get_shipping_method_or_404(db, method_id, current_user.company_id)
     for field, value in method_in.model_dump(exclude_unset=True).items():
@@ -4609,7 +3709,7 @@ async def update_shipping_method(
 async def delete_shipping_method(
     method_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront")),
 ) -> Any:
     method = await _get_shipping_method_or_404(db, method_id, current_user.company_id)
     method.is_active = False
@@ -4624,7 +3724,7 @@ async def delete_shipping_method(
 async def create_shipping_rule(
     rule_in: schemas.StorefrontShippingRuleCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront")),
 ) -> Any:
     storefront = await _get_storefront_or_404(db, rule_in.storefront_id, current_user.company_id)
     method = await _get_shipping_method_or_404(db, rule_in.method_id, current_user.company_id)
@@ -4652,7 +3752,7 @@ async def update_shipping_rule(
     rule_id: uuid.UUID,
     rule_in: schemas.StorefrontShippingRuleUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront")),
 ) -> Any:
     rule = await _get_shipping_rule_or_404(db, rule_id, current_user.company_id)
     payload = rule_in.model_dump(exclude_unset=True)
@@ -4677,7 +3777,7 @@ async def update_shipping_rule(
 async def delete_shipping_rule(
     rule_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront")),
 ) -> Any:
     rule = await _get_shipping_rule_or_404(db, rule_id, current_user.company_id)
     rule.is_active = False
@@ -4694,7 +3794,7 @@ async def update_payment_gateway(
     db: AsyncSession = Depends(get_db),
     gateway_id: uuid.UUID,
     gateway_in: schemas.StorePaymentGatewayUpdate,
-    current_user: User = Depends(PermissionChecker("manage_company")),
+    current_user: User = Depends(StorefrontPermissionChecker("manage_storefront_payments")),
 ) -> Any:
     gateway = await _get_payment_gateway_or_404(db, gateway_id, current_user.company_id)
     for field, value in gateway_in.model_dump(exclude_unset=True).items():
@@ -4743,6 +3843,7 @@ async def read_public_storefront_by_subdomain(
     storefront = await _get_public_storefront_by_subdomain(db, subdomain, preview_token)
     company = await _get_company_for_storefront(db, storefront)
     return schemas.PublicStorefront(
+        canonical_domain=await _primary_public_domain(db, storefront.id),
         id=storefront.id,
         name=storefront.name,
         slug=storefront.slug,
@@ -4770,6 +3871,7 @@ async def read_public_storefront_by_domain(
     storefront = await _get_public_storefront_by_domain(db, domain, preview_token)
     company = await _get_company_for_storefront(db, storefront)
     return schemas.PublicStorefront(
+        canonical_domain=await _primary_public_domain(db, storefront.id),
         id=storefront.id,
         name=storefront.name,
         slug=storefront.slug,
@@ -4817,6 +3919,7 @@ async def read_public_storefront(
     storefront = await _get_public_storefront_by_id(db, storefront_id, preview_token)
     company = await _get_company_for_storefront(db, storefront)
     return schemas.PublicStorefront(
+        canonical_domain=await _primary_public_domain(db, storefront.id),
         id=storefront.id,
         name=storefront.name,
         slug=storefront.slug,
@@ -5607,198 +4710,6 @@ async def read_public_collection_detail(
     )
 
 
-async def _read_simple_public_catalog(
-    db: AsyncSession,
-    storefront: Storefront,
-    fulfillment_warehouse: Warehouse,
-    *,
-    page: int,
-    page_size: int,
-    sort: str,
-) -> schemas.PublicCatalogResponse:
-    """Load an unfiltered catalog page without materializing the full catalog."""
-    published_product_columns = [
-        PublishedProduct.id,
-        PublishedProduct.product_id,
-        PublishedProduct.custom_title,
-        PublishedProduct.seo_title,
-        PublishedProduct.seo_description,
-        PublishedProduct.slug,
-        PublishedProduct.price_override,
-        PublishedProduct.compare_at_price,
-        PublishedProduct.is_featured,
-        PublishedProduct.show_stock,
-        PublishedProduct.sort_order,
-        PublishedProduct.created_at,
-        # The public serializer exposes SEO fallbacks even for compact
-        # catalog cards. Load them explicitly so AsyncSession never attempts
-        # a deferred lazy load while serializing the response.
-        PublishedProduct.seo_title,
-        PublishedProduct.seo_description,
-    ]
-    product_columns = [
-        Product.id,
-        Product.name,
-        Product.image_url,
-        Product.product_type,
-        Product.price,
-        Product.track_inventory,
-        Product.category_id,
-        Product.brand_id,
-    ]
-    available_inventory = (
-        select(Inventory.id)
-        .where(
-            Inventory.warehouse_id == fulfillment_warehouse.id,
-            Inventory.product_id == Product.id,
-            Inventory.quantity > Inventory.reserved_quantity,
-        )
-        .correlate(Product)
-        .exists()
-    )
-    catalog_filters = [
-        PublishedProduct.storefront_id == storefront.id,
-        PublishedProduct.is_active == True,
-        PublishedProduct.is_published == True,
-        Product.is_active == True,
-        or_(
-            Product.track_inventory.is_(False),
-            Product.track_inventory.is_(None),
-            available_inventory,
-        ),
-    ]
-    total_products = int(
-        await db.scalar(
-            select(func.count(PublishedProduct.id))
-            .join(Product, PublishedProduct.product_id == Product.id)
-            .where(*catalog_filters)
-        )
-        or 0
-    )
-    total_pages = max(1, (total_products + page_size - 1) // page_size)
-    current_page = min(max(1, page), total_pages)
-    order_by = (
-        [PublishedProduct.created_at.asc(), PublishedProduct.id.asc()]
-        if sort == "oldest"
-        else [PublishedProduct.created_at.desc(), PublishedProduct.id.desc()]
-    )
-    result = await db.execute(
-        select(PublishedProduct, Product)
-        .options(
-            load_only(*published_product_columns),
-            load_only(*product_columns),
-        )
-        .join(Product, PublishedProduct.product_id == Product.id)
-        .where(*catalog_filters)
-        .order_by(*order_by)
-        .offset((current_page - 1) * page_size)
-        .limit(page_size)
-    )
-    rows = result.all()
-    published_products: list[PublishedProduct] = []
-    products_by_id: dict[uuid.UUID, Product] = {}
-    for published_product, product in rows:
-        set_committed_value(published_product, "product", product)
-        published_products.append(published_product)
-        products_by_id[product.id] = product
-
-    product_ids = list(products_by_id)
-    variant_by_product: dict[uuid.UUID, list[ProductVariant]] = {}
-    if product_ids:
-        variants_result = await db.execute(
-            select(ProductVariant)
-            .options(
-                load_only(
-                    ProductVariant.id,
-                    ProductVariant.product_id,
-                    ProductVariant.name,
-                    ProductVariant.sku,
-                    ProductVariant.barcode,
-                    ProductVariant.price_extra,
-                    ProductVariant.cost_extra,
-                    ProductVariant.price,
-                    ProductVariant.cost,
-                    ProductVariant.attributes,
-                )
-            )
-            .where(ProductVariant.product_id.in_(product_ids))
-        )
-        for variant in variants_result.scalars().all():
-            variant_by_product.setdefault(variant.product_id, []).append(variant)
-
-    category_ids = {product.category_id for product in products_by_id.values() if product.category_id}
-    if category_ids:
-        categories_result = await db.execute(
-            select(Category)
-            .options(load_only(Category.id, Category.name))
-            .where(Category.id.in_(category_ids))
-        )
-        categories_by_id = {category.id: category for category in categories_result.scalars().all()}
-    else:
-        categories_by_id = {}
-
-    brand_ids = {product.brand_id for product in products_by_id.values() if product.brand_id}
-    if brand_ids:
-        brands_result = await db.execute(
-            select(Brand)
-            .options(load_only(Brand.id, Brand.name))
-            .where(Brand.id.in_(brand_ids))
-        )
-        brands_by_id = {brand.id: brand for brand in brands_result.scalars().all()}
-    else:
-        brands_by_id = {}
-
-    for product in products_by_id.values():
-        set_committed_value(product, "variants", variant_by_product.get(product.id, []))
-        set_committed_value(product, "category", categories_by_id.get(product.category_id))
-        set_committed_value(product, "brand", brands_by_id.get(product.brand_id))
-
-    pricing_context = await load_price_list_context(db, storefront.price_list_id, product_ids)
-    pricing_by_product = {
-        product_id: resolve_product_pricing(pricing_context, product)
-        for product_id, product in products_by_id.items()
-    }
-    promotion_context = await load_storefront_promotion_context(
-        db,
-        storefront.id,
-        [published_product.id for published_product in published_products],
-    )
-    if product_ids:
-        images_result = await db.execute(
-            select(ProductImage)
-            .where(ProductImage.product_id.in_(product_ids))
-            .order_by(ProductImage.product_id.asc(), ProductImage.order.asc(), ProductImage.created_at.asc())
-        )
-        images_by_product: dict[uuid.UUID, list[ProductImage]] = {}
-        for image in images_result.scalars().all():
-            images_by_product.setdefault(image.product_id, []).append(image)
-        for product in products_by_id.values():
-            set_committed_value(product, "images", images_by_product.get(product.id, []))
-
-    stock_map = await _get_storefront_stock_map(
-        db,
-        storefront,
-        product_ids,
-        warehouse=fulfillment_warehouse,
-    )
-    return schemas.PublicCatalogResponse(
-        items=[
-            _serialize_public_product(
-                published_product,
-                published_product.product,
-                stock_map,
-                compact=True,
-                pricing=pricing_by_product.get(published_product.product_id),
-                promotion=promotion_context.by_published_product.get(published_product.id),
-            )
-            for published_product in published_products
-            if published_product.product
-        ],
-        total_products=total_products,
-        current_page=current_page,
-        page_size=page_size,
-        total_pages=total_pages,
-    )
 
 
 @router.get("/public/{storefront_id}/products", response_model=schemas.PublicCatalogResponse)
@@ -5888,195 +4799,22 @@ async def read_public_products(
         collections = []
     collection_name_map = {item.slug: item.name for item in collections}
 
-    published_product_columns = [
-        PublishedProduct.id,
-        PublishedProduct.product_id,
-        PublishedProduct.custom_title,
-        PublishedProduct.seo_title,
-        PublishedProduct.seo_description,
-        PublishedProduct.slug,
-        PublishedProduct.price_override,
-        PublishedProduct.compare_at_price,
-        PublishedProduct.is_featured,
-        PublishedProduct.sort_order,
-        PublishedProduct.created_at,
-        # Keep every field accessed by _serialize_public_product loaded in
-        # the async query; deferred SEO columns cause MissingGreenlet errors.
-        PublishedProduct.seo_title,
-        PublishedProduct.seo_description,
-    ]
-    product_columns = [
-        Product.id,
-        Product.name,
-        Product.image_url,
-        Product.product_type,
-        Product.price,
-        Product.track_inventory,
-        Product.category_id,
-        Product.brand_id,
-    ]
-    if normalized_search:
-        # Description fields are only needed to perform the in-memory search
-        # refinement. Avoid transferring provider HTML for the normal catalog
-        # request, where the card payload never uses it.
-        published_product_columns.append(PublishedProduct.custom_description)
-        product_columns.append(Product.description)
-
-    published_query = (
-        # Keep the catalog pass deliberately narrow. Relationship
-        # select-in loading here used to fan out into dozens of 500-row
-        # queries for a 3k-product catalog. Variants, brands, categories and
-        # collection links are loaded in one compact query each below.
-        select(PublishedProduct, Product)
-        .options(
-            load_only(*published_product_columns),
-            load_only(*product_columns),
-        )
-        .join(Product, PublishedProduct.product_id == Product.id)
-        .where(
-            PublishedProduct.storefront_id == storefront_id,
-            PublishedProduct.is_active == True,
-            PublishedProduct.is_published == True,
-            Product.is_active == True,
-        )
+    published_query = build_public_catalog_query(
+        storefront_id=storefront_id,
+        warehouse_id=fulfillment_warehouse.id,
+        category_filter_selected=bool(selected_categories),
+        category_ids=selected_category_ids,
+        product_types=selected_types,
+        brand_names=selected_brands,
+        published_product_ids=requested_product_ids,
+        collection_slugs=selected_collections if not include_facets else (),
+        include_facets=include_facets,
+        normalized_search=normalized_search,
     )
-    # Apply the inexpensive, index-backed filters before loading variants and
-    # collections. The remaining facet filters (size, color and effective
-    # variant price) still run in Python because they depend on JSON variant
-    # attributes and storefront overrides.
-    if selected_categories:
-        published_query = published_query.where(Product.category_id.in_(selected_category_ids))
-    if selected_types:
-        published_query = published_query.where(Product.product_type.in_(selected_types))
-    if selected_brands:
-        # Brand values come from the public facet as human-readable names.
-        # Resolve them in SQL before loading variants and collection links so
-        # a brand filter does not materialize the entire storefront catalog.
-        published_query = published_query.where(
-            Product.brand.has(
-                func.lumefy_unaccent(func.lower(Brand.name)).in_(selected_brands)
-            )
-        )
-    if requested_product_ids:
-        published_query = published_query.where(PublishedProduct.id.in_(requested_product_ids))
-    if selected_collections and not include_facets:
-        # Infinite-scroll requests do not need global facet counts. Restrict
-        # the candidate set at the database level for collection pages rather
-        # than loading every published product just to discard it in Python.
-        selected_collection_exists = (
-            select(StoreCollectionProduct.id)
-            .join(StoreCollection, StoreCollection.id == StoreCollectionProduct.collection_id)
-            .where(
-                StoreCollectionProduct.published_product_id == PublishedProduct.id,
-                StoreCollectionProduct.is_active == True,
-                StoreCollection.storefront_id == storefront_id,
-                StoreCollection.is_active == True,
-                StoreCollection.is_visible == True,
-                StoreCollection.slug.in_(selected_collections),
-            )
-            .correlate(PublishedProduct)
-            .exists()
-        )
-        published_query = published_query.where(selected_collection_exists)
-    available_inventory = (
-        select(Inventory.id)
-        .where(
-            Inventory.warehouse_id == fulfillment_warehouse.id,
-            Inventory.product_id == Product.id,
-            Inventory.quantity > Inventory.reserved_quantity,
-        )
-        .correlate(Product)
-        .exists()
-    )
-    published_query = published_query.where(
-        or_(
-            Product.track_inventory.is_(False),
-            Product.track_inventory.is_(None),
-            available_inventory,
-        )
-    )
-    if normalized_search:
-        search_filter = f"%{normalized_search}%"
-        normalized_column = lambda column: func.lumefy_unaccent(func.lower(column)).ilike(search_filter)
-        published_query = published_query.where(
-            or_(
-                normalized_column(Product.name),
-                normalized_column(Product.sku),
-                normalized_column(Product.description),
-                Product.brand.has(normalized_column(Brand.name)),
-                Product.category.has(normalized_column(Category.name)),
-                normalized_column(PublishedProduct.custom_title),
-                normalized_column(PublishedProduct.custom_description),
-                normalized_column(PublishedProduct.slug),
-                Product.variants.any(
-                    or_(
-                        normalized_column(ProductVariant.name),
-                        normalized_column(ProductVariant.sku),
-                        normalized_column(ProductVariant.barcode),
-                    )
-                ),
-            )
-        )
-
     published_result = await db.execute(published_query)
     published_rows = published_result.all()
-    published_products: list[PublishedProduct] = []
-    products_by_id: dict[uuid.UUID, Product] = {}
-    for published_product, product in published_rows:
-        # Attach the already selected product without marking the relationship
-        # dirty. This keeps the existing serializer API while avoiding lazy
-        # queries during facet calculation.
-        set_committed_value(published_product, "product", product)
-        published_products.append(published_product)
-        products_by_id[product.id] = product
-
+    published_products, products_by_id = await attach_public_catalog_relations(db, published_rows)
     product_ids = list(products_by_id)
-    variant_by_product: dict[uuid.UUID, list[ProductVariant]] = {}
-    if product_ids:
-        variants_result = await db.execute(
-            select(ProductVariant)
-            .options(
-                load_only(
-                    ProductVariant.id,
-                    ProductVariant.product_id,
-                    ProductVariant.name,
-                    ProductVariant.sku,
-                    ProductVariant.barcode,
-                    ProductVariant.price_extra,
-                    ProductVariant.price,
-                    ProductVariant.attributes,
-                )
-            )
-            .where(ProductVariant.product_id.in_(product_ids))
-        )
-        for variant in variants_result.scalars().all():
-            variant_by_product.setdefault(variant.product_id, []).append(variant)
-
-    category_ids = {product.category_id for product in products_by_id.values() if product.category_id}
-    categories_by_id: dict[uuid.UUID, Category] = {}
-    if category_ids:
-        categories_result = await db.execute(
-            select(Category)
-            .options(load_only(Category.id, Category.name))
-            .where(Category.id.in_(category_ids))
-        )
-        categories_by_id = {category.id: category for category in categories_result.scalars().all()}
-
-    brand_ids = {product.brand_id for product in products_by_id.values() if product.brand_id}
-    brands_by_id: dict[uuid.UUID, Brand] = {}
-    if brand_ids:
-        brands_result = await db.execute(
-            select(Brand)
-            .options(load_only(Brand.id, Brand.name))
-            .where(Brand.id.in_(brand_ids))
-        )
-        brands_by_id = {brand.id: brand for brand in brands_result.scalars().all()}
-
-    for product in products_by_id.values():
-        set_committed_value(product, "variants", variant_by_product.get(product.id, []))
-        set_committed_value(product, "category", categories_by_id.get(product.category_id))
-        set_committed_value(product, "brand", brands_by_id.get(product.brand_id))
-
     pricing_context = await load_price_list_context(db, storefront.price_list_id, product_ids)
     pricing_by_product = {
         product_id: resolve_product_pricing(pricing_context, product)
@@ -6112,49 +4850,16 @@ async def read_public_products(
     # These values are reused by the result filter, price sorting and every
     # facet count. Computing them once avoids walking every variant repeatedly
     # (the old code recalculated them up to seven times per product).
-    product_contexts: dict[uuid.UUID, dict[str, Any]] = {}
-    for published_product in published_products:
-        product = published_product.product
-        if not product:
-            continue
-        sizes_list, colors_list = _extract_variant_facets(product.variants or [])
-        brand_name = (product.brand.name if getattr(product, "brand", None) else "") or ""
-        category_name = product.category.name if getattr(product, "category", None) else ""
-        variant_search_values = tuple(
-            _normalize_catalog_text(value)
-            for variant in (product.variants or [])
-            for value in (variant.name, variant.sku, variant.barcode)
-            if value
-        )
-        product_contexts[published_product.id] = {
-            "product": product,
-            "collections": product_collection_map.get(published_product.id, []),
-            "sizes": sizes_list,
-            "colors": colors_list,
-            "category_id": product.category_id,
-            "category_name": category_name,
-            "brand_name": brand_name,
-            "brand_normalized": _normalize_catalog_text(brand_name),
-            "product_type": (product.product_type or "").upper(),
-            "unit_price": _public_product_starting_price(
-                published_product,
-                product,
-                pricing_by_product.get(product.id),
-                promotion_context.by_published_product.get(published_product.id),
-            ),
-            "search_values": (
-                _normalize_catalog_text(product.name),
-                _normalize_catalog_text(published_product.custom_title),
-                _normalize_catalog_text(published_product.slug),
-                _normalize_catalog_text(product.description if normalized_search else ""),
-                _normalize_catalog_text(
-                    published_product.custom_description if normalized_search else ""
-                ),
-                _normalize_catalog_text(brand_name),
-                _normalize_catalog_text(category_name),
-            ),
-            "variant_search_values": variant_search_values,
-        }
+    product_contexts = build_catalog_product_contexts(
+        published_products,
+        product_collection_map,
+        pricing_by_product,
+        promotion_context.by_published_product,
+        has_search=bool(normalized_search),
+        extract_variant_facets=_extract_variant_facets,
+        normalize_text=_normalize_catalog_text,
+        starting_price=_public_product_starting_price,
+    )
 
     # Availability is a storefront rule, not a manual publishing action. A
     # product remains manually published, but it is omitted while its
@@ -6166,115 +4871,19 @@ async def read_public_products(
         [item.product_id for item in published_products],
         warehouse=fulfillment_warehouse,
     )
-    available_stock_product_ids = {
-        product_id
-        for (product_id, _variant_id), quantity in catalog_stock_map.items()
-        if quantity > 0
-    }
-    published_products = [
-        item
-        for item in published_products
-        if (
-            item.product is not None
-            and (
-                not item.product.track_inventory
-                or item.product_id in available_stock_product_ids
-            )
-        )
-    ]
-    published_product_ids = {item.id for item in published_products}
-    product_contexts = {
-        published_id: context
-        for published_id, context in product_contexts.items()
-        if published_id in published_product_ids
-    }
+    published_products, product_contexts = apply_catalog_stock_context(
+        published_products,
+        product_contexts,
+        catalog_stock_map,
+        extract_available_facets=_available_variant_facets,
+    )
 
-    variant_stock_by_product: dict[uuid.UUID, dict[uuid.UUID, float]] = {}
-    product_stock_by_product: dict[uuid.UUID, float] = {}
-    for (stock_product_id, variant_id), quantity in catalog_stock_map.items():
-        if variant_id is None:
-            product_stock_by_product[stock_product_id] = quantity
-        else:
-            variant_stock_by_product.setdefault(stock_product_id, {})[variant_id] = quantity
-
-    # Facet filtering must reflect sellable variants, not every variant
-    # attached to a product that happens to have stock in another size/color.
-    for context in product_contexts.values():
-        product = context["product"]
-        available_sizes, available_colors = _available_variant_facets(
-            product,
-            variant_stock_by_product.get(product.id, {}),
-            product_stock_by_product.get(product.id, 0.0),
-        )
-        context["available_sizes"] = available_sizes
-        context["available_colors"] = available_colors
-
-    def matches_filters(
-        published_product: PublishedProduct,
-        *,
-        ignore_collection: bool = False,
-        ignore_category: bool = False,
-        ignore_brand: bool = False,
-        ignore_type: bool = False,
-        ignore_size: bool = False,
-        ignore_color: bool = False,
-        ignore_price: bool = False,
-    ) -> bool:
-        context = product_contexts.get(published_product.id)
-        if not context:
-            return False
-        product_collections = context["collections"]
-        sizes_list = context["available_sizes"]
-        colors_list = context["available_colors"]
-        category_id = context["category_id"]
-        brand_name = context["brand_name"]
-        matches_search = (
-            not normalized_search
-            or any(
-                normalized_search in value
-                for value in context["search_values"] + context["variant_search_values"]
-            )
-        )
-        matches_collection = (
-            ignore_collection
-            or not selected_collections
-            or any(slug in product_collections for slug in selected_collections)
-        )
-        matches_type = (
-            ignore_type
-            or not selected_types
-            or context["product_type"] in selected_types
-        )
-        matches_category = ignore_category or not selected_categories or category_id in selected_category_ids
-        matches_brand = (
-            ignore_brand
-            or not selected_brands
-            or context["brand_normalized"] in selected_brands
-        )
-        matches_size = (
-            ignore_size
-            or not selected_sizes
-            or any(item.lower() in selected_sizes for item in sizes_list)
-        )
-        matches_color = (
-            ignore_color
-            or not selected_colors
-            or any(item.lower() in selected_colors for item in colors_list)
-        )
-        unit_price = context["unit_price"]
-        matches_min = ignore_price or min_price is None or unit_price >= float(min_price)
-        matches_max = ignore_price or max_price is None or unit_price <= float(max_price)
-        return (
-            matches_search
-            and matches_collection
-            and matches_category
-            and matches_brand
-            and matches_type
-            and matches_size
-            and matches_color
-            and matches_min
-            and matches_max
-        )
+    filters = CatalogFilters(
+        search=normalized_search, collections=selected_collections, categories=selected_categories,
+        category_ids=selected_category_ids, brands=selected_brands, types=selected_types,
+        sizes=selected_sizes, colors=selected_colors, min_price=min_price, max_price=max_price,
+    )
+    matches_filters = partial(matches_catalog_filters, product_contexts=product_contexts, filters=filters)
 
     filtered_products = [item for item in published_products if matches_filters(item)]
     price_facet_values = (
@@ -6289,93 +4898,58 @@ async def read_public_products(
     catalog_min_price = min(price_facet_values, default=0.0)
     catalog_max_price = max(price_facet_values, default=0.0)
 
-    def product_sort_key(item: PublishedProduct) -> Any:
-        context = product_contexts.get(item.id)
-        unit_price = context["unit_price"] if context else 0.0
-        if normalized_sort == "best-selling":
-            return (int(bool(item.is_featured)), item.sort_order or 0, item.created_at)
-        if normalized_sort == "price-low":
-            return (unit_price, item.created_at)
-        if normalized_sort == "price-high":
-            return (-unit_price, item.created_at)
-        if normalized_sort == "oldest":
-            return (item.created_at,)
-        return (item.created_at,)
+    product_sort_key = partial(catalog_sort_key, product_contexts=product_contexts, sort=normalized_sort)
 
     reverse = normalized_sort in {"latest", "best-selling"}
-    filtered_products.sort(key=product_sort_key, reverse=reverse)
+    paginated_products, total_products, total_pages, current_page = sort_and_paginate_catalog_products(
+        filtered_products,
+        sort_key=product_sort_key,
+        reverse=reverse,
+        page=current_page,
+        page_size=safe_page_size,
+    )
 
-    total_products = len(filtered_products)
-    total_pages = max(1, (total_products + safe_page_size - 1) // safe_page_size)
-    current_page = min(current_page, total_pages)
-    start_index = (current_page - 1) * safe_page_size
-    end_index = start_index + safe_page_size
-    paginated_products = filtered_products[start_index:end_index]
-
-    # Images are only needed by the visible page. Loading them as a nested
-    # select-in relationship for the complete catalog made every search pay
-    # for the image gallery of every published product.
-    if paginated_products:
-        visible_product_ids = [item.product_id for item in paginated_products]
-        images_result = await db.execute(
-            select(ProductImage)
-            .where(ProductImage.product_id.in_(visible_product_ids))
-            .order_by(ProductImage.product_id.asc(), ProductImage.order.asc(), ProductImage.created_at.asc())
-        )
-        images_by_product: dict[uuid.UUID, list[ProductImage]] = {}
-        for image in images_result.scalars().all():
-            images_by_product.setdefault(image.product_id, []).append(image)
-        for published_product in paginated_products:
-            if published_product.product:
-                set_committed_value(
-                    published_product.product,
-                    "images",
-                    images_by_product.get(published_product.product_id, []),
-                )
+    # Load galleries only for the current page, after filtering and sorting.
+    await attach_visible_product_images(db, paginated_products)
 
     stock_map = catalog_stock_map
 
-    collection_counts: dict[str, int] = {item.slug: 0 for item in collections}
-    category_names: dict[uuid.UUID, str] = {}
-    category_counts: dict[str, int] = {}
-    brand_names: dict[str, str] = {}
-    brand_counts: dict[str, int] = {}
-    type_counts: dict[str, int] = {}
-    size_counts: dict[str, int] = {}
-    color_counts: dict[str, int] = {}
+    facets = compute_catalog_facet_counts(
+        published_products,
+        product_contexts,
+        (item.slug for item in collections),
+        matches_filters,
+        include_facets=include_facets,
+    )
+    collection_counts = facets.collection
+    category_names = facets.category_names
+    category_counts = facets.category
+    brand_names = facets.brand_names
+    brand_counts = facets.brand
+    type_counts = facets.product_type
+    size_counts = facets.size
+    color_counts = facets.color
 
-    if include_facets:
-        for published_product in published_products:
-            context = product_contexts.get(published_product.id)
-            if not context:
-                continue
-            product = context["product"]
-            if product.category_id and getattr(product, "category", None):
-                category_names[product.category_id] = product.category.name
-            brand_name = context["brand_name"]
-            if brand_name:
-                brand_names[context["brand_normalized"]] = brand_name
-
-            if matches_filters(published_product, ignore_collection=True):
-                for slug_value in context["collections"]:
-                    if slug_value in collection_counts:
-                        collection_counts[slug_value] += 1
-            if product.category_id and matches_filters(published_product, ignore_category=True):
-                category_key = str(product.category_id)
-                category_counts[category_key] = category_counts.get(category_key, 0) + 1
-            if brand_name and matches_filters(published_product, ignore_brand=True):
-                brand_key = context["brand_normalized"]
-                brand_counts[brand_key] = brand_counts.get(brand_key, 0) + 1
-            if matches_filters(published_product, ignore_type=True):
-                product_type_value = context["product_type"] or "OTHER"
-                type_counts[product_type_value] = type_counts.get(product_type_value, 0) + 1
-            sizes_list, colors_list = context["available_sizes"], context["available_colors"]
-            if matches_filters(published_product, ignore_size=True):
-                for entry in sizes_list:
-                    size_counts[entry] = size_counts.get(entry, 0) + 1
-            if matches_filters(published_product, ignore_color=True):
-                for entry in colors_list:
-                    color_counts[entry] = color_counts.get(entry, 0) + 1
+    facet_response = build_catalog_facet_response(
+        include_facets=include_facets,
+        collections=collections,
+        collection_counts=collection_counts,
+        category_names=category_names,
+        category_counts=category_counts,
+        brand_names=brand_names,
+        brand_counts=brand_counts,
+        type_counts=type_counts,
+        size_counts=size_counts,
+        color_counts=color_counts,
+        selected_category_ids=selected_category_ids,
+        selected_collections=selected_collections,
+        selected_brands=selected_brands,
+        selected_types=selected_types,
+        selected_sizes=selected_sizes,
+        selected_colors=selected_colors,
+        slugify_text=_slugify_catalog_text,
+        normalize_type=_normalize_product_type_label,
+    )
 
     selected_collection_name = ", ".join(
         collection_name_map[slug_value]
@@ -6396,63 +4970,7 @@ async def read_public_products(
             for published_product in paginated_products
             if published_product.product
         ],
-        categories=[
-            schemas.PublicCatalogCategory(
-                name=name,
-                slug=_slugify_catalog_text(name) or str(category_id),
-                products=category_counts.get(str(category_id), 0),
-                is_refined=category_id in selected_category_ids,
-            )
-            for category_id, name in sorted(category_names.items(), key=lambda entry: entry[1].lower())
-            if category_counts.get(str(category_id), 0) > 0 or category_id in selected_category_ids
-        ] if include_facets else [],
-        collections=[
-            schemas.PublicCatalogCategory(
-                name=item.name,
-                slug=item.slug,
-                products=collection_counts.get(item.slug, 0),
-                is_refined=item.slug in selected_collections,
-            )
-            for item in collections
-            if collection_counts.get(item.slug, 0) > 0 or item.slug in selected_collections
-        ] if include_facets else [],
-        brands=[
-            schemas.PublicCatalogFacet(
-                value=name,
-                products=brand_counts.get(key, 0),
-                is_refined=key in selected_brands,
-            )
-            for key, name in sorted(brand_names.items(), key=lambda entry: entry[1].lower())
-            if brand_counts.get(key, 0) > 0 or key in selected_brands
-        ] if include_facets else [],
-        product_types=[
-            schemas.PublicCatalogProductType(
-                name=_normalize_product_type_label(value),
-                value=value,
-                products=count,
-                is_refined=value in selected_types,
-            )
-            for value, count in sorted(type_counts.items(), key=lambda entry: entry[0])
-            if count > 0 or value in selected_types
-        ] if include_facets else [],
-        sizes=[
-            schemas.PublicCatalogFacet(
-                value=value,
-                products=count,
-                is_refined=value.lower() in selected_sizes,
-            )
-            for value, count in sorted(size_counts.items(), key=lambda entry: entry[0])
-            if count > 0 or value.lower() in selected_sizes
-        ] if include_facets else [],
-        colors=[
-            schemas.PublicCatalogFacet(
-                value=value,
-                products=count,
-                is_refined=value.lower() in selected_colors,
-            )
-            for value, count in sorted(color_counts.items(), key=lambda entry: entry[0])
-            if count > 0 or value.lower() in selected_colors
-        ] if include_facets else [],
+        **facet_response,
         total_products=total_products,
         min_price=catalog_min_price,
         max_price=catalog_max_price,
@@ -6551,38 +5069,26 @@ async def create_public_checkout_order(
     payment_provider = (payload.payment_provider or "").strip().lower()
     idempotency_key = _normalize_checkout_text(payload.idempotency_key)
 
-    if not customer_name:
-        raise HTTPException(status_code=400, detail="Customer full name is required")
-    if not customer_email:
-        raise HTTPException(status_code=400, detail="Customer email is required")
-    if not address_line1:
-        raise HTTPException(status_code=400, detail="Shipping address is required")
-    if not payment_provider:
-        raise HTTPException(status_code=400, detail="Payment provider is required")
-
     checkout_settings = storefront.checkout_settings or {}
     account_required = (
         checkout_settings.get("checkout_mode") == "required_account"
         or checkout_settings.get("allow_guest_checkout") is False
     )
-    if account_required and not current_account:
-        raise HTTPException(status_code=400, detail="Inicia sesión o crea una cuenta para completar esta compra")
-    if current_account and current_account.email.lower() != customer_email:
-        raise HTTPException(status_code=400, detail="El correo del checkout debe coincidir con tu cuenta")
-    if bool(checkout_settings.get("require_phone")) and not _normalize_checkout_text(payload.customer.phone):
-        raise HTTPException(status_code=400, detail="Este checkout requiere un teléfono de contacto")
+    validation_error = checkout_details_error(
+        customer_name=customer_name,
+        customer_email=customer_email,
+        address_line1=address_line1,
+        payment_provider=payment_provider,
+        account_required=account_required,
+        account_email=current_account.email if current_account else None,
+        phone_required=bool(checkout_settings.get("require_phone")),
+        customer_phone=_normalize_checkout_text(payload.customer.phone),
+    )
+    if validation_error:
+        raise HTTPException(status_code=400, detail=validation_error)
 
     if idempotency_key:
-        existing_result = await db.execute(
-            select(StorefrontOrder)
-            .options(selectinload(StorefrontOrder.sale))
-            .where(
-                StorefrontOrder.storefront_id == storefront.id,
-                StorefrontOrder.idempotency_key == idempotency_key,
-                StorefrontOrder.is_active == True,
-            )
-        )
-        existing_order = existing_result.scalars().first()
+        existing_order = await find_idempotent_checkout_order(db, storefront.id, idempotency_key)
         if existing_order and existing_order.sale:
             return _build_checkout_order_response(
                 storefront=storefront,
@@ -6807,31 +5313,30 @@ async def create_public_payment_intent(
     storefront = await _get_public_storefront_by_id(db, storefront_id)
     gateway = await _get_enabled_gateway_for_storefront(db, storefront_id, payload.provider)
 
-    order_result = await db.execute(
-        select(StorefrontOrder)
-        .options(
-            selectinload(StorefrontOrder.sale)
-            .selectinload(Sale.items)
-            .selectinload(SaleItem.product),
-            selectinload(StorefrontOrder.sale)
-            .selectinload(Sale.items)
-            .selectinload(SaleItem.variant),
-        )
-        .where(
-            StorefrontOrder.storefront_id == storefront.id,
-            StorefrontOrder.sale_id == payload.order_id,
-            StorefrontOrder.is_active == True,
-        )
+    storefront_order = await lock_storefront_checkout_order_for_payment(
+        db, storefront.id, payload.order_id,
     )
-    storefront_order = order_result.scalars().first()
     if not storefront_order or not storefront_order.sale:
         raise HTTPException(status_code=404, detail="Checkout order not found")
     if storefront_order.shipping_quote_required:
         raise HTTPException(status_code=400, detail="El envío debe ser cotizado antes de iniciar el pago")
     if storefront_order.payment_provider != gateway.provider:
         raise HTTPException(status_code=400, detail="Payment provider does not match the checkout order")
-    if storefront_order.payment_status.lower() in {"approved", "approved_partial"}:
-        raise HTTPException(status_code=400, detail="This order has already been paid")
+    current_payment_status = (storefront_order.payment_status or "").lower()
+    if current_payment_status in {"approved", "approved_partial", "approved_stock_unavailable"}:
+        raise HTTPException(status_code=409, detail="This order can no longer start a payment")
+    if current_payment_status in REJECTED_PAYMENT_STATUSES or storefront_order.sale.status == SaleStatus.CANCELLED:
+        raise HTTPException(status_code=409, detail="This order has expired or its payment was rejected")
+    if storefront_order.quote_resume_required:
+        _validate_shipping_quote_resume_token(payload.quote_resume_token, storefront_order, storefront_order.sale)
+        if not await _reserve_storefront_sale(db, storefront_order.sale):
+            raise HTTPException(status_code=409, detail="No hay inventario disponible para continuar con esta cotización.")
+        if current_payment_status == "quoted":
+            storefront_order.payment_status = "pending"
+            storefront_order.payment_pending_until = payment_pending_deadline(gateway.provider)
+            db.add(storefront_order)
+    elif payload.quote_resume_token:
+        raise HTTPException(status_code=403, detail="El enlace de cotización ya no está habilitado.")
 
     # Never trust client supplied totals. The order was priced server-side from
     # published products, so it is the single source of truth for payment.
@@ -6857,155 +5362,98 @@ async def create_public_payment_intent(
     flow = _gateway_checkout_flow(gateway.provider, extra_config)
     provider_payload: dict[str, Any] = {}
 
-    if gateway.provider == "manual_transfer":
-        instructions = extra_config.get("instructions") or "Use bank transfer and validate payment manually."
-    elif gateway.provider == "cod":
-        instructions = extra_config.get("instructions") or "Paga al recibir tu pedido en la entrega."
-    elif gateway.provider == "whatsapp":
-        number = "".join(char for char in str(extra_config.get("whatsapp_number") or "") if char.isdigit())
-        if len(number) < 8:
-            raise HTTPException(status_code=400, detail="WhatsApp requires a valid number in the gateway configuration")
-        message = _build_whatsapp_order_message(
-            storefront,
-            storefront_order,
-            storefront_order.sale,
-            gateway.display_name,
-        )
-        flow = "whatsapp"
-        checkout_url = f"https://wa.me/{number}?text={quote(message, safe='')}"
-        instructions = extra_config.get("instructions") or "Te llevaremos a WhatsApp para confirmar tu pedido."
+    if gateway.provider in {"manual_transfer", "cod", "whatsapp"}:
+        try:
+            checkout_url, instructions = prepare_local_payment_flow(
+                gateway.provider,
+                extra_config,
+                storefront,
+                storefront_order,
+                storefront_order.sale,
+                gateway.display_name,
+            )
+        except PaymentFlowError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        if gateway.provider == "whatsapp":
+            flow = "whatsapp"
     elif gateway.provider == "wompi":
-        currency = currency
-        if currency != "COP":
-            raise HTTPException(status_code=400, detail="Wompi checkout currently supports COP only")
-
         integrity_secret = (
             extra_config.get("integrity_secret")
             or gateway.secret_key_encrypted
             or extra_config.get("events_secret")
         )
-        if not gateway.public_key or not integrity_secret:
-            raise HTTPException(status_code=400, detail="Wompi gateway is missing public key or integrity secret")
-
-        amount_in_cents = int(round(amount * 100))
-        signature_raw = f"{external_reference}{amount_in_cents}{currency}{integrity_secret}"
-        signature = hashlib.sha256(signature_raw.encode("utf-8")).hexdigest()
-        redirect_url = (
-            payload.return_url
-            or extra_config.get("redirect_url")
-            or f"{settings.FRONTEND_URL.rstrip('/')}/checkout/success"
-        )
-        checkout_url = "https://checkout.wompi.co/p/"
-        provider_payload = {
-            "method": "GET",
-            "action": checkout_url,
-            "fields": {
-                "public-key": gateway.public_key,
-                "currency": currency,
-                "amount-in-cents": str(amount_in_cents),
-                "reference": external_reference,
-                "signature:integrity": signature,
-                "redirect-url": redirect_url,
-            },
-        }
-
-        if payload.customer_email:
-            provider_payload["fields"]["customer-data:email"] = payload.customer_email
-        if payload.customer_full_name:
-            provider_payload["fields"]["customer-data:full-name"] = payload.customer_full_name
-        if payload.customer_phone:
-            provider_payload["fields"]["customer-data:phone-number"] = payload.customer_phone
-            provider_payload["fields"]["customer-data:phone-number-prefix"] = "+57"
-
-        shipping_address = payload.shipping_address or {}
-        if shipping_address.get("line1"):
-            provider_payload["fields"]["shipping-address:address-line-1"] = str(shipping_address["line1"])
-        if shipping_address.get("country"):
-            provider_payload["fields"]["shipping-address:country"] = str(shipping_address["country"]).upper()
-        if shipping_address.get("city"):
-            provider_payload["fields"]["shipping-address:city"] = str(shipping_address["city"])
-        if shipping_address.get("state"):
-            provider_payload["fields"]["shipping-address:region"] = str(shipping_address["state"])
-        if shipping_address.get("phone"):
-            provider_payload["fields"]["shipping-address:phone-number"] = str(shipping_address["phone"])
-        if payload.customer_full_name:
-            provider_payload["fields"]["shipping-address:name"] = payload.customer_full_name
+        try:
+            checkout_url, provider_payload = build_wompi_checkout_payload(
+                currency=currency,
+                amount=amount,
+                external_reference=external_reference,
+                public_key=gateway.public_key,
+                integrity_secret=integrity_secret,
+                return_url=payload.return_url,
+                configured_redirect_url=extra_config.get("redirect_url"),
+                frontend_url=settings.FRONTEND_URL,
+                customer_email=payload.customer_email,
+                customer_full_name=payload.customer_full_name,
+                customer_phone=payload.customer_phone,
+                shipping_address=payload.shipping_address,
+            )
+        except GatewayPayloadError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
     elif gateway.provider == "payu":
         account_id = str(extra_config.get("account_id") or "").strip()
         api_key = gateway.secret_key_encrypted or str(extra_config.get("api_key") or "").strip()
         if not gateway.merchant_id or not account_id or not api_key:
             if not gateway.is_sandbox:
                 raise HTTPException(status_code=400, detail="PayU requires merchant ID, account ID and API key")
+            checkout_url, instructions = build_sandbox_checkout_fallback(
+                "payu", payload.return_url, settings.FRONTEND_URL
+            )
             flow = "external_redirect"
-            checkout_url = payload.return_url or f"{settings.FRONTEND_URL.rstrip('/')}/checkout/success"
-            instructions = "Simulación PayU: configura merchant ID, account ID y API key para enviar pagos reales."
         else:
             # Keep the complete UUID in the provider reference. A shortened
             # UUID cannot be safely resolved by an asynchronous confirmation.
-            reference_code = f"LUMEFY-{storefront_order.sale_id}"
-            amount_value = f"{amount:.2f}"
-            signature = hashlib.md5(
-                f"{api_key}~{gateway.merchant_id}~{reference_code}~{amount_value}~{currency}".encode("utf-8")
-            ).hexdigest()
-            checkout_url = (
-                "https://sandbox.checkout.payulatam.com/ppp-web-gateway-payu/"
-                if gateway.is_sandbox else "https://checkout.payulatam.com/ppp-web-gateway-payu/"
+            checkout_url, provider_payload = build_payu_checkout_payload(
+                merchant_id=str(gateway.merchant_id),
+                account_id=account_id,
+                api_key=api_key,
+                sale_id=str(storefront_order.sale_id),
+                amount=amount,
+                currency=currency,
+                is_sandbox=gateway.is_sandbox,
+                buyer_email=storefront_order.customer_email,
+                return_url=payload.return_url,
+                frontend_url=settings.FRONTEND_URL,
+                confirmation_url=extra_config.get("confirmation_url"),
+                storefront_id=str(storefront.id),
             )
             flow = "form_redirect"
-            provider_payload = {
-                "method": "POST",
-                "action": checkout_url,
-                "fields": {
-                    "merchantId": str(gateway.merchant_id), "accountId": account_id,
-                    "description": f"Pedido {reference_code}", "referenceCode": reference_code,
-                    "amount": amount_value, "tax": "0", "taxReturnBase": "0",
-                    "currency": currency, "signature": signature,
-                    "test": "1" if gateway.is_sandbox else "0",
-                    "buyerEmail": storefront_order.customer_email,
-                    "responseUrl": payload.return_url or f"{settings.FRONTEND_URL.rstrip('/')}/checkout/success",
-                },
-            }
-            confirmation_url = str(extra_config.get("confirmation_url") or "").strip()
-            if confirmation_url:
-                provider_payload["fields"]["confirmationUrl"] = confirmation_url.replace(
-                    "{storefront_id}", str(storefront.id)
-                )
     elif gateway.provider == "mercadopago":
         access_token = gateway.secret_key_encrypted or str(extra_config.get("access_token") or "").strip()
         if not access_token:
             if not gateway.is_sandbox:
                 raise HTTPException(status_code=400, detail="Mercado Pago requires an access token")
-            flow = "external_redirect"
-            checkout_url = payload.return_url or f"{settings.FRONTEND_URL.rstrip('/')}/checkout/success"
-            instructions = "Simulación Mercado Pago: configura el access token para crear preferencias reales."
-        else:
-            preference = {
-                "items": [{
-                    "title": item.product.name if item.product else "Producto",
-                    "quantity": int(item.quantity),
-                    "unit_price": float(item.price),
-                    "currency_id": currency,
-                } for item in storefront_order.sale.items],
-                "external_reference": external_reference,
-                "payer": {"email": storefront_order.customer_email},
-                "back_urls": {"success": payload.return_url, "pending": payload.return_url, "failure": payload.return_url},
-                "auto_return": "approved",
-            }
-            notification_url = str(extra_config.get("notification_url") or "").strip()
-            if notification_url:
-                preference["notification_url"] = notification_url.replace("{storefront_id}", str(storefront.id))
-            response = requests.post(
-                "https://api.mercadopago.com/checkout/preferences",
-                headers={"Authorization": f"Bearer {access_token}", "Content-Type": "application/json"},
-                json=preference,
-                timeout=15,
+            checkout_url, instructions = build_sandbox_checkout_fallback(
+                "mercadopago", payload.return_url, settings.FRONTEND_URL
             )
-            if response.status_code >= 400:
-                raise HTTPException(status_code=400, detail="Mercado Pago could not create the checkout preference")
-            result = response.json() or {}
-            checkout_url = result.get("sandbox_init_point") if gateway.is_sandbox else result.get("init_point")
-            if not checkout_url:
-                raise HTTPException(status_code=400, detail="Mercado Pago did not return a checkout URL")
+            flow = "external_redirect"
+        else:
+            preference = build_mercadopago_preference(
+                sale_items=storefront_order.sale.items,
+                external_reference=external_reference,
+                customer_email=storefront_order.customer_email,
+                currency=currency,
+                return_url=payload.return_url,
+                notification_url=extra_config.get("notification_url"),
+                storefront_id=str(storefront.id),
+            )
+            try:
+                checkout_url = await create_mercadopago_checkout_url(
+                    preference,
+                    access_token,
+                    is_sandbox=gateway.is_sandbox,
+                )
+            except PaymentProviderError as exc:
+                raise HTTPException(status_code=400, detail=str(exc)) from exc
             flow = "external_redirect"
     elif gateway.provider == "addi":
         client_id = str(gateway.public_key or "").strip()
@@ -7022,9 +5470,10 @@ async def create_public_payment_intent(
         if not client_id or not client_secret:
             if not gateway.is_sandbox:
                 raise HTTPException(status_code=400, detail="Addi requires Client ID and Client secret")
-            checkout_url = payload.return_url or f"{settings.FRONTEND_URL.rstrip('/')}/checkout/success"
+            checkout_url, instructions = build_sandbox_checkout_fallback(
+                "addi", payload.return_url, settings.FRONTEND_URL
+            )
             flow = "external_redirect"
-            instructions = "Simulación Addi: configura Client ID, Client secret y callback para iniciar un crédito real."
         elif not document_id or not phone or not callback_url or not callback_username or not callback_password:
             raise HTTPException(
                 status_code=400,
@@ -7036,91 +5485,51 @@ async def create_public_payment_intent(
             audience = str(extra_config.get("audience") or (
                 "https://api.staging.addi.com" if gateway.is_sandbox else "https://api.addi.com"
             )).strip()
-            auth_response = requests.post(
-                f"{auth_base}/oauth/token",
-                json={
-                    "audience": audience,
-                    "grant_type": "client_credentials",
-                    "client_id": client_id,
-                    "client_secret": client_secret,
-                },
-                timeout=15,
-            )
-            if auth_response.status_code >= 400 or not (auth_response.json() or {}).get("access_token"):
-                raise HTTPException(status_code=400, detail="Addi could not authenticate the configured merchant")
-            access_token = str((auth_response.json() or {}).get("access_token"))
-            name_parts = [part for part in storefront_order.customer_name.split() if part]
-            first_name = " ".join(name_parts[:2]) or storefront_order.customer_name
-            last_name = " ".join(name_parts[2:]) or "-"
-            country = (storefront_order.shipping_country or "CO").upper()
             redirection_url = payload.return_url or f"{settings.FRONTEND_URL.rstrip('/')}/checkout/success"
-            application = {
-                "orderId": str(storefront_order.sale_id),
-                "totalAmount": f"{amount:.2f}",
-                "shippingAmount": f"{_safe_float(storefront_order.sale.shipping_cost):.2f}",
-                "totalTaxesAmount": f"{_safe_float(storefront_order.sale.tax):.2f}",
-                "currency": currency,
-                "items": [
-                    {
-                        "sku": str(item.product.sku or item.product_id) if item.product else str(item.product_id),
-                        "name": item.product.name if item.product else "Producto",
-                        "quantity": str(int(item.quantity)),
-                        "unitPrice": f"{_safe_float(item.price):.2f}",
-                        "tax": "0.00",
-                    }
-                    for item in storefront_order.sale.items
-                ],
-                "client": {
-                    "idType": "CC",
-                    "idNumber": document_id,
-                    "firstName": first_name,
-                    "lastName": last_name,
-                    "email": storefront_order.customer_email,
-                    "cellphone": phone,
-                    "cellphoneCountryCode": "+57",
-                    "address": {
-                        "lineOne": storefront_order.shipping_line1,
-                        "city": storefront_order.shipping_city or "Bogotá",
-                        "country": country,
-                    },
-                },
-                "shippingAddress": {
-                    "lineOne": storefront_order.shipping_line1,
-                    "city": storefront_order.shipping_city or "Bogotá",
-                    "country": country,
-                },
-                "billingAddress": {
-                    "lineOne": storefront_order.shipping_line1,
-                    "city": storefront_order.shipping_city or "Bogotá",
-                    "country": country,
-                },
-                "allyUrlRedirection": {
-                    "callbackUrl": callback_url,
-                    "redirectionUrl": redirection_url,
-                    **({"logoUrl": str(extra_config.get("logo_url"))} if extra_config.get("logo_url") else {}),
-                },
-            }
-            application_response = requests.post(
-                f"{api_base}/v1/online-applications",
-                headers={"Authorization": f"Bearer {access_token}", "Content-Type": "application/json"},
-                json=application,
-                timeout=20,
-                allow_redirects=False,
+            application = build_addi_application_payload(
+                sale_id=str(storefront_order.sale_id),
+                amount=amount,
+                shipping_amount=storefront_order.sale.shipping_cost,
+                taxes_amount=storefront_order.sale.tax,
+                currency=currency,
+                sale_items=storefront_order.sale.items,
+                document_id=document_id,
+                phone=phone,
+                customer_name=storefront_order.customer_name,
+                customer_email=storefront_order.customer_email,
+                shipping_line1=storefront_order.shipping_line1,
+                shipping_city=storefront_order.shipping_city,
+                shipping_country=storefront_order.shipping_country,
+                callback_url=callback_url,
+                redirection_url=redirection_url,
+                logo_url=extra_config.get("logo_url"),
+                safe_float=_safe_float,
             )
-            checkout_url = application_response.headers.get("Location")
-            if application_response.status_code not in {301, 302, 303} or not checkout_url:
-                raise HTTPException(status_code=400, detail="Addi could not create the credit application")
+            try:
+                checkout_url = await create_addi_checkout_url(
+                    auth_url=f"{auth_base}/oauth/token",
+                    application_url=f"{api_base}/v1/online-applications",
+                    audience=audience,
+                    client_id=client_id,
+                    client_secret=client_secret,
+                    application=application,
+                )
+            except PaymentProviderError as exc:
+                raise HTTPException(status_code=400, detail=str(exc)) from exc
             flow = "external_redirect"
     elif gateway.provider == "sistecredito":
-        checkout_url = str(extra_config.get("checkout_url") or "").strip()
-        if not checkout_url.startswith("https://"):
-            if gateway.is_sandbox:
-                checkout_url = payload.return_url or f"{settings.FRONTEND_URL.rstrip('/')}/checkout/success"
-                instructions = f"Simulación {gateway.display_name}: agrega el checkout entregado por el proveedor para pagos reales."
-            else:
-                raise HTTPException(status_code=400, detail=f"{gateway.display_name} requires a secure checkout URL in its gateway configuration")
+        try:
+            checkout_url, instructions = build_sistecredito_redirect(
+                configured_checkout_url=extra_config.get("checkout_url"),
+                is_sandbox=gateway.is_sandbox,
+                provider_name=gateway.display_name,
+                return_url=payload.return_url,
+                frontend_url=settings.FRONTEND_URL,
+                configured_instructions=extra_config.get("instructions"),
+            )
+        except GatewayPayloadError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
         flow = "external_redirect"
-        instructions = instructions or extra_config.get("instructions") or "Serás redirigido para completar el pago."
 
     await log_sale_event(
         db,
@@ -7152,6 +5561,30 @@ async def create_public_payment_intent(
     )
 
 
+@router.post("/public/{storefront_id}/checkout/purchase-receipt", response_model=schemas.PublicPurchaseReceiptResponse)
+async def read_public_purchase_receipt(
+    storefront_id: uuid.UUID,
+    payload: schemas.PublicPurchaseReceiptRequest,
+    db: AsyncSession = Depends(get_db),
+) -> schemas.PublicPurchaseReceiptResponse:
+    """Return only the current tracking fields for the order authorized at checkout."""
+    sale_id = verify_purchase_tracking_token(payload.token, storefront_id)
+    await _get_public_storefront_by_id(db, storefront_id)
+    order = await db.scalar(
+        select(StorefrontOrder).options(selectinload(StorefrontOrder.sale)).where(
+            StorefrontOrder.storefront_id == storefront_id,
+            StorefrontOrder.sale_id == sale_id,
+            StorefrontOrder.is_active == True,
+        )
+    )
+    if not order or not order.sale:
+        raise HTTPException(status_code=404, detail="Pedido no disponible.")
+    return schemas.PublicPurchaseReceiptResponse(
+        order_id=order.sale_id, status=order.payment_status,
+        total=float(order.sale.total or 0), currency=order.currency,
+    )
+
+
 @router.get("/public/{storefront_id}/checkout/payment-status", response_model=schemas.PublicPaymentStatusResponse)
 async def read_public_payment_status(
     storefront_id: uuid.UUID,
@@ -7164,20 +5597,21 @@ async def read_public_payment_status(
 
     clean_provider = (provider or "").strip().lower()
     clean_transaction_id = (transaction_id or "").strip()
-    if not clean_transaction_id:
-        raise HTTPException(status_code=400, detail="Transaction id is required")
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", clean_transaction_id):
+        raise HTTPException(status_code=400, detail="Invalid transaction id")
 
     if clean_provider != "wompi":
         raise HTTPException(status_code=400, detail="Payment status verification is not available for this provider yet")
 
     mode = "sandbox" if gateway.is_sandbox else "production"
-    base_url = "https://sandbox.wompi.co/v1" if gateway.is_sandbox else "https://production.wompi.co/v1"
-    response = requests.get(f"{base_url}/transactions/{clean_transaction_id}", timeout=15)
-    if response.status_code >= 400:
-        raise HTTPException(status_code=400, detail="Could not verify Wompi transaction status")
-
-    payload = response.json() or {}
-    data = payload.get("data") or {}
+    try:
+        data = await fetch_wompi_transaction(
+            clean_transaction_id,
+            is_sandbox=gateway.is_sandbox,
+            requester=requests.get,
+        )
+    except PaymentProviderError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
     status = str(data.get("status") or "PENDING").upper()
     external_reference = data.get("reference")
     status_message = data.get("status_message")
@@ -7197,6 +5631,7 @@ async def read_public_payment_status(
                 .where(
                     StorefrontOrder.storefront_id == storefront.id,
                     StorefrontOrder.sale_id == sale_id,
+                    StorefrontOrder.payment_provider == clean_provider,
                     StorefrontOrder.is_active == True,
                 )
                 .with_for_update()
@@ -7207,101 +5642,25 @@ async def read_public_payment_status(
             storefront_order = None
 
     result_status = status
-    if storefront_order:
-        previous_status = (storefront_order.payment_status or "").lower()
-        if previous_status in {"expired", "declined", "rejected", "cancelled"} and status in {
-            "APPROVED",
-            "APPROVED_PARTIAL",
-        }:
-            await log_sale_event(
-                db,
-                sale_id=str(sale.id),
-                company_id=str(sale.company_id),
-                event_type="PAYMENT_STATUS_IGNORED",
-                title="Pago posterior requiere conciliación",
-                description="Wompi aprobó un pedido cuyo plazo ya terminó o que fue cancelado.",
-                status="warning",
-                provider="wompi",
-                reference=clean_transaction_id,
-                metadata={"current": previous_status, "received": status.lower(), "source": "status_api"},
-            )
-            await db.commit()
-            return schemas.PublicPaymentStatusResponse(
-                provider=clean_provider,
-                transaction_id=clean_transaction_id,
-                external_reference=str(external_reference) if external_reference else None,
-                status=previous_status.upper(),
-                status_message="El pago requiere conciliación manual porque el pedido ya venció o fue cancelado.",
-                order_id=sale.id,
-                order_code=str(sale.id).split("-")[0].upper(),
-            )
-        storefront_order.payment_status = status.lower()
-        storefront_order.updated_by_id = storefront_order.updated_by_id or storefront_order.created_by_id
-        db.add(storefront_order)
-
-    if sale:
+    if storefront_order and sale:
         if status in {"APPROVED", "APPROVED_PARTIAL"}:
             expected_amount_in_cents = int(round(float(sale.total) * 100))
             received_amount_in_cents = data.get("amount_in_cents")
             received_currency = str(data.get("currency") or "").upper()
-            if received_amount_in_cents is None or int(received_amount_in_cents) != expected_amount_in_cents:
+            try:
+                amount_matches = received_amount_in_cents is not None and int(received_amount_in_cents) == expected_amount_in_cents
+            except (TypeError, ValueError, OverflowError):
+                amount_matches = False
+            if not amount_matches:
                 raise HTTPException(status_code=400, detail="Wompi transaction amount does not match the order")
-            if received_currency and received_currency != (storefront.currency or "COP").upper():
+            if received_currency != (storefront_order.currency or "COP").upper():
                 raise HTTPException(status_code=400, detail="Wompi transaction currency does not match the order")
-
-        payment_result = await db.execute(
-            select(Payment).where(
-                Payment.sale_id == sale.id,
-                Payment.method == gateway.provider,
-                Payment.is_active == True,
-            )
+        applied = await _apply_gateway_payment_status(
+            db, storefront_order, clean_provider, status, clean_transaction_id, source="status_api"
         )
-        payment = payment_result.scalars().first()
-        if payment:
-            payment.reference = clean_transaction_id
-            db.add(payment)
-
-        if status in {"APPROVED", "APPROVED_PARTIAL"}:
-            confirmed = await _reserve_storefront_sale(db, sale)
-            if not confirmed:
-                storefront_order.payment_status = "approved_stock_unavailable"
-                result_status = "APPROVED_STOCK_UNAVAILABLE"
-                status_message = "Pago aprobado; el pedido requiere revisión por falta de inventario."
-        elif status in {"DECLINED", "ERROR", "VOIDED"} and sale.status in {
-            SaleStatus.DRAFT,
-            SaleStatus.QUOTE,
-            SaleStatus.CONFIRMED,
-        }:
-            await _cancel_storefront_sale_and_release_reservation(db, sale)
-        final_status = (storefront_order.payment_status or status).lower()
-        if previous_status != final_status:
-            await log_sale_event(
-                db,
-                sale_id=str(sale.id),
-                company_id=str(sale.company_id),
-                event_type="PAYMENT_STATUS_UPDATED",
-                title="Estado de pago verificado",
-                description=f"El estado consultado en Wompi es {final_status.upper()}.",
-                status="success" if final_status in {"approved", "approved_partial"} else "warning" if final_status in {"declined", "error", "voided"} else "pending",
-                provider="wompi",
-                reference=clean_transaction_id,
-                metadata={"from": previous_status or "none", "to": final_status, "source": "status_api"},
-            )
-        if previous_status not in {"approved", "approved_partial", "approved_stock_unavailable"} and final_status in {
-            "approved",
-            "approved_partial",
-            "approved_stock_unavailable",
-        }:
-            enqueue_storefront_purchase_tracking(
-                db,
-                storefront_order,
-                sale,
-                source="wompi_status_api",
-                transaction_id=clean_transaction_id,
-            )
-        sale.updated_by_id = sale.updated_by_id or sale.created_by_id
-        db.add(sale)
-        await db.commit()
+        result_status = (storefront_order.payment_status or status).upper() if applied == "ignored" else applied.upper()
+        if applied == "ignored":
+            status_message = "El estado recibido requiere revisión o ya fue procesado."
 
     return schemas.PublicPaymentStatusResponse(
         provider=clean_provider,
@@ -7311,6 +5670,8 @@ async def read_public_payment_status(
         status_message=status_message or f"Estado consultado en Wompi ({mode})",
         order_id=sale.id if sale else None,
         order_code=str(sale.id).split("-")[0].upper() if sale else None,
+        order_total=float(sale.total or 0) if sale else None,
+        order_currency=storefront_order.currency if storefront_order else None,
     )
 
 
@@ -7436,7 +5797,8 @@ async def receive_mercadopago_payment_event(
     access_token = gateway.secret_key_encrypted or str(extra_config.get("access_token") or "").strip()
     if not payment_id or not access_token:
         raise HTTPException(status_code=400, detail="Mercado Pago webhook requires a payment ID and access token")
-    response = requests.get(
+    response = await request_gateway(
+        requests.get,
         f"https://api.mercadopago.com/v1/payments/{payment_id}",
         headers={"Authorization": f"Bearer {access_token}"},
         timeout=15,
@@ -7539,24 +5901,22 @@ async def receive_wompi_payment_event(
         reference=transaction_id,
         metadata={"provider_status": status},
     )
-    if existing_status in {"approved", "approved_partial"} and status not in {"APPROVED", "APPROVED_PARTIAL"}:
-        await db.commit()
-        return {"received": True, "ignored": True}
-    if existing_status in {"expired", "declined", "rejected", "cancelled"} and status in {
-        "APPROVED",
-        "APPROVED_PARTIAL",
-    }:
+    received_status = status.lower()
+    if should_ignore_payment_status_update(existing_status, received_status):
+        ignored_details = describe_ignored_payment_status_update(
+            existing_status, received_status, provider_label="Wompi"
+        )
         await log_sale_event(
             db,
             sale_id=str(sale.id),
             company_id=str(sale.company_id),
             event_type="PAYMENT_STATUS_IGNORED",
-            title="Pago posterior requiere conciliación",
-            description="Wompi aprobó un pedido cuyo plazo ya terminó o que fue cancelado.",
+            title=ignored_details["title"],
+            description=ignored_details["description"],
             status="warning",
             provider="wompi",
             reference=transaction_id,
-            metadata={"current": existing_status, "received": status.lower(), "source": "webhook"},
+            metadata={"current": existing_status, "received": received_status, "source": "webhook"},
         )
         await db.commit()
         return {"received": True, "ignored": True}

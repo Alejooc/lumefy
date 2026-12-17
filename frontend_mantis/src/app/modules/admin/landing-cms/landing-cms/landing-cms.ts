@@ -16,11 +16,18 @@ export class LandingCmsComponent implements OnInit {
 
   config: LandingConfig;
   isLoading = true;
+  loadError = '';
   activeTab = 'hero';
 
   // Helper arrays for dynamic fields
 
   ngOnInit() {
+    this.loadConfig();
+  }
+
+  loadConfig() {
+    this.isLoading = true;
+    this.loadError = '';
     this.landingService.getLandingConfig().subscribe({
       next: (data) => {
         this.config = data;
@@ -28,21 +35,13 @@ export class LandingCmsComponent implements OnInit {
       },
       error: () => {
         this.isLoading = false;
-        // Init empty config if fail
-        this.config = {
-          enabled: true,
-          hero: { title: '', subtitle: '', cta_text: '', cta_link: '', image_url: '' },
-          features: [],
-          clients: [],
-          social: {},
-          contact: { email: '', phone: '', address: '' },
-          pricing_visible: true
-        };
+        this.loadError = 'No se pudo cargar la configuración guardada. No guardes cambios hasta volver a cargarla.';
       }
     });
   }
 
   saveConfig() {
+    if (!this.config || this.isLoading || this.loadError) return;
     this.isLoading = true;
     this.landingService.updateLandingConfig(this.config).subscribe({
       next: (data) => {

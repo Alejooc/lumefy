@@ -11,6 +11,7 @@ from pydantic import ValidationError
 from app.api.v1.endpoints.storefront import (
     _cancel_storefront_sale_and_release_reservation,
     _build_whatsapp_order_message,
+    _map_sale_status_to_order_status,
     _extract_variant_facets,
     _available_variant_facets,
     _reserve_storefront_sale,
@@ -38,6 +39,18 @@ from app.models.inventory_movement import InventoryMovement, MovementType
 
 
 class StorefrontValidationTests(unittest.TestCase):
+    def test_sale_status_maps_to_customer_order_status(self):
+        cases = {
+            SaleStatus.DELIVERED: "delivered",
+            SaleStatus.COMPLETED: "delivered",
+            SaleStatus.CANCELLED: "on-hold",
+            SaleStatus.CONFIRMED: "processing",
+            "cancelled": "on-hold",
+        }
+        for sale_status, expected in cases.items():
+            with self.subTest(status=sale_status):
+                self.assertEqual(_map_sale_status_to_order_status(sale_status), expected)
+
     def test_whatsapp_order_message_contains_cart_payment_and_shipping_details(self):
         product = SimpleNamespace(name="Cortina Blackout", sku="COR-001")
         variant = SimpleNamespace(name="Gris / 1.40 x 2.20", sku="COR-001-GRIS")
@@ -299,6 +312,8 @@ class StorefrontValidationTests(unittest.TestCase):
 
     def test_addi_checkout_requires_the_minimum_cop_amount(self):
         _validate_addi_checkout_amount("COP", 50000)
+        with self.assertRaises(HTTPException):
+            _validate_addi_checkout_amount("COP", float("nan"))
 
         with self.assertRaisesRegex(HTTPException, "monto mínimo"):
             _validate_addi_checkout_amount("COP", 49999)
@@ -424,6 +439,7 @@ class StorefrontValidationTests(unittest.TestCase):
         ).hexdigest()
         self.assertTrue(_has_valid_wompi_event_signature(event, secret, checksum))
         self.assertFalse(_has_valid_wompi_event_signature(event, secret, "not-valid"))
+        self.assertFalse(_has_valid_wompi_event_signature(event, secret, "firma inválida"))
 
     def test_payu_confirmation_signature_uses_the_provider_amount_format(self):
         payload = {
@@ -440,6 +456,9 @@ class StorefrontValidationTests(unittest.TestCase):
         self.assertTrue(_has_valid_payu_confirmation_signature(payload, api_key))
         payload["sign"] = "invalid"
         self.assertFalse(_has_valid_payu_confirmation_signature(payload, api_key))
+        for amount in ("NaN", "Infinity", "-1", "invalid"):
+            payload["value"] = amount
+            self.assertFalse(_has_valid_payu_confirmation_signature(payload, api_key))
 
     def test_mercadopago_webhook_signature_uses_payment_request_and_timestamp(self):
         payload = {"data": {"id": "123456789"}}
@@ -459,6 +478,9 @@ class StorefrontValidationTests(unittest.TestCase):
         self.assertFalse(
             _has_valid_mercadopago_webhook_signature(payload, f"ts={timestamp},v1=invalid", request_id, secret)
         )
+        self.assertFalse(
+            _has_valid_mercadopago_webhook_signature(payload, f"ts={timestamp},v1=á", request_id, secret)
+        )
 
     def test_addi_callback_requires_the_configured_basic_auth_credentials(self):
         import base64
@@ -466,6 +488,7 @@ class StorefrontValidationTests(unittest.TestCase):
         authorization = "Basic " + base64.b64encode(b"addi-callback:callback-password").decode("ascii")
         self.assertTrue(_has_valid_basic_auth(authorization, "addi-callback", "callback-password"))
         self.assertFalse(_has_valid_basic_auth(authorization, "addi-callback", "wrong-password"))
+        self.assertFalse(_has_valid_basic_auth("Basic á", "addi-callback", "callback-password"))
 
 
 if __name__ == "__main__":

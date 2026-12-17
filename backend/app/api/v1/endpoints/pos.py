@@ -4,6 +4,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_, func
 from sqlalchemy.orm import selectinload
+from sqlalchemy.exc import IntegrityError
+import hashlib
 
 from app.core.database import get_db
 from app.models.sale import Sale, SaleItem, SaleStatus, Payment
@@ -12,8 +14,10 @@ from app.models.product import Product
 from app.models.pricelist import PriceList
 from app.models.client import Client
 from app.models.inventory import Inventory
+from app.models.warehouse import Warehouse
 from app.models.inventory_movement import InventoryMovement, MovementType
 from app.models.pos_session import POSSession, POSSessionStatus
+from app.models.pos_checkout_request import POSCheckoutRequest
 from app.models.user import User
 from app.models.category import Category
 from app.models.company_app_install import CompanyAppInstall
@@ -22,6 +26,7 @@ from app.core import auth
 from app.core.tenant import get_company_owned
 from app.schemas import pos as schemas
 from app.services.pricing import load_price_list_context, resolve_price
+from app.services.inventory_stock import lock_sale_inventory
 import uuid
 from datetime import date, datetime, time, timezone
 
@@ -49,6 +54,17 @@ def _has_permission(user: User, permission: str) -> bool:
     return bool(perms.get(permission))
 
 
+async def _get_pos_warehouse(db: AsyncSession, branch_id: uuid.UUID, company_id: uuid.UUID) -> Warehouse | None:
+    result = await db.execute(
+        select(Warehouse).where(
+            Warehouse.branch_id == branch_id,
+            Warehouse.company_id == company_id,
+            Warehouse.is_active.is_(True),
+        ).order_by(Warehouse.is_default.desc(), Warehouse.created_at.asc())
+    )
+    return result.scalars().first()
+
+
 def _extract_marker_payload(note: str | None, marker: str) -> dict | None:
     if not note:
         return None
@@ -71,6 +87,66 @@ def _append_note_marker(note: str | None, marker: str, payload: dict) -> str:
     payload_json = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
     marker_line = f"{marker} {payload_json}"
     return f"{base_note}\n{marker_line}".strip()
+
+
+def _pos_checkout_payload_hash(checkout_in: schemas.POSCheckout) -> str:
+    canonical = json.dumps(
+        checkout_in.model_dump(mode="json", exclude={"idempotency_key"}),
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def _resolve_pos_payment_records(
+    payment_method: str,
+    total_amount: float,
+    amount_paid: float,
+    payment_splits: list[schemas.POSPaymentSplit] | None,
+    cash_received: float | None,
+) -> tuple[list[tuple[str, float]], float]:
+    """Validate POS tender allocation and return ledger rows plus cash change."""
+    if payment_method == "MIXED":
+        if not payment_splits or len(payment_splits) != 2:
+            raise HTTPException(status_code=400, detail="El pago mixto requiere un monto en efectivo y otro en tarjeta")
+        split_by_method = {split.method: split.amount for split in payment_splits}
+        if len(split_by_method) != 2 or set(split_by_method) != {"CASH", "CARD"}:
+            raise HTTPException(status_code=400, detail="El pago mixto solo puede combinar efectivo y tarjeta")
+        cash_amount = split_by_method["CASH"]
+        card_amount = split_by_method["CARD"]
+        if round(cash_amount + card_amount, 2) != round(total_amount, 2):
+            raise HTTPException(status_code=400, detail="Los pagos en efectivo y tarjeta deben sumar el total de la venta")
+        if round(amount_paid, 2) != round(total_amount, 2):
+            raise HTTPException(status_code=400, detail="El monto aplicado en un pago mixto debe coincidir con el total")
+        received = cash_received if cash_received is not None else cash_amount
+        if round(received - cash_amount, 2) < 0:
+            raise HTTPException(status_code=400, detail="El efectivo recibido no puede ser menor al efectivo aplicado")
+        return [("CASH", cash_amount), ("CARD", card_amount)], max(0.0, round(received - cash_amount, 2))
+
+    if payment_splits or cash_received is not None:
+        raise HTTPException(status_code=400, detail="El detalle de pagos solo se admite en pagos mixtos")
+    if payment_method != "CREDIT" and amount_paid < total_amount:
+        raise HTTPException(status_code=400, detail="El monto pagado no puede ser menor al total")
+    return [(payment_method, total_amount)], max(0.0, round(amount_paid - total_amount, 2))
+
+
+async def _existing_pos_checkout_response(
+    db: AsyncSession,
+    company_id: uuid.UUID,
+    idempotency_key: uuid.UUID,
+    payload_hash: str,
+) -> dict | None:
+    existing = await db.scalar(select(POSCheckoutRequest).where(
+        POSCheckoutRequest.company_id == company_id,
+        POSCheckoutRequest.idempotency_key == idempotency_key,
+    ))
+    if not existing:
+        return None
+    if existing.payload_hash != payload_hash:
+        raise HTTPException(status_code=409, detail="La clave idempotente ya fue usada con otro contenido")
+    if existing.response_payload:
+        return existing.response_payload
+    raise HTTPException(status_code=409, detail="La solicitud de cobro sigue en proceso")
 
 
 async def _load_pos_install(
@@ -108,6 +184,7 @@ async def _compute_cash_sales_total(db: AsyncSession, session_id: uuid.UUID) -> 
         .join(Sale, Payment.sale_id == Sale.id)
         .where(
             Sale.pos_session_id == session_id,
+            Sale.status != SaleStatus.CANCELLED,
             Payment.method == "CASH"
         )
     )
@@ -124,7 +201,10 @@ async def _compute_session_sales_breakdown(db: AsyncSession, session_id: uuid.UU
             func.count(func.distinct(Payment.sale_id)).label("tx_count"),
         )
         .join(Sale, Payment.sale_id == Sale.id)
-        .where(Sale.pos_session_id == session_id)
+        .where(
+            Sale.pos_session_id == session_id,
+            Sale.status != SaleStatus.CANCELLED,
+        )
     )
     row = result.one()
     return (
@@ -211,6 +291,7 @@ async def get_pos_products(
         current_user.company_id,
         "Sucursal no encontrada",
     )
+    pos_warehouse = await _get_pos_warehouse(db, branch_id, current_user.company_id)
     query = select(Product, Category).outerjoin(Category, Category.id == Product.category_id).where(
         Product.company_id == current_user.company_id, Product.is_active == True
     ).options(selectinload(Product.variants))
@@ -235,6 +316,7 @@ async def get_pos_products(
     inventory_result = await db.execute(
         select(Inventory.product_id, Inventory.variant_id, Inventory.quantity, Inventory.reserved_quantity).where(
             Inventory.branch_id == branch_id,
+            Inventory.warehouse_id == pos_warehouse.id if pos_warehouse else Inventory.warehouse_id.is_(None),
             Inventory.product_id.in_(product_ids) if product_ids else False,
         )
     )
@@ -511,7 +593,7 @@ async def close_pos_session(
             POSSession.id == session_id,
             POSSession.company_id == current_user.company_id,
             POSSession.user_id == current_user.id
-        )
+        ).with_for_update()
     )
     session = result.scalars().first()
     if not session:
@@ -623,7 +705,7 @@ async def void_pos_sale(
         ).where(
             Sale.id == sale_id,
             Sale.company_id == current_user.company_id
-        )
+        ).with_for_update()
     )
     sale = result.scalars().first()
     if not sale:
@@ -637,22 +719,44 @@ async def void_pos_sale(
 
     if sale.payment_method == "CREDIT":
         raise HTTPException(status_code=400, detail="Las ventas a credito deben devolverse desde modulo de devoluciones.")
+    if sale.payment_method != "CASH":
+        raise HTTPException(
+            status_code=409,
+            detail="Solo se pueden anular cobros en efectivo desde la caja abierta. Para otros medios, registra una devolución con su reembolso.",
+        )
+
+    if sale.pos_session_id:
+        pos_session = await db.scalar(
+            select(POSSession)
+            .where(
+                POSSession.id == sale.pos_session_id,
+                POSSession.company_id == current_user.company_id,
+            )
+            .with_for_update()
+        )
+        if not pos_session or pos_session.status != POSSessionStatus.OPEN:
+            raise HTTPException(
+                status_code=409,
+                detail="La caja de esta venta ya está cerrada. Registra una devolución para corregir el cobro y el inventario.",
+            )
 
     for item in sale.items:
-        inv_result = await db.execute(
-            select(Inventory).where(
-                Inventory.product_id == item.product_id,
-                Inventory.branch_id == sale.branch_id,
-                Inventory.variant_id == item.variant_id if item.variant_id else Inventory.variant_id.is_(None),
-            )
+        inventory = await lock_sale_inventory(
+            db,
+            company_id=current_user.company_id,
+            branch_id=sale.branch_id,
+            warehouse_id=sale.warehouse_id,
+            product_id=item.product_id,
+            variant_id=item.variant_id,
         )
-        inventory = inv_result.scalars().first()
         if not inventory:
             inventory = Inventory(
                 product_id=item.product_id,
                 variant_id=item.variant_id,
                 branch_id=sale.branch_id,
+                warehouse_id=sale.warehouse_id,
                 quantity=0.0,
+                reserved_quantity=0.0,
                 company_id=current_user.company_id
             )
             db.add(inventory)
@@ -662,7 +766,9 @@ async def void_pos_sale(
 
         movement = InventoryMovement(
             product_id=item.product_id,
+            variant_id=item.variant_id,
             branch_id=sale.branch_id,
+            warehouse_id=sale.warehouse_id,
             user_id=current_user.id,
             type=MovementType.IN,
             quantity=item.quantity,
@@ -703,14 +809,38 @@ async def pos_checkout(
     3. Registers Payment.
     """
     try:
+        company_id = current_user.company_id
+        payload_hash = _pos_checkout_payload_hash(checkout_in)
+        replay = await _existing_pos_checkout_response(
+            db, current_user.company_id, checkout_in.idempotency_key, payload_hash,
+        )
+        if replay:
+            return replay
         if not checkout_in.items:
             raise HTTPException(status_code=400, detail="Agrega al menos un producto para cobrar")
 
         payment_method = checkout_in.payment_method.upper().strip()
-        if payment_method not in {"CASH", "CARD", "CREDIT"}:
+        if payment_method not in {"CASH", "CARD", "CREDIT", "MIXED"}:
             raise HTTPException(status_code=400, detail="Método de pago no válido para POS")
         if payment_method == "CREDIT" and not checkout_in.client_id:
             raise HTTPException(status_code=400, detail="Selecciona un cliente para una venta a crédito")
+
+        request_record = POSCheckoutRequest(
+            company_id=current_user.company_id,
+            idempotency_key=checkout_in.idempotency_key,
+            payload_hash=payload_hash,
+        )
+        db.add(request_record)
+        try:
+            await db.flush()
+        except IntegrityError:
+            await db.rollback()
+            replay = await _existing_pos_checkout_response(
+                db, company_id, checkout_in.idempotency_key, payload_hash,
+            )
+            if replay:
+                return replay
+            raise
 
         branch_result = await db.execute(
             select(Branch.id).where(
@@ -720,6 +850,12 @@ async def pos_checkout(
         )
         if not branch_result.scalar_one_or_none():
             raise HTTPException(status_code=404, detail="Sucursal no encontrada")
+
+        # POS consumes the branch's configured default warehouse. Inventory is
+        # keyed by warehouse as well as product/branch/variant, so selecting an
+        # arbitrary row can otherwise sell from a different stock pool than
+        # the one staff sees as the branch default.
+        pos_warehouse = await _get_pos_warehouse(db, checkout_in.branch_id, current_user.company_id)
 
         client_price_list_id = None
         if checkout_in.client_id:
@@ -773,6 +909,7 @@ async def pos_checkout(
             current_user.company_id,
         )
         variant_prices: dict[tuple[uuid.UUID, uuid.UUID | None], float] = {}
+        locked_inventory: dict[tuple[uuid.UUID, uuid.UUID | None], Inventory | None] = {}
         for (product_id, variant_id), quantity in quantities_by_product.items():
             product = products[product_id]
             if not product.sale_ok:
@@ -794,16 +931,15 @@ async def pos_checkout(
                 raise HTTPException(status_code=400, detail="El descuento no puede superar el valor del artículo")
             if not product.track_inventory:
                 continue
-            inventory_result = await db.execute(
-                select(Inventory)
-                .where(
-                    Inventory.product_id == product_id,
-                    Inventory.branch_id == checkout_in.branch_id,
-                    Inventory.variant_id == variant_id if variant_id else Inventory.variant_id.is_(None),
-                )
-                .with_for_update()
+            inventory = await lock_sale_inventory(
+                db,
+                company_id=current_user.company_id,
+                branch_id=checkout_in.branch_id,
+                warehouse_id=pos_warehouse.id if pos_warehouse else None,
+                product_id=product_id,
+                variant_id=variant_id,
             )
-            inventory = inventory_result.scalars().first()
+            locked_inventory[(product_id, variant_id)] = inventory
             available = (inventory.quantity - inventory.reserved_quantity) if inventory else 0
             if available < quantity:
                 raise HTTPException(
@@ -817,7 +953,7 @@ async def pos_checkout(
                 POSSession.user_id == current_user.id,
                 POSSession.branch_id == checkout_in.branch_id,
                 POSSession.status == POSSessionStatus.OPEN
-            )
+            ).with_for_update()
         )
         open_session = session_result.scalars().first()
         if not open_session:
@@ -837,6 +973,7 @@ async def pos_checkout(
             discount=0.0,
             total=0.0,
             company_id=current_user.company_id,
+            warehouse_id=pos_warehouse.id if pos_warehouse else None,
             completed_at=datetime.now(timezone.utc),
             delivered_at=datetime.now(timezone.utc)
         )
@@ -869,14 +1006,9 @@ async def pos_checkout(
                 continue
 
             # Inventory Deduction
-            inv_result = await db.execute(
-                select(Inventory).where(
-                    Inventory.product_id == item_in.product_id,
-                    Inventory.branch_id == checkout_in.branch_id,
-                    Inventory.variant_id == item_in.variant_id if item_in.variant_id else Inventory.variant_id.is_(None),
-                )
-            )
-            inventory = inv_result.scalars().first()
+            inventory = locked_inventory[(item_in.product_id, item_in.variant_id)]
+            if inventory is None:
+                raise HTTPException(status_code=400, detail=f"Stock insuficiente para '{product.name}'. Disponible: 0")
             # Capture stock BEFORE deduction for the kardex
             prev_qty = inventory.quantity
             inventory.quantity -= item_in.quantity
@@ -887,6 +1019,7 @@ async def pos_checkout(
                 product_id=item_in.product_id,
                 variant_id=item_in.variant_id,
                 branch_id=checkout_in.branch_id,
+                warehouse_id=pos_warehouse.id if pos_warehouse else None,
                 user_id=current_user.id,
                 type=MovementType.OUT,
                 quantity=-item_in.quantity,
@@ -903,16 +1036,18 @@ async def pos_checkout(
         sale.subtotal = total_amount
         sale.total = total_amount
 
-        if payment_method != "CREDIT" and checkout_in.amount_paid < total_amount:
-            raise HTTPException(status_code=400, detail="El monto pagado no puede ser menor al total")
-        
-        # 4. Register Payment
-        payment = Payment(
-            sale_id=sale.id,
-            method=payment_method,
-            amount=checkout_in.amount_paid
+        payment_records, change_amount = _resolve_pos_payment_records(
+            payment_method,
+            total_amount,
+            checkout_in.amount_paid,
+            checkout_in.payment_splits,
+            checkout_in.cash_received,
         )
-        db.add(payment)
+
+        # 4. Store each settled tender separately so session cash/card
+        # reconciliation and daily reports continue to group by payment method.
+        for method, amount in payment_records:
+            db.add(Payment(sale_id=sale.id, method=method, amount=amount))
 
         # 5. CRM: If CREDIT, register debt
         if sale.payment_method == "CREDIT" and sale.client_id:
@@ -939,17 +1074,20 @@ async def pos_checkout(
                 )
                 db.add(ledger)
 
+        response_payload = {
+            "success": True,
+            "sale_id": str(sale.id),
+            "total": sale.total,
+            "change": change_amount,
+        }
+        request_record.sale_id = sale.id
+        request_record.response_payload = response_payload
         await db.commit()
         await db.refresh(sale)
-        
-        return {
-            "success": True,
-            "sale_id": sale.id,
-            "total": sale.total,
-            "change": max(0, checkout_in.amount_paid - sale.total),
-        }
+        return response_payload
 
     except HTTPException:
+        await db.rollback()
         raise
     except Exception as e:
         await db.rollback()

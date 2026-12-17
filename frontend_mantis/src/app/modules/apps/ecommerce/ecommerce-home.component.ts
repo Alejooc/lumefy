@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { AccessibleDialogDirective } from 'src/app/core/directives/accessible-dialog.directive';
 
 import { EcommerceContextService } from 'src/app/core/services/ecommerce-context.service';
 import {
@@ -26,7 +27,7 @@ type HomeEditorSection = 'hero' | 'catalog' | 'promotions' | 'trust';
 @Component({
   selector: 'app-ecommerce-home',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AccessibleDialogDirective],
   templateUrl: './ecommerce-home.component.html',
   styleUrls: ['./ecommerce-shared.component.scss']
 })
@@ -46,7 +47,7 @@ export class EcommerceHomeComponent implements OnInit {
   activeSection: HomeEditorSection = 'hero';
 
   ngOnInit(): void {
-    if (!this.permissions.hasPermission('manage_company')) {
+    if (!this.permissions.hasPermission('manage_storefront_content')) {
       this.swal.error('Sin permiso', 'No puedes administrar el home del ecommerce.');
       return;
     }

@@ -105,11 +105,15 @@ async def promotion_cart_totals(
     elif promotion.target_type == "COLLECTION" and promotion.collection_id:
         published_ids = [getattr(row, "published_product_id", None) for row in cart_rows]
         links_result = await db.execute(
-            select(StoreCollectionProduct.published_product_id).where(
+            select(StoreCollectionProduct.published_product_id)
+            .join(StoreCollection, StoreCollection.id == StoreCollectionProduct.collection_id)
+            .where(
                 StoreCollectionProduct.collection_id == promotion.collection_id,
                 StoreCollectionProduct.published_product_id.in_([value for value in published_ids if value]),
                 StoreCollectionProduct.is_active.is_(True),
                 StoreCollectionProduct.is_excluded.is_(False),
+                StoreCollection.storefront_id == promotion.storefront_id,
+                StoreCollection.is_active.is_(True),
             )
         )
         eligible_ids = {published_id for (published_id,) in links_result.all()}
@@ -266,11 +270,15 @@ async def _promotion_target_ids(
     if target_type != "COLLECTION" or not collection_id:
         return set()
     result = await db.execute(
-        select(StoreCollectionProduct.published_product_id).where(
+        select(StoreCollectionProduct.published_product_id)
+        .join(StoreCollection, StoreCollection.id == StoreCollectionProduct.collection_id)
+        .where(
             StoreCollectionProduct.collection_id == collection_id,
             StoreCollectionProduct.published_product_id.in_(published_product_ids),
             StoreCollectionProduct.is_active.is_(True),
             StoreCollectionProduct.is_excluded.is_(False),
+            StoreCollection.storefront_id == promotion.storefront_id,
+            StoreCollection.is_active.is_(True),
         )
     )
     return {published_id for (published_id,) in result.all()}
@@ -357,8 +365,8 @@ async def apply_buy_x_get_y_promotions(
             )
             row.promotion_name = (
                 f"{row.promotion_name} + {promotion.name}"
-                if row.promotion_name and row.promotion.name not in row.promotion_name
-                else promotion.name
+                if row.promotion_name and promotion.name not in row.promotion_name.split(" + ")
+                else row.promotion_name or promotion.name
             )
             row.promotion_discount_type = promotion.get_discount_type
             row.promotion_discount_value = float(promotion.get_discount_value)
@@ -441,14 +449,11 @@ async def load_storefront_promotion_context(
                 StoreCollection.is_active.is_(True),
             )
         )
-        collection_promotions_by_id = {
-            promotion.collection_id: promotion
-            for promotion in collection_promotions
-        }
+        collection_promotions_by_id: dict[UUID, list[StorefrontPromotion]] = {}
+        for promotion in collection_promotions:
+            collection_promotions_by_id.setdefault(promotion.collection_id, []).append(promotion)
         for collection_id, published_product_id in links_result.all():
-            promotion = collection_promotions_by_id.get(collection_id)
-            if promotion:
-                candidates.setdefault(published_product_id, []).append(promotion)
+            candidates.setdefault(published_product_id, []).extend(collection_promotions_by_id.get(collection_id, []))
 
     return PromotionContext(
         by_published_product={

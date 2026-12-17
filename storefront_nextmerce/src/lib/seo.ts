@@ -34,9 +34,20 @@ export async function getSiteUrl(): Promise<string> {
 
 export async function buildCanonicalUrl(path: string): Promise<string> {
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  return `${await getSiteUrl()}${normalizedPath}`;
+  return `${await getCanonicalSiteUrl()}${normalizedPath}`;
 }
 
+async function getCanonicalSiteUrl(): Promise<string> {
+  try {
+    const domain = (await resolveStorefront()).canonical_domain?.trim().toLowerCase();
+    if (domain && /^(?=.{1,253}$)[a-z0-9]+(?:[a-z0-9.-]*[a-z0-9])?$/.test(domain) && domain.includes(".")) {
+      return `https://${domain}`;
+    }
+  } catch {
+    // Keep the request host when storefront identity is unavailable.
+  }
+  return getSiteUrl();
+}
 export const INDEXABLE_PATHS = ["/", "/products", "/contact"] as const;
 
 export const PRIVATE_PATHS = [
@@ -165,7 +176,7 @@ export async function buildPageMetadata({
   imageUrl,
   faviconUrl,
 }: MetadataInput): Promise<Metadata> {
-  const siteUrl = await getSiteUrl();
+  const siteUrl = await getCanonicalSiteUrl();
   const canonicalUrl = new URL(path.startsWith("/") ? path : `/${path}`, `${siteUrl}/`).toString();
   let absoluteImageUrl: string | undefined;
   if (imageUrl) {

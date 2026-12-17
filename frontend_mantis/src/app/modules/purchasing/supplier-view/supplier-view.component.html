@@ -5,8 +5,13 @@
   </div>
 }
 
+@if (!isLoading && supplierLoadError) {
+  <app-request-feedback [error]="supplierLoadError" [canRetry]="supplierCanRetry" (retry)="loadSupplier()" />
+  <button type="button" class="btn btn-outline-secondary" [routerLink]="['/purchasing/suppliers']">Volver al listado</button>
+}
+
 @if (!isLoading && supplier) {
-  <div>
+  <div [attr.inert]="showPaymentModal ? '' : null" [attr.aria-hidden]="showPaymentModal ? 'true' : null">
     <!-- Header -->
     <div class="card mb-4">
       <div class="card-body">
@@ -16,20 +21,23 @@
             <p class="text-muted mb-0"><i class="ti ti-credit-card me-1"></i>{{ supplier.tax_id || 'Sin Identificación'
           }}</p>
         </div>
+        @if (canManageInventory && statement) {
         <div class="text-end">
-          <p class="mb-0 text-muted">Saldo a Favor del Proveedor (Por Pagar)</p>
-          <h3 [ngClass]="supplier.current_balance > 0 ? 'text-danger' : 'text-success'">
-            {{ currencySymbol }} {{ supplier.current_balance | number:'1.2-2' }}
+          <p class="mb-0 text-muted">Saldo pendiente</p>
+          <h3 [ngClass]="statement.current_balance > 0 ? 'text-danger' : 'text-success'">
+            {{ currencySymbol }} {{ statement.current_balance | number:'1.2-2' }}
           </h3>
           @if (supplier.credit_limit > 0) {
             <small class="text-muted">Límite de Crédito: {{ currencySymbol }}
             {{ supplier.credit_limit | number:'1.2-2' }}</small>
           }
         </div>
+        }
       </div>
     </div>
   </div>
   <!-- Tabs -->
+  @if (canManageInventory) {
   <ul class="nav nav-pills mb-4">
     <li class="nav-item">
       <a class="nav-link cursor-pointer" [class.active]="activeTab === 'general'" (click)="setTab('general')">
@@ -42,6 +50,7 @@
       </a>
     </li>
   </ul>
+  }
   <!-- Tab Content: General -->
   @if (activeTab === 'general') {
     <div class="card">
@@ -67,13 +76,13 @@
     </div>
   }
   <!-- Tab Content: Statement -->
-  @if (activeTab === 'statement') {
+  @if (canManageInventory && activeTab === 'statement') {
     <div class="card">
       <div class="card-header d-flex justify-content-between align-items-center">
         <h5 class="card-title mb-0">Movimientos de Crédito</h5>
-        <button class="btn btn-primary btn-sm" (click)="openPaymentModal()"
-          [disabled]="supplier.current_balance <= 0">
-          <i class="ti ti-currency-dollar me-1"></i> Registrar Abono
+        <button class="btn btn-primary btn-sm" (click)="openPaymentModal($event)"
+          [disabled]="isSubmittingPayment || (!hasPendingPayment && (!statement || statement.current_balance <= 0 || isLoadingStatement || !!statementLoadError))">
+          <i class="ti ti-currency-dollar me-1"></i> {{ hasPendingPayment ? 'Revisar pago pendiente' : 'Registrar abono' }}
         </button>
       </div>
       <div class="card-body">
@@ -82,7 +91,10 @@
             <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
           </div>
         }
-        @if (!isLoadingStatement) {
+        @if (statementLoadError) {
+          <div class="alert alert-danger" role="alert">{{ statementLoadError }} <button type="button" class="btn btn-sm btn-outline-danger ms-2" (click)="loadStatement()">Reintentar</button></div>
+        }
+        @if (!isLoadingStatement && statement) {
           <div class="table-responsive">
             <table class="table table-hover">
               <thead>
@@ -123,7 +135,7 @@
                     </td>
                   </tr>
                 }
-                @if (!statement?.entries || statement.entries.length === 0) {
+                @if (statement.entries.length === 0) {
                   <tr>
                     <td colspan="6" class="text-center text-muted">No hay movimientos registrados para este
                     proveedor.</td>
@@ -140,13 +152,15 @@
 }
 
 <!-- Modal Registrar Abono -->
+@if (canManageInventory && showPaymentModal) {
 <div class="modal" tabindex="-1" [ngClass]="{'show d-block': showPaymentModal}"
-  style="background-color: rgba(0,0,0,0.5);">
+  style="background-color: rgba(0,0,0,0.5);" role="dialog" aria-modal="true"
+  aria-labelledby="supplier-payment-title" (keydown)="onPaymentModalKeydown($event)">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">Registrar Abono a Proveedor</h5>
-        <button type="button" class="btn-close" (click)="closePaymentModal()"></button>
+        <h5 class="modal-title" id="supplier-payment-title">Registrar Abono a Proveedor</h5>
+        <button type="button" class="btn-close" aria-label="Cerrar registro de abono" (click)="closePaymentModal()"></button>
       </div>
       <div class="modal-body">
         <div class="alert alert-warning">
@@ -156,20 +170,20 @@
 
       <form [formGroup]="paymentForm">
         <div class="mb-3">
-          <label class="form-label">Monto a Abonar ({{ currencySymbol }}) *</label>
-          <input type="number" class="form-control" formControlName="amount" min="0.01" step="0.01"
+          <label class="form-label" for="supplier-payment-amount">Monto a Abonar ({{ currencySymbol }}) *</label>
+          <input id="supplier-payment-amount" type="number" class="form-control" formControlName="amount" min="0.01" step="0.01"
             [ngClass]="{'is-invalid': paymentForm.get('amount')?.invalid && paymentForm.get('amount')?.touched}">
             <div class="invalid-feedback">Ingrese un monto válido.</div>
           </div>
 
           <div class="mb-3">
-            <label class="form-label">Descripción *</label>
-            <input type="text" class="form-control" formControlName="description">
+            <label class="form-label" for="supplier-payment-description">Descripción *</label>
+            <input id="supplier-payment-description" type="text" class="form-control" formControlName="description">
           </div>
 
           <div class="mb-3">
-            <label class="form-label">Nro. Referencia (Opcional)</label>
-            <input type="text" class="form-control" formControlName="reference_id"
+            <label class="form-label" for="supplier-payment-reference">Nro. Referencia (Opcional)</label>
+            <input id="supplier-payment-reference" type="text" class="form-control" formControlName="reference_id"
               placeholder="Ej. TRF-123456">
             </div>
           </form>
@@ -188,3 +202,4 @@
       </div>
     </div>
   </div>
+}

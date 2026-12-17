@@ -5,6 +5,11 @@
         <h5>{{ isEditMode ? 'Editar Sucursal' : 'Nueva Sucursal' }}</h5>
       </div>
       <div class="card-body">
+        @if (isEditMode && branchLoadError) {
+          <div class="alert alert-danger" role="alert">{{ branchLoadError }} El guardado está bloqueado para evitar sobrescribir la sucursal con datos incompletos. <button type="button" class="btn btn-sm btn-outline-danger ms-2" (click)="retryBranchLoad()">Reintentar</button></div>
+        } @else if (isEditMode && loading && !editRecordLoaded) {
+          <div class="alert alert-info" role="status">Cargando datos actuales de la sucursal…</div>
+        }
         <form [formGroup]="branchForm" (ngSubmit)="onSubmit()">
           <div class="row mb-3">
             <div class="col-md-6">
@@ -20,13 +25,13 @@
               </div>
               <div class="col-md-6">
                 <label class="form-label">Teléfono</label>
-                <input type="text" class="form-control" formControlName="phone">
+                <input aria-label="Teléfono" type="text" class="form-control" formControlName="phone">
               </div>
             </div>
 
             <div class="mb-3">
               <label class="form-label">Dirección</label>
-              <input type="text" class="form-control" formControlName="address">
+              <input aria-label="Dirección" type="text" class="form-control" formControlName="address">
             </div>
 
             <div class="row mb-4">
@@ -49,7 +54,7 @@
                 <div class="d-flex justify-content-end">
                   <button type="button" class="btn btn-secondary me-2"
                   [routerLink]="['/branches']">Cancelar</button>
-                  <button type="submit" class="btn btn-primary" [disabled]="loading || branchForm.invalid">
+                  <button type="submit" class="btn btn-primary" [disabled]="loading || branchForm.invalid || (isEditMode && !editRecordLoaded)">
                     {{ isEditMode ? 'Actualizar' : 'Crear' }}
                   </button>
                 </div>

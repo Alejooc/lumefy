@@ -267,6 +267,18 @@ const ShopDetails = ({
   );
   const [activeColor, setActiveColor] = useState(colorOptions[0] || "");
   const [activeSize, setActiveSize] = useState(sizeOptions[0] || "");
+  const selectColor = (color: string) => {
+    setActiveColor(color);
+    const variants = (product.variants || []).filter(variant => variantMatchesValue(variant, color, COLOR_ATTRIBUTE_KEYS));
+    const matchesSize = (variant: ProductVariant, size: string) => variantMatchesValue(variant, size, SIZE_ATTRIBUTE_KEYS);
+    if (variants.some(variant => matchesSize(variant, activeSize) && variantIsAvailable(variant))) return;
+    const available = variants.find(variantIsAvailable) || variants[0];
+    if (available) {
+      setActiveSize(sizeOptions.find(size => matchesSize(available, size)) || "");
+    } else if (variants.length === 0 && product.variants?.length) {
+      setActiveSize("");
+    }
+  };
   const [activeTab, setActiveTab] = useState("description");
 
   useEffect(() => {
@@ -354,7 +366,7 @@ const ShopDetails = ({
   const hasComparePrice = displayedComparePrice > displayedPrice;
   const isInStock = selectedVariant
     ? selectedVariant.inStock && (selectedVariant.stockQuantity === undefined || selectedVariant.stockQuantity > 0)
-    : product.inStock !== false && (product.stockQuantity === undefined || product.stockQuantity > 0);
+    : !product.variants?.length && product.inStock !== false && (product.stockQuantity === undefined || product.stockQuantity > 0);
   const stockQuantity = selectedVariant?.stockQuantity ?? product.stockQuantity;
   const maxQuantity = stockQuantity === undefined ? undefined : Math.max(0, Math.floor(stockQuantity));
   const hasValidVariantSelection = !product.variants?.length || Boolean(selectedVariant);
@@ -620,7 +632,7 @@ const ShopDetails = ({
                     {colorOptions.length && informationSection.settings["show_variants"] !== false ? (
                       <div className="flex items-center gap-4">
                         <div className="min-w-[65px]">
-                          <h4 className="font-medium text-dark">Color:</h4>
+                          <h4 className="font-medium text-dark">Color: {activeColor}</h4>
                         </div>
 
                         <div className="flex items-center gap-2.5">
@@ -629,8 +641,9 @@ const ShopDetails = ({
                               key={color}
                               type="button"
                               aria-label={color}
+                              title={color}
                               aria-pressed={activeColor === color}
-                              onClick={() => setActiveColor(color)}
+                              onClick={() => selectColor(color)}
                               className={`flex items-center justify-center w-5.5 h-5.5 rounded-full border border-black/10 transition-shadow ${
                                 activeColor === color ? "ring-1 ring-blue" : ""
                               }`}

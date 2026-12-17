@@ -43,8 +43,15 @@ export class InventoryMovementComponent implements OnInit {
     branches: Branch[] = [];
     filteredBranches: Branch[] = [];
     isLoading = false;
+    branchesLoading = false;
+    productsLoaded = false;
+    branchesLoaded = false;
+    productLoadError = '';
+    branchLoadError = '';
+    private productRequestId = 0;
     isSubmitting = false;
     productSearchInput$ = new Subject<string>();
+    private currentProductSearch = '';
 
     constructor() {
         this.movementForm = this.fb.group({
@@ -91,8 +98,11 @@ export class InventoryMovementComponent implements OnInit {
         return this.products.find((product) => product.id === productId);
     }
 
-    loadProducts(search = '') {
+    loadProducts(search = this.currentProductSearch) {
+        this.currentProductSearch = search;
+        const requestId = ++this.productRequestId;
         this.isLoading = true;
+        this.productLoadError = '';
         let params = new HttpParams();
         if (search) {
             params = params.set('search', search);
@@ -100,7 +110,9 @@ export class InventoryMovementComponent implements OnInit {
 
         this.api.get<Product[]>('/products', params).subscribe({
             next: (data) => {
+                if (requestId !== this.productRequestId) return;
                 this.products = data;
+                this.productsLoaded = true;
                 const currentProductId = this.movementForm.get('product_id')?.value as string;
                 if (currentProductId && !this.products.some((product) => product.id === currentProductId)) {
                     this.movementForm.patchValue({ product_id: '', variant_id: null });
@@ -109,15 +121,22 @@ export class InventoryMovementComponent implements OnInit {
                 this.cdr.detectChanges();
             },
             error: () => {
+                if (requestId !== this.productRequestId) return;
                 this.isLoading = false;
+                this.productLoadError = 'No se pudo cargar el catálogo para registrar el movimiento.';
+                this.cdr.detectChanges();
             }
         });
     }
 
     loadBranches() {
+        this.branchesLoading = true;
+        this.branchLoadError = '';
         this.api.get<Branch[]>('/branches').subscribe({
             next: (data) => {
                 this.branches = data;
+                this.branchesLoaded = true;
+                this.branchesLoading = false;
                 if (data.length === 1) {
                     this.movementForm.patchValue({ branch_id: data[0].id });
                 }
@@ -130,6 +149,9 @@ export class InventoryMovementComponent implements OnInit {
             },
             error: (error: unknown) => {
                 console.error('Error loading branches', error);
+                this.branchesLoading = false;
+                this.branchLoadError = 'No se pudieron cargar las sucursales.';
+                this.cdr.detectChanges();
             }
         });
 
@@ -150,6 +172,7 @@ export class InventoryMovementComponent implements OnInit {
     }
 
     onSubmit() {
+        if (!this.productsLoaded || !this.branchesLoaded || this.productLoadError || this.branchLoadError) return;
         if (this.selectedProduct?.variants?.length && !this.movementForm.get('variant_id')?.value) {
             this.swal.error('Variante requerida', 'Selecciona el color, talla o medida que vas a mover.');
             return;

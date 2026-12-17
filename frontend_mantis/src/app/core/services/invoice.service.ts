@@ -64,8 +64,9 @@ export class InvoiceService {
     return this.http.post<Invoice>(`${this.apiUrl}/${invoiceId}/post`, {});
   }
 
-  registerPayment(invoiceId: string, payload: { amount: number; method: string; reference?: string; notes?: string }): Observable<Invoice> {
-    return this.http.post<Invoice>(`${this.apiUrl}/${invoiceId}/payments`, payload);
+  registerPayment(invoiceId: string, payload: { amount: number; method: string; reference?: string; notes?: string }, key?: string): Observable<Invoice> {
+    return this.http.post<Invoice>(`${this.apiUrl}/${invoiceId}/payments`, payload,
+      { headers: key ? { 'Idempotency-Key': key } : {} });
   }
 
   cancel(invoiceId: string): Observable<Invoice> {

@@ -3,7 +3,7 @@
     <div class="card">
       <div class="card-header d-flex justify-content-between align-items-center">
         <h5>Picking (Preparación de Pedido) #{{ sale?.id | slice:0:8 }}</h5>
-        <button class="btn btn-primary" (click)="finishPicking()">
+        <button class="btn btn-primary" (click)="finishPicking()" [disabled]="!sale || loading">
           <i class="ti ti-circle-check"></i> Finalizar Picking
         </button>
       </div>
@@ -13,6 +13,8 @@
             <div class="spinner-border text-primary" role="status"></div>
           </div>
         }
+
+        @if (loadError) { <div class="alert alert-danger" role="alert">{{ loadError }} <button class="btn btn-link p-0" (click)="loadSale()">Reintentar</button></div> }
 
         @if (!loading && sale) {
           <div class="table-responsive">

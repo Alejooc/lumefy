@@ -40,7 +40,7 @@
 
         @if (editing) {
           <div class="modal-backdrop-soft" (click)="closeEditor()"></div>
-          <div class="collection-modal" role="dialog" aria-modal="true" aria-label="Editar SEO">
+          <div class="collection-modal" role="dialog" aria-modal="true" aria-label="Editar SEO" tabindex="-1" appAccessibleDialog (closeRequested)="closeEditor()">
             <div class="card collection-modal__card seo-editor" (click)="$event.stopPropagation()">
               <div class="seo-editor__header">
                 <div>
@@ -54,17 +54,17 @@
                 <div class="row g-3 seo-fields">
                   <div class="col-12">
                     <label class="form-label">Título SEO</label>
-                    <input class="form-control" [(ngModel)]="form.meta_title" placeholder="Ej. Jaofy | Productos para tu hogar" maxlength="70" />
+                    <input aria-label="Título SEO" class="form-control" [(ngModel)]="form.meta_title" placeholder="Ej. Productos para tu hogar | Mi tienda" maxlength="70" />
                     <small class="form-hint">{{ form.meta_title.length }}/70 · Ideal: entre 50 y 60 caracteres.</small>
                   </div>
                   <div class="col-12">
                     <label class="form-label">Descripción SEO</label>
-                    <textarea class="form-control" rows="5" [(ngModel)]="form.meta_description" placeholder="Describe qué vendes y por qué elegir tu tienda." maxlength="170"></textarea>
+                    <textarea aria-label="Descripción SEO" class="form-control" rows="5" [(ngModel)]="form.meta_description" placeholder="Describe qué vendes y por qué elegir tu tienda." maxlength="170"></textarea>
                     <small class="form-hint">{{ form.meta_description.length }}/170 · Ideal: entre 140 y 160 caracteres.</small>
                   </div>
                   <div class="col-12">
                     <label class="form-label">Imagen para compartir</label>
-                    <input class="form-control" [(ngModel)]="form.og_image_url" placeholder="https://.../imagen-compartir.jpg" maxlength="500" />
+                    <input aria-label="Imagen para compartir" class="form-control" [(ngModel)]="form.og_image_url" placeholder="https://.../imagen-compartir.jpg" maxlength="500" />
                     <small class="form-hint">Se usará al compartir la tienda en Facebook, WhatsApp, LinkedIn y X. Si lo dejas vacío, se usará el logo.</small>
                   </div>
                   <div class="col-12">

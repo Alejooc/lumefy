@@ -40,7 +40,10 @@
           </div>
         }
 
-        @if (clients.length > 0 && !isLoading) {
+        @if (!isLoading && loadError) {
+          <app-request-feedback [error]="loadError" (retry)="loadClients()"></app-request-feedback>
+        }
+        @if (clients.length > 0 && !isLoading && !loadError) {
           <div class="table-responsive">
             <table class="table table-hover">
               <thead>
@@ -96,7 +99,7 @@
           </div>
         }
 
-        @if (clients.length === 0 && !isLoading) {
+        @if (clients.length === 0 && !isLoading && !loadError) {
           <div class="text-center py-5 border rounded bg-light-subtle">
             <h6 class="mb-2">No hay clientes registrados</h6>
             @if (!searchQuery) {

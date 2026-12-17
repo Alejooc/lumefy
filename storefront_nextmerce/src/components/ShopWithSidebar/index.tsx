@@ -206,7 +206,7 @@ const ShopWithSidebar = ({
   const navigateTo = (url: string) => {
     setProductSidebar(false);
     setOptimisticQuery(new URL(url, window.location.href).searchParams.toString());
-    startNavigation(() => router.push(url));
+    startNavigation(() => router.push(url, { scroll: false }));
   };
 
 

@@ -131,7 +131,7 @@ export class EcommerceCollectionTemplateEditorComponent implements OnInit, OnDes
     this.components = this.templateComponents;
     this.document = this.createDocument();
     window.addEventListener('message', this.onWindowMessage);
-    if (!this.permissions.hasPermission('manage_company')) {
+    if (!this.permissions.hasPermission('manage_storefront_content')) {
       this.swal.error('Sin permiso', 'No puedes administrar el diseño del ecommerce.');
       return;
     }

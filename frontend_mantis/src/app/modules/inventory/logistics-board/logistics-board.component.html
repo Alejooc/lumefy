@@ -2,7 +2,7 @@
   <div class="col-12 d-flex justify-content-between align-items-center">
     <h5 class="mb-0">
       <i class="ti ti-columns me-2"></i>Logística — Fulfillment Board
-      @if (!isLoading) {
+      @if (hasLoadedBoard) {
         <span class="badge bg-light text-dark ms-2">{{getTotalCount()}} pedidos</span>
         @if (getDelayedCount() > 0) {
           <span class="badge bg-warning text-dark ms-2"><i class="ti ti-alert-triangle"></i> {{getDelayedCount()}} con más de 24 h</span>
@@ -28,8 +28,12 @@
     }
   </div>
 }
+@if (metricsLoadError) { <div class="alert alert-warning" role="alert">{{ metricsLoadError }} <button class="btn btn-link p-0" (click)="loadMetrics()">Reintentar</button></div> }
+@if (metricsLoading && metrics.length === 0) { <div class="text-muted small mb-2" role="status">Cargando métricas de bodega…</div> }
 
-@if (!isLoading) {
+@if (boardLoadError) { <div class="alert alert-danger" role="alert">{{ boardLoadError }} @if (hasLoadedBoard) { Se mantienen los últimos datos cargados. } <button class="btn btn-link p-0" (click)="loadBoard()">Reintentar</button></div> }
+
+@if (hasLoadedBoard) {
   <div class="kanban-board">
     @for (col of columns; track col) {
       <div class="kanban-column">
@@ -102,3 +106,4 @@
     <p class="mt-2 text-muted">Cargando tablero...</p>
   </div>
 }
+@if (!isLoading && !hasLoadedBoard && !boardLoadError) { <div class="text-center text-muted py-4">Preparando tablero…</div> }

@@ -19,11 +19,14 @@ interface Company {
 @Component({
     selector: 'app-company-list',
     standalone: false, // Part of AdminModule
-    templateUrl: './company-list.component.html'
+    templateUrl: './company-list.component.html',
+    styleUrls: ['./company-list.component.scss']
 })
 export class CompanyListComponent implements OnInit {
     companies: Company[] = [];
+    searchTerm = '';
     loading = false;
+    loadError = '';
 
     private api = inject(ApiService);
     private adminService = inject(AdminService);
@@ -35,16 +38,24 @@ export class CompanyListComponent implements OnInit {
         this.loadCompanies();
     }
 
+    get visibleCompanies(): Company[] {
+        const query = this.searchTerm.trim().toLocaleLowerCase();
+        if (!query) return this.companies;
+        return this.companies.filter(company => [company.name, company.tax_id, company.email]
+            .some(value => value?.toLocaleLowerCase().includes(query)));
+    }
+
     loadCompanies() {
         this.loading = true;
+        this.loadError = '';
         this.api.get<Company[]>('/admin/companies').subscribe({
             next: (data) => {
                 this.companies = data;
                 this.loading = false;
                 this.cdr.detectChanges();
             },
-            error: (err) => {
-                console.error(err);
+            error: () => {
+                this.loadError = 'No se pudieron cargar las empresas.';
                 this.loading = false;
                 this.cdr.detectChanges();
             }
@@ -100,40 +111,6 @@ export class CompanyListComponent implements OnInit {
     }
 
     extendSubscription(company: Company) {
-        Swal.fire({
-            title: 'Extender Suscripción',
-            html: `
-                <p>Empresa: <b>${company.name}</b></p>
-                <p>Vence actualmente: ${company.valid_until ? company.valid_until.split('T')[0] : 'Indefinido'}</p>
-                <label>Nueva Fecha de Vencimiento:</label>
-                <input type="date" id="swal-input1" class="swal2-input" value="${company.valid_until ? company.valid_until.split('T')[0] : ''}">
-            `,
-            focusConfirm: false,
-            showCancelButton: true,
-            confirmButtonText: 'Guardar',
-            preConfirm: () => {
-                const date = (document.getElementById('swal-input1') as HTMLInputElement).value;
-                if (!date) {
-                    Swal.showValidationMessage('Selecciona una fecha');
-                }
-                return { valid_until: date };
-            }
-        }).then((result) => {
-            if (result.isConfirmed) {
-                this.loading = true;
-                this.adminService.extendSubscription(company.id, result.value).subscribe({
-                    next: () => {
-                        Swal.fire('Actualizado', 'La suscripción ha sido extendida', 'success');
-                        this.loadCompanies(); // Reload list
-                        this.cdr.detectChanges();
-                    },
-                    error: () => {
-                        this.loading = false;
-                        Swal.fire('Error', 'No se pudo actualizar', 'error');
-                        this.cdr.detectChanges();
-                    }
-                });
-            }
-        });
+        this.router.navigate(['/admin/billing'], { queryParams: { company_id: company.id } });
     }
 }

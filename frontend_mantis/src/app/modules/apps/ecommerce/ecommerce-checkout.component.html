@@ -30,7 +30,7 @@
         <div class="row g-3">
           <div class="col-md-6">
             <label class="form-label">Modo de checkout</label>
-            <select class="form-select" [(ngModel)]="form.checkout_mode">
+            <select aria-label="Modo de checkout" class="form-select" [(ngModel)]="form.checkout_mode">
               @for (mode of checkoutModeOptions; track mode.value) {
                 <option [value]="mode.value">{{ mode.label }}</option>
               }
@@ -39,19 +39,19 @@
           <div class="col-md-6">
             <div class="settings-switch-grid checkout-switches">
               <div class="form-check form-switch">
-                <input class="form-check-input" type="checkbox" [(ngModel)]="form.allow_guest_checkout" />
+                <input aria-label="Permitir compra como invitado" class="form-check-input" type="checkbox" [(ngModel)]="form.allow_guest_checkout" />
                 <label class="form-check-label">Permitir compra como invitado</label>
               </div>
               <div class="form-check form-switch">
-                <input class="form-check-input" type="checkbox" [(ngModel)]="form.enable_order_notes" />
+                <input aria-label="Permitir notas en pedido" class="form-check-input" type="checkbox" [(ngModel)]="form.enable_order_notes" />
                 <label class="form-check-label">Permitir notas en pedido</label>
               </div>
               <div class="form-check form-switch">
-                <input class="form-check-input" type="checkbox" [(ngModel)]="form.require_phone" />
-                <label class="form-check-label">Solicitar telefono</label>
+                <input aria-label="Solicitar teléfono" class="form-check-input" type="checkbox" [(ngModel)]="form.require_phone" />
+                <label class="form-check-label">Solicitar teléfono</label>
               </div>
               <div class="form-check form-switch">
-                <input class="form-check-input" type="checkbox" [(ngModel)]="form.show_delivery_estimate" />
+                <input aria-label="Mostrar estimado de entrega" class="form-check-input" type="checkbox" [(ngModel)]="form.show_delivery_estimate" />
                 <label class="form-check-label">Mostrar estimado de entrega</label>
               </div>
             </div>
@@ -61,12 +61,12 @@
         <div class="row g-3 mt-1">
           <div class="col-md-6">
             <label class="form-label">Tarifa fija de envío</label>
-            <input type="number" min="0" class="form-control" [(ngModel)]="form.flat_shipping_rate">
+            <input aria-label="Tarifa fija de envío" type="number" min="0" class="form-control" [(ngModel)]="form.flat_shipping_rate">
             <small class="text-muted">Se calcula en el servidor; usa 0 para envío gratis.</small>
           </div>
           <div class="col-md-6">
             <label class="form-label">Envío gratis desde</label>
-            <input type="number" min="0" class="form-control" [(ngModel)]="form.free_shipping_threshold">
+            <input aria-label="Envío gratis desde" type="number" min="0" class="form-control" [(ngModel)]="form.free_shipping_threshold">
             <small class="text-muted">Usa 0 para no aplicar un umbral.</small>
           </div>
         </div>
@@ -74,17 +74,17 @@
         <div class="row g-3 mt-1">
           <div class="col-md-4">
             <label class="form-label">Impuesto (%)</label>
-            <input type="number" min="0" max="100" step="0.01" class="form-control" [(ngModel)]="form.tax_rate">
+            <input aria-label="Impuesto (%)" type="number" min="0" max="100" step="0.01" class="form-control" [(ngModel)]="form.tax_rate">
             <small class="text-muted">Se calcula en el servidor sobre el subtotal con descuento.</small>
           </div>
           <div class="col-md-8">
             <div class="settings-switch-grid checkout-switches">
               <div class="form-check form-switch">
-                <input class="form-check-input" type="checkbox" [(ngModel)]="form.tax_included" />
+                <input aria-label="El precio ya incluye impuesto" class="form-check-input" type="checkbox" [(ngModel)]="form.tax_included" />
                 <label class="form-check-label">El precio ya incluye impuesto</label>
               </div>
               <div class="form-check form-switch">
-                <input class="form-check-input" type="checkbox" [(ngModel)]="form.tax_shipping" />
+                <input aria-label="Aplicar impuesto al envío" class="form-check-input" type="checkbox" [(ngModel)]="form.tax_shipping" />
                 <label class="form-check-label">Aplicar impuesto al envío</label>
               </div>
             </div>
@@ -146,14 +146,14 @@
             <div class="col-md-6">
               <label class="form-label">Radio de las esquinas</label>
               <div class="input-group">
-                <input type="number" min="0" max="24" step="1" class="form-control" [(ngModel)]="form.appearance.radius" />
+                <input aria-label="Radio de las esquinas en píxeles" type="number" min="0" max="24" step="1" class="form-control" [(ngModel)]="form.appearance.radius" />
                 <span class="input-group-text">px</span>
               </div>
               <small class="text-muted">De 0 a 24 px.</small>
             </div>
             <div class="col-md-6">
               <label class="form-label">Distribución</label>
-              <select class="form-select" [(ngModel)]="form.appearance.layout">
+              <select aria-label="Distribución" class="form-select" [(ngModel)]="form.appearance.layout">
                 @for (layout of checkoutLayoutOptions; track layout.value) {
                   <option [value]="layout.value">{{ layout.label }}</option>
                 }
@@ -163,11 +163,11 @@
 
           <div class="checkout-appearance-options mt-3">
             <div class="form-check form-switch">
-              <input class="form-check-input" type="checkbox" [(ngModel)]="form.appearance.show_logo" />
+              <input aria-label="Mostrar el logo de la tienda" class="form-check-input" type="checkbox" [(ngModel)]="form.appearance.show_logo" />
               <label class="form-check-label">Mostrar el logo de la tienda</label>
             </div>
             <div class="form-check form-switch">
-              <input class="form-check-input" type="checkbox" [(ngModel)]="form.appearance.show_brand_name" />
+              <input aria-label="Mostrar el nombre de la tienda" class="form-check-input" type="checkbox" [(ngModel)]="form.appearance.show_brand_name" />
               <label class="form-check-label">Mostrar el nombre de la tienda</label>
             </div>
           </div>

@@ -2,11 +2,14 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import Swal from 'sweetalert2';
 
-import { AdminService, SaaSBillingPortfolioItem, SaaSBillingRecord, SaaSBillingRecordPayload } from '../admin.service';
+import { AdminService, SaaSBillingPortfolioItem, SaaSBillingRecord, SaaSBillingRecordPayload, SaaSBillingState } from '../admin.service';
 import { Plan, PlanService } from '../plan.service';
 import { SharedModule } from '../../../theme/shared/shared.module';
+import { RequestFeedbackComponent } from '../../../theme/shared/components/request-feedback/request-feedback.component';
+import { BillingPortfolioFilter, filterBillingPortfolio } from './billing-portfolio.utils';
 
 interface BillingForm extends SaaSBillingRecordPayload {
   company_id: string;
@@ -15,41 +18,92 @@ interface BillingForm extends SaaSBillingRecordPayload {
 @Component({
   selector: 'app-admin-billing',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, SharedModule],
+  imports: [CommonModule, FormsModule, RouterModule, SharedModule, RequestFeedbackComponent],
   templateUrl: './admin-billing.component.html',
   styleUrls: ['./admin-billing.component.scss']
 })
 export class AdminBillingComponent implements OnInit {
   private adminService = inject(AdminService);
   private planService = inject(PlanService);
+  private route = inject(ActivatedRoute);
 
   portfolio: SaaSBillingPortfolioItem[] = [];
+  filteredPortfolio: SaaSBillingPortfolioItem[] = [];
+  stateFilter: BillingPortfolioFilter = 'ALL';
   plans: Plan[] = [];
   loading = false;
+  portfolioLoadFailed = false;
+  plansLoadFailed = false;
   saving = false;
   errorMessage = '';
   form: BillingForm = this.emptyForm();
+  historyCompany: SaaSBillingPortfolioItem | null = null;
+  historyRecords: SaaSBillingRecord[] = [];
+  historyLoading = false;
+  historyError = '';
+  private requestedCompanyId = '';
+  private historyRequestId = 0;
+  private lastAttemptFingerprint = '';
 
   ngOnInit(): void {
+    this.requestedCompanyId = this.route.snapshot.queryParamMap.get('company_id') || '';
+    const requestedState = this.route.snapshot.queryParamMap.get('state') as SaaSBillingState | null;
+    if (requestedState && ['PAID', 'PENDING', 'OVERDUE', 'DUE_SOON', 'NO_RECORD'].includes(requestedState)) {
+      this.stateFilter = requestedState;
+    }
+    this.loadPlans();
+  }
+
+  loadPlans(): void {
+    this.plansLoadFailed = false;
     this.planService.getAllPlans().subscribe({
       next: (plans) => {
         this.plans = plans.filter((plan) => plan.is_active);
+        if (!this.form.plan_code && this.plans.length) {
+          this.form.plan_code = this.plans[0].code;
+          this.onPlanChange();
+        }
         this.loadPortfolio();
       },
-      error: (err) => this.showError(err)
+      error: () => {
+        this.plansLoadFailed = true;
+        this.loadPortfolio();
+      }
     });
   }
 
   loadPortfolio(): void {
     this.loading = true;
+    this.portfolioLoadFailed = false;
+    this.errorMessage = '';
     this.adminService.getBillingPortfolio().subscribe({
       next: (portfolio) => {
         this.portfolio = portfolio;
+        this.applyPortfolioFilter();
+        if (this.requestedCompanyId) {
+          const company = portfolio.find((item) => item.company_id === this.requestedCompanyId);
+          if (company) {
+            this.selectCompany(company);
+            this.requestedCompanyId = '';
+          }
+        }
         this.loading = false;
         this.errorMessage = '';
       },
-      error: (err) => this.showError(err)
+      error: (err) => {
+        this.portfolioLoadFailed = true;
+        this.showError(err);
+      }
     });
+  }
+
+  applyPortfolioFilter(filter: BillingPortfolioFilter = this.stateFilter): void {
+    this.stateFilter = filter;
+    this.filteredPortfolio = filterBillingPortfolio(this.portfolio, filter);
+  }
+
+  stateFilterLabel(): string {
+    return this.stateFilter === 'ALL' ? 'Todas' : this.stateLabel(this.stateFilter);
   }
 
   selectCompany(company: SaaSBillingPortfolioItem): void {
@@ -58,12 +112,40 @@ export class AdminBillingComponent implements OnInit {
     this.form.plan_code = plan?.code || company.plan || '';
     this.form.currency = plan?.currency || 'USD';
     this.form.amount = plan?.price || 0;
-    const start = new Date();
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const expiryDate = company.valid_until?.slice(0, 10).split('-').map(Number);
+    const currentExpiry = expiryDate?.length === 3
+      ? new Date(expiryDate[0], expiryDate[1] - 1, expiryDate[2])
+      : today;
+    const start = currentExpiry > today ? currentExpiry : today;
     start.setHours(0, 0, 0, 0);
     const end = new Date(start);
     end.setDate(end.getDate() + (plan?.duration_days || 30));
     this.form.period_start = this.toDateTimeInput(start);
     this.form.period_end = this.toDateTimeInput(end);
+    this.loadCompanyHistory(company);
+  }
+
+  loadCompanyHistory(company: SaaSBillingPortfolioItem): void {
+    const requestId = ++this.historyRequestId;
+    this.historyCompany = company;
+    this.historyLoading = true;
+    this.historyError = '';
+    this.historyRecords = [];
+    this.adminService.getCompanyBillingRecords(company.company_id).subscribe({
+      next: (records) => {
+        if (requestId !== this.historyRequestId) return;
+        this.historyRecords = records;
+        this.historyLoading = false;
+      },
+      error: () => {
+        if (requestId !== this.historyRequestId) return;
+        this.historyRecords = [];
+        this.historyLoading = false;
+        this.historyError = 'No se pudo consultar el historial de cobros.';
+      }
+    });
   }
 
   onPlanChange(): void {
@@ -80,8 +162,12 @@ export class AdminBillingComponent implements OnInit {
   }
 
   saveRecord(): void {
-    if (!this.form.company_id || !this.form.plan_code || !this.form.period_start || !this.form.period_end || this.form.amount <= 0) {
+    if (!this.form.company_id || !this.form.plan_code || !this.form.period_start || !this.form.period_end) {
       this.errorMessage = 'Completa empresa, plan, periodo e importe.';
+      return;
+    }
+    if (!Number.isFinite(this.form.amount) || this.form.amount <= 0) {
+      this.errorMessage = 'El importe debe ser mayor que cero.';
       return;
     }
     const start = new Date(this.form.period_start);
@@ -93,6 +179,7 @@ export class AdminBillingComponent implements OnInit {
     this.saving = true;
     this.errorMessage = '';
     const payload: SaaSBillingRecordPayload = {
+      idempotency_key: this.form.idempotency_key,
       plan_code: this.form.plan_code,
       period_start: start.toISOString(),
       period_end: end.toISOString(),
@@ -103,10 +190,17 @@ export class AdminBillingComponent implements OnInit {
       proof_url: this.form.proof_url?.trim() || null,
       notes: this.form.notes?.trim() || null
     };
+    const fingerprint = JSON.stringify({ ...payload, idempotency_key: undefined });
+    if (this.lastAttemptFingerprint && this.lastAttemptFingerprint !== fingerprint) {
+      payload.idempotency_key = globalThis.crypto.randomUUID();
+      this.form.idempotency_key = payload.idempotency_key;
+    }
+    this.lastAttemptFingerprint = fingerprint;
     this.adminService.createBillingRecord(this.form.company_id, payload).subscribe({
       next: () => {
         this.saving = false;
         this.form = this.emptyForm();
+        this.lastAttemptFingerprint = '';
         this.loadPortfolio();
         Swal.fire('Registrado', 'El cobro quedó pendiente de verificación.', 'success');
       },
@@ -142,6 +236,7 @@ export class AdminBillingComponent implements OnInit {
         next: () => {
           this.saving = false;
           this.loadPortfolio();
+          if (this.historyCompany?.company_id === record.company_id) this.loadCompanyHistory(this.historyCompany);
         },
         error: (err) => {
           this.saving = false;
@@ -173,6 +268,7 @@ export class AdminBillingComponent implements OnInit {
         next: () => {
           this.saving = false;
           this.loadPortfolio();
+          if (this.historyCompany?.company_id === record.company_id) this.loadCompanyHistory(this.historyCompany);
         },
         error: (err) => {
           this.saving = false;
@@ -204,6 +300,7 @@ export class AdminBillingComponent implements OnInit {
 
   private emptyForm(): BillingForm {
     return {
+      idempotency_key: globalThis.crypto.randomUUID(),
       company_id: '',
       plan_code: this.plans[0]?.code || '',
       period_start: this.toDateTimeInput(new Date()),

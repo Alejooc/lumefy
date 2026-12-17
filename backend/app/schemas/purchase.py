@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from uuid import UUID
 from typing import Optional, List
 from datetime import date, datetime
@@ -15,11 +15,12 @@ class PurchaseOrderItemBase(BaseModel):
     unit_cost: float
 
 class PurchaseOrderItemCreate(PurchaseOrderItemBase):
-    pass
+    quantity: float = Field(gt=0, allow_inf_nan=False)
+    unit_cost: float = Field(ge=0, allow_inf_nan=False)
 
 class ReceiveItemInput(BaseModel):
     item_id: UUID
-    qty_received: float
+    qty_received: float = Field(gt=0, allow_inf_nan=False)
     lot_number: Optional[str] = None
     serial_numbers: Optional[List[str]] = None
     expiry_date: Optional[date] = None

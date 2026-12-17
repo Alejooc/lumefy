@@ -23,7 +23,7 @@
   } @else {
     <header class="visual-editor-topbar">
       <div class="visual-editor-topbar__modes">
-        <a class="visual-editor-exit" routerLink="/commerce" aria-label="Volver al panel de ecommerce" title="Volver al panel">
+        <a class="visual-editor-exit" routerLink="/apps/ecommerce" aria-label="Volver al panel de ecommerce" title="Volver al panel">
           <i class="ti ti-arrow-left"></i>
         </a>
         <span class="visual-editor-topbar__divider"></span>
@@ -859,7 +859,7 @@
 
     @if (mediaPickerOpen) {
       <div class="visual-editor-media-modal-backdrop" (click)="closeMediaPicker()">
-        <section class="visual-editor-media-modal" role="dialog" aria-modal="true" aria-labelledby="visual-editor-media-modal-title" (click)="$event.stopPropagation()">
+        <section class="visual-editor-media-modal" role="dialog" aria-modal="true" aria-labelledby="visual-editor-media-modal-title" tabindex="-1" appAccessibleDialog (closeRequested)="closeMediaPicker()" (click)="$event.stopPropagation()">
           <header class="visual-editor-media-modal__header">
             <div>
               <span class="visual-editor-kicker">Biblioteca de {{ storefront?.name }}</span>
@@ -885,19 +885,24 @@
           }
 
           <div class="visual-editor-media-modal__body">
-            @if (!mediaAssets.length) {
+            @if (mediaAssetsLoadError) {
+              <div class="alert alert-danger m-3" role="alert">{{ mediaAssetsLoadError }} <button class="btn btn-sm btn-outline-danger ms-2" type="button" (click)="loadMediaAssets()">Reintentar</button></div>
+            }
+            @if (mediaAssetsLoading && !mediaAssets.length) {
+              <div class="visual-editor-media-modal__empty" role="status"><span class="visual-editor-media-modal__empty-icon"><i class="ti ti-loader"></i></span><strong>Cargando biblioteca…</strong><p>Estamos consultando las imágenes disponibles.</p></div>
+            } @else if (!mediaAssetsLoadError && !mediaAssets.length) {
               <div class="visual-editor-media-modal__empty">
                 <span class="visual-editor-media-modal__empty-icon"><i class="ti ti-photo"></i></span>
                 <strong>Tu biblioteca está vacía</strong>
                 <p>Sube tu primera imagen para usarla en cualquier sección.</p>
               </div>
-            } @else if (!filteredMediaAssets.length) {
+            } @else if (mediaAssets.length && !filteredMediaAssets.length) {
               <div class="visual-editor-media-modal__empty">
                 <span class="visual-editor-media-modal__empty-icon"><i class="ti ti-search"></i></span>
                 <strong>No encontramos esa imagen</strong>
                 <p>Prueba con otro nombre o limpia la búsqueda.</p>
               </div>
-            } @else {
+            } @else if (mediaAssets.length) {
               <div class="visual-editor-media-modal__grid" aria-label="Imágenes disponibles">
                 @for (asset of filteredMediaAssets; track asset.id) {
                   <article class="visual-editor-media-card">

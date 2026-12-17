@@ -18,6 +18,7 @@ import {
   PublicShippingConfig,
   PublicStoreNavigationItem,
   PublicStorefront,
+  PublicPurchaseReceipt,
 } from "@/types/storefront";
 import { cache } from "react";
 import { resolveStorefrontHost } from "./storefront-host";
@@ -290,6 +291,15 @@ export async function createPaymentIntent(
   return request<PaymentIntentResponse>(`/storefront/public/${storefrontId}/checkout/payment-intent`, {
     method: "POST",
     body: JSON.stringify(payload),
+  });
+}
+
+export async function getPurchaseReceipt(storefrontId: string, token: string, signal?: AbortSignal): Promise<PublicPurchaseReceipt> {
+  return request<PublicPurchaseReceipt>(`/storefront/public/${encodeURIComponent(storefrontId)}/checkout/purchase-receipt`, {
+    method: "POST",
+    signal,
+    body: JSON.stringify({ token }),
+    cache: "no-store",
   });
 }
 

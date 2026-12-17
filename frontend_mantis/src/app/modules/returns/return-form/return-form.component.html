@@ -10,9 +10,9 @@
         @if (!sale) {
           <div class="row mb-4">
             <div class="col-md-6">
-              <label class="form-label">ID de Venta <span class="text-danger">*</span></label>
+              <label class="form-label" for="return-sale-id">ID de Venta <span class="text-danger">*</span></label>
               <div class="input-group mb-2">
-                <input type="text" class="form-control" [(ngModel)]="saleId"
+                <input id="return-sale-id" type="text" class="form-control" [(ngModel)]="saleId"
                   placeholder="Ingrese el ID largo de la venta" (keyup.enter)="searchSale()">
                   <button class="btn btn-outline-primary" (click)="searchSale()" [disabled]="searchingSale">
                     <i class="ti ti-search me-1"></i>Buscar
@@ -32,22 +32,31 @@
         <!-- Sale Info -->
         @if (sale) {
           <div>
-            <div class="alert alert-light d-flex justify-content-between align-items-center mb-4">
-              <div>
+            @if (pendingReturn) {
+              <div class="alert alert-warning" role="status">
+                Hay una devolución pendiente de confirmar.
+                <button class="btn btn-sm btn-outline-dark ms-2" [disabled]="loading"
+                  (click)="retryReturn(sale.id)">Recuperar devolución</button>
+                <button class="btn btn-sm btn-link ms-2" [disabled]="loading"
+                  (click)="discardReturn(sale.id)">Descartar tras revisar</button>
+              </div>
+            }
+            <div class="alert alert-light d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2 mb-4">
+              <div class="d-flex flex-column flex-sm-row flex-wrap align-items-start align-items-sm-center gap-1 gap-sm-3">
                 <strong>Venta #{{ sale.id | slice:0:8 }}</strong>
-                <span class="badge bg-info ms-2">{{ sale.status }}</span>
-                <span class="ms-3 text-muted">{{ sale.client?.name || 'Cliente Ocasional' }}</span>
-                <span class="ms-3 text-muted">Total: <strong>{{ formatCurrency(sale.total)
+                <span class="badge bg-info">{{ saleStatusLabel(sale.status) }}</span>
+                <span class="text-muted">{{ sale.client?.name || 'Cliente Ocasional' }}</span>
+                <span class="text-muted">Total: <strong>{{ formatCurrency(sale.total)
                 }}</strong></span>
               </div>
-              <button class="btn btn-outline-secondary btn-sm"
-              (click)="sale = null; formItems = []">Cambiar</button>
+              <button class="btn btn-outline-secondary btn-sm align-self-start align-self-md-center"
+              (click)="sale = null; formItems = []; returnItemsLoaded = false; returnItemsError = ''">Cambiar</button>
             </div>
             <!-- Return Reason -->
             <div class="row mb-3">
               <div class="col-md-6">
                 <label class="form-label">Motivo de Devolución</label>
-                <select class="form-select" [(ngModel)]="reason">
+                <select aria-label="Motivo de Devolución" class="form-select" [(ngModel)]="reason">
                   <option value="">Seleccionar motivo</option>
                   <option value="Producto defectuoso">Producto defectuoso</option>
                   <option value="Producto incorrecto">Producto incorrecto</option>
@@ -58,23 +67,63 @@
               </div>
               <div class="col-md-6">
                 <label class="form-label">Notas adicionales</label>
-                <input type="text" class="form-control" [(ngModel)]="notes"
+                <input aria-label="Notas adicionales" type="text" class="form-control" [(ngModel)]="notes"
                   placeholder="Detalles opcionales...">
                 </div>
               </div>
               <!-- Items to Return -->
               <h6 class="mb-3">Productos a devolver</h6>
-              <div class="table-responsive">
+              @if (returnItemsLoading) {
+                <div class="alert alert-info" role="status">Consultando las devoluciones existentes para calcular las unidades disponibles…</div>
+              } @else if (returnItemsError) {
+                <div class="alert alert-danger d-flex justify-content-between align-items-center" role="alert">
+                  <span>{{ returnItemsError }} No crees otra solicitud hasta recuperar este dato.</span>
+                  <button type="button" class="btn btn-sm btn-outline-danger" (click)="loadReturnableItems()">Reintentar</button>
+                </div>
+              } @else if (returnItemsLoaded && formItems.length === 0) {
+                <div class="alert alert-info" role="status">Esta venta no tiene productos disponibles para devolver.</div>
+              }
+              @if (returnItemsLoaded && !returnItemsError && formItems.length > 0) {
+              <div class="return-item-cards d-lg-none">
+                <div class="form-check mb-2">
+                  <input id="selectAllReturnItemsMobile" type="checkbox" class="form-check-input" (change)="selectAll($event)">
+                  <label class="form-check-label" for="selectAllReturnItemsMobile">Seleccionar todos los productos</label>
+                </div>
+                @for (item of formItems; track item) {
+                  <article class="card return-item-card mb-3" [class.border-primary]="item.selected">
+                    <div class="card-body">
+                      <div class="d-flex align-items-start gap-2">
+                        <input type="checkbox" class="form-check-input mt-1" [(ngModel)]="item.selected"
+                          [attr.aria-label]="'Seleccionar ' + (item.saleItem.product?.name || 'producto')">
+                        <div class="flex-grow-1 text-break">
+                          <div class="fw-bold">{{ item.saleItem.product?.name || 'Producto' }}</div>
+                          <small class="text-muted">{{ item.saleItem.product?.sku }}</small>
+                        </div>
+                      </div>
+                      <dl class="row g-2 mt-2 mb-0">
+                        <div class="col-6"><dt class="small text-muted">Vendido</dt><dd class="mb-0">{{ item.saleItem.quantity }}</dd></div>
+                        <div class="col-6"><label class="small text-muted" [for]="'returnQtyMobile-' + item.saleItem.id">Cantidad a devolver</label><input [id]="'returnQtyMobile-' + item.saleItem.id" type="number" class="form-control form-control-sm" [(ngModel)]="item.quantity" [min]="1" [max]="item.maxQuantity" [disabled]="!item.selected"></div>
+                        <div class="col-6"><dt class="small text-muted">Reembolso unitario</dt><dd class="mb-0">{{ formatCurrency(unitRefund(item.saleItem)) }}</dd></div>
+                        <div class="col-6"><dt class="small text-muted">Subtotal de reembolso</dt><dd class="mb-0 fw-bold" [class.text-danger]="item.selected">{{ item.selected ? formatCurrency(item.quantity * unitRefund(item.saleItem)) : '—' }}</dd></div>
+                      </dl>
+                    </div>
+                  </article>
+                }
+                <div class="d-flex justify-content-between align-items-center border-top pt-3">
+                  <strong>Total del reembolso</strong><strong class="text-danger fs-5">{{ formatCurrency(totalRefund) }}</strong>
+                </div>
+              </div>
+              <div class="table-responsive d-none d-lg-block">
                 <table class="table table-hover align-middle">
                   <thead>
                     <tr>
                       <th style="width: 40px;">
-                        <input type="checkbox" class="form-check-input" (change)="selectAll($event)">
+                        <input type="checkbox" class="form-check-input" aria-label="Seleccionar todos los productos" (change)="selectAll($event)">
                       </th>
                       <th>Producto</th>
                       <th class="text-center">Vendido</th>
                       <th class="text-center" style="width: 120px;">Devolver</th>
-                      <th class="text-end">Precio Unit.</th>
+                      <th class="text-end">Reembolso unit.</th>
                       <th class="text-end">Subtotal Reembolso</th>
                     </tr>
                   </thead>
@@ -82,7 +131,8 @@
                     @for (item of formItems; track item) {
                       <tr [class.table-active]="item.selected">
                         <td>
-                          <input type="checkbox" class="form-check-input" [(ngModel)]="item.selected">
+                          <input type="checkbox" class="form-check-input" [(ngModel)]="item.selected"
+                            [attr.aria-label]="'Seleccionar ' + (item.saleItem.product?.name || 'producto')">
                         </td>
                         <td>
                           <div class="fw-bold">{{ item.saleItem.product?.name }}</div>
@@ -91,12 +141,13 @@
                         <td class="text-center">{{ item.saleItem.quantity }}</td>
                         <td class="text-center">
                           <input type="number" class="form-control form-control-sm text-center"
+                            [attr.aria-label]="'Cantidad a devolver de ' + (item.saleItem.product?.name || 'producto')"
                             [(ngModel)]="item.quantity" [min]="1" [max]="item.maxQuantity"
                             [disabled]="!item.selected" style="width: 80px; margin: 0 auto;">
                           </td>
-                          <td class="text-end">{{ formatCurrency(item.saleItem.price) }}</td>
+                          <td class="text-end">{{ formatCurrency(unitRefund(item.saleItem)) }}</td>
                           <td class="text-end fw-bold" [class.text-danger]="item.selected">
-                            {{ item.selected ? formatCurrency(item.quantity * item.saleItem.price) : '—' }}
+                            {{ item.selected ? formatCurrency(item.quantity * unitRefund(item.saleItem)) : '—' }}
                           </td>
                         </tr>
                       }
@@ -108,13 +159,14 @@
                       </tr>
                     </tfoot>
                   </table>
-                </div>
-                <div class="text-end mt-3">
+              </div>
+              <div class="text-end mt-3">
                   <button class="btn btn-primary" [disabled]="!hasSelectedItems || loading"
                     (click)="submitReturn()">
                     <i class="ti ti-corner-up-left me-1"></i>Crear Devolución
-                  </button>
-                </div>
+                </button>
+              </div>
+              }
               </div>
             }
           </div>

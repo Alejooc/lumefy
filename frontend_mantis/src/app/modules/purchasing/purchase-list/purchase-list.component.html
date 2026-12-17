@@ -2,8 +2,10 @@
   <div class="col-sm-12">
     <div class="card">
       <div class="card-header d-flex justify-content-between align-items-center">
-        <h5>Órdenes de Compra</h5>
         <div>
+          <a [routerLink]="['/purchasing/orders/add']" class="btn btn-primary btn-sm">
+            <i class="ti ti-plus"></i> Nueva Orden de Compra
+          </a>
           <div class="btn-group btn-group-sm me-2">
             <button class="btn btn-outline-success" (click)="exportData('excel')">
               <i class="ti ti-file"></i> Excel
@@ -12,13 +14,44 @@
               <i class="ti ti-file-text"></i> CSV
             </button>
           </div>
-          <a [routerLink]="['/purchasing/orders/add']" class="btn btn-primary btn-sm">
-            <i class="ti ti-plus"></i> Nueva Orden de Compra
-          </a>
         </div>
       </div>
       <div class="card-body">
-        <div class="table-responsive">
+        @if (loading) {
+          <div class="text-center py-4" role="status">
+            <span class="spinner-border spinner-border-sm text-primary me-2" aria-hidden="true"></span>
+            Cargando órdenes de compra…
+          </div>
+        } @else if (loadError) {
+          <app-request-feedback error="No pudimos cargar las órdenes de compra."
+            (retry)="loadPurchases()"></app-request-feedback>
+        } @else {
+        <div class="purchase-cards" aria-label="Órdenes de compra">
+          @for (po of purchases; track po.id) {
+            <article class="purchase-card">
+              <header>
+                <div><h6>OC #{{ po.id | slice:0:6 }}</h6><span>{{ po.reference_number || 'Sin referencia de proveedor' }}</span></div>
+                <span [ngClass]="getStatusClass(po.status)">{{ getStatusLabel(po.status) }}</span>
+              </header>
+              <dl>
+                <div><dt>Proveedor</dt><dd>{{ po.supplier?.name || po.supplier_id }}</dd></div>
+                <div><dt>Fecha esperada</dt><dd>{{ po.expected_date ? (po.expected_date | date:'dd/MM/yyyy') : 'Sin fecha' }}</dd></div>
+                <div><dt>Sucursal</dt><dd>{{ po.branch?.name || (po.branch_id ? (po.branch_id | slice:0:8) : 'Sin sucursal') }}</dd></div>
+                <div><dt>Total</dt><dd class="purchase-total">{{ po.total_amount | currency }}</dd></div>
+              </dl>
+              <div class="purchase-card-actions">
+                <a class="btn btn-primary btn-sm" [routerLink]="['/purchasing/orders/view', po.id]"><i class="ti ti-eye"></i>Ver orden</a>
+                <button class="btn btn-outline-secondary btn-sm" (click)="downloadPdf(po.id)" [disabled]="loading"><i class="ti ti-file-text"></i>Descargar comprobante</button>
+                @if (po.status === 'DRAFT' && canManageInventory) {
+                  <button class="btn btn-outline-danger btn-sm" (click)="deleteDraft(po)" [disabled]="loading"><i class="ti ti-trash"></i>Eliminar borrador</button>
+                }
+              </div>
+            </article>
+          } @empty {
+            <div class="purchase-empty-state"><i class="ti ti-package" aria-hidden="true"></i><strong>Aún no hay órdenes de compra</strong><span>Crea una orden para registrar productos y su recepción.</span><a [routerLink]="['/purchasing/orders/add']" class="btn btn-primary btn-sm">Crear primera orden</a></div>
+          }
+        </div>
+        <div class="table-responsive purchase-desktop-table">
           <table class="table table-hover">
             <thead>
               <tr>
@@ -59,11 +92,9 @@
                       </button>
 
                       <!-- Delete (Only Draft) -->
-                      @if (po.status === 'DRAFT') {
+                      @if (po.status === 'DRAFT' && canManageInventory) {
                         <div class="dropdown-divider"></div>
-                      }
-                      @if (po.status === 'DRAFT') {
-                        <button ngbDropdownItem class="text-danger">
+                        <button ngbDropdownItem class="text-danger" (click)="deleteDraft(po)">
                           <i class="ti ti-trash"></i> Eliminar
                         </button>
                       }
@@ -73,13 +104,14 @@
               </tr>
               } @empty {
               <tr>
-                <td colspan="8" class="text-center">No se encontraron órdenes de compra</td>
+                <td colspan="8" class="text-center text-muted">Aún no hay órdenes de compra. Crea una nueva para comenzar.</td>
               </tr>
             }
           </tbody>
         </table>
+        </div>
+        }
       </div>
-    </div>
   </div>
 </div>
 </div>

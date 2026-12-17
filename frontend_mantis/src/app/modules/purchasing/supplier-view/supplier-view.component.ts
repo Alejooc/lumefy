@@ -1,11 +1,18 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RequestFeedbackComponent } from '../../../theme/shared/components/request-feedback/request-feedback.component';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ApiService } from '../../../core/services/api.service';
+import { AccountPaymentPayload, PaymentAttempt, PaymentAttempts, paymentIdentity } from '../../../core/services/payment-attempts';
+import { choosePaymentRecovery } from '../../../core/services/payment-recovery';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { SweetAlertService } from '../../../theme/shared/services/sweet-alert.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Supplier } from '../../../core/services/supplier.service';
+import { PermissionService } from '../../../core/services/permission.service';
+import { DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subject, takeUntil } from 'rxjs';
 
 interface SupplierStatement {
     current_balance: number;
@@ -24,16 +31,26 @@ interface SupplierStatementEntry {
 @Component({
     selector: 'app-supplier-view',
     standalone: true,
-    imports: [CommonModule, RouterModule, ReactiveFormsModule],
+    imports: [CommonModule, RouterModule, ReactiveFormsModule, RequestFeedbackComponent],
     templateUrl: './supplier-view.component.html',
     styleUrls: ['./supplier-view.component.scss']
 })
 export class SupplierViewComponent implements OnInit {
+    private auth = inject(AuthService);
+    private readonly payments = new PaymentAttempts('supplier', paymentIdentity(this.auth.currentUserValue));
     supplierId: string | null = null;
-    supplier: (Supplier & { current_balance?: number }) | null = null;
+    supplier: Supplier | null = null;
+    private permissions = inject(PermissionService);
+    private destroyRef = inject(DestroyRef);
+    private supplierChanged = new Subject<void>();
+
+    get canManageInventory() { return this.permissions.hasPermission('manage_inventory'); }
     statement: SupplierStatement | null = null;
     isLoading = true;
+    supplierLoadError = "";
+    supplierCanRetry = true;
     isLoadingStatement = false;
+    statementLoadError = '';
     isSubmittingPayment = false;
     activeTab = 'general';
 
@@ -41,13 +58,13 @@ export class SupplierViewComponent implements OnInit {
 
     paymentForm: FormGroup;
     showPaymentModal = false;
+    private paymentModalTrigger: HTMLElement | null = null;
 
     private route = inject(ActivatedRoute);
     private router = inject(Router);
     private api = inject(ApiService);
     private fb = inject(FormBuilder);
     private sweetAlert = inject(SweetAlertService);
-    private auth = inject(AuthService);
     private cdr = inject(ChangeDetectorRef);
 
     constructor() {
@@ -59,18 +76,24 @@ export class SupplierViewComponent implements OnInit {
     }
 
     ngOnInit(): void {
-        this.auth.currentCompany.subscribe((company) => {
+        this.auth.currentCompany.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((company) => {
             if (company && company.currency_symbol) {
                 this.currencySymbol = company.currency_symbol;
                 this.cdr.detectChanges();
             }
         });
 
-        this.route.paramMap.subscribe(params => {
+        this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
+            this.supplierChanged.next();
+            this.supplier = null;
+            this.statement = null;
+            this.activeTab = 'general';
+            this.showPaymentModal = false;
+            this.isLoading = true;
             this.supplierId = params.get('id');
             if (this.supplierId) {
                 this.loadSupplier();
-                this.loadStatement();
+                if (this.canManageInventory) this.loadStatement();
             } else {
                 this.router.navigate(['/purchasing/suppliers']);
             }
@@ -78,32 +101,45 @@ export class SupplierViewComponent implements OnInit {
     }
 
     loadSupplier() {
-        this.api.get<Supplier[]>(`/suppliers`).subscribe({
+        if (!this.supplierId) return;
+        this.isLoading = true;
+        this.supplierLoadError = "";
+        this.supplierCanRetry = true;
+        this.api.get<Supplier>(`/suppliers/${this.supplierId}`).pipe(
+            takeUntil(this.supplierChanged), takeUntilDestroyed(this.destroyRef)
+        ).subscribe({
             next: (data) => {
-                this.supplier = data.find((s: Supplier) => s.id === this.supplierId) || null;
+                this.supplier = data;
                 this.isLoading = false;
                 this.cdr.detectChanges();
             },
-            error: () => {
-                this.sweetAlert.error('Error', 'No se pudo cargar el proveedor.');
-                this.router.navigate(['/purchasing/suppliers']);
+            error: (error) => {
+                this.isLoading = false;
+                this.supplierCanRetry = ![403, 404].includes(error?.status);
+                this.supplierLoadError = error?.status === 403 ? 'No tienes permiso para ver este proveedor.'
+                    : error?.status === 404 ? 'Este proveedor ya no está disponible.'
+                    : 'No pudimos cargar el proveedor.';
+                this.cdr.detectChanges();
             }
         });
     }
 
     loadStatement() {
+        if (!this.canManageInventory || !this.supplierId) return;
+        this.statement = null;
         this.isLoadingStatement = true;
-        this.api.get<SupplierStatement>(`/suppliers/${this.supplierId}/statement`).subscribe({
+        this.statementLoadError = '';
+        this.api.get<SupplierStatement>(`/suppliers/${this.supplierId}/statement`).pipe(
+            takeUntil(this.supplierChanged), takeUntilDestroyed(this.destroyRef)
+        ).subscribe({
             next: (data) => {
                 this.statement = data;
                 this.isLoadingStatement = false;
-                if (this.supplier) {
-                    this.supplier.current_balance = data.current_balance;
-                }
                 this.cdr.detectChanges();
             },
             error: () => {
                 this.isLoadingStatement = false;
+                this.statementLoadError = 'No se pudo cargar el estado de cuenta del proveedor.';
                 this.cdr.detectChanges();
             }
         });
@@ -113,38 +149,98 @@ export class SupplierViewComponent implements OnInit {
         this.activeTab = tab;
     }
 
-    openPaymentModal() {
+    get hasPendingPayment(): boolean { return !!this.supplierId && !!this.payments.get(this.supplierId); }
+
+    chooseRecovery(amount: number): Promise<'retry' | 'discard' | 'cancel'> {
+        return choosePaymentRecovery(amount, this.auth.currentCompanyValue?.currency || 'USD');
+    }
+
+    async recoverPayment(): Promise<void> {
+        const id = this.supplierId;
+        const attempt = id && this.payments.get(id);
+        if (!id || !attempt || !this.canManageInventory || this.isSubmittingPayment) return;
+        const action = await this.chooseRecovery(attempt.payload.amount);
+        if (id !== this.supplierId) return;
+        if (action === 'discard') { this.payments.confirmed(id); this.cdr.detectChanges(); }
+        if (action === 'retry') this.sendPayment(id, attempt);
+    }
+
+    openPaymentModal(event?: Event) {
+        if (this.isSubmittingPayment) return;
+        if (this.hasPendingPayment) { void this.recoverPayment(); return; }
+        if (!this.canManageInventory || !this.statement || this.statement.current_balance <= 0 || this.isSubmittingPayment) return;
+        this.paymentModalTrigger = event?.currentTarget instanceof HTMLElement ? event.currentTarget : null;
         this.paymentForm.reset({
             amount: this.statement?.current_balance > 0 ? this.statement.current_balance : null,
             description: 'Abono a proveedor',
             reference_id: ''
         });
         this.showPaymentModal = true;
+        setTimeout(() => requestAnimationFrame(() => document.getElementById('supplier-payment-amount')?.focus()), 0);
     }
 
     closePaymentModal() {
         this.showPaymentModal = false;
+        requestAnimationFrame(() => this.paymentModalTrigger?.focus());
+    }
+
+    onPaymentModalKeydown(event: KeyboardEvent): void {
+        const dialog = event.currentTarget as HTMLElement;
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            this.closePaymentModal();
+            return;
+        }
+        if (event.key !== 'Tab') return;
+
+        const focusable = Array.from(dialog.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        ));
+        if (!focusable.length) {
+            event.preventDefault();
+            return;
+        }
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
+            event.preventDefault();
+            first.focus();
+        }
     }
 
     submitPayment() {
-        if (this.paymentForm.invalid) return;
+        if (this.isSubmittingPayment) return;
+        if (this.hasPendingPayment) { this.closePaymentModal(); void this.recoverPayment(); return; }
+        if (!this.canManageInventory || !this.showPaymentModal || !this.statement || this.paymentForm.invalid || this.isSubmittingPayment) return;
 
         this.isSubmittingPayment = true;
         const paymentData = this.paymentForm.value;
 
-        this.api.post(`/suppliers/${this.supplierId}/payments`, paymentData).subscribe({
+        const paidId = this.supplierId;
+        if (!paidId) { this.isSubmittingPayment = false; return; }
+        this.sendPayment(paidId, this.payments.start(paidId, paymentData));
+    }
+
+    private sendPayment(paidId: string, attempt: PaymentAttempt<AccountPaymentPayload>): void {
+        this.isSubmittingPayment = true;
+        this.api.post(`/suppliers/${paidId}/payments`, attempt.payload, attempt.key).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
             next: () => {
+                this.payments.confirmed(paidId);
                 this.sweetAlert.success('Abono registrado', 'El abono al proveedor se registró correctamente.');
                 this.isSubmittingPayment = false;
-                this.showPaymentModal = false;
+                if (paidId !== this.supplierId) return;
+                this.closePaymentModal();
                 this.cdr.detectChanges();
 
                 // Reload data
-                this.loadSupplier();
                 this.loadStatement();
             },
             error: (err: { error?: { detail?: string } }) => {
                 this.isSubmittingPayment = false;
+                this.closePaymentModal();
                 this.cdr.detectChanges();
                 this.sweetAlert.error('Error', err.error?.detail || 'No se pudo registrar el abono.');
             }

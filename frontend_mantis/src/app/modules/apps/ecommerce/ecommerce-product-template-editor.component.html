@@ -15,7 +15,7 @@
   } @else {
     <header class="product-editor-topbar">
       <div class="product-editor-topbar__left">
-        <a class="product-editor-icon-button" routerLink="/commerce" aria-label="Volver al ecommerce" title="Volver al ecommerce"><i class="ti ti-arrow-left"></i></a>
+        <a class="product-editor-icon-button" routerLink="/apps/ecommerce" aria-label="Volver al ecommerce" title="Volver al ecommerce"><i class="ti ti-arrow-left"></i></a>
         <span class="product-editor-divider"></span>
         <button class="product-editor-mode-button" type="button" [class.active]="sidebarOpen && sidebarMode === 'sections'" (click)="showSections()" aria-label="Secciones" title="Secciones"><i class="ti ti-layout-list"></i></button>
         <button class="product-editor-mode-button" type="button" [class.active]="sidebarOpen && sidebarMode === 'settings'" (click)="showSettings()" aria-label="Contenido de la plantilla" title="Contenido de la plantilla"><i class="ti ti-settings"></i></button>
@@ -65,7 +65,7 @@
                 @for (product of publishedProducts; track product.id) { <option [value]="product.id">{{ product.product_name || product.slug }}</option> }
               </select>
             </div>
-            <div class="product-editor-global-group"><strong>Elementos globales</strong><small>Se editan desde la página de inicio</small><a routerLink="/commerce/design"><i class="ti ti-arrow-up-right"></i> Editar encabezado y pie</a></div>
+            <div class="product-editor-global-group"><strong>Elementos globales</strong><small>Se editan desde la página de inicio</small><a routerLink="/apps/ecommerce/design"><i class="ti ti-arrow-up-right"></i> Editar encabezado y pie</a></div>
             <div class="product-editor-section-heading"><strong>Plantilla</strong><span>{{ sectionCountLabel }}</span></div>
             <div class="product-editor-structure-list" cdkDropList [cdkDropListData]="document.sections" (cdkDropListDropped)="drop($event)">
               @for (section of document.sections; track section.id) {

@@ -25,11 +25,11 @@ export interface Brand {
             <!-- Add Form -->
             <div class="row mb-4">
               <div class="col-md-4">
-                <input type="text" class="form-control" [(ngModel)]="newBrand.name"
+                <input type="text" aria-label="Nombre de marca" class="form-control" [(ngModel)]="newBrand.name"
                   placeholder="Nombre de marca" (keyup.enter)="saveBrand()">
                 </div>
                 <div class="col-md-5">
-                  <input type="text" class="form-control" [(ngModel)]="newBrand.description"
+                  <input type="text" aria-label="Descripción de marca" class="form-control" [(ngModel)]="newBrand.description"
                     placeholder="Descripción (opcional)" (keyup.enter)="saveBrand()">
                   </div>
                   <div class="col-md-3">
@@ -49,8 +49,15 @@ export interface Brand {
                   </div>
                 }
     
+                @if (loadError) {
+                  <div class="alert alert-danger d-flex justify-content-between align-items-center" role="alert">
+                    <span>{{ loadError }}</span>
+                    <button class="btn btn-outline-danger btn-sm" (click)="loadBrands()">Reintentar</button>
+                  </div>
+                }
+
                 <!-- Table -->
-                @if (!loading) {
+                @if (!loading && !loadError) {
                   <div class="table-responsive">
                     <table class="table table-hover">
                       <thead>
@@ -95,6 +102,7 @@ export class BrandListComponent implements OnInit {
     newBrand: Brand = { name: '', description: '' };
     editingId: string | null = null;
     loading = false;
+    loadError = '';
 
     private api = inject(ApiService);
     private cdr = inject(ChangeDetectorRef);
@@ -105,9 +113,10 @@ export class BrandListComponent implements OnInit {
 
     loadBrands() {
         this.loading = true;
+        this.loadError = '';
         this.api.get<Brand[]>('/brands').subscribe({
             next: (data) => { this.brands = data; this.loading = false; this.cdr.detectChanges(); },
-            error: () => { this.loading = false; this.cdr.detectChanges(); }
+            error: () => { this.loading = false; this.loadError = 'No se pudieron cargar las marcas. Tus datos anteriores siguen disponibles cuando se recupere la conexión.'; this.cdr.detectChanges(); }
         });
     }
 

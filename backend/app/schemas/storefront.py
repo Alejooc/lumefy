@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Any, Literal, Optional
 from uuid import UUID
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
 
 
 class Msg(BaseModel):
@@ -11,6 +11,31 @@ class Msg(BaseModel):
 
 class PublicNewsletterSubscriptionRequest(BaseModel):
     email: EmailStr = Field(max_length=320)
+
+
+class StorefrontLatePaymentResolutionRequest(BaseModel):
+    note: str = Field(min_length=12, max_length=2000)
+
+    @field_validator("note")
+    @classmethod
+    def strip_and_validate_note(cls, value: str) -> str:
+        normalized = value.strip()
+        if len(normalized) < 12:
+            raise ValueError("La nota debe contener al menos 12 caracteres no vacíos.")
+        return normalized
+
+
+class StorefrontShippingQuoteRequest(BaseModel):
+    shipping_amount: float = Field(ge=0, le=1_000_000_000, allow_inf_nan=False)
+    note: str = Field(min_length=12, max_length=2000)
+
+    @field_validator("note")
+    @classmethod
+    def strip_and_validate_note(cls, value: str) -> str:
+        normalized = value.strip()
+        if len(normalized) < 12:
+            raise ValueError("La nota debe contener al menos 12 caracteres no vacíos.")
+        return normalized
 
 
 class StorefrontBase(BaseModel):
@@ -541,6 +566,7 @@ class PublicStorefront(BaseModel):
     name: str
     slug: str
     subdomain: Optional[str] = None
+    canonical_domain: Optional[str] = None
     theme_key: str
     theme_settings: dict = Field(default_factory=dict)
     theme_document: dict = Field(default_factory=dict)
@@ -818,6 +844,8 @@ class PublicCheckoutCreateOrderResponse(BaseModel):
     shipping_method_name: Optional[str] = None
     shipping_quote_required: bool = False
 
+    purchase_tracking_token: Optional[str] = None
+
 
 class PublicShippingDestination(BaseModel):
     id: UUID
@@ -858,6 +886,7 @@ class PublicPaymentIntentRequest(BaseModel):
     amount: Optional[float] = None
     currency: Optional[str] = None
     order_id: UUID
+    quote_resume_token: Optional[str] = Field(default=None, max_length=4096)
     customer_email: Optional[str] = None
     customer_full_name: Optional[str] = None
     customer_phone: Optional[str] = None
@@ -880,6 +909,17 @@ class PublicPaymentIntentResponse(BaseModel):
     provider_payload: dict = Field(default_factory=dict)
 
 
+class PublicPurchaseReceiptRequest(BaseModel):
+    token: str = Field(min_length=1, max_length=4096)
+
+
+class PublicPurchaseReceiptResponse(BaseModel):
+    order_id: UUID
+    status: str
+    total: float
+    currency: str
+
+
 class PublicPaymentStatusResponse(BaseModel):
     provider: str
     transaction_id: str
@@ -888,6 +928,8 @@ class PublicPaymentStatusResponse(BaseModel):
     status_message: Optional[str] = None
     order_id: Optional[UUID] = None
     order_code: Optional[str] = None
+    order_total: Optional[float] = None
+    order_currency: Optional[str] = None
 
 
 class PublicStorefrontAccountUser(BaseModel):

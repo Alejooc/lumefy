@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { CategoryListComponent } from './category-list/category-list.component';
 import { CategoryFormComponent } from './category-form/category-form.component';
+import { PermissionGuard } from '../../core/permission.guard';
 
 const routes: Routes = [
   {
@@ -10,10 +11,14 @@ const routes: Routes = [
   },
   {
     path: 'create',
+    canActivate: [PermissionGuard],
+    data: { requiredPermission: 'manage_inventory' },
     component: CategoryFormComponent
   },
   {
     path: 'edit/:id',
+    canActivate: [PermissionGuard],
+    data: { requiredPermission: 'manage_inventory' },
     component: CategoryFormComponent
   }
 ];

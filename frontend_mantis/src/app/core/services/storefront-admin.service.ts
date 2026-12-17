@@ -403,6 +403,14 @@ export interface StoreCollection {
   rule_match: 'all' | 'any';
 }
 
+export interface StorefrontPublishableProduct {
+  id: string;
+  name: string;
+  sku?: string | null;
+  price: number;
+  is_published: boolean;
+}
+
 export type CollectionRuleField =
   | 'title'
   | 'description'
@@ -563,10 +571,40 @@ export interface StorePaymentGateway {
 
 export interface StorefrontReadiness {
   ready: boolean;
+  sandbox_ready: boolean;
   published_products: number;
   out_of_stock_products: number;
   enabled_payment_gateways: number;
+  sandbox_payment_gateways: number;
+  production_payment_gateways: number;
+  primary_custom_domain: string | null;
+  primary_custom_domain_status: 'not_configured' | 'verified' | 'pending_verification';
   issues: string[];
+}
+
+export interface StorefrontOperationException {
+  kind: string;
+  title: string;
+  detail: string;
+  sale_id?: string;
+  payment_status?: string | null;
+  sale_status?: string | null;
+  amount?: number | null;
+  provider?: string | null;
+  transaction_reference?: string | null;
+  received_status?: string | null;
+  audit_event_id?: string | null;
+  manual_resolution_required?: boolean;
+  source_name?: string;
+  created_at?: string | null;
+  route: string;
+}
+
+export interface StorefrontOperationExceptions {
+  storefront_exceptions: StorefrontOperationException[];
+  integration_failures: StorefrontOperationException[];
+  storefront_exception_count: number;
+  integration_failure_count: number;
 }
 
 export interface StorefrontShippingDestination {
@@ -851,6 +889,17 @@ export class StorefrontAdminService {
     );
   }
 
+  getOperationExceptions(): Observable<StorefrontOperationExceptions> {
+    return this.api.get<StorefrontOperationExceptions>('/storefront/operations/exceptions');
+  }
+
+  resolveLatePaymentAlert(auditEventId: string, note: string): Observable<{ resolved: boolean; audit_event_id: string }> {
+    return this.api.post<{ resolved: boolean; audit_event_id: string }>(
+      `/storefront/operations/exceptions/payment-events/${encodeURIComponent(auditEventId)}/resolve`,
+      { note }
+    );
+  }
+
   updateStorefront(id: string, payload: Partial<Storefront>): Observable<Storefront> {
     return this.api.put<Storefront>(`/storefront/${id}`, payload).pipe(
       tap(() => this.storefrontsRequest$ = null),
@@ -935,6 +984,14 @@ export class StorefrontAdminService {
 
   getPublishedProducts(storefrontId?: string): Observable<PublishedProduct[]> {
     return this.api.get<PublishedProduct[]>('/storefront/published-products', storefrontId ? { storefront_id: storefrontId } : {});
+  }
+
+  getEcommercePublishableProducts(storefrontId: string): Observable<StorefrontPublishableProduct[]> {
+    return this.api.get<StorefrontPublishableProduct[]>('/products/ecommerce-publishable', { storefront_id: storefrontId });
+  }
+
+  publishProductsToStorefront(storefrontId: string, productIds: string[]): Observable<unknown> {
+    return this.api.post('/products/bulk-publish', { storefront_id: storefrontId, product_ids: productIds });
   }
 
   createPublishedProduct(payload: Partial<PublishedProduct>): Observable<PublishedProduct> {

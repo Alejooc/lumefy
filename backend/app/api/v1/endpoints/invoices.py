@@ -1,9 +1,10 @@
 from datetime import datetime, timezone
-from typing import Any, List, Optional
+from hashlib import blake2b
+from typing import Annotated, Any, List, Optional
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import func, select
+from fastapi import APIRouter, Depends, Header, HTTPException, Query
+from sqlalchemy import Integer, cast, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -20,6 +21,7 @@ from app.models.supplier import Supplier
 from app.models.user import User
 from app.models.client import Client
 from app.schemas import invoice as schemas
+from app.services.payment_requests import check_payment_request, remember_payment
 
 router = APIRouter()
 
@@ -28,17 +30,23 @@ def _permissions(user: User) -> dict:
     return (user.role.permissions if user.role else None) or {}
 
 
-def _require_invoice_access(user: User, invoice_type: Optional[InvoiceType] = None) -> None:
+def _authorized_invoice_types(user: User) -> set[InvoiceType]:
     if not user.company_id:
         raise HTTPException(status_code=403, detail="Selecciona una empresa para operar documentos financieros")
     permissions = _permissions(user)
     if user.is_superuser or permissions.get("all") or permissions.get("manage_company"):
-        return
-    required = "manage_sales" if invoice_type == InvoiceType.SALE else "manage_inventory"
-    if invoice_type is None:
-        if permissions.get("manage_sales") or permissions.get("manage_inventory"):
-            return
-    elif permissions.get(required):
+        return set(InvoiceType)
+    return {
+        kind for kind, permission in (
+            (InvoiceType.SALE, "manage_sales"),
+            (InvoiceType.PURCHASE, "manage_inventory"),
+        ) if permissions.get(permission)
+    }
+
+
+def _require_invoice_access(user: User, invoice_type: Optional[InvoiceType] = None) -> None:
+    allowed = _authorized_invoice_types(user)
+    if (invoice_type is None and allowed) or invoice_type in allowed:
         return
     raise HTTPException(status_code=403, detail="No tienes permisos para operar facturas de este tipo")
 
@@ -53,29 +61,48 @@ def _invoice_options():
     ]
 
 
-async def _get_invoice_or_404(db: AsyncSession, invoice_id: UUID, company_id: UUID) -> Invoice:
-    result = await db.execute(
-        select(Invoice).options(*_invoice_options()).where(
-            Invoice.id == invoice_id,
-            Invoice.company_id == company_id,
-        )
-    )
+async def _get_invoice_or_404(
+    db: AsyncSession, invoice_id: UUID, company_id: UUID, *, lock: bool = False
+) -> Invoice:
+    query = select(Invoice).where(Invoice.id == invoice_id, Invoice.company_id == company_id)
+    # Mutations lock the invoice first and the partner second. Avoid preloading
+    # a stale balance before obtaining the partner lock.
+    query = query.with_for_update() if lock else query.options(*_invoice_options())
+    result = await db.execute(query.execution_options(populate_existing=True))
     invoice = result.scalars().first()
     if not invoice:
         raise HTTPException(status_code=404, detail="Factura no encontrada")
     return invoice
 
 
+async def _lock_invoice_partner(db: AsyncSession, invoice: Invoice) -> tuple[Client | Supplier, PartnerType]:
+    if invoice.type == InvoiceType.SALE:
+        model, partner_id, kind = Client, invoice.client_id, PartnerType.CLIENT
+    else:
+        model, partner_id, kind = Supplier, invoice.supplier_id, PartnerType.SUPPLIER
+    partner = await db.scalar(
+        select(model).where(model.id == partner_id, model.company_id == invoice.company_id)
+        .with_for_update().execution_options(populate_existing=True)
+    )
+    if partner is None:
+        raise HTTPException(status_code=404, detail="Tercero de la factura no encontrado")
+    return partner, kind
+
+
 async def _next_invoice_number(db: AsyncSession, company_id: UUID, invoice_type: InvoiceType) -> str:
     prefix = "FV" if invoice_type == InvoiceType.SALE else "FC"
     year = datetime.now(timezone.utc).year
-    count_result = await db.execute(
-        select(func.count(Invoice.id)).where(
-            Invoice.company_id == company_id,
-            Invoice.type == invoice_type,
+    # The lock lasts until commit or rollback, including the invoice insert.
+    identity = f"invoice-number:{company_id}:{prefix}:{year}".encode()
+    lock_key = int.from_bytes(blake2b(identity, digest_size=8).digest(), "big", signed=True)
+    await db.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": lock_key})
+    pattern = f"^{prefix}-{year}-[0-9]+$"
+    highest = await db.scalar(
+        select(func.max(cast(func.split_part(Invoice.number, "-", 3), Integer))).where(
+            Invoice.company_id == company_id, Invoice.number.op("~")(pattern)
         )
     )
-    return f"{prefix}-{year}-{(count_result.scalar() or 0) + 1:05d}"
+    return f"{prefix}-{year}-{(highest or 0) + 1:05d}"
 
 
 @router.get("/", response_model=List[schemas.InvoiceOut])
@@ -86,12 +113,17 @@ async def list_invoices(
     current_user: User = Depends(auth.get_current_user),
 ) -> Any:
     _require_invoice_access(current_user)
-    query = select(Invoice).options(*_invoice_options()).where(Invoice.company_id == current_user.company_id)
+    allowed = _authorized_invoice_types(current_user)
     if type:
         try:
-            query = query.where(Invoice.type == InvoiceType(type.upper()))
+            requested = InvoiceType(type.upper())
         except ValueError:
             raise HTTPException(status_code=400, detail="Tipo de factura inválido")
+        _require_invoice_access(current_user, requested)
+        allowed = {requested}
+    query = select(Invoice).options(*_invoice_options()).where(
+        Invoice.company_id == current_user.company_id, Invoice.type.in_(allowed)
+    )
     if status:
         try:
             query = query.where(Invoice.status == InvoiceStatus(status.upper()))
@@ -130,7 +162,7 @@ async def create_invoice_from_source(
         source_result = await db.execute(
             select(Sale).options(
                 selectinload(Sale.items).selectinload(SaleItem.product),
-            ).where(Sale.id == invoice_in.sale_id, Sale.company_id == current_user.company_id)
+            ).where(Sale.id == invoice_in.sale_id, Sale.company_id == current_user.company_id).with_for_update(of=Sale)
         )
         sale = source_result.scalars().first()
         if not sale:
@@ -180,7 +212,7 @@ async def create_invoice_from_source(
         source_result = await db.execute(
             select(PurchaseOrder).options(
                 selectinload(PurchaseOrder.items).selectinload(PurchaseOrderItem.product),
-            ).where(PurchaseOrder.id == invoice_in.purchase_id, PurchaseOrder.company_id == current_user.company_id)
+            ).where(PurchaseOrder.id == invoice_in.purchase_id, PurchaseOrder.company_id == current_user.company_id).with_for_update(of=PurchaseOrder)
         )
         purchase = source_result.scalars().first()
         if not purchase:
@@ -235,27 +267,15 @@ async def post_invoice(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(auth.get_current_user),
 ) -> Any:
-    invoice = await _get_invoice_or_404(db, invoice_id, current_user.company_id)
+    invoice = await _get_invoice_or_404(db, invoice_id, current_user.company_id, lock=True)
     _require_invoice_access(current_user, invoice.type)
     if invoice.status != InvoiceStatus.DRAFT:
         raise HTTPException(status_code=400, detail="Solo se pueden contabilizar facturas en borrador")
 
-    if invoice.type == InvoiceType.SALE:
-        client_result = await db.execute(select(Client).where(Client.id == invoice.client_id, Client.company_id == current_user.company_id))
-        partner = client_result.scalars().first()
-        partner_type = PartnerType.CLIENT
-        if not partner:
-            raise HTTPException(status_code=404, detail="Cliente no encontrado")
-        new_balance = partner.current_balance + invoice.total
-        if partner.credit_limit > 0 and new_balance > partner.credit_limit:
-            raise HTTPException(status_code=400, detail="La factura excede el límite de crédito del cliente")
-    else:
-        supplier_result = await db.execute(select(Supplier).where(Supplier.id == invoice.supplier_id, Supplier.company_id == current_user.company_id))
-        partner = supplier_result.scalars().first()
-        partner_type = PartnerType.SUPPLIER
-        if not partner:
-            raise HTTPException(status_code=404, detail="Proveedor no encontrado")
-        new_balance = partner.current_balance + invoice.total
+    partner, partner_type = await _lock_invoice_partner(db, invoice)
+    new_balance = partner.current_balance + invoice.total
+    if partner_type == PartnerType.CLIENT and partner.credit_limit > 0 and new_balance > partner.credit_limit:
+        raise HTTPException(status_code=400, detail="La factura excede el límite de crédito del cliente")
 
     partner.current_balance = new_balance
     db.add(AccountLedger(
@@ -283,8 +303,18 @@ async def register_invoice_payment(
     payment_in: schemas.InvoicePaymentCreate,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(auth.get_current_user),
+    idempotency_key: Annotated[UUID | None, Header()] = None,
 ) -> Any:
-    invoice = await _get_invoice_or_404(db, invoice_id, current_user.company_id)
+    operation = "invoice_payment"
+    digest, previous = await check_payment_request(
+        db, current_user.company_id, operation, idempotency_key,
+        {"invoice_id": str(invoice_id), **payment_in.model_dump(mode="json")},
+    )
+    if previous:
+        invoice = await _get_invoice_or_404(db, previous, current_user.company_id)
+        _require_invoice_access(current_user, invoice.type)
+        return invoice
+    invoice = await _get_invoice_or_404(db, invoice_id, current_user.company_id, lock=True)
     _require_invoice_access(current_user, invoice.type)
     if invoice.status not in {InvoiceStatus.POSTED, InvoiceStatus.PARTIALLY_PAID}:
         raise HTTPException(status_code=400, detail="La factura debe estar contabilizada para registrar un pago")
@@ -292,18 +322,14 @@ async def register_invoice_payment(
     if payment_in.amount > outstanding + 0.000001:
         raise HTTPException(status_code=400, detail=f"El pago supera el saldo pendiente ({outstanding:g})")
 
-    model = Client if invoice.type == InvoiceType.SALE else Supplier
-    partner_id = invoice.client_id if invoice.type == InvoiceType.SALE else invoice.supplier_id
-    partner_result = await db.execute(select(model).where(model.id == partner_id, model.company_id == current_user.company_id))
-    partner = partner_result.scalars().first()
-    if not partner:
-        raise HTTPException(status_code=404, detail="Tercero de la factura no encontrado")
+    partner, partner_type = await _lock_invoice_partner(db, invoice)
+    if payment_in.amount > partner.current_balance + 0.000001:
+        raise HTTPException(status_code=400, detail="El pago supera el saldo de la cuenta. Revisa los abonos ya registrados.")
 
     invoice.amount_paid += payment_in.amount
     invoice.status = InvoiceStatus.PAID if invoice.amount_paid >= invoice.total - 0.000001 else InvoiceStatus.PARTIALLY_PAID
     invoice.updated_by_id = current_user.id
     partner.current_balance -= payment_in.amount
-    partner_type = PartnerType.CLIENT if invoice.type == InvoiceType.SALE else PartnerType.SUPPLIER
     db.add(InvoicePayment(
         invoice_id=invoice.id,
         method=payment_in.method.upper().strip(),
@@ -326,6 +352,7 @@ async def register_invoice_payment(
         created_by_id=current_user.id,
     ))
     await log_activity(db, "PAYMENT", "Invoice", invoice.id, current_user.id, current_user.company_id, {"amount": payment_in.amount})
+    remember_payment(db, current_user.company_id, operation, idempotency_key, digest, invoice.id)
     await db.commit()
     return await _get_invoice_or_404(db, invoice.id, current_user.company_id)
 
@@ -336,7 +363,7 @@ async def cancel_draft_invoice(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(auth.get_current_user),
 ) -> Any:
-    invoice = await _get_invoice_or_404(db, invoice_id, current_user.company_id)
+    invoice = await _get_invoice_or_404(db, invoice_id, current_user.company_id, lock=True)
     _require_invoice_access(current_user, invoice.type)
     if invoice.status != InvoiceStatus.DRAFT:
         raise HTTPException(status_code=400, detail="Una factura contabilizada debe reversarse con nota crédito, no cancelarse")

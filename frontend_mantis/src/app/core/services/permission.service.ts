@@ -27,7 +27,21 @@ export class PermissionService {
             return true;
         }
 
-        return !!user.role.permissions[permission];
+        const permissions = user.role.permissions;
+        const storefrontManagers = [
+            'manage_storefront',
+            'manage_storefront_content',
+            'manage_storefront_promotions',
+            'manage_storefront_payments'
+        ];
+        if (permission === 'view_storefront') {
+            return !!permissions['view_storefront'] || !!permissions['manage_company'] ||
+                storefrontManagers.some((key) => !!permissions[key]);
+        }
+        if (storefrontManagers.includes(permission)) {
+            return !!permissions['manage_company'] || !!permissions['manage_storefront'] || !!permissions[permission];
+        }
+        return !!permissions[permission];
     }
 
     hasAnyPermission(permissions: string[]): boolean {

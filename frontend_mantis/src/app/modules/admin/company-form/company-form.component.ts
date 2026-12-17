@@ -22,6 +22,9 @@ export class CompanyFormComponent implements OnInit {
     isEditMode = false;
     companyId: string | null = null;
     loading = false;
+    companyLoadError = '';
+    editRecordLoaded = true;
+    private companyLoadRequestId = 0;
     plans: Plan[] = [];
     plansLoading = false;
 
@@ -36,7 +39,7 @@ export class CompanyFormComponent implements OnInit {
             name: ['', Validators.required],
             tax_id: [''],
             address: [''],
-            email: ['', [Validators.required, Validators.email]],
+            email: ['', Validators.email],
             phone: [''],
             plan: ['', Validators.required],
             valid_until: [''],
@@ -54,6 +57,7 @@ export class CompanyFormComponent implements OnInit {
             this.companyId = params.get('id');
             if (this.companyId) {
                 this.isEditMode = true;
+                this.editRecordLoaded = false;
                 this.loadCompany(this.companyId);
                 // Remove admin fields validation in edit mode
                 this.companyForm.get('admin_name')?.clearValidators();
@@ -67,23 +71,36 @@ export class CompanyFormComponent implements OnInit {
     }
 
     loadCompany(id: string) {
+        const requestId = ++this.companyLoadRequestId;
         this.loading = true;
+        this.companyLoadError = '';
         this.api.get<Company[]>(`/admin/companies`).subscribe({
             next: (companies: Company[]) => {
+                if (requestId !== this.companyLoadRequestId || this.companyId !== id) return;
                 const company = companies.find((c: Company) => c.id === id);
                 if (company) {
                     if (company.valid_until) {
                         company.valid_until = company.valid_until.split('T')[0]; // Format YYYY-MM-DD for input[date]
                     }
                     this.companyForm.patchValue(company);
+                    this.editRecordLoaded = true;
+                } else {
+                    this.editRecordLoaded = false;
+                    this.companyLoadError = 'No se encontró esta empresa en el listado disponible.';
                 }
                 this.loading = false;
             },
-            error: (error: unknown) => {
+            error: () => {
+                if (requestId !== this.companyLoadRequestId || this.companyId !== id) return;
                 this.loading = false;
-                console.error(error);
+                this.editRecordLoaded = false;
+                this.companyLoadError = 'No se pudieron cargar los datos guardados de la empresa.';
             }
         });
+    }
+
+    retryCompanyLoad(): void {
+        if (this.companyId) this.loadCompany(this.companyId);
     }
 
     private loadPlans() {
@@ -104,6 +121,7 @@ export class CompanyFormComponent implements OnInit {
     }
 
     onSubmit() {
+        if (this.isEditMode && !this.editRecordLoaded) return;
         if (!this.isEditMode && this.plans.length === 0) {
             Swal.fire('No hay planes activos', 'Crea y activa al menos un plan antes de registrar una empresa.', 'warning');
             return;

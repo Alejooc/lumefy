@@ -3,7 +3,10 @@
 Plataforma SaaS con:
 - Backend: FastAPI + SQLAlchemy + Alembic
 - Frontend: Angular
+- Tienda pública: Next.js
 - Base de datos: PostgreSQL
+
+Para conocer los recorridos por rol, el estado de las pruebas y las prioridades de mejora, consulta la [guía de evolución de Lumefy](docs/evolucion-lumefy.md).
 
 ## Requisitos
 - Git

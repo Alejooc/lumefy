@@ -31,7 +31,7 @@ export class AppAccessGuard implements CanActivate {
   }
 
   private unavailable(appSlug: string): UrlTree {
-    const destination = this.permissions.hasPermission('manage_company') ? '/apps/store' : '/dashboard/default';
+    const destination = this.permissions.hasPermission('manage_company') ? '/apps/store' : '/access-denied';
     return this.router.createUrlTree([destination], { queryParams: { unavailable: appSlug } });
   }
 }

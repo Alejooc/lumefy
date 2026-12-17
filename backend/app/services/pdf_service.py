@@ -7,19 +7,20 @@ from io import BytesIO
 from datetime import datetime
 import os
 import requests
+from pathlib import Path
 from reportlab.lib.utils import ImageReader
 
 class PDFService:
     def __init__(self):
         self.styles = getSampleStyleSheet()
         # Corporate Colors
-        self.primary_color = colors.HexColor("#0fb4d0")  # Jaofy cyan
+        self.primary_color = colors.HexColor("#0fb4d0")  # Lumefy cyan
         self.secondary_color = colors.HexColor("#595959") # Dark Grey
-        self.accent_color = colors.HexColor("#083b77")   # Jaofy navy
+        self.accent_color = colors.HexColor("#083b77")   # Lumefy navy
         self.light_bg = colors.HexColor("#f5f5f5")       # Light Grey
         
         # Paths
-        self.base_assets_path = r"c:\Angular\lumefy\frontend_mantis\src"
+        self.base_assets_path = Path(__file__).resolve().parents[3] / "frontend_mantis" / "src"
 
         self.title_style = ParagraphStyle(
             'HeaderTitle',
@@ -118,12 +119,12 @@ class PDFService:
 
     def _add_header(self, doc, elements, company=None, doc_type="DOCUMENTO", doc_id=""):
         # 1. Prepare Data
-        company_name = company.name if company else "Jaofy SaaS"
-        address = company.address if company and company.address else "Calle 123 #45-67"
-        tax_id = company.tax_id if company and company.tax_id else "NIT: 900.123.456-7"
-        phone = company.phone if company and company.phone else "+57 300 123 4567"
-        website = company.website if company and company.website else "www.jaofy.com"
-        logo_url = company.logo_url if company else "assets/images/brand/jaofy-logo-horizontal.png" # Default fallback
+        company_name = company.name if company else "Lumefy SaaS"
+        address = company.address if company and company.address else None
+        tax_id = company.tax_id if company and company.tax_id else None
+        phone = company.phone if company and company.phone else None
+        website = company.website if company and company.website else None
+        logo_url = company.logo_url if company else None
         # SVG fallback not supported by ReportLab efficiently without svglib, assume png/jpg or text
         # If SVG, we might skip or try. For now, let's assume if it fails it fails gracefully.
 
@@ -137,9 +138,13 @@ class PDFService:
         else:
             left_content.append(Paragraph(company_name.upper(), self.title_style))
             
-        left_content.append(Paragraph(address, self.subtitle_style))
-        left_content.append(Paragraph(f"NIT: {tax_id}", self.subtitle_style))
-        left_content.append(Paragraph(f"{phone} | {website}", self.subtitle_style))
+        if address:
+            left_content.append(Paragraph(address, self.subtitle_style))
+        if tax_id:
+            left_content.append(Paragraph(f"NIT: {tax_id}", self.subtitle_style))
+        contact_details = " | ".join(value for value in (phone, website) if value)
+        if contact_details:
+            left_content.append(Paragraph(contact_details, self.subtitle_style))
 
         right_content = [
             Paragraph(doc_type.upper(), ParagraphStyle('DT', parent=self.styles['Heading2'], alignment=TA_RIGHT, fontSize=16, textColor=self.primary_color)),
@@ -270,7 +275,7 @@ class PDFService:
             elements.append(Paragraph(sale.notes, self.value_style))
             elements.append(Spacer(1, 10))
 
-        footer_text = "Gracias por su compra. Documento generado por Jaofy SaaS."
+        footer_text = "Gracias por su compra. Documento generado por Lumefy SaaS."
         elements.append(Spacer(1, 20))
         elements.append(Paragraph(footer_text, ParagraphStyle('Footer', parent=self.value_style, alignment=TA_CENTER, textColor=colors.grey, fontSize=8)))
 

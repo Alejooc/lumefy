@@ -1,15 +1,31 @@
 <div class="row">
   <div class="col-sm-12">
     <div class="card">
-      <div class="card-header d-flex justify-content-between align-items-center">
-        <h5>Plantillas de Notificaciones</h5>
-        <button class="btn btn-primary btn-sm" (click)="createTemplate(editModal)">
-          <i class="ti ti-plus"></i> Nueva Plantilla
-        </button>
+      <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h5 class="mb-0">Plantillas de Notificaciones</h5>
+        @if (!loading && !loadError && templates.length > 0) {
+          <button class="btn btn-primary btn-sm" (click)="createTemplate(editModal)">
+            <i class="ti ti-plus"></i> Nueva Plantilla
+          </button>
+        }
       </div>
       <div class="card-body">
+        @if (loading) {
+          <div class="text-center py-4" role="status"><span class="spinner-border spinner-border-sm me-2"></span>Cargando plantillas…</div>
+        } @else if (loadError) {
+          <div class="alert alert-danger d-flex flex-wrap justify-content-between align-items-center gap-2" role="alert">
+            <span>{{ loadError }}</span>
+            <button class="btn btn-outline-danger btn-sm" type="button" (click)="loadTemplates()">Reintentar</button>
+          </div>
+        } @else if (!templates.length) {
+          <div class="text-center py-4" role="status">
+            <h6>No hay plantillas todavía</h6>
+            <p class="text-muted mb-3">Crea una plantilla para personalizar los mensajes de la plataforma.</p>
+            <button class="btn btn-primary btn-sm" type="button" (click)="createTemplate(editModal)">Crear primera plantilla</button>
+          </div>
+        } @else {
         <div class="table-responsive">
-          <table class="table table-hover">
+          <table class="table table-hover notification-template-table">
             <thead>
               <tr>
                 <th>Nombre</th>
@@ -21,10 +37,10 @@
             </thead>
             <tbody>
               @for (t of templates; track t) {
-                <tr>
-                  <td>{{ t.name }}</td>
-                  <td><span class="badge bg-light-primary text-primary">{{ t.code }}</span></td>
-                  <td>
+                <tr class="notification-template-row">
+                  <td data-label="Nombre">{{ t.name }}</td>
+                  <td data-label="Código"><span class="badge bg-light-primary text-primary">{{ t.code }}</span></td>
+                  <td data-label="Tipo">
                                     <span class="badge" [ngClass]="{
                                     'bg-light-info text-info': t.type === 'info',
                                     'bg-light-success text-success': t.type === 'success',
@@ -32,15 +48,15 @@
                                     'bg-light-danger text-danger': t.type === 'danger'
                                 }">{{ t.type | uppercase }}</span>
                   </td>
-                  <td>
+                  <td data-label="Estado">
                     <div class="form-check form-switch">
-                      <input class="form-check-input" type="checkbox" [checked]="t.is_active"
+                      <input class="form-check-input" type="checkbox" [attr.aria-label]="(t.is_active ? 'Desactivar ' : 'Activar ') + t.name" [checked]="t.is_active"
                         (change)="toggleActive(t)">
                       </div>
                     </td>
-                    <td>
+                    <td data-label="Acciones">
                       <button class="btn btn-sm btn-icon btn-outline-primary"
-                        (click)="editTemplate(t, editModal)">
+                        [attr.aria-label]="'Editar ' + t.name" title="Editar plantilla" (click)="editTemplate(t, editModal)">
                         <i class="ti ti-edit"></i>
                       </button>
                     </td>
@@ -49,7 +65,7 @@
               </tbody>
             </table>
           </div>
-        </div>
+        }
       </div>
     </div>
   </div>
@@ -64,29 +80,29 @@
       <form>
         <div class="mb-3">
           <label class="form-label">Nombre</label>
-          <input type="text" class="form-control" [(ngModel)]="selectedTemplate.name" name="name" required>
+          <input aria-label="Nombre" type="text" class="form-control" [(ngModel)]="selectedTemplate.name" name="name" required>
         </div>
         <div class="mb-3">
           <label class="form-label">Código (Único)</label>
-          <input type="text" class="form-control" [(ngModel)]="selectedTemplate.code" name="code"
+          <input aria-label="Código (Único)" type="text" class="form-control" [(ngModel)]="selectedTemplate.code" name="code"
             [disabled]="selectedTemplate.id" required>
             <small class="text-muted">Ej: NEW_SALE. Usado por el sistema para identificar el evento.</small>
           </div>
           <div class="mb-3">
             <label class="form-label">Título (Soporta variables como &#123;order_id&#125;)</label>
-            <input type="text" class="form-control" [(ngModel)]="selectedTemplate.title_template" name="title"
+            <input aria-label="Título (Soporta variables como {order_id})" type="text" class="form-control" [(ngModel)]="selectedTemplate.title_template" name="title"
               required>
             </div>
             <div class="mb-3">
               <label class="form-label">Mensaje (Cuerpo)</label>
-              <textarea class="form-control" rows="4" [(ngModel)]="selectedTemplate.body_template" name="body"
+              <textarea aria-label="Mensaje (Cuerpo)" class="form-control" rows="4" [(ngModel)]="selectedTemplate.body_template" name="body"
               required></textarea>
               <small class="text-muted">Variables disponibles dependen del trigger (ej. &#123;user_name&#125;,
               &#123;amount&#125;)</small>
             </div>
             <div class="mb-3">
               <label class="form-label">Tipo de Notificación</label>
-              <select class="form-select" [(ngModel)]="selectedTemplate.type" name="type">
+              <select aria-label="Tipo de Notificación" class="form-select" [(ngModel)]="selectedTemplate.type" name="type">
                 <option value="info">Info</option>
                 <option value="success">Success</option>
                 <option value="warning">Warning</option>

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 import unicodedata
 from collections.abc import Iterable
@@ -44,6 +45,27 @@ COLLECTION_RULE_OPERATORS = {
     "greater_or_equal",
     "less_or_equal",
 }
+
+
+def validate_collection_rule(rule: Any) -> None:
+    if rule.field not in COLLECTION_RULE_FIELDS or rule.operator not in COLLECTION_RULE_OPERATORS:
+        raise ValueError("La regla de colección no es válida.")
+    if not rule.value.strip():
+        raise ValueError("Cada regla debe tener un valor.")
+    numeric_fields = {"price", "inventory"}
+    numeric_operators = {"greater_than", "less_than", "greater_or_equal", "less_or_equal"}
+    if rule.field in numeric_fields:
+        if rule.operator not in numeric_operators | {"equals", "not_equals"}:
+            raise ValueError("Precio e inventario solo admiten comparaciones numéricas.")
+        try:
+            number = float(rule.value.replace(",", ".").strip())
+            if not math.isfinite(number):
+                raise ValueError
+        except ValueError as exc:
+            raise ValueError("El valor de precio o inventario debe ser numérico y finito.") from exc
+    elif rule.operator in numeric_operators:
+        raise ValueError("La comparación numérica solo aplica a precio e inventario.")
+
 
 
 def normalize_rule_text(value: Any) -> str:
@@ -118,10 +140,14 @@ def rule_matches_product(rule: Any, facts: dict[str, Any]) -> bool:
             expected_number = float(str(getattr(rule, "value", "")).replace(",", ".").strip())
         except (TypeError, ValueError):
             return False
+        if not math.isfinite(expected_number):
+            return False
         numbers: list[float] = []
         for value in values:
             try:
-                numbers.append(float(value))
+                number = float(value)
+                if math.isfinite(number):
+                    numbers.append(number)
             except (TypeError, ValueError):
                 continue
         if not numbers:

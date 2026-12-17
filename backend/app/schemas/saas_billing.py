@@ -1,7 +1,7 @@
 from datetime import datetime
 from decimal import Decimal
 from typing import Literal
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -10,6 +10,7 @@ BillingStatus = Literal["PENDING", "PAID", "REJECTED", "CANCELLED"]
 
 
 class SaaSBillingRecordCreate(BaseModel):
+    idempotency_key: UUID = Field(default_factory=uuid4)
     plan_code: str = Field(min_length=1, max_length=64)
     period_start: datetime
     period_end: datetime

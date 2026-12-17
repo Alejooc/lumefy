@@ -21,16 +21,16 @@
           @if (!errorMessage && healthData) {
             <div class="row text-center">
               <!-- CPU -->
-              <div class="col-md-4">
-                <h6 class="text-muted text-uppercase">CPU Usage</h6>
+              <div class="col-12 col-md-6 col-lg-4">
+                <h6 class="text-muted text-uppercase">Uso de CPU</h6>
                 <apx-chart [series]="cpuChartOptions.series!" [chart]="cpuChartOptions.chart!"
                   [plotOptions]="cpuChartOptions.plotOptions!" [labels]="cpuChartOptions.labels!"
                 [fill]="{ colors: ['#775DD0'] }" [stroke]="cpuChartOptions.stroke!"></apx-chart>
-                <div class="mt-2 text-muted small">Cores: {{ healthData.cpu.count }}</div>
+                <div class="mt-2 text-muted small">Núcleos: {{ healthData.cpu.count }}</div>
               </div>
               <!-- RAM -->
-              <div class="col-md-4">
-                <h6 class="text-muted text-uppercase">Memory RAM</h6>
+              <div class="col-12 col-md-6 col-lg-4">
+                <h6 class="text-muted text-uppercase">Memoria RAM</h6>
                 <apx-chart [series]="memoryChartOptions.series!" [chart]="memoryChartOptions.chart!"
                   [plotOptions]="memoryChartOptions.plotOptions!" [labels]="memoryChartOptions.labels!"
                 [fill]="{ colors: ['#00E396'] }" [stroke]="memoryChartOptions.stroke!"></apx-chart>
@@ -40,20 +40,20 @@
                 </div>
               </div>
               <!-- DISK -->
-              <div class="col-md-4">
-                <h6 class="text-muted text-uppercase">Disk Storage</h6>
+              <div class="col-12 col-md-6 col-lg-4">
+                <h6 class="text-muted text-uppercase">Almacenamiento</h6>
                 <apx-chart [series]="diskChartOptions.series!" [chart]="diskChartOptions.chart!"
                   [plotOptions]="diskChartOptions.plotOptions!" [labels]="diskChartOptions.labels!"
                 [fill]="{ colors: ['#FEB019'] }" [stroke]="diskChartOptions.stroke!"></apx-chart>
                 <div class="mt-2 text-muted small">
-                  Free: {{ (healthData.disk.free / 1024 / 1024 / 1024) | number:'1.1-1' }} GB
+                  Disponible: {{ (healthData.disk.free / 1024 / 1024 / 1024) | number:'1.1-1' }} GB
                 </div>
               </div>
               <div class="col-12 mt-4 pt-3 border-top">
                 <div class="d-flex justify-content-center align-items-center gap-4">
                   <div class="text-center">
                     <h3 class="mb-0 fw-bold">{{ getUptimeString(healthData.uptime_seconds) }}</h3>
-                    <small class="text-muted">System Uptime</small>
+                    <small class="text-muted">Tiempo activo</small>
                   </div>
                 </div>
               </div>
@@ -73,7 +73,7 @@
     <div class="col-sm-12 mt-4">
       <div class="card border-warning">
         <div class="card-header bg-warning text-white d-flex justify-content-between align-items-center">
-          <h5 class="mb-0 text-white"><i class="ti ti-alert-triangle me-2"></i> Zona de Peligro</h5>
+          <h5 class="mb-0 text-dark"><i class="ti ti-alert-triangle me-2"></i> Zona de Peligro</h5>
         </div>
         <div class="card-body">
           <div class="d-flex justify-content-between align-items-center">
@@ -85,7 +85,7 @@
               </p>
             </div>
             <div class="form-check form-switch custom-switch-v1">
-              <input type="checkbox" class="form-check-input input-danger" id="maintenanceSwitch"
+              <input type="checkbox" aria-label="Modo mantenimiento" class="form-check-input input-danger" id="maintenanceSwitch"
                 [checked]="maintenanceEnabled" (change)="toggleMaintenance($event)" style="transform: scale(1.5);">
               </div>
             </div>
@@ -98,9 +98,9 @@
     <div class="col-sm-12 mt-4">
       <div class="card bg-c-blue order-card">
         <div class="card-header border-0 d-flex justify-content-between align-items-center">
-          <h5 class="mb-0 text-white"><i class="ti ti-volume-2 me-2"></i> Anuncio Global</h5>
+          <h5 class="mb-0 text-dark"><i class="ti ti-volume-2 me-2"></i> Anuncio Global</h5>
           <div class="form-check form-switch custom-switch-v1">
-            <input type="checkbox" class="form-check-input input-light" id="broadcastSwitch"
+            <input type="checkbox" aria-label="Activar anuncio global" class="form-check-input input-light" id="broadcastSwitch"
               [(ngModel)]="broadcastMessage.is_active" style="transform: scale(1.5);">
             </div>
           </div>
@@ -108,7 +108,7 @@
             <div class="row g-3 align-items-center">
               <div class="col-md-2">
                 <label class="form-label fw-bold">Tipo de Alerta</label>
-                <select class="form-select" [(ngModel)]="broadcastMessage.type">
+                <select aria-label="Tipo de Alerta" class="form-select" [(ngModel)]="broadcastMessage.type">
                   <option value="info">Info (Azul)</option>
                   <option value="warning">Warning (Amarillo)</option>
                   <option value="danger">Danger (Rojo)</option>
@@ -117,7 +117,7 @@
               </div>
               <div class="col-md-8">
                 <label class="form-label fw-bold">Mensaje</label>
-                <input type="text" class="form-control" [(ngModel)]="broadcastMessage.message"
+                <input aria-label="Mensaje" type="text" class="form-control" [(ngModel)]="broadcastMessage.message"
                   placeholder="Ej: Mantenimiento programado a las 22:00">
                 </div>
                 <div class="col-md-2 pt-4">

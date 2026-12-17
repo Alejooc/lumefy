@@ -7,15 +7,15 @@ from app.models.pricelist import PriceListType
 class PriceListItemBase(BaseModel):
     product_id: UUID
     variant_id: Optional[UUID] = None
-    min_quantity: float = 0.0
-    price: Optional[float] = None
+    min_quantity: float = Field(default=0.0, ge=0, allow_inf_nan=False)
+    price: Optional[float] = Field(default=None, ge=0, allow_inf_nan=False)
 
 class PriceListItemCreate(PriceListItemBase):
     pass
 
 class PriceListItemUpdate(BaseModel):
-    min_quantity: Optional[float] = None
-    price: Optional[float] = None
+    min_quantity: Optional[float] = Field(default=None, ge=0, allow_inf_nan=False)
+    price: Optional[float] = Field(default=None, ge=0, allow_inf_nan=False)
 
 class PriceListItem(PriceListItemBase):
     id: UUID

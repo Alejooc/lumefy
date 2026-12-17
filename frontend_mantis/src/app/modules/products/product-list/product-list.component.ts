@@ -4,6 +4,7 @@ import { SweetAlertService } from '../../../theme/shared/services/sweet-alert.se
 import { AuthService } from '../../../core/services/auth.service';
 import { ExportService } from '../../../core/services/export.service';
 import { Product, productImageUrl } from '../../../core/services/product.service';
+import { PermissionService } from '../../../core/services/permission.service';
 
 interface BulkDeleteBlockedProduct {
     id: string;
@@ -57,9 +58,12 @@ export class ProductListComponent implements OnInit {
     private auth = inject(AuthService);
     private cdr = inject(ChangeDetectorRef);
     private exportService = inject(ExportService);
+    private permissions = inject(PermissionService);
+    private loadRequestId = 0;
 
     products: Product[] = [];
     isLoading = false;
+    loadError = false;
     searchQuery = '';
     selectedProductIds = new Set<string>();
     page = 1;
@@ -72,6 +76,14 @@ export class ProductListComponent implements OnInit {
     showArchived = false;
 
     currencySymbol = '$';
+
+    get canManageInventory(): boolean {
+        return this.permissions.hasPermission('manage_inventory');
+    }
+
+    get canPublishToStorefront(): boolean {
+        return this.permissions.hasPermission('manage_storefront_content');
+    }
 
     displayImageUrl(value: string | null | undefined): string {
         return productImageUrl(value);
@@ -89,7 +101,9 @@ export class ProductListComponent implements OnInit {
     }
 
     loadProducts() {
+        const requestId = ++this.loadRequestId;
         this.isLoading = true;
+        this.loadError = false;
         const params: Record<string, string | number> = {
             page: this.page,
             page_size: this.pageSize
@@ -102,6 +116,7 @@ export class ProductListComponent implements OnInit {
         }
         this.apiService.get<ProductPageResponse>('/products/paged', params).subscribe({
             next: (data) => {
+                if (requestId !== this.loadRequestId) return;
                 this.products = data.items;
                 this.totalProducts = data.total;
                 this.totalCatalogProducts = data.total_catalog ?? data.total;
@@ -111,8 +126,10 @@ export class ProductListComponent implements OnInit {
                 this.cdr.detectChanges();
             },
             error: (err) => {
+                if (requestId !== this.loadRequestId) return;
                 console.error('Error loading products', err);
                 this.isLoading = false;
+                this.loadError = true;
                 this.cdr.detectChanges();
             }
         });
@@ -506,7 +523,7 @@ export class ProductListComponent implements OnInit {
         }
 
     publishToEcommerce(): void {
-        if (this.isLoading || !this.totalProducts) {
+        if (this.isLoading || !this.totalProducts || !this.canPublishToStorefront) {
             return;
         }
 

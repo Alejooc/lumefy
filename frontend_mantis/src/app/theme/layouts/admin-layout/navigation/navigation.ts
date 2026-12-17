@@ -23,7 +23,7 @@ export const NavigationItems: NavigationItem[] = [
   // ──────────────────── Dashboard ────────────────────
   {
     id: 'dashboard',
-    title: 'Dashboard',
+    title: 'Inicio',
     type: 'group',
     icon: 'icon-navigation',
     children: [
@@ -34,7 +34,8 @@ export const NavigationItems: NavigationItem[] = [
         classes: 'nav-item',
         url: '/dashboard/default',
         icon: 'dashboard',
-        breadcrumbs: false
+        breadcrumbs: false,
+        permissions: ['view_dashboard']
       }
     ]
   },
@@ -42,16 +43,17 @@ export const NavigationItems: NavigationItem[] = [
   // ──────────────────── Super Admin ────────────────────
   {
     id: 'admin',
-    title: 'Super Admin',
+    title: 'Administración de Lumefy',
     type: 'group',
     icon: 'icon-navigation',
     permissions: ['manage_saas'],
     children: [
       {
         id: 'admin-dashboard',
-        title: 'Resumen SaaS',
+        title: 'Resumen',
         type: 'item',
         url: '/admin/dashboard',
+        breadcrumbs: false,
         classes: 'nav-item',
         icon: 'dashboard'
       },
@@ -148,7 +150,6 @@ export const NavigationItems: NavigationItem[] = [
     title: 'Catálogo',
     type: 'group',
     icon: 'icon-navigation',
-    permissions: ['view_products'],
     children: [
       {
         id: 'products',
@@ -164,7 +165,6 @@ export const NavigationItems: NavigationItem[] = [
         title: 'Configuración de catálogo',
         type: 'collapse',
         icon: 'setting',
-        permissions: ['manage_inventory'],
         children: [
           {
             id: 'categories',
@@ -211,7 +211,7 @@ export const NavigationItems: NavigationItem[] = [
     children: [
       {
         id: 'stock',
-        title: 'Stock',
+        title: 'Existencias',
         type: 'item',
         classes: 'nav-item',
         url: '/inventory',
@@ -221,7 +221,7 @@ export const NavigationItems: NavigationItem[] = [
       },
       {
         id: 'inventory-lots',
-        title: 'Lotes y Seriales',
+        title: 'Lotes y números de serie',
         type: 'item',
         classes: 'nav-item',
         url: '/inventory/lots',
@@ -237,76 +237,49 @@ export const NavigationItems: NavigationItem[] = [
         url: '/inventory/warehouses',
         icon: 'home',
         breadcrumbs: true,
-        permissions: ['manage_inventory']
+        permissions: ['view_inventory']
+      },
+      {
+        id: 'inventory-transfers',
+        title: 'Traslados',
+        type: 'item',
+        classes: 'nav-item',
+        url: '/inventory/transfers',
+        icon: 'truck',
+        permissions: ['view_inventory']
       },
       {
         id: 'stock-take',
-        title: 'Toma de Inventario',
+        title: 'Conteos de inventario',
         type: 'item',
         classes: 'nav-item',
         url: '/inventory/stock-take',
         icon: 'file-search',
         breadcrumbs: true,
-        permissions: ['manage_inventory']
+        permissions: ['view_inventory']
+      },
+      {
+        id: 'purchasing',
+        title: 'Compras',
+        type: 'collapse',
+        icon: 'shopping-cart',
+        children: [
+          { id: 'suppliers', title: 'Proveedores', type: 'item', classes: 'nav-item', url: '/purchasing/suppliers', icon: 'team', permissions: ['view_products'] },
+          { id: 'purchase-requests', title: 'Solicitudes y cotizaciones', type: 'item', classes: 'nav-item', url: '/purchasing/requests', icon: 'snippets', permissions: ['manage_inventory'] },
+          { id: 'orders', title: 'Órdenes de compra', type: 'item', classes: 'nav-item', url: '/purchasing/orders', icon: 'file-text', permissions: ['view_inventory'] },
+          { id: 'pricelists', title: 'Listas de precios', type: 'item', classes: 'nav-item', url: '/purchasing/pricelists', icon: 'tags', permissions: ['manage_inventory'] }
+        ]
       }
     ]
   },
-
-  // ──────────────────── Compras ────────────────────
   {
-    id: 'purchasing',
-    title: 'Compras',
+    id: 'manufacturing',
+    title: 'Producción',
     type: 'group',
     icon: 'icon-navigation',
     permissions: ['manage_inventory'],
     children: [
-      {
-        id: 'suppliers',
-        title: 'Proveedores',
-        type: 'item',
-        classes: 'nav-item',
-        url: '/purchasing/suppliers',
-        icon: 'team',
-        breadcrumbs: false,
-        permissions: ['manage_inventory']
-      },
-      {
-        id: 'purchase-requests',
-        title: 'Solicitudes y Cotizaciones',
-        type: 'item',
-        classes: 'nav-item',
-        url: '/purchasing/requests',
-        icon: 'snippets',
-        breadcrumbs: false,
-        permissions: ['manage_inventory']
-      },
-      {
-        id: 'orders',
-        title: 'Órdenes de Compra',
-        type: 'item',
-        classes: 'nav-item',
-        url: '/purchasing/orders',
-        icon: 'file-text',
-        breadcrumbs: false,
-        permissions: ['manage_inventory']
-      },
-      {
-        id: 'pricelists',
-        title: 'Listas de Precios',
-        type: 'item',
-        classes: 'nav-item',
-        url: '/purchasing/pricelists',
-        icon: 'tags',
-        breadcrumbs: false,
-        permissions: ['manage_inventory']
-      }
-    ]
-  },
-
-  // ──────────────────── Ventas ────────────────────
-  {
-    id: 'manufacturing', title: 'Producción', type: 'group', icon: 'icon-navigation', permissions: ['manage_inventory'], children: [
-      { id: 'manufacturing-orders', title: 'Fabricación', type: 'item', classes: 'nav-item', url: '/manufacturing', icon: 'tool', breadcrumbs: false, permissions: ['manage_inventory'] }
+      { id: 'manufacturing-orders', title: 'Fabricación', type: 'item', classes: 'nav-item', url: '/manufacturing', icon: 'tool', permissions: ['manage_inventory'] }
     ]
   },
 
@@ -322,7 +295,7 @@ export const NavigationItems: NavigationItem[] = [
     children: [
       {
         id: 'pos',
-        title: 'Punto de Venta',
+        title: 'Punto de venta',
         type: 'item',
         classes: 'nav-item',
         url: '/pos',
@@ -332,7 +305,7 @@ export const NavigationItems: NavigationItem[] = [
       },
       {
         id: 'sales-list',
-        title: 'Pedidos / Cotizaciones',
+        title: 'Pedidos y cotizaciones',
         type: 'item',
         classes: 'nav-item',
         url: '/sales',
@@ -350,53 +323,23 @@ export const NavigationItems: NavigationItem[] = [
       },
       {
         id: 'invoices',
-        title: 'Facturas y Cartera',
+        title: 'Facturas y cartera',
         type: 'item',
         classes: 'nav-item',
         url: '/invoices',
         icon: 'file-done',
         permissions: ['manage_sales', 'manage_inventory']
       },
-    ]
-  },
-
-  // ──────────────────── Logística (fulfillment) ────────────────────
-  {
-    id: 'logistics',
-    title: 'Logística',
-    type: 'group',
-    icon: 'icon-navigation',
-    permissions: ['view_sales'],
-    children: [
       {
-        id: 'logistics-board',
-        title: 'Tablero Fulfillment',
-        type: 'item',
-        classes: 'nav-item',
-        url: '/inventory/logistics-board',
-        icon: 'layout',
-        breadcrumbs: true,
-        permissions: ['view_sales']
-      },
-      {
-        id: 'picking',
-        title: 'Picking',
-        type: 'item',
-        classes: 'nav-item',
-        url: '/inventory/picking',
-        icon: 'carry-out',
-        breadcrumbs: true,
-        permissions: ['manage_sales']
-      },
-      {
-        id: 'package-types',
-        title: 'Tipos de Empaque',
-        type: 'item',
-        classes: 'nav-item',
-        url: '/logistics/package-types',
-        icon: 'container',
-        breadcrumbs: true,
-        permissions: ['manage_sales']
+        id: 'logistics',
+        title: 'Preparación y despacho',
+        type: 'collapse',
+        icon: 'truck',
+        children: [
+          { id: 'logistics-board', title: 'Pedidos por preparar', type: 'item', classes: 'nav-item', url: '/logistics/board', icon: 'layout', permissions: ['view_sales'] },
+          { id: 'picking', title: 'Recolección de productos', type: 'item', classes: 'nav-item', url: '/logistics/picking', icon: 'carry-out', permissions: ['manage_sales'] },
+          { id: 'package-types', title: 'Tipos de empaque', type: 'item', classes: 'nav-item', url: '/logistics/package-types', icon: 'container', permissions: ['manage_sales'] }
+        ]
       }
     ]
   },
@@ -411,7 +354,7 @@ export const NavigationItems: NavigationItem[] = [
     children: [
       {
         id: 'sales-report',
-        title: 'Ranking & Ventas',
+        title: 'Informe de ventas',
         type: 'item',
         classes: 'nav-item',
         url: '/reports',
@@ -431,28 +374,29 @@ export const NavigationItems: NavigationItem[] = [
     children: [
       {
         id: 'apps-ecommerce',
-        title: 'Comercio electrónico',
+        title: 'Tienda online',
         type: 'collapse',
         icon: 'shop',
-        url: '/commerce',
-        permissions: ['manage_company'],
+        url: '/apps/ecommerce',
+        permissions: ['view_storefront'],
         children: [
-          { id: 'commerce-overview', title: 'Resumen', type: 'item', classes: 'nav-item', url: '/commerce', icon: 'dashboard', breadcrumbs: false, permissions: ['manage_company'] },
-          { id: 'commerce-store', title: 'Tienda', type: 'item', classes: 'nav-item', url: '/commerce/store', icon: 'shop', breadcrumbs: false, permissions: ['manage_company'] },
-          { id: 'commerce-collections', title: 'Colecciones', type: 'item', classes: 'nav-item', url: '/commerce/collections', icon: 'tags', breadcrumbs: false, permissions: ['manage_company'] },
-          { id: 'commerce-content', title: 'Diseño y contenido', type: 'collapse', icon: 'layout', permissions: ['manage_company'], children: [
-            { id: 'commerce-branding', title: 'Marca y apariencia', type: 'item', url: '/commerce/branding', icon: 'bg-colors', breadcrumbs: false, permissions: ['manage_company'] },
-            { id: 'commerce-design', title: 'Editor visual', type: 'item', url: '/commerce/design', icon: 'picture', breadcrumbs: false, permissions: ['manage_company'] },
-            { id: 'commerce-menu', title: 'Menú de tienda', type: 'item', url: '/commerce/navigation', icon: 'menu', breadcrumbs: false, permissions: ['manage_company'] },
-            { id: 'commerce-seo', title: 'SEO', type: 'item', url: '/commerce/seo', icon: 'global', breadcrumbs: false, permissions: ['manage_company'] }
+          { id: 'commerce-overview', title: 'Resumen', type: 'item', classes: 'nav-item', url: '/apps/ecommerce', icon: 'dashboard', breadcrumbs: false, permissions: ['view_storefront'] },
+          { id: 'commerce-store', title: 'Tienda', type: 'item', classes: 'nav-item', url: '/apps/ecommerce/store', icon: 'shop', breadcrumbs: false, permissions: ['manage_storefront'] },
+          { id: 'commerce-collections', title: 'Colecciones', type: 'item', classes: 'nav-item', url: '/apps/ecommerce/collections', icon: 'tags', breadcrumbs: false, permissions: ['manage_storefront_content'] },
+          { id: 'commerce-products', title: 'Productos de tienda', type: 'item', classes: 'nav-item', url: '/apps/ecommerce/products', icon: 'container', breadcrumbs: false, permissions: ['manage_storefront_content'] },
+          { id: 'commerce-content', title: 'Diseño y contenido', type: 'collapse', icon: 'layout', permissions: ['manage_storefront_content'], children: [
+            { id: 'commerce-branding', title: 'Marca y apariencia', type: 'item', url: '/apps/ecommerce/branding', icon: 'bg-colors', breadcrumbs: false, permissions: ['manage_storefront_content'] },
+            { id: 'commerce-design', title: 'Editor visual', type: 'item', url: '/apps/ecommerce/design', icon: 'picture', breadcrumbs: false, permissions: ['manage_storefront_content'] },
+            { id: 'commerce-menu', title: 'Menú de tienda', type: 'item', url: '/apps/ecommerce/navigation', icon: 'menu', breadcrumbs: false, permissions: ['manage_storefront_content'] },
+            { id: 'commerce-seo', title: 'SEO', type: 'item', url: '/apps/ecommerce/seo', icon: 'global', breadcrumbs: false, permissions: ['manage_storefront_content'] }
           ]},
-          { id: 'commerce-checkout', title: 'Cobros y checkout', type: 'collapse', icon: 'credit-card', permissions: ['manage_company'], children: [
-            { id: 'commerce-checkout-rules', title: 'Checkout', type: 'item', url: '/commerce/checkout', icon: 'setting', breadcrumbs: false, permissions: ['manage_company'] },
-            { id: 'commerce-payments', title: 'Métodos de pago', type: 'item', url: '/commerce/payments', icon: 'credit-card', breadcrumbs: false, permissions: ['manage_company'] },
-            { id: 'commerce-coupons', title: 'Cupones', type: 'item', url: '/commerce/coupons', icon: 'discount', breadcrumbs: false, permissions: ['manage_company'] },
-            { id: 'commerce-promotions', title: 'Promociones', type: 'item', url: '/commerce/promotions', icon: 'gift', breadcrumbs: false, permissions: ['manage_company'] }
+          { id: 'commerce-checkout', title: 'Cobros y checkout', type: 'collapse', icon: 'credit-card', permissions: ['manage_storefront_payments', 'manage_storefront_promotions'], children: [
+            { id: 'commerce-checkout-rules', title: 'Checkout', type: 'item', url: '/apps/ecommerce/checkout', icon: 'setting', breadcrumbs: false, permissions: ['manage_storefront_payments'] },
+            { id: 'commerce-payments', title: 'Métodos de pago', type: 'item', url: '/apps/ecommerce/payments', icon: 'credit-card', breadcrumbs: false, permissions: ['manage_storefront_payments'] },
+            { id: 'commerce-coupons', title: 'Cupones', type: 'item', url: '/apps/ecommerce/coupons', icon: 'tags', breadcrumbs: false, permissions: ['manage_storefront_promotions'] },
+            { id: 'commerce-promotions', title: 'Promociones', type: 'item', url: '/apps/ecommerce/promotions', icon: 'gift', breadcrumbs: false, permissions: ['manage_storefront_promotions'] }
           ]},
-          { id: 'commerce-logistics', title: 'Envíos y entregas', type: 'item', url: '/commerce/logistics', icon: 'truck', breadcrumbs: false, permissions: ['manage_company'] }
+          { id: 'commerce-logistics', title: 'Envíos y entregas', type: 'item', url: '/apps/ecommerce/logistics', icon: 'truck', breadcrumbs: false, permissions: ['manage_storefront'] }
         ]
       }
     ]
@@ -461,13 +405,13 @@ export const NavigationItems: NavigationItem[] = [
   // ──────────────────── Tienda de Apps ────────────────────
   {
     id: 'apps-platform',
-    title: 'Tienda de Apps',
+    title: 'Aplicaciones',
     type: 'group',
     icon: 'icon-navigation',
     children: [
       {
         id: 'apps-store',
-        title: 'Marketplace',
+        title: 'Explorar aplicaciones',
         type: 'item',
         classes: 'nav-item',
         url: '/apps/store',
@@ -477,7 +421,7 @@ export const NavigationItems: NavigationItem[] = [
       },
       {
         id: 'apps-installed',
-        title: 'Apps Instaladas',
+        title: 'Mis aplicaciones',
         type: 'collapse',
         icon: 'appstore',
         children: []
@@ -498,7 +442,7 @@ export const NavigationItems: NavigationItem[] = [
   // ──────────────────── Gestión ────────────────────
   {
     id: 'management',
-    title: 'Gestión',
+    title: 'Relación con clientes',
     type: 'group',
     icon: 'icon-navigation',
     children: [
@@ -510,7 +454,7 @@ export const NavigationItems: NavigationItem[] = [
         url: '/clients',
         icon: 'user',
         breadcrumbs: false,
-        permissions: ['view_clients']
+        permissions: ['manage_clients']
       },
       {
         id: 'crm',
@@ -520,8 +464,16 @@ export const NavigationItems: NavigationItem[] = [
         url: '/crm',
         icon: 'line-chart',
         breadcrumbs: false,
-        permissions: ['view_clients']
-      },
+        permissions: ['manage_clients']
+      }
+    ]
+  },
+  {
+    id: 'company-settings',
+    title: 'Configuración',
+    type: 'group',
+    icon: 'icon-navigation',
+    children: [
       {
         id: 'users',
         title: 'Usuarios',
@@ -530,21 +482,31 @@ export const NavigationItems: NavigationItem[] = [
         url: '/users',
         icon: 'team',
         breadcrumbs: false,
-        permissions: ['manage_users']
+        permissions: ['manage_users', 'manage_company']
       },
       {
         id: 'roles',
-        title: 'Roles y Permisos',
+        title: 'Roles y permisos',
         type: 'item',
         classes: 'nav-item',
         url: '/users/roles',
         icon: 'safety-certificate',
         breadcrumbs: false,
+        permissions: ['manage_users']
+      },
+      {
+        id: 'tenant-billing',
+        title: 'Mi plan y cobros',
+        type: 'item',
+        classes: 'nav-item',
+        url: '/billing',
+        icon: 'credit-card',
+        breadcrumbs: false,
         permissions: ['manage_company']
       },
       {
         id: 'company-profile',
-        title: 'Mi Empresa',
+        title: 'Mi empresa',
         type: 'item',
         classes: 'nav-item',
         url: '/company/profile',

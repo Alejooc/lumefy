@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { AccessibleDialogDirective } from 'src/app/core/directives/accessible-dialog.directive';
 
 import { EcommerceContextService } from 'src/app/core/services/ecommerce-context.service';
 import { environment } from 'src/environments/environment';
@@ -22,7 +23,7 @@ import { SweetAlertService } from 'src/app/theme/shared/services/sweet-alert.ser
 @Component({
   selector: 'app-ecommerce-branding',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AccessibleDialogDirective],
   templateUrl: './ecommerce-branding.component.html',
   styleUrls: ['./ecommerce-shared.component.scss']
 })
@@ -45,7 +46,7 @@ export class EcommerceBrandingComponent implements OnInit {
   footerForm: StorefrontFooterSettings = this.createFooterForm();
 
   ngOnInit(): void {
-    if (!this.permissions.hasPermission('manage_company')) {
+    if (!this.permissions.hasPermission('manage_storefront_content')) {
       this.swal.error('Sin permiso', 'No puedes administrar el branding del ecommerce.');
       return;
     }

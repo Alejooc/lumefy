@@ -17,7 +17,7 @@
             'Completada' : 'Cancelada') }}
           </span>
         </div>
-        @if (isInProgress) {
+        @if (isInProgress && canManageInventory) {
           <div>
             <button class="btn btn-outline-danger me-2" (click)="cancelTake()" [disabled]="isSaving">
               <i class="ti ti-x me-1"></i>Cancelar
@@ -26,7 +26,7 @@
               <i class="ti ti-device-floppy me-1"></i>Guardar Conteos
             </button>
             <button class="btn btn-primary" (click)="applyAdjustments()"
-              [disabled]="isSaving || countedItems === 0">
+              [disabled]="isSaving || countedItems === 0 || !stockTake.warehouse_id">
               <i class="ti ti-check me-1"></i>Aplicar Ajustes
             </button>
           </div>
@@ -39,6 +39,7 @@
         <div class="card-body text-center py-3">
           <h6 class="text-muted mb-1">Sucursal</h6>
           <h5 class="mb-0">{{stockTake.branch?.name || '-'}}</h5>
+          <div class="text-muted">{{stockTake.warehouse?.name || 'Sin bodega registrada'}}</div>
         </div>
       </div>
     </div>
@@ -105,13 +106,13 @@
                     <td class="text-muted">{{item.product?.sku || '-'}}</td>
                     <td class="text-end">{{item.system_qty | number:'1.0-2'}}</td>
                     <td class="text-center">
-                      @if (isInProgress) {
+                      @if (isInProgress && canManageInventory) {
                         <input type="number"
                           class="form-control form-control-sm text-center" [(ngModel)]="item.counted_qty"
                           (ngModelChange)="onCountedChange(item)" [placeholder]="'Contar...'" min="0"
                           step="1">
                       }
-                      @if (!isInProgress) {
+                      @if (!isInProgress || !canManageInventory) {
                         <span>
                           {{item.counted_qty !== null ? (item.counted_qty | number:'1.0-2') : '-'}}
                         </span>
@@ -150,9 +151,14 @@
   }
 
   <!-- Loading -->
-  @if (isLoading) {
+@if (isLoading) {
     <div class="text-center py-5">
       <div class="spinner-border text-primary" role="status"></div>
       <p class="mt-2 text-muted">Cargando toma de inventario...</p>
     </div>
-  }
+}
+
+@if (loadError) {
+  <app-request-feedback [error]="loadError" [canRetry]="!!stockTakeId" (retry)="loadStockTake(stockTakeId)" />
+  <button class="btn btn-link p-0 ms-2" (click)="goBack()">Volver a tomas</button>
+}

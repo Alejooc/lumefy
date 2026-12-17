@@ -1,6 +1,9 @@
 <div class="row">
   <div class="col-md-7">
     <app-card [cardTitle]="'Roles de la Empresa'" [showHeader]="true">
+      @if (loadError) { <div class="alert alert-danger" role="alert">{{ loadError }} <button class="btn btn-link p-0" (click)="loadRoles()">Reintentar</button></div> }
+      @if (loading) { <div class="text-center py-3" role="status"><div class="spinner-border spinner-border-sm"></div> Cargando roles…</div> }
+      @if (hasLoaded && !loadError) {
       <div class="table-responsive">
         <table class="table table-hover align-middle">
           <thead>
@@ -48,19 +51,21 @@
           </tbody>
         </table>
       </div>
+      }
     </app-card>
   </div>
 
   <div class="col-md-5">
     <app-card [cardTitle]="isEditMode ? 'Editar Rol' : 'Nuevo Rol'" [showHeader]="true">
+      @if (hasLoaded && !loadError) {
       <form [formGroup]="roleForm" (ngSubmit)="saveRole()">
         <div class="mb-3">
           <label class="form-label required">Nombre</label>
-          <input class="form-control" formControlName="name" placeholder="Ej: LOGISTICA" />
+          <input aria-label="Nombre" class="form-control" formControlName="name" placeholder="Ej: LOGISTICA" />
         </div>
         <div class="mb-3">
           <label class="form-label">Descripcion</label>
-          <input class="form-control" formControlName="description" placeholder="Descripcion del rol" />
+          <input aria-label="Descripcion" class="form-control" formControlName="description" placeholder="Descripcion del rol" />
         </div>
 
         <div class="permissions-box">
@@ -99,6 +104,7 @@
           <button type="button" class="btn btn-outline-secondary" (click)="startCreate()">Limpiar</button>
         </div>
       </form>
+      } @else if (loadError) { <p class="text-muted">Carga los roles antes de crear o editar permisos.</p> }
     </app-card>
   </div>
 </div>

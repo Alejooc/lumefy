@@ -53,7 +53,7 @@
 
             <div class="row g-2 mb-3">
               <div class="col-md-7">
-                <input class="form-control" [(ngModel)]="filterQuery" placeholder="Buscar por label, referencia o nivel" />
+                <input aria-label="Buscar elementos de navegación" class="form-control" [(ngModel)]="filterQuery" placeholder="Buscar por label, referencia o nivel" />
               </div>
               <div class="col-md-5">
                 <select class="form-select" [(ngModel)]="filterType">
@@ -214,11 +214,11 @@
             <div class="row g-3">
               <div class="col-12">
                 <label class="form-label">Titulo</label>
-                <input class="form-control" [(ngModel)]="form.label" placeholder="Ej. Dormitorio, Cubrelechos, Ofertas" />
+                <input aria-label="Titulo" class="form-control" [(ngModel)]="form.label" placeholder="Ej. Dormitorio, Cubrelechos, Ofertas" />
               </div>
               <div class="col-md-6">
                 <label class="form-label">Tipo</label>
-                <select class="form-select" [(ngModel)]="form.item_type" (change)="onTypeChange()">
+                <select aria-label="Tipo" class="form-select" [(ngModel)]="form.item_type" (change)="onTypeChange()">
                   @for (itemType of navigationTypes; track itemType.value) {
                     <option [value]="itemType.value">{{ itemType.label }}</option>
                   }
@@ -228,7 +228,7 @@
               @if (canAssignParent) {
                 <div class="col-md-6">
                   <label class="form-label">Nivel</label>
-                  <select class="form-select" [(ngModel)]="form.parent_id">
+                  <select aria-label="Nivel" class="form-select" [(ngModel)]="form.parent_id">
                     <option [ngValue]="null">Raiz principal</option>
                     @for (item of availableParentItems; track item.id) {
                       <option [value]="item.id">{{ item.label }}</option>
@@ -240,7 +240,7 @@
               @if (form.item_type === 'collection') {
                 <div class="col-12">
                   <label class="form-label">Coleccion vinculada</label>
-                  <select class="form-select" [(ngModel)]="form.reference_id">
+                  <select aria-label="Coleccion vinculada" class="form-select" [(ngModel)]="form.reference_id">
                     <option [ngValue]="null">Selecciona una coleccion</option>
                     @for (collection of collections; track collection.id) {
                       <option [value]="collection.id">{{ collection.name }}</option>
@@ -252,7 +252,7 @@
               @if (form.item_type === 'url') {
                 <div class="col-12">
                   <label class="form-label">Enlace</label>
-                  <input class="form-control" [(ngModel)]="form.url" placeholder="/ofertas o https://externo.com" />
+                  <input aria-label="Enlace" class="form-control" [(ngModel)]="form.url" placeholder="/ofertas o https://externo.com" />
                 </div>
               }
 
@@ -289,11 +289,11 @@
                         <div class="row g-3">
                           <div class="col-md-5">
                             <label class="form-label">Titulo</label>
-                            <input class="form-control" [(ngModel)]="child.label" placeholder="Ej. Sabanas" />
+                            <input aria-label="Titulo" class="form-control" [(ngModel)]="child.label" placeholder="Ej. Sabanas" />
                           </div>
                           <div class="col-md-4">
                             <label class="form-label">Tipo</label>
-                            <select class="form-select" [(ngModel)]="child.item_type" (change)="onChildTypeChange(child)">
+                            <select aria-label="Tipo" class="form-select" [(ngModel)]="child.item_type" (change)="onChildTypeChange(child)">
                               @for (itemType of childNavigationTypes; track itemType.value) {
                                 <option [value]="itemType.value">{{ itemType.label }}</option>
                               }
@@ -301,13 +301,13 @@
                           </div>
                           <div class="col-md-3">
                             <label class="form-label">Orden</label>
-                            <input class="form-control" type="number" [(ngModel)]="child.sort_order" />
+                            <input aria-label="Orden" class="form-control" type="number" [(ngModel)]="child.sort_order" />
                           </div>
 
                           @if (child.item_type === 'collection') {
                             <div class="col-12">
                               <label class="form-label">Coleccion vinculada</label>
-                              <select class="form-select" [(ngModel)]="child.reference_id">
+                              <select aria-label="Coleccion vinculada" class="form-select" [(ngModel)]="child.reference_id">
                                 <option [ngValue]="null">Selecciona una coleccion</option>
                                 @for (collection of collections; track collection.id) {
                                   <option [value]="collection.id">{{ collection.name }}</option>
@@ -319,7 +319,7 @@
                           @if (child.item_type === 'url') {
                             <div class="col-12">
                               <label class="form-label">Enlace</label>
-                              <input class="form-control" [(ngModel)]="child.url" placeholder="/contact o https://externo.com" />
+                              <input aria-label="Enlace" class="form-control" [(ngModel)]="child.url" placeholder="/contact o https://externo.com" />
                             </div>
                           }
                         </div>
@@ -331,7 +331,7 @@
 
               <div class="col-md-6">
                 <label class="form-label">Orden</label>
-                <input class="form-control" type="number" [(ngModel)]="form.sort_order" />
+                <input aria-label="Orden" class="form-control" type="number" [(ngModel)]="form.sort_order" />
               </div>
               <div class="col-md-6">
                 <div class="settings-switch-grid h-100">

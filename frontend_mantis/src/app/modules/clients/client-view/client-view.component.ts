@@ -3,6 +3,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { SweetAlertService } from '../../../theme/shared/services/sweet-alert.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { AccountPaymentPayload, PaymentAttempt, PaymentAttempts, paymentIdentity } from '../../../core/services/payment-attempts';
+import { choosePaymentRecovery } from '../../../core/services/payment-recovery';
 import {
     ClientSaleItem,
     ClientService,
@@ -19,12 +21,13 @@ import { Client } from '../client.model';
     standalone: false
 })
 export class ClientViewComponent implements OnInit {
+    private auth = inject(AuthService);
+    private readonly payments = new PaymentAttempts('client', paymentIdentity(this.auth.currentUserValue));
     private route = inject(ActivatedRoute);
     private router = inject(Router);
     private clientService = inject(ClientService);
     private fb = inject(FormBuilder);
     private sweetAlert = inject(SweetAlertService);
-    private auth = inject(AuthService);
     private cdr = inject(ChangeDetectorRef);
 
     clientId = '';
@@ -35,9 +38,15 @@ export class ClientViewComponent implements OnInit {
     sales: ClientSaleItem[] = [];
 
     isLoading = true;
+    clientLoadError = '';
     isLoadingStatement = false;
+    statementLoadError = '';
+    isLoadingStats = false;
+    statsLoadError = '';
     isLoadingTimeline = false;
+    timelineLoadError = '';
     isLoadingSales = false;
+    salesLoadError = '';
     isSubmittingPayment = false;
     isSubmittingActivity = false;
 
@@ -48,6 +57,7 @@ export class ClientViewComponent implements OnInit {
 
     paymentForm: FormGroup;
     showPaymentModal = false;
+    private paymentModalTrigger: HTMLElement | null = null;
 
     constructor() {
         this.paymentForm = this.fb.group({
@@ -88,21 +98,27 @@ export class ClientViewComponent implements OnInit {
     }
 
     loadClient() {
+        this.isLoading = true;
+        this.clientLoadError = '';
         this.clientService.getClient(this.clientId).subscribe({
             next: (data) => {
                 this.client = data;
                 this.isLoading = false;
                 this.cdr.detectChanges();
             },
-            error: () => {
-                this.sweetAlert.error('Error', 'No se pudo cargar el cliente.');
-                this.router.navigate(['/clients']);
+            error: (error) => {
+                this.isLoading = false;
+                this.clientLoadError = error?.status === 404
+                    ? 'No se encontró este cliente.'
+                    : 'No se pudo cargar el cliente.';
+                this.cdr.detectChanges();
             }
         });
     }
 
     loadStatement() {
         this.isLoadingStatement = true;
+        this.statementLoadError = '';
         this.clientService.getStatement(this.clientId).subscribe({
             next: (data) => {
                 this.statement = data;
@@ -114,33 +130,60 @@ export class ClientViewComponent implements OnInit {
             },
             error: () => {
                 this.isLoadingStatement = false;
+                this.statementLoadError = 'No se pudo cargar el estado financiero del cliente.';
                 this.cdr.detectChanges();
             }
         });
     }
 
     loadStats() {
-        this.clientService.getStats(this.clientId).subscribe(data => {
-            this.stats = data;
-            this.cdr.detectChanges();
+        this.isLoadingStats = true;
+        this.statsLoadError = '';
+        this.clientService.getStats(this.clientId).subscribe({
+            next: (data) => {
+                this.stats = data;
+                this.isLoadingStats = false;
+                this.cdr.detectChanges();
+            },
+            error: () => {
+                this.isLoadingStats = false;
+                this.statsLoadError = 'No se pudieron cargar los indicadores del cliente.';
+                this.cdr.detectChanges();
+            }
         });
     }
 
     loadTimeline() {
         this.isLoadingTimeline = true;
-        this.clientService.getTimeline(this.clientId).subscribe(data => {
-            this.timeline = data;
-            this.isLoadingTimeline = false;
-            this.cdr.detectChanges();
+        this.timelineLoadError = '';
+        this.clientService.getTimeline(this.clientId).subscribe({
+            next: (data) => {
+                this.timeline = data;
+                this.isLoadingTimeline = false;
+                this.cdr.detectChanges();
+            },
+            error: () => {
+                this.isLoadingTimeline = false;
+                this.timelineLoadError = 'No se pudo cargar la actividad del cliente.';
+                this.cdr.detectChanges();
+            }
         });
     }
 
     loadSales() {
         this.isLoadingSales = true;
-        this.clientService.getSales(this.clientId).subscribe(data => {
-            this.sales = data.items;
-            this.isLoadingSales = false;
-            this.cdr.detectChanges();
+        this.salesLoadError = '';
+        this.clientService.getSales(this.clientId).subscribe({
+            next: (data) => {
+                this.sales = data.items;
+                this.isLoadingSales = false;
+                this.cdr.detectChanges();
+            },
+            error: () => {
+                this.isLoadingSales = false;
+                this.salesLoadError = 'No se pudieron cargar las ventas del cliente.';
+                this.cdr.detectChanges();
+            }
         });
     }
 
@@ -149,20 +192,71 @@ export class ClientViewComponent implements OnInit {
         this.cdr.detectChanges();
     }
 
-    openPaymentModal() {
+    get hasPendingPayment(): boolean { return !!this.payments.get(this.clientId); }
+
+    chooseRecovery(amount: number): Promise<'retry' | 'discard' | 'cancel'> {
+        return choosePaymentRecovery(amount, this.auth.currentCompanyValue?.currency || 'USD');
+    }
+
+    async recoverPayment(): Promise<void> {
+        const id = this.clientId;
+        const attempt = this.payments.get(id);
+        if (!attempt || this.isSubmittingPayment) return;
+        const action = await this.chooseRecovery(attempt.payload.amount);
+        if (id !== this.clientId) return;
+        if (action === 'discard') { this.payments.confirmed(id); this.cdr.detectChanges(); }
+        if (action === 'retry') this.sendPayment(id, attempt);
+    }
+
+    openPaymentModal(event?: Event) {
+        if (this.isSubmittingPayment) return;
+        if (this.hasPendingPayment) { void this.recoverPayment(); return; }
+        if (!this.statement || this.isLoadingStatement || this.statementLoadError) return;
+        this.paymentModalTrigger = event?.currentTarget instanceof HTMLElement ? event.currentTarget : null;
         this.paymentForm.reset({
             amount: this.statement?.current_balance > 0 ? this.statement.current_balance : null,
             description: 'Abono a cuenta',
             reference_id: ''
         });
         this.showPaymentModal = true;
+        setTimeout(() => requestAnimationFrame(() => document.getElementById('client-payment-amount')?.focus()), 0);
     }
 
     closePaymentModal() {
         this.showPaymentModal = false;
+        requestAnimationFrame(() => this.paymentModalTrigger?.focus());
+    }
+
+    onPaymentModalKeydown(event: KeyboardEvent): void {
+        const dialog = event.currentTarget as HTMLElement;
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            this.closePaymentModal();
+            return;
+        }
+        if (event.key !== 'Tab') return;
+
+        const focusable = Array.from(dialog.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        ));
+        if (!focusable.length) {
+            event.preventDefault();
+            return;
+        }
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
+            event.preventDefault();
+            first.focus();
+        }
     }
 
     submitPayment() {
+        if (this.isSubmittingPayment) return;
+        if (this.hasPendingPayment) { this.closePaymentModal(); void this.recoverPayment(); return; }
         if (this.paymentForm.invalid) {
             this.paymentForm.markAllAsTouched();
             return;
@@ -171,19 +265,28 @@ export class ClientViewComponent implements OnInit {
         this.isSubmittingPayment = true;
         const paymentData = {
             amount: this.paymentForm.getRawValue().amount,
-            reference_id: this.paymentForm.getRawValue().reference_id?.trim() || null,
+            reference_id: this.paymentForm.getRawValue().reference_id?.trim() || undefined,
             description: this.paymentForm.getRawValue().description?.trim()
-        } as { amount: number; reference_id?: string | null; description: string };
+        } as AccountPaymentPayload;
 
-        this.clientService.registerPayment(this.clientId, paymentData).subscribe({
+        const paidId = this.clientId;
+        this.sendPayment(paidId, this.payments.start(paidId, paymentData));
+    }
+
+    private sendPayment(paidId: string, attempt: PaymentAttempt<AccountPaymentPayload>): void {
+        this.isSubmittingPayment = true;
+        this.clientService.registerPayment(paidId, attempt.payload, attempt.key).subscribe({
             next: () => {
+                this.payments.confirmed(paidId);
+                if (paidId !== this.clientId) { this.isSubmittingPayment = false; return; }
                 this.sweetAlert.success('Pago Registrado', 'El abono se registró correctamente.');
                 this.isSubmittingPayment = false;
-                this.showPaymentModal = false;
+                this.closePaymentModal();
                 this.loadAll();
             },
             error: (err) => {
                 this.isSubmittingPayment = false;
+                this.closePaymentModal();
                 this.cdr.detectChanges();
                 this.sweetAlert.error('Error', err.error?.detail || 'No se pudo registrar el pago.');
             }

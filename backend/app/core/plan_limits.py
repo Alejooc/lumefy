@@ -20,11 +20,30 @@ from typing import Optional, Type
 from fastapi import Depends, HTTPException, status
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
+import math
+import re
 
 from app.core.database import get_db
 from app.core import auth
 from app.models.user import User
 from app.models.plan import Plan
+
+
+def resource_count_statement(model: Type, company_id):
+    """Build the canonical quota count for a tenant resource.
+
+    Soft-deactivated resources inherit ``is_active`` from BaseModel and no
+    longer consume an active plan slot. Install records intentionally have no
+    such field and continue to count as installed apps.
+    """
+    statement = (
+        select(func.count())
+        .select_from(model)
+        .where(model.company_id == company_id)
+    )
+    if hasattr(model, "is_active"):
+        statement = statement.where(model.is_active.is_(True))
+    return statement
 
 
 def subscription_access_state(
@@ -80,27 +99,25 @@ class PlanLimitChecker:
         self.resource = resource
         self.count_model = count_model
 
-    async def __call__(
-        self,
-        user: User = Depends(auth.get_current_user),
-        db: AsyncSession = Depends(get_db),
-    ) -> User:
-        # Superusers bypass all plan checks
+    async def capacity_remaining(self, user: User, db: AsyncSession) -> int | None:
+        """Validate subscription and return remaining active resource slots.
+
+        ``None`` means the resource has no configured cap. The company row is
+        locked for quota resources so callers can safely create one or many
+        records in the same transaction.
+        """
         if user.is_superuser:
-            return user
-
+            return None
         if not user.company_id:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="El usuario no tiene empresa asociada.",
-            )
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="El usuario no tiene empresa asociada.")
 
-        # --- 1. Check subscription expiration ---
         from app.models.company import Company
 
-        result = await db.execute(select(Company).where(Company.id == user.company_id))
+        company_query = select(Company).where(Company.id == user.company_id)
+        if self.resource and self.count_model:
+            company_query = company_query.with_for_update()
+        result = await db.execute(company_query)
         company = result.scalar_one_or_none()
-
         if not company:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
@@ -113,51 +130,59 @@ class PlanLimitChecker:
             valid_until=company.valid_until,
         )
         if access_state == "DISABLED":
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="La empresa está desactivada. Contacta soporte.",
-            )
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="La empresa está desactivada. Contacta soporte.")
         if access_state in {"SUSPENDED", "INVALID_EXPIRY"}:
-            raise HTTPException(
-                status_code=status.HTTP_402_PAYMENT_REQUIRED,
-                detail="La suscripción de la empresa no está activa. Contacta soporte.",
-            )
+            raise HTTPException(status_code=status.HTTP_402_PAYMENT_REQUIRED, detail="La suscripción de la empresa no está activa. Contacta soporte.")
         if access_state == "EXPIRED":
+            raise HTTPException(status_code=status.HTTP_402_PAYMENT_REQUIRED, detail="Tu suscripción ha expirado. Renueva tu plan para continuar.")
+
+        if not self.resource or not self.count_model:
+            return None
+
+        plan_result = await db.execute(
+            select(Plan).where(
+                func.upper(Plan.code) == (company.plan or "").strip().upper(),
+                Plan.is_active.is_(True),
+            )
+        )
+        plan = plan_result.scalar_one_or_none()
+        if not plan:
+            raise HTTPException(status_code=status.HTTP_402_PAYMENT_REQUIRED, detail="El plan de la empresa no está configurado. Contacta soporte.")
+
+        max_allowed = (plan.limits or {}).get(self.resource)
+        if max_allowed is None:
+            return None
+        # Plans are editable SaaS configuration. Fail with a useful billing error
+        # instead of leaking a ValueError/500 when legacy JSON contains bad data.
+        valid_integer = (
+            isinstance(max_allowed, int) and not isinstance(max_allowed, bool)
+        ) or (
+            isinstance(max_allowed, str) and re.fullmatch(r"\d+", max_allowed.strip()) is not None
+        ) or (
+            isinstance(max_allowed, float) and math.isfinite(max_allowed) and max_allowed.is_integer()
+        )
+        if not valid_integer or int(max_allowed) < 0:
             raise HTTPException(
                 status_code=status.HTTP_402_PAYMENT_REQUIRED,
-                detail="Tu suscripción ha expirado. Renueva tu plan para continuar.",
+                detail=f"La cuota de {self.resource} del plan está mal configurada. Contacta soporte.",
             )
+        count_result = await db.execute(resource_count_statement(self.count_model, user.company_id))
+        current_count = int(count_result.scalar() or 0)
+        return max(0, int(max_allowed) - current_count)
 
-        # --- 2. Check resource limit (optional) ---
+    async def __call__(
+        self,
+        user: User = Depends(auth.get_current_user),
+        db: AsyncSession = Depends(get_db),
+    ) -> User:
         if self.resource and self.count_model:
-            plan_result = await db.execute(
-                select(Plan).where(
-                    func.upper(Plan.code) == (company.plan or "").strip().upper(),
-                    Plan.is_active.is_(True),
-                )
-            )
-            plan = plan_result.scalar_one_or_none()
-
-            if not plan:
+            remaining = await self.capacity_remaining(user, db)
+            if remaining is not None and remaining < 1:
                 raise HTTPException(
                     status_code=status.HTTP_402_PAYMENT_REQUIRED,
-                    detail="El plan de la empresa no está configurado. Contacta soporte.",
+                    detail=f"Has alcanzado el límite de {self.resource} de tu plan. Actualiza tu plan para agregar más.",
                 )
-
-            if plan.limits:
-                max_allowed = plan.limits.get(self.resource)
-                if max_allowed is not None:
-                    count_result = await db.execute(
-                        select(func.count())
-                        .select_from(self.count_model)
-                        .where(self.count_model.company_id == user.company_id)
-                    )
-                    current_count = count_result.scalar() or 0
-
-                    if current_count >= max_allowed:
-                        raise HTTPException(
-                            status_code=status.HTTP_402_PAYMENT_REQUIRED,
-                            detail=f"Has alcanzado el límite de {max_allowed} {self.resource} de tu plan ({company.plan}). Actualiza tu plan para agregar más.",
-                        )
+        else:
+            await self.capacity_remaining(user, db)
 
         return user

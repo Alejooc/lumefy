@@ -81,6 +81,7 @@ export default function SiteShell({
   globalStructuredData?: JsonLdDocument;
 }) {
   const [themeStyles, setThemeStyles] = useState(() => getStorefrontThemeStyles(initialStorefront));
+  const currencySettings = initialStorefront.theme_settings?.currency_settings;
   const [faviconUrl, setFaviconUrl] = useState(
     () => getStorefrontBranding(initialStorefront).faviconUrl || "",
   );
@@ -137,7 +138,11 @@ export default function SiteShell({
       <body className="storefront-theme overflow-x-hidden" style={themeStyleVariables(themeStyles)}>
         <StorefrontTrackingProvider storefrontId={initialStorefront.id} currency={initialStorefront.currency || "USD"}>
           <ReduxProvider>
-            <StorefrontCurrencyProvider>
+            <StorefrontCurrencyProvider
+              initialCurrency={initialStorefront.currency || "USD"}
+              initialShowDecimals={typeof currencySettings === "object" && currencySettings !== null &&
+                (currencySettings as Record<string, unknown>).show_decimals === true}
+            >
               <StorefrontAuthProvider>
                 <CartModalProvider>
                   <ModalProvider>

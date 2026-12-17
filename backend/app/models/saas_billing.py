@@ -19,8 +19,11 @@ class SaaSBillingRecord(BaseModel):
             "reference",
             name="uq_saas_billing_company_reference",
         ),
+        UniqueConstraint("company_id", "idempotency_key", name="uq_saas_billing_company_idempotency"),
     )
 
+    idempotency_key: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    payload_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     plan_code: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
     period_start: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     period_end: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

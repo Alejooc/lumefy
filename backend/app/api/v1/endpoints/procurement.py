@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from typing import Any, List
 from uuid import UUID
 
@@ -32,13 +33,13 @@ def _request_options():
     ]
 
 
-async def _get_request_or_404(db: AsyncSession, request_id: UUID, company_id: UUID) -> PurchaseRequest:
-    result = await db.execute(
-        select(PurchaseRequest).options(*_request_options()).where(
-            PurchaseRequest.id == request_id,
-            PurchaseRequest.company_id == company_id,
-        )
+async def _get_request_or_404(db: AsyncSession, request_id: UUID, company_id: UUID, *, lock: bool = False) -> PurchaseRequest:
+    query = select(PurchaseRequest).options(*_request_options()).where(
+        PurchaseRequest.id == request_id, PurchaseRequest.company_id == company_id,
     )
+    if lock:
+        query = query.with_for_update()
+    result = await db.execute(query)
     request = result.scalars().unique().first()
     if not request:
         raise HTTPException(status_code=404, detail="Solicitud de compra no encontrada")
@@ -113,7 +114,7 @@ async def update_purchase_request_status(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(PermissionChecker("manage_inventory")),
 ) -> Any:
-    request = await _get_request_or_404(db, request_id, current_user.company_id)
+    request = await _get_request_or_404(db, request_id, current_user.company_id, lock=True)
     try:
         target = PurchaseRequestStatus(status_in.status.upper())
     except ValueError:
@@ -139,7 +140,7 @@ async def create_supplier_quote(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(PermissionChecker("manage_inventory")),
 ) -> Any:
-    request = await _get_request_or_404(db, request_id, current_user.company_id)
+    request = await _get_request_or_404(db, request_id, current_user.company_id, lock=True)
     if request.status not in {PurchaseRequestStatus.SUBMITTED, PurchaseRequestStatus.APPROVED}:
         raise HTTPException(status_code=400, detail="Envía la solicitud para cotizarla")
     supplier_result = await db.execute(select(Supplier.id).where(Supplier.id == quote_in.supplier_id, Supplier.company_id == current_user.company_id))
@@ -200,22 +201,29 @@ async def accept_supplier_quote(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(PermissionChecker("manage_inventory")),
 ) -> Any:
-    quote_result = await db.execute(
-        select(SupplierQuote).options(
-            selectinload(SupplierQuote.items),
-            selectinload(SupplierQuote.request).selectinload(PurchaseRequest.items),
-        ).where(SupplierQuote.id == quote_id, SupplierQuote.company_id == current_user.company_id)
-    )
-    quote = quote_result.scalars().first()
+    request_id = await db.scalar(select(SupplierQuote.request_id).where(
+        SupplierQuote.id == quote_id, SupplierQuote.company_id == current_user.company_id
+    ))
+    if not request_id:
+        raise HTTPException(status_code=404, detail="Cotización no encontrada")
+    # All quotes for a request share the same lock, including competing approvals.
+    request = await _get_request_or_404(db, request_id, current_user.company_id, lock=True)
+    quote = next((item for item in request.quotes if item.id == quote_id and item.company_id == current_user.company_id), None)
     if not quote:
         raise HTTPException(status_code=404, detail="Cotización no encontrada")
-    request = quote.request
-    if request.status != PurchaseRequestStatus.APPROVED:
-        raise HTTPException(status_code=400, detail="Aprueba la solicitud antes de seleccionar una cotización")
     if request.purchase_order_id:
         raise HTTPException(status_code=409, detail="La solicitud ya fue convertida en una orden de compra")
+    if request.status != PurchaseRequestStatus.APPROVED:
+        raise HTTPException(status_code=400, detail="Aprueba la solicitud antes de seleccionar una cotización")
     if quote.status != SupplierQuoteStatus.SUBMITTED:
         raise HTTPException(status_code=400, detail="Solo se puede aceptar una cotización enviada")
+
+    if quote.valid_until:
+        expiry = quote.valid_until
+        if expiry.tzinfo is None:
+            expiry = expiry.replace(tzinfo=timezone.utc)
+        if expiry <= datetime.now(timezone.utc):
+            raise HTTPException(status_code=409, detail="La cotización del proveedor venció")
 
     purchase = PurchaseOrder(
         supplier_id=quote.supplier_id,

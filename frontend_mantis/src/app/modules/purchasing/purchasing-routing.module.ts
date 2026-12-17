@@ -10,6 +10,7 @@ import { PriceListFormComponent } from './pricelist-form/pricelist-form.componen
 
 import { SupplierViewComponent } from './supplier-view/supplier-view.component';
 import { PurchaseRequestsComponent } from './purchase-requests/purchase-requests.component';
+import { PermissionGuard } from 'src/app/core/permission.guard';
 
 const routes: Routes = [
     {
@@ -17,22 +18,32 @@ const routes: Routes = [
         children: [
             {
                 path: 'suppliers',
+                canActivate: [PermissionGuard],
+                data: { requiredPermission: 'view_products' },
                 component: SupplierListComponent
             },
             {
                 path: 'suppliers/add',
+                canActivate: [PermissionGuard],
+                data: { requiredPermission: 'manage_inventory' },
                 component: SupplierFormComponent
             },
             {
                 path: 'suppliers/edit/:id',
+                canActivate: [PermissionGuard],
+                data: { requiredPermission: 'manage_inventory' },
                 component: SupplierFormComponent
             },
             {
                 path: 'suppliers/view/:id',
+                canActivate: [PermissionGuard],
+                data: { requiredPermission: 'view_products' },
                 component: SupplierViewComponent
             },
             {
                 path: 'requests',
+                canActivate: [PermissionGuard],
+                data: { requiredPermission: 'manage_inventory' },
                 component: PurchaseRequestsComponent
             },
             {
@@ -41,6 +52,8 @@ const routes: Routes = [
             },
             {
                 path: 'orders/add',
+                canActivate: [PermissionGuard],
+                data: { requiredPermission: 'manage_inventory' },
                 component: PurchaseFormComponent
             },
             {
@@ -49,14 +62,20 @@ const routes: Routes = [
             },
             {
                 path: 'pricelists',
+                canActivate: [PermissionGuard],
+                data: { requiredPermission: 'manage_inventory' },
                 component: PriceListListComponent
             },
             {
                 path: 'pricelists/add',
+                canActivate: [PermissionGuard],
+                data: { requiredPermission: 'manage_inventory' },
                 component: PriceListFormComponent
             },
             {
                 path: 'pricelists/edit/:id',
+                canActivate: [PermissionGuard],
+                data: { requiredPermission: 'manage_inventory' },
                 component: PriceListFormComponent
             }
         ]

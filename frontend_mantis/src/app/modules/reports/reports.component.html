@@ -5,7 +5,7 @@
         <div class="row align-items-end">
           <div class="col-md-3 mb-3 mb-md-0">
             <label class="form-label">Periodo</label>
-            <select class="form-select" [(ngModel)]="filterDays" (change)="applyFilters()">
+            <select aria-label="Periodo" class="form-select" [(ngModel)]="filterDays" (change)="applyFilters()">
               <option value="7">Últimos 7 días</option>
               <option value="30">Últimos 30 días</option>
               <option value="90">Últimos 3 meses</option>
@@ -17,20 +17,20 @@
           @if (filterDays === 'custom') {
             <div class="col-md-2 mb-3 mb-md-0">
               <label class="form-label">Desde</label>
-              <input type="date" class="form-control" [(ngModel)]="filterStartDate">
+              <input aria-label="Desde" type="date" class="form-control" [(ngModel)]="filterStartDate">
             </div>
           }
 
           @if (filterDays === 'custom') {
             <div class="col-md-2 mb-3 mb-md-0">
               <label class="form-label">Hasta</label>
-              <input type="date" class="form-control" [(ngModel)]="filterEndDate">
+              <input aria-label="Hasta" type="date" class="form-control" [(ngModel)]="filterEndDate">
             </div>
           }
 
           <div class="col-md-3 mb-3 mb-md-0">
             <label class="form-label">Sucursal</label>
-            <select class="form-select" [(ngModel)]="filterBranchId" (change)="applyFilters()">
+            <select aria-label="Sucursal" class="form-select" [(ngModel)]="filterBranchId" (change)="applyFilters()">
               <option value="">Todas las sucursales</option>
               @for (branch of branches; track branch) {
                 <option [value]="branch.id">{{ branch.name }}</option>
@@ -57,6 +57,13 @@
     </div>
   </div>
 </div>
+
+@if (branchesLoadError) {
+  <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-2" role="alert">
+    <span>No pudimos cargar la lista de sucursales. El filtro por sucursal no está disponible temporalmente.</span>
+    <button type="button" class="btn btn-sm btn-outline-warning" (click)="loadBranches()">Reintentar sucursales</button>
+  </div>
+}
 
 <ul class="nav nav-pills mb-4">
   <li class="nav-item">
@@ -96,6 +103,15 @@
 
 @if (!isLoading) {
   <div>
+    @if (reportLoadErrors.length > 0) {
+      <div class="alert alert-warning d-flex flex-wrap align-items-start justify-content-between gap-3" role="alert">
+        <div>
+          <strong>Algunos reportes no se pudieron cargar.</strong>
+          <div>Los valores y mensajes de “sin datos” pueden estar incompletos. Fallaron: {{ reportLoadErrors.join(', ') }}.</div>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-warning" (click)="applyFilters()">Reintentar con estos filtros</button>
+      </div>
+    }
     <!-- GENERAL TAB -->
     @if (activeTab === 'general') {
       <div>

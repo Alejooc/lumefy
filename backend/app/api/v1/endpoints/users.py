@@ -2,7 +2,7 @@ from typing import Any, List
 from uuid import UUID
 from fastapi import APIRouter, Body, Depends, HTTPException, Query
 from fastapi.encoders import jsonable_encoder
-from sqlalchemy import or_, select
+from sqlalchemy import select
 from sqlalchemy.orm import selectinload, joinedload
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.core import auth
@@ -16,6 +16,28 @@ from app.core.audit import log_activity
 from app.schemas import user as schemas
 
 router = APIRouter()
+
+
+def _require_manageable_role(role: Role | None, actor: User) -> None:
+    permissions = (role.permissions or {}) if role else {}
+    if permissions.get("all") or permissions.get("manage_company"):
+        PermissionChecker("manage_company")(actor)
+
+
+def _require_manageable_user(user: User, actor: User) -> None:
+    if user.is_superuser:
+        raise HTTPException(status_code=403, detail="No puedes gestionar una cuenta de plataforma")
+    _require_manageable_role(user.role, actor)
+
+
+async def _require_company_role(db: AsyncSession, role_id: UUID, company_id: UUID, actor: User) -> Role:
+    role = await db.scalar(select(Role).where(
+        Role.id == role_id, Role.company_id == company_id, Role.is_active.is_(True)
+    ))
+    if role is None:
+        raise HTTPException(status_code=404, detail="Role not found")
+    _require_manageable_role(role, actor)
+    return role
 
 @router.get("/me", response_model=schemas.User)
 async def read_user_me(
@@ -40,7 +62,7 @@ async def read_users(
         select(User)
         .where(
             User.company_id == current_user.company_id,
-            or_(User.role_id.is_not(None), User.is_superuser == True),
+            User.is_superuser.is_(False),
         )
         .offset(skip)
         .limit(limit)
@@ -62,7 +84,7 @@ async def read_user(
     query = select(User).where(
         User.id == user_id, 
         User.company_id == current_user.company_id,
-        or_(User.role_id.is_not(None), User.is_superuser == True),
+        User.is_superuser.is_(False),
     )
     
     result = await db.execute(query)
@@ -89,6 +111,9 @@ async def create_user(
     existing_user = result.scalars().first()
     if existing_user:
         raise HTTPException(status_code=400, detail="The user with this email already exists in the system.")
+
+    if user_in.role_id is not None:
+        await _require_company_role(db, user_in.role_id, current_user.company_id, current_user)
     
     try:
         user_data = user_in.model_dump(exclude={"password"})
@@ -178,7 +203,7 @@ async def update_user(
     query = select(User).where(
         User.id == user_id, 
         User.company_id == current_user.company_id,
-        or_(User.role_id.is_not(None), User.is_superuser == True),
+        User.is_superuser.is_(False),
     )
     result = await db.execute(query)
     user = result.scalar_one_or_none()
@@ -188,16 +213,10 @@ async def update_user(
         
     try:
         update_data = user_in.model_dump(exclude_unset=True)
+        if current_user.id != user.id:
+            _require_manageable_user(user, current_user)
         if "role_id" in update_data and update_data["role_id"] is not None:
-            role = await db.scalar(
-                select(Role).where(
-                    Role.id == update_data["role_id"],
-                    Role.company_id == current_user.company_id,
-                    Role.is_active.is_(True),
-                )
-            )
-            if not role:
-                raise HTTPException(status_code=404, detail="Role not found")
+            await _require_company_role(db, update_data["role_id"], current_user.company_id, current_user)
 
         if "password" in update_data and update_data["password"]:
             hashed_password = get_password_hash(update_data["password"])
@@ -263,7 +282,7 @@ async def delete_user(
     query = select(User).where(
         User.id == user_id,
         User.company_id == current_user.company_id,
-        or_(User.role_id.is_not(None), User.is_superuser == True),
+        User.is_superuser.is_(False),
     )
     result = await db.execute(query)
     user = result.scalar_one_or_none()
@@ -271,6 +290,7 @@ async def delete_user(
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
         
+    _require_manageable_user(user, current_user)
     await db.delete(user)
     await db.commit()
     
@@ -303,7 +323,7 @@ async def send_recovery_email(
     query = select(User).where(User.id == user_id)
     if not current_user.is_superuser:
         query = query.where(User.company_id == current_user.company_id)
-    query = query.where(or_(User.role_id.is_not(None), User.is_superuser == True))
+    query = query.where(User.is_superuser.is_(False))
         
     result = await db.execute(query)
     user = result.scalar_one_or_none()
@@ -311,6 +331,8 @@ async def send_recovery_email(
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
         
+    _require_manageable_user(user, current_user)
+
     # Generate Reset Token
     from app.services.email import EmailService
     from datetime import timedelta

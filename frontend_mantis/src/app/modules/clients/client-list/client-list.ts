@@ -18,6 +18,8 @@ export class ClientListComponent implements OnInit {
 
   clients: Client[] = [];
   isLoading = false;
+  loadError = '';
+  private requestId = 0;
   searchQuery = '';
   selectedStatus = '';
 
@@ -26,7 +28,9 @@ export class ClientListComponent implements OnInit {
   }
 
   loadClients() {
+    const requestId = ++this.requestId;
     this.isLoading = true;
+    this.loadError = '';
     const params: ClientListParams = {};
     if (this.searchQuery) {
       params.q = this.searchQuery;
@@ -37,14 +41,15 @@ export class ClientListComponent implements OnInit {
 
     this.clientService.getClients(params).subscribe({
       next: (data) => {
+        if (requestId !== this.requestId) return;
         this.clients = data;
         this.isLoading = false;
         this.cdr.detectChanges();
       },
-      error: (err) => {
-        console.error(err);
+      error: () => {
+        if (requestId !== this.requestId) return;
         this.isLoading = false;
-        this.swal.error('Error al cargar clientes');
+        this.loadError = 'No se pudieron cargar los clientes. Se conservaron los filtros.';
         this.cdr.detectChanges();
       }
     });

@@ -121,7 +121,7 @@ export class EcommercePagesTemplateEditorComponent implements OnInit, OnDestroy 
 
   ngOnInit(): void {
     window.addEventListener('message', this.onWindowMessage);
-    if (!this.permissions.hasPermission('manage_company')) {
+    if (!this.permissions.hasPermission('manage_storefront_content')) {
       this.swal.error('Sin permiso', 'No puedes administrar el diseño del ecommerce.');
       return;
     }

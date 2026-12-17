@@ -17,6 +17,14 @@
       <div class="card">
         <div class="card-header"><h5 class="mb-0">Registrar cobro manual</h5></div>
         <div class="card-body">
+          @if (plansLoadFailed) {
+            <div class="alert alert-warning d-flex justify-content-between align-items-center gap-2" role="alert">
+              <span>No se pudieron cargar los planes; puedes consultar la cartera, pero el registro está deshabilitado.</span>
+              <button class="btn btn-outline-warning btn-sm text-nowrap" type="button" (click)="loadPlans()">Reintentar</button>
+            </div>
+          } @else if (!plans.length) {
+            <div class="alert alert-warning" role="status">No hay planes activos configurados para registrar cobros.</div>
+          }
           <form (ngSubmit)="saveRecord()">
             <div class="mb-3">
               <label class="form-label" for="billing-company">Empresa</label>
@@ -38,7 +46,15 @@
             <div class="row g-2">
               <div class="col-8">
                 <label class="form-label" for="billing-amount">Importe</label>
-                <input id="billing-amount" class="form-control" name="amount" type="number" min="0.01" step="0.01" [(ngModel)]="form.amount" />
+                <input id="billing-amount" class="form-control" name="amount" type="number" min="0.01" step="0.01"
+                  [attr.aria-describedby]="form.amount <= 0 ? 'billing-amount-help' : null"
+                  [attr.aria-invalid]="form.amount <= 0 ? 'true' : null"
+                  [(ngModel)]="form.amount" />
+                @if (form.amount <= 0) {
+                  <div id="billing-amount-help" class="form-text text-danger" role="status">
+                    Ingresa un importe mayor que cero para registrar un cobro pendiente.
+                  </div>
+                }
               </div>
               <div class="col-4">
                 <label class="form-label" for="billing-currency">Moneda</label>
@@ -46,11 +62,11 @@
               </div>
             </div>
             <div class="row g-2 mt-1">
-              <div class="col-6">
+              <div class="col-12 col-sm-6">
                 <label class="form-label" for="billing-start">Inicio</label>
                 <input id="billing-start" class="form-control" name="period_start" type="datetime-local" [(ngModel)]="form.period_start" />
               </div>
-              <div class="col-6">
+              <div class="col-12 col-sm-6">
                 <label class="form-label" for="billing-end">Fin</label>
                 <input id="billing-end" class="form-control" name="period_end" type="datetime-local" [(ngModel)]="form.period_end" />
               </div>
@@ -76,7 +92,7 @@
               <label class="form-label" for="billing-notes">Notas</label>
               <textarea id="billing-notes" class="form-control" name="notes" rows="2" maxlength="4000" [(ngModel)]="form.notes"></textarea>
             </div>
-            <button class="btn btn-primary w-100" type="submit" [disabled]="saving">{{ saving ? 'Guardando…' : 'Registrar pendiente' }}</button>
+            <button class="btn btn-primary w-100" type="submit" [disabled]="saving || plansLoadFailed || !plans.length || form.amount <= 0">{{ saving ? 'Guardando…' : 'Registrar pendiente' }}</button>
           </form>
         </div>
       </div>
@@ -84,27 +100,53 @@
 
     <div class="col-12 col-xl-8">
       <div class="card">
-        <div class="card-header d-flex justify-content-between align-items-center">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
           <h5 class="mb-0">Cartera de empresas</h5>
-          <span class="text-muted small">{{ portfolio.length }} empresas</span>
+          <div class="d-flex align-items-center gap-2">
+            <label class="visually-hidden" for="billing-state-filter">Filtrar cartera por estado</label>
+            <select id="billing-state-filter" class="form-select form-select-sm" name="billing_state_filter"
+              [(ngModel)]="stateFilter" (ngModelChange)="applyPortfolioFilter($event)">
+              <option value="ALL">Todos los estados</option>
+              <option value="PENDING">Cobros pendientes</option>
+              <option value="OVERDUE">Suscripciones vencidas</option>
+              <option value="DUE_SOON">Por vencer</option>
+              <option value="NO_RECORD">Sin cobro registrado</option>
+              <option value="PAID">Pagadas</option>
+            </select>
+            <span class="text-muted small text-nowrap">{{ filteredPortfolio.length }} de {{ portfolio.length }}</span>
+          </div>
         </div>
         <div class="card-body p-0">
           @if (loading) {
             <div class="text-center py-5"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Cargando</span></div></div>
+          } @else if (portfolioLoadFailed && !portfolio.length) {
+            <div class="p-4 text-center">
+              <p class="text-danger mb-3">No se pudo cargar la cartera de empresas.</p>
+              <button class="btn btn-outline-primary btn-sm" type="button" (click)="loadPortfolio()">Reintentar</button>
+            </div>
           } @else if (!portfolio.length) {
             <div class="p-4 text-center text-muted">No hay empresas registradas.</div>
           } @else {
+            @if (portfolioLoadFailed) {
+              <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2 m-3 mb-0" role="status">
+                <span>No se pudo actualizar la cartera; se conservan los últimos datos cargados.</span>
+                <button class="btn btn-outline-warning btn-sm" type="button" (click)="loadPortfolio()">Reintentar</button>
+              </div>
+            }
+            @if (!filteredPortfolio.length) {
+              <div class="p-4 text-center text-muted">No hay empresas con estado “{{ stateFilterLabel() }}”.</div>
+            } @else {
             <div class="table-responsive">
-              <table class="table align-middle mb-0">
+              <table class="table align-middle mb-0 portfolio-table">
                 <thead><tr><th>Empresa</th><th>Plan</th><th>Vencimiento</th><th>Estado</th><th>Último cobro</th><th></th></tr></thead>
                 <tbody>
-                  @for (company of portfolio; track company.company_id) {
-                    <tr>
-                      <td><strong>{{ company.company_name }}</strong><small class="d-block text-muted">{{ company.subscription_status || 'Sin estado' }}</small></td>
-                      <td>{{ company.plan || 'Sin plan' }}</td>
-                      <td>{{ company.valid_until ? (company.valid_until | date:'dd/MM/yyyy') : 'Indefinido' }}</td>
-                      <td><span class="badge" [ngClass]="stateClass(company.billing_state)">{{ stateLabel(company.billing_state) }}</span></td>
-                      <td>
+                  @for (company of filteredPortfolio; track company.company_id) {
+                    <tr class="portfolio-row">
+                      <td data-label="Empresa"><strong>{{ company.company_name }}</strong><small class="d-block text-muted">{{ company.subscription_status || 'Sin estado' }}</small></td>
+                      <td data-label="Plan">{{ company.plan || 'Sin plan' }}</td>
+                      <td data-label="Vencimiento">{{ company.valid_until ? (company.valid_until | date:'dd/MM/yyyy') : 'Indefinido' }}</td>
+                      <td data-label="Estado"><span class="badge" [ngClass]="stateClass(company.billing_state)">{{ stateLabel(company.billing_state) }}</span></td>
+                      <td data-label="Último cobro">
                         @if (company.latest_record) {
                           <strong>{{ company.latest_record.amount | currency:company.latest_record.currency }}</strong>
                           <small class="d-block text-muted">{{ company.latest_record.status }} · {{ company.latest_record.period_end | date:'dd/MM/yyyy' }}</small>
@@ -112,7 +154,8 @@
                           <span class="text-muted">Sin registro</span>
                         }
                       </td>
-                      <td class="text-end text-nowrap">
+                      <td data-label="Acciones" class="text-end text-nowrap">
+                        <button class="btn btn-outline-secondary btn-sm me-1" type="button" (click)="loadCompanyHistory(company)">Historial</button>
                         <button class="btn btn-outline-primary btn-sm me-1" type="button" (click)="selectCompany(company)">Registrar</button>
                         @if (company.latest_record?.status === 'PENDING') {
                           <button class="btn btn-success btn-sm me-1" type="button" (click)="approve(company.latest_record!)" [disabled]="saving">Aprobar</button>
@@ -124,9 +167,48 @@
                 </tbody>
               </table>
             </div>
+            }
           }
         </div>
       </div>
+
+      @if (historyCompany) {
+        <div class="card mt-3">
+          <div class="card-header d-flex justify-content-between align-items-center gap-2">
+            <h5 class="mb-0">Historial · {{ historyCompany.company_name }}</h5>
+            @if (!historyLoading && !historyError) { <span class="text-muted small">{{ historyRecords.length }} registros</span> }
+          </div>
+          @if (historyLoading) {
+            <div class="text-center py-4"><div class="spinner-border spinner-border-sm text-primary" role="status"><span class="visually-hidden">Cargando historial</span></div></div>
+          } @else if (historyError) {
+            <div class="card-body"><app-request-feedback [error]="historyError" (retry)="loadCompanyHistory(historyCompany)"></app-request-feedback></div>
+          } @else if (!historyRecords.length) {
+            <div class="card-body text-muted">Esta empresa todavía no tiene cobros registrados.</div>
+          } @else {
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0 history-table">
+                <thead><tr><th>Periodo</th><th>Plan</th><th>Importe</th><th>Estado</th><th>Referencia / comprobante</th><th>Verificado</th></tr></thead>
+                <tbody>
+                  @for (record of historyRecords; track record.id) {
+                    <tr class="history-row">
+                      <td data-label="Periodo">{{ record.period_start | date:'dd/MM/yyyy' }} – {{ record.period_end | date:'dd/MM/yyyy' }}</td>
+                      <td data-label="Plan">{{ record.plan_code }}</td>
+                      <td data-label="Importe">{{ record.amount | currency:record.currency }}</td>
+                      <td data-label="Estado"><span class="badge" [ngClass]="record.status === 'PAID' ? 'text-bg-success' : record.status === 'PENDING' ? 'text-bg-warning' : 'text-bg-secondary'">{{ record.status }}</span></td>
+                      <td data-label="Referencia / comprobante">
+                        @if (record.reference) { <span>{{ record.reference }}</span> }
+                        @if (record.proof_url) { <a class="d-block" [href]="record.proof_url" target="_blank" rel="noopener">Abrir comprobante</a> }
+                        @if (!record.reference && !record.proof_url) { <span class="text-muted">—</span> }
+                      </td>
+                      <td data-label="Verificado">{{ record.verified_at ? (record.verified_at | date:'dd/MM/yyyy HH:mm') : '—' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+      }
     </div>
   </div>
 </div>

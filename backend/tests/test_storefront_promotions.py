@@ -166,6 +166,7 @@ class StorefrontBuyGetTests(unittest.IsolatedAsyncioTestCase):
             ),
         ]
         promotion = SimpleNamespace(
+            storefront_id=uuid4(),
             method="AUTOMATIC",
             combines_with_product=False,
             priority=0,

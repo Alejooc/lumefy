@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
@@ -13,7 +13,7 @@ export interface Plan {
     duration_days: number;
     button_text?: string;
     features: string[] | Record<string, boolean | string>;
-    limits: { users?: number; storage?: number; branches?: number };
+    limits: Record<string, unknown>;
     is_active: boolean;
     is_public: boolean;
 }
@@ -27,7 +27,7 @@ export interface PlanPayload {
     duration_days: number;
     button_text?: string;
     features: string[] | Record<string, boolean | string>;
-    limits: { users?: number; storage?: number; branches?: number };
+    limits: Record<string, unknown>;
     is_active: boolean;
     is_public: boolean;
 }
@@ -43,8 +43,9 @@ export class PlanService {
         return this.http.get<Plan[]>(`${this.apiUrl}/`);
     }
 
-    getAllPlans(): Observable<Plan[]> {
-        return this.http.get<Plan[]>(`${this.apiUrl}/all`);
+    getAllPlans(suppressGlobalError = false): Observable<Plan[]> {
+        const headers = suppressGlobalError ? new HttpHeaders({ 'X-Suppress-Error': 'true' }) : undefined;
+        return this.http.get<Plan[]>(`${this.apiUrl}/all`, headers ? { headers } : {});
     }
 
     createPlan(plan: PlanPayload): Observable<Plan> {

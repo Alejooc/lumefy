@@ -25,11 +25,11 @@ export interface UnitOfMeasure {
             <!-- Add Form -->
             <div class="row mb-4">
               <div class="col-md-4">
-                <input type="text" class="form-control" [(ngModel)]="newUom.name"
+                <input type="text" aria-label="Nombre de unidad" class="form-control" [(ngModel)]="newUom.name"
                   placeholder="Nombre (ej. Kilogramo)" (keyup.enter)="saveUom()">
                 </div>
                 <div class="col-md-3">
-                  <input type="text" class="form-control" [(ngModel)]="newUom.abbreviation"
+                  <input type="text" aria-label="Abreviación de unidad" class="form-control" [(ngModel)]="newUom.abbreviation"
                     placeholder="Abreviación (ej. kg)" (keyup.enter)="saveUom()">
                   </div>
                   <div class="col-md-3">
@@ -49,8 +49,15 @@ export interface UnitOfMeasure {
                   </div>
                 }
     
+                @if (loadError) {
+                  <div class="alert alert-danger d-flex justify-content-between align-items-center" role="alert">
+                    <span>{{ loadError }}</span>
+                    <button class="btn btn-outline-danger btn-sm" (click)="loadUnits()">Reintentar</button>
+                  </div>
+                }
+
                 <!-- Table -->
-                @if (!loading) {
+                @if (!loading && !loadError) {
                   <div class="table-responsive">
                     <table class="table table-hover">
                       <thead>
@@ -95,6 +102,7 @@ export class UomListComponent implements OnInit {
     newUom: UnitOfMeasure = { name: '', abbreviation: '' };
     editingId: string | null = null;
     loading = false;
+    loadError = '';
 
     private api = inject(ApiService);
     private cdr = inject(ChangeDetectorRef);
@@ -105,9 +113,10 @@ export class UomListComponent implements OnInit {
 
     loadUnits() {
         this.loading = true;
+        this.loadError = '';
         this.api.get<UnitOfMeasure[]>('/units-of-measure').subscribe({
             next: (data) => { this.units = data; this.loading = false; this.cdr.detectChanges(); },
-            error: () => { this.loading = false; this.cdr.detectChanges(); }
+            error: () => { this.loading = false; this.loadError = 'No se pudieron cargar las unidades de medida.'; this.cdr.detectChanges(); }
         });
     }
 

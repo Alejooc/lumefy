@@ -52,7 +52,7 @@
 
         @if (editing) {
           <div class="modal-backdrop-soft" (click)="closeEditor()"></div>
-          <div class="collection-modal home-editor-modal" role="dialog" aria-modal="true" aria-label="Editar contenido del inicio">
+          <div class="collection-modal home-editor-modal" role="dialog" aria-modal="true" aria-label="Editar contenido del inicio" tabindex="-1" appAccessibleDialog (closeRequested)="closeEditor()">
             <div class="card collection-modal__card home-editor-modal__card" (click)="$event.stopPropagation()">
               <div class="home-editor-modal__header">
                 <div>
@@ -128,31 +128,31 @@
                             <div class="row g-3">
                               <div class="col-md-6">
                                 <label class="form-label">Título</label>
-                                <input class="form-control" [(ngModel)]="slide.title" />
+                                <input aria-label="Título" class="form-control" [(ngModel)]="slide.title" />
                               </div>
                               <div class="col-md-6">
                                 <label class="form-label">Enlace del botón</label>
-                                <input class="form-control" [(ngModel)]="slide.cta_href" placeholder="/products/slug" />
+                                <input aria-label="Enlace del botón" class="form-control" [(ngModel)]="slide.cta_href" placeholder="/products/slug" />
                               </div>
                               <div class="col-12">
                                 <label class="form-label">Descripción</label>
-                                <textarea class="form-control" rows="2" [(ngModel)]="slide.description"></textarea>
+                                <textarea aria-label="Descripción" class="form-control" rows="2" [(ngModel)]="slide.description"></textarea>
                               </div>
                               <div class="col-md-8">
                                 <label class="form-label">Texto del botón</label>
-                                <input class="form-control" [(ngModel)]="slide.button_label" placeholder="Ver productos" />
+                                <input aria-label="Texto del botón" class="form-control" [(ngModel)]="slide.button_label" placeholder="Ver productos" />
                               </div>
                               <div class="col-md-4">
                                 <label class="form-label">Imagen</label>
-                                <input class="form-control" [(ngModel)]="slide.image" placeholder="URL o ruta /static/..." />
+                                <input aria-label="Imagen" class="form-control" [(ngModel)]="slide.image" placeholder="URL o ruta /static/..." />
                               </div>
                               <div class="col-md-4">
                                 <label class="form-label">Opacidad de capa</label>
-                                <input class="form-control" type="number" min="0" max="1" step="0.05" [(ngModel)]="slide.overlay_opacity" />
+                                <input aria-label="Opacidad de capa" class="form-control" type="number" min="0" max="1" step="0.05" [(ngModel)]="slide.overlay_opacity" />
                               </div>
                               <div class="col-md-4">
                                 <label class="form-label">Posición de imagen</label>
-                                <select class="form-select" [(ngModel)]="slide.image_position">
+                                <select aria-label="Posición de imagen" class="form-select" [(ngModel)]="slide.image_position">
                                   <option value="center">Centro</option>
                                   <option value="top">Arriba</option>
                                   <option value="bottom">Abajo</option>
@@ -162,18 +162,18 @@
                               </div>
                               <div class="col-md-4">
                                 <label class="form-label">Alineación del contenido</label>
-                                <select class="form-select" [(ngModel)]="slide.content_alignment">
+                                <select aria-label="Alineación del contenido" class="form-select" [(ngModel)]="slide.content_alignment">
                                   <option value="left">Izquierda</option>
                                   <option value="center">Centro</option>
                                 </select>
                               </div>
                               <div class="col-md-4">
                                 <label class="form-label">Color del texto</label>
-                                <input class="form-control" [(ngModel)]="slide.text_color" placeholder="#1C274C" />
+                                <input aria-label="Color del texto" class="form-control" [(ngModel)]="slide.text_color" placeholder="#1C274C" />
                               </div>
                               <div class="col-md-4">
                                 <label class="form-label">Color del botón</label>
-                                <input class="form-control" [(ngModel)]="slide.button_color" placeholder="#1C274C" />
+                                <input aria-label="Color del botón" class="form-control" [(ngModel)]="slide.button_color" placeholder="#1C274C" />
                               </div>
                             </div>
                           </div>
@@ -202,35 +202,35 @@
                             <div class="row g-3">
                               <div class="col-md-6">
                                 <label class="form-label">Título</label>
-                                <input class="form-control" [(ngModel)]="promo.title" />
+                                <input aria-label="Título" class="form-control" [(ngModel)]="promo.title" />
                               </div>
                               <div class="col-md-6">
                                 <label class="form-label">Texto de oferta</label>
-                                <input class="form-control" [(ngModel)]="promo.offer_label" placeholder="Oferta por tiempo limitado" />
+                                <input aria-label="Texto de oferta" class="form-control" [(ngModel)]="promo.offer_label" placeholder="Oferta por tiempo limitado" />
                               </div>
                               <div class="col-md-4">
                                 <label class="form-label">Precio actual</label>
-                                <input class="form-control" [(ngModel)]="promo.price_label" placeholder="$29.900" />
+                                <input aria-label="Precio actual" class="form-control" [(ngModel)]="promo.price_label" placeholder="$29.900" />
                               </div>
                               <div class="col-md-4">
                                 <label class="form-label">Precio anterior</label>
-                                <input class="form-control" [(ngModel)]="promo.compare_price_label" placeholder="$39.900" />
+                                <input aria-label="Precio anterior" class="form-control" [(ngModel)]="promo.compare_price_label" placeholder="$39.900" />
                               </div>
                               <div class="col-md-4">
                                 <label class="form-label">Enlace</label>
-                                <input class="form-control" [(ngModel)]="promo.href" placeholder="/products" />
+                                <input aria-label="Enlace" class="form-control" [(ngModel)]="promo.href" placeholder="/products" />
                               </div>
                               <div class="col-md-6">
                                 <label class="form-label">Imagen principal</label>
-                                <input class="form-control" [(ngModel)]="promo.image" placeholder="URL o ruta /static/..." />
+                                <input aria-label="Imagen principal" class="form-control" [(ngModel)]="promo.image" placeholder="URL o ruta /static/..." />
                               </div>
                               <div class="col-md-6">
                                 <label class="form-label">Imagen de fondo</label>
-                                <input class="form-control" [(ngModel)]="promo.background_image_url" placeholder="URL o ruta /static/..." />
+                                <input aria-label="Imagen de fondo" class="form-control" [(ngModel)]="promo.background_image_url" placeholder="URL o ruta /static/..." />
                               </div>
                               <div class="col-md-6">
                                 <label class="form-label">Color de fondo</label>
-                                <input class="form-control" [(ngModel)]="promo.background_color" placeholder="#FFFFFF" />
+                                <input aria-label="Color de fondo" class="form-control" [(ngModel)]="promo.background_color" placeholder="#FFFFFF" />
                               </div>
                             </div>
                           </div>
@@ -258,43 +258,43 @@
                         <div class="row g-3">
                           <div class="col-md-4">
                             <label class="form-label">Categorías · texto superior</label>
-                            <input class="form-control" [(ngModel)]="form.category_section!.eyebrow" />
+                            <input aria-label="Categorías · texto superior" class="form-control" [(ngModel)]="form.category_section!.eyebrow" />
                           </div>
                           <div class="col-md-8">
                             <label class="form-label">Categorías · título</label>
-                            <input class="form-control" [(ngModel)]="form.category_section!.title" />
+                            <input aria-label="Categorías · título" class="form-control" [(ngModel)]="form.category_section!.title" />
                           </div>
                           <div class="col-md-4">
                             <label class="form-label">Novedades · texto superior</label>
-                            <input class="form-control" [(ngModel)]="form.new_arrivals_section!.eyebrow" />
+                            <input aria-label="Novedades · texto superior" class="form-control" [(ngModel)]="form.new_arrivals_section!.eyebrow" />
                           </div>
                           <div class="col-md-4">
                             <label class="form-label">Novedades · título</label>
-                            <input class="form-control" [(ngModel)]="form.new_arrivals_section!.title" />
+                            <input aria-label="Novedades · título" class="form-control" [(ngModel)]="form.new_arrivals_section!.title" />
                           </div>
                           <div class="col-md-2">
                             <label class="form-label">Novedades · botón</label>
-                            <input class="form-control" [(ngModel)]="form.new_arrivals_section!.cta_label" />
+                            <input aria-label="Novedades · botón" class="form-control" [(ngModel)]="form.new_arrivals_section!.cta_label" />
                           </div>
                           <div class="col-md-2">
                             <label class="form-label">Novedades · enlace</label>
-                            <input class="form-control" [(ngModel)]="form.new_arrivals_section!.cta_href" />
+                            <input aria-label="Novedades · enlace" class="form-control" [(ngModel)]="form.new_arrivals_section!.cta_href" />
                           </div>
                           <div class="col-md-4">
                             <label class="form-label">Destacados · texto superior</label>
-                            <input class="form-control" [(ngModel)]="form.best_sellers_section!.eyebrow" />
+                            <input aria-label="Destacados · texto superior" class="form-control" [(ngModel)]="form.best_sellers_section!.eyebrow" />
                           </div>
                           <div class="col-md-4">
                             <label class="form-label">Destacados · título</label>
-                            <input class="form-control" [(ngModel)]="form.best_sellers_section!.title" />
+                            <input aria-label="Destacados · título" class="form-control" [(ngModel)]="form.best_sellers_section!.title" />
                           </div>
                           <div class="col-md-2">
                             <label class="form-label">Destacados · botón</label>
-                            <input class="form-control" [(ngModel)]="form.best_sellers_section!.cta_label" />
+                            <input aria-label="Destacados · botón" class="form-control" [(ngModel)]="form.best_sellers_section!.cta_label" />
                           </div>
                           <div class="col-md-2">
                             <label class="form-label">Destacados · enlace</label>
-                            <input class="form-control" [(ngModel)]="form.best_sellers_section!.cta_href" />
+                            <input aria-label="Destacados · enlace" class="form-control" [(ngModel)]="form.best_sellers_section!.cta_href" />
                           </div>
                         </div>
                       </div>
@@ -321,27 +321,27 @@
                             <div class="row g-3">
                               <div class="col-md-4">
                                 <label class="form-label">Título</label>
-                                <input class="form-control" [(ngModel)]="card.title" />
+                                <input aria-label="Título" class="form-control" [(ngModel)]="card.title" />
                               </div>
                               <div class="col-md-4">
                                 <label class="form-label">Enlace</label>
-                                <input class="form-control" [(ngModel)]="card.href" placeholder="/products?collection=principal" />
+                                <input aria-label="Enlace" class="form-control" [(ngModel)]="card.href" placeholder="/products?collection=principal" />
                               </div>
                               <div class="col-md-4">
                                 <label class="form-label">Imagen</label>
-                                <input class="form-control" [(ngModel)]="card.image" placeholder="URL o ruta /static/..." />
+                                <input aria-label="Imagen" class="form-control" [(ngModel)]="card.image" placeholder="URL o ruta /static/..." />
                               </div>
                               <div class="col-md-4">
                                 <label class="form-label">Color de fondo</label>
-                                <input class="form-control" [(ngModel)]="card.background_color" placeholder="#F2F3F8" />
+                                <input aria-label="Color de fondo" class="form-control" [(ngModel)]="card.background_color" placeholder="#F2F3F8" />
                               </div>
                               <div class="col-md-4">
                                 <label class="form-label">Opacidad de capa</label>
-                                <input class="form-control" type="number" min="0" max="1" step="0.05" [(ngModel)]="card.overlay_opacity" />
+                                <input aria-label="Opacidad de capa" class="form-control" type="number" min="0" max="1" step="0.05" [(ngModel)]="card.overlay_opacity" />
                               </div>
                               <div class="col-md-4">
                                 <label class="form-label">Posición de imagen</label>
-                                <select class="form-select" [(ngModel)]="card.image_position">
+                                <select aria-label="Posición de imagen" class="form-select" [(ngModel)]="card.image_position">
                                   <option value="center">Centro</option>
                                   <option value="top">Arriba</option>
                                   <option value="bottom">Abajo</option>
@@ -387,35 +387,35 @@
                             <div class="row g-3">
                               <div class="col-md-6">
                                 <label class="form-label">Título</label>
-                                <input class="form-control" [(ngModel)]="banner.title" />
+                                <input aria-label="Título" class="form-control" [(ngModel)]="banner.title" />
                               </div>
                               <div class="col-md-6">
                                 <label class="form-label">Subtítulo</label>
-                                <input class="form-control" [(ngModel)]="banner.subtitle" />
+                                <input aria-label="Subtítulo" class="form-control" [(ngModel)]="banner.subtitle" />
                               </div>
                               <div class="col-12">
                                 <label class="form-label">Descripción</label>
-                                <textarea class="form-control" rows="2" [(ngModel)]="banner.description"></textarea>
+                                <textarea aria-label="Descripción" class="form-control" rows="2" [(ngModel)]="banner.description"></textarea>
                               </div>
                               <div class="col-md-4">
                                 <label class="form-label">Texto del botón</label>
-                                <input class="form-control" [(ngModel)]="banner.cta_label" />
+                                <input aria-label="Texto del botón" class="form-control" [(ngModel)]="banner.cta_label" />
                               </div>
                               <div class="col-md-8">
                                 <label class="form-label">Enlace del botón</label>
-                                <input class="form-control" [(ngModel)]="banner.cta_href" placeholder="/products" />
+                                <input aria-label="Enlace del botón" class="form-control" [(ngModel)]="banner.cta_href" placeholder="/products" />
                               </div>
                               <div class="col-md-6">
                                 <label class="form-label">Imagen</label>
-                                <input class="form-control" [(ngModel)]="banner.image_url" placeholder="URL o ruta /static/..." />
+                                <input aria-label="Imagen" class="form-control" [(ngModel)]="banner.image_url" placeholder="URL o ruta /static/..." />
                               </div>
                               <div class="col-md-3">
                                 <label class="form-label">Color de fondo</label>
-                                <input class="form-control" [(ngModel)]="banner.background_color" placeholder="#FFFFFF" />
+                                <input aria-label="Color de fondo" class="form-control" [(ngModel)]="banner.background_color" placeholder="#FFFFFF" />
                               </div>
                               <div class="col-md-3">
                                 <label class="form-label">Color de acento</label>
-                                <input class="form-control" [(ngModel)]="banner.accent_color" placeholder="#1C274C" />
+                                <input aria-label="Color de acento" class="form-control" [(ngModel)]="banner.accent_color" placeholder="#1C274C" />
                               </div>
                             </div>
                           </div>
@@ -436,39 +436,39 @@
                         <div class="row g-3">
                           <div class="col-md-4">
                             <label class="form-label">Texto superior</label>
-                            <input class="form-control" [(ngModel)]="form.countdown!.eyebrow" />
+                            <input aria-label="Texto superior" class="form-control" [(ngModel)]="form.countdown!.eyebrow" />
                           </div>
                           <div class="col-md-8">
                             <label class="form-label">Título</label>
-                            <input class="form-control" [(ngModel)]="form.countdown!.title" />
+                            <input aria-label="Título" class="form-control" [(ngModel)]="form.countdown!.title" />
                           </div>
                           <div class="col-12">
                             <label class="form-label">Descripción</label>
-                            <textarea class="form-control" rows="2" [(ngModel)]="form.countdown!.description"></textarea>
+                            <textarea aria-label="Descripción" class="form-control" rows="2" [(ngModel)]="form.countdown!.description"></textarea>
                           </div>
                           <div class="col-md-4">
                             <label class="form-label">Texto del botón</label>
-                            <input class="form-control" [(ngModel)]="form.countdown!.cta_label" />
+                            <input aria-label="Texto del botón" class="form-control" [(ngModel)]="form.countdown!.cta_label" />
                           </div>
                           <div class="col-md-4">
                             <label class="form-label">Enlace del botón</label>
-                            <input class="form-control" [(ngModel)]="form.countdown!.cta_href" />
+                            <input aria-label="Enlace del botón" class="form-control" [(ngModel)]="form.countdown!.cta_href" />
                           </div>
                           <div class="col-md-4">
                             <label class="form-label">Fecha límite ISO</label>
-                            <input class="form-control" [(ngModel)]="form.countdown!.deadline" placeholder="2026-12-31T23:59:59" />
+                            <input aria-label="Fecha límite ISO" class="form-control" [(ngModel)]="form.countdown!.deadline" placeholder="2026-12-31T23:59:59" />
                           </div>
                           <div class="col-md-4">
                             <label class="form-label">Color de fondo</label>
-                            <input class="form-control" [(ngModel)]="form.countdown!.background_color" />
+                            <input aria-label="Color de fondo" class="form-control" [(ngModel)]="form.countdown!.background_color" />
                           </div>
                           <div class="col-md-4">
                             <label class="form-label">Imagen de fondo</label>
-                            <input class="form-control" [(ngModel)]="form.countdown!.background_image_url" placeholder="URL o ruta /static/..." />
+                            <input aria-label="Imagen de fondo" class="form-control" [(ngModel)]="form.countdown!.background_image_url" placeholder="URL o ruta /static/..." />
                           </div>
                           <div class="col-md-4">
                             <label class="form-label">Imagen del producto</label>
-                            <input class="form-control" [(ngModel)]="form.countdown!.product_image_url" placeholder="URL o ruta /static/..." />
+                            <input aria-label="Imagen del producto" class="form-control" [(ngModel)]="form.countdown!.product_image_url" placeholder="URL o ruta /static/..." />
                           </div>
                         </div>
                       </div>
@@ -506,15 +506,15 @@
                             <div class="row g-3">
                               <div class="col-md-4">
                                 <label class="form-label">Título</label>
-                                <input class="form-control" [(ngModel)]="feature.title" />
+                                <input aria-label="Título" class="form-control" [(ngModel)]="feature.title" />
                               </div>
                               <div class="col-md-5">
                                 <label class="form-label">Descripción</label>
-                                <input class="form-control" [(ngModel)]="feature.description" />
+                                <input aria-label="Descripción" class="form-control" [(ngModel)]="feature.description" />
                               </div>
                               <div class="col-md-3">
                                 <label class="form-label">Icono</label>
-                                <input class="form-control" [(ngModel)]="feature.image" placeholder="/images/icons/icon-01.svg" />
+                                <input aria-label="Icono" class="form-control" [(ngModel)]="feature.image" placeholder="/images/icons/icon-01.svg" />
                               </div>
                             </div>
                           </div>
@@ -538,11 +538,11 @@
                         <div class="row g-3 mb-3">
                           <div class="col-md-4">
                             <label class="form-label">Texto superior</label>
-                            <input class="form-control" [(ngModel)]="form.testimonials!.eyebrow" />
+                            <input aria-label="Texto superior" class="form-control" [(ngModel)]="form.testimonials!.eyebrow" />
                           </div>
                           <div class="col-md-8">
                             <label class="form-label">Título</label>
-                            <input class="form-control" [(ngModel)]="form.testimonials!.title" />
+                            <input aria-label="Título" class="form-control" [(ngModel)]="form.testimonials!.title" />
                           </div>
                         </div>
                         @if ((form.testimonials!.items || []).length === 0) {
@@ -559,19 +559,19 @@
                             <div class="row g-3">
                               <div class="col-md-6">
                                 <label class="form-label">Nombre del autor</label>
-                                <input class="form-control" [(ngModel)]="item.author_name" />
+                                <input aria-label="Nombre del autor" class="form-control" [(ngModel)]="item.author_name" />
                               </div>
                               <div class="col-md-6">
                                 <label class="form-label">Cargo o contexto</label>
-                                <input class="form-control" [(ngModel)]="item.author_role" />
+                                <input aria-label="Cargo o contexto" class="form-control" [(ngModel)]="item.author_role" />
                               </div>
                               <div class="col-12">
                                 <label class="form-label">Reseña</label>
-                                <textarea class="form-control" rows="3" [(ngModel)]="item.review"></textarea>
+                                <textarea aria-label="Reseña" class="form-control" rows="3" [(ngModel)]="item.review"></textarea>
                               </div>
                               <div class="col-12">
                                 <label class="form-label">Imagen del autor</label>
-                                <input class="form-control" [(ngModel)]="item.author_image" placeholder="URL o ruta /static/..." />
+                                <input aria-label="Imagen del autor" class="form-control" [(ngModel)]="item.author_image" placeholder="URL o ruta /static/..." />
                               </div>
                             </div>
                           </div>
@@ -592,23 +592,23 @@
                         <div class="row g-3">
                           <div class="col-md-6">
                             <label class="form-label">Título</label>
-                            <input class="form-control" [(ngModel)]="form.newsletter!.title" />
+                            <input aria-label="Título" class="form-control" [(ngModel)]="form.newsletter!.title" />
                           </div>
                           <div class="col-md-3">
                             <label class="form-label">Texto del campo</label>
-                            <input class="form-control" [(ngModel)]="form.newsletter!.placeholder" />
+                            <input aria-label="Texto del campo" class="form-control" [(ngModel)]="form.newsletter!.placeholder" />
                           </div>
                           <div class="col-md-3">
                             <label class="form-label">Texto del botón</label>
-                            <input class="form-control" [(ngModel)]="form.newsletter!.button_label" />
+                            <input aria-label="Texto del botón" class="form-control" [(ngModel)]="form.newsletter!.button_label" />
                           </div>
                           <div class="col-12">
                             <label class="form-label">Descripción</label>
-                            <textarea class="form-control" rows="2" [(ngModel)]="form.newsletter!.description"></textarea>
+                            <textarea aria-label="Descripción" class="form-control" rows="2" [(ngModel)]="form.newsletter!.description"></textarea>
                           </div>
                           <div class="col-12">
                             <label class="form-label">Imagen de fondo</label>
-                            <input class="form-control" [(ngModel)]="form.newsletter!.background_image_url" placeholder="URL o ruta /static/..." />
+                            <input aria-label="Imagen de fondo" class="form-control" [(ngModel)]="form.newsletter!.background_image_url" placeholder="URL o ruta /static/..." />
                           </div>
                         </div>
                       </div>

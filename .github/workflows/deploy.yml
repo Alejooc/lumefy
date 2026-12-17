@@ -83,9 +83,12 @@ jobs:
           python -m pip install pip-audit==2.10.1
           pip-audit -r requirements.lock --disable-pip
       - name: Run backend tests
+        env:
+          LUMEFY_TEST_DATABASE_URL: postgresql+asyncpg://lumefy_ci:lumefy_ci_password@localhost:5432/lumefy_ci
         run: |
+          python -m pip install pytest==9.1.1
           python -m compileall -q app tests
-          python -m unittest discover -s tests -p "test_*.py"
+          python -m pytest tests -q
       - name: Exercise complete migration chain
         run: |
           test "$(alembic heads | grep -c '(head)')" -eq 1

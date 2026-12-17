@@ -10,7 +10,7 @@ from app.core.database import get_db
 from app.core import auth
 from app.models.user import User
 from app.core.permissions import PermissionChecker
-from app.models.sale import Sale, SaleItem, Payment
+from app.models.sale import Sale, SaleItem, Payment, SaleStatus
 from app.models.inventory import Inventory
 from app.models.product import Product
 from app.models.category import Category
@@ -149,7 +149,7 @@ async def get_daily_close_summary(
 
     sale_conditions = [
         Sale.company_id == current_user.company_id,
-        Sale.status != "CANCELLED",
+        Sale.status.notin_([SaleStatus.DRAFT, SaleStatus.QUOTE, SaleStatus.CANCELLED]),
         Sale.created_at >= start_dt,
         Sale.created_at <= end_dt,
     ]
@@ -279,7 +279,7 @@ async def get_pos_operations_summary(
     session_base_conditions = [POSSession.company_id == current_user.company_id]
     sale_conditions = [
         Sale.company_id == current_user.company_id,
-        Sale.status != "CANCELLED",
+        Sale.status.notin_([SaleStatus.DRAFT, SaleStatus.QUOTE, SaleStatus.CANCELLED]),
         Sale.created_at >= start_dt,
         Sale.created_at <= end_dt,
     ]
@@ -378,7 +378,7 @@ async def get_pos_operations_summary(
                 POSSession.closed_at >= start_dt,
                 POSSession.closed_at <= end_dt,
                 *([POSSession.branch_id == branch_id] if branch_id else []),
-                Sale.status != "CANCELLED",
+                Sale.status.notin_([SaleStatus.DRAFT, SaleStatus.QUOTE, SaleStatus.CANCELLED]),
                 Sale.created_at >= start_dt,
                 Sale.created_at <= end_dt,
             )
@@ -432,8 +432,8 @@ async def get_sales_summary(
     """Get daily sales summary."""
     conditions = get_date_filter(Sale, start_date, end_date, days)
     conditions.append(Sale.company_id == current_user.company_id)
-    # Only completed or delivered? Existing code counted all sales. We'll stick to not CANCELLED
-    conditions.append(Sale.status != "CANCELLED")
+    # Drafts and quotes are not confirmed sales; match the dashboard.
+    conditions.append(Sale.status.notin_([SaleStatus.DRAFT, SaleStatus.QUOTE, SaleStatus.CANCELLED]))
     
     if branch_id:
         conditions.append(Sale.branch_id == branch_id)
@@ -475,7 +475,7 @@ async def get_top_products(
     """Get top selling products by quantity."""
     conditions = get_date_filter(Sale, start_date, end_date, days)
     conditions.append(Sale.company_id == current_user.company_id)
-    conditions.append(Sale.status != "CANCELLED")
+    conditions.append(Sale.status.notin_([SaleStatus.DRAFT, SaleStatus.QUOTE, SaleStatus.CANCELLED]))
     
     if branch_id:
         conditions.append(Sale.branch_id == branch_id)
@@ -558,7 +558,7 @@ async def get_financial_summary(
     """Get revenue, costs, and profit."""
     conditions = get_date_filter(Sale, start_date, end_date, days)
     conditions.append(Sale.company_id == current_user.company_id)
-    conditions.append(Sale.status != "CANCELLED")
+    conditions.append(Sale.status.notin_([SaleStatus.DRAFT, SaleStatus.QUOTE, SaleStatus.CANCELLED]))
     
     if branch_id:
         conditions.append(Sale.branch_id == branch_id)
@@ -603,7 +603,7 @@ async def get_inventory_turnover(
     """Get products with highest/lowest turnover (sales vs stock)."""
     conditions = get_date_filter(Sale, start_date, end_date, days)
     conditions.append(Sale.company_id == current_user.company_id)
-    conditions.append(Sale.status != "CANCELLED")
+    conditions.append(Sale.status.notin_([SaleStatus.DRAFT, SaleStatus.QUOTE, SaleStatus.CANCELLED]))
     
     if branch_id:
         conditions.append(Sale.branch_id == branch_id)
@@ -681,7 +681,7 @@ async def get_sales_by_category(
     """Get revenue grouped by category."""
     conditions = get_date_filter(Sale, start_date, end_date, days)
     conditions.append(Sale.company_id == current_user.company_id)
-    conditions.append(Sale.status != "CANCELLED")
+    conditions.append(Sale.status.notin_([SaleStatus.DRAFT, SaleStatus.QUOTE, SaleStatus.CANCELLED]))
     
     if branch_id:
         conditions.append(Sale.branch_id == branch_id)

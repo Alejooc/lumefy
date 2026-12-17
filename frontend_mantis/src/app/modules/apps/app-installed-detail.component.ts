@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { RequestFeedbackComponent } from '../../theme/shared/components/request-feedback/request-feedback.component';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -28,7 +29,7 @@ export interface SchemaField {
 @Component({
   selector: 'app-app-installed-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RequestFeedbackComponent],
   templateUrl: './app-installed-detail.component.html',
   styleUrl: './app-installed-detail.component.scss'
 })
@@ -41,6 +42,8 @@ export class AppInstalledDetailComponent implements OnInit {
   private swal = inject(SweetAlertService);
 
   loading = false;
+  detailLoadError = '';
+  detailCanRetry = true;
   saving = false;
   slug = '';
   appDetail: AppInstalledDetail | null = null;
@@ -53,9 +56,17 @@ export class AppInstalledDetailComponent implements OnInit {
   configEditor = '{}';
   showRawJson = false;
   events: AppInstallEvent[] = [];
+  eventsLoading = false;
+  eventsLoadError = '';
   billing: BillingSummary | null = null;
+  billingLoading = false;
+  billingLoadError = '';
   webhookDeliveries: WebhookDelivery[] = [];
+  webhookLoading = false;
+  webhookLoadError = '';
   trackingStatus: TrackingStatus | null = null;
+  trackingLoading = false;
+  trackingLoadError = '';
 
   get appIconClass(): string {
     const icon = (this.appDetail?.icon || 'box').trim();
@@ -84,6 +95,8 @@ export class AppInstalledDetailComponent implements OnInit {
 
   loadDetail(): void {
     this.loading = true;
+    this.detailLoadError = '';
+    this.detailCanRetry = true;
     this.appService.getInstalledDetail(this.slug).subscribe({
       next: (data) => {
         this.appDetail = data;
@@ -136,30 +149,41 @@ export class AppInstalledDetailComponent implements OnInit {
       },
       error: (err) => {
         this.loading = false;
-        this.swal.error('Error', err?.error?.detail || 'No se pudo cargar la configuracion de la app.');
-        this.router.navigate(['/apps/store']);
+        this.appDetail = null;
+        this.detailCanRetry = ![403, 404].includes(err?.status);
+        this.detailLoadError = err?.status === 403 ? 'No tienes permiso para ver esta aplicación.'
+          : err?.status === 404 ? 'Esta aplicación ya no está disponible.'
+          : 'No pudimos cargar la configuración de la aplicación.';
       }
     });
   }
 
   loadEvents(): void {
+    this.eventsLoading = true;
+    this.eventsLoadError = '';
     this.appService.getInstalledEvents(this.slug, 20).subscribe({
       next: (events) => {
         this.events = events;
+        this.eventsLoading = false;
       },
       error: () => {
-        this.events = [];
+        this.eventsLoading = false;
+        this.eventsLoadError = 'No se pudieron cargar los eventos de la instalación.';
       }
     });
   }
 
   loadBilling(): void {
+    this.billingLoading = true;
+    this.billingLoadError = '';
     this.appService.getBillingSummary(this.slug).subscribe({
       next: (billing) => {
         this.billing = billing;
+        this.billingLoading = false;
       },
       error: () => {
-        this.billing = null;
+        this.billingLoading = false;
+        this.billingLoadError = 'No se pudo cargar la facturación de esta app.';
       }
     });
   }
@@ -167,14 +191,20 @@ export class AppInstalledDetailComponent implements OnInit {
   loadWebhookDeliveries(): void {
     if (!this.supportsWebhooks()) {
       this.webhookDeliveries = [];
+      this.webhookLoading = false;
+      this.webhookLoadError = '';
       return;
     }
+    this.webhookLoading = true;
+    this.webhookLoadError = '';
     this.appService.getWebhookDeliveries(this.slug, 25).subscribe({
       next: (deliveries) => {
         this.webhookDeliveries = deliveries;
+        this.webhookLoading = false;
       },
       error: () => {
-        this.webhookDeliveries = [];
+        this.webhookLoading = false;
+        this.webhookLoadError = 'No se pudieron cargar las entregas webhook.';
       }
     });
   }
@@ -182,14 +212,20 @@ export class AppInstalledDetailComponent implements OnInit {
   loadTrackingDeliveries(): void {
     if (!this.supportsTrackingDeliveries()) {
       this.trackingStatus = null;
+      this.trackingLoading = false;
+      this.trackingLoadError = '';
       return;
     }
+    this.trackingLoading = true;
+    this.trackingLoadError = '';
     this.appService.getTrackingDeliveries(this.slug, 50).subscribe({
       next: (status) => {
         this.trackingStatus = status;
+        this.trackingLoading = false;
       },
       error: () => {
-        this.trackingStatus = null;
+        this.trackingLoading = false;
+        this.trackingLoadError = 'No se pudo cargar el estado de medición.';
       }
     });
   }

@@ -18,8 +18,10 @@ export class InventoryHistoryComponent implements OnInit {
 
     movements: InventoryMovement[] = [];
     isLoading = false;
+    loadError = '';
     productId: string | null = null;
     branchId: string | null = null;
+    private requestId = 0;
 
     ngOnInit(): void {
         this.productId = this.route.snapshot.paramMap.get('productId');
@@ -31,15 +33,20 @@ export class InventoryHistoryComponent implements OnInit {
     }
 
     loadHistory() {
+        if (!this.productId) return;
+        const requestId = ++this.requestId;
         this.isLoading = true;
-        this.inventoryService.getMovements(this.productId!, this.branchId || undefined).subscribe({
+        this.loadError = '';
+        this.inventoryService.getMovements(this.productId, this.branchId || undefined).subscribe({
             next: (data) => {
+                if (requestId !== this.requestId) return;
                 this.movements = data;
                 this.isLoading = false;
             },
-            error: (err) => {
-                console.error(err);
+            error: () => {
+                if (requestId !== this.requestId) return;
                 this.isLoading = false;
+                this.loadError = 'No se pudo cargar el historial de movimientos.';
             }
         });
     }

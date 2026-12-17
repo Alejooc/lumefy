@@ -13,6 +13,7 @@ from .product import Product, ProductType
 from .product_variant import ProductVariant
 from .inventory_movement import InventoryMovement
 from .inventory import Inventory
+from .inventory_transfer import InventoryTransfer, InventoryTransferLine, InventoryTransferStatus
 from .client import Client
 from .client_activity import ClientActivity
 from .supplier import Supplier
@@ -47,6 +48,8 @@ from .inventory_location import InventoryLocation
 from .storefront_coupon import StorefrontCoupon
 from .storefront_promotion import StorefrontPromotion
 from .pos_session import POSSession, POSSessionStatus
+from .pos_checkout_request import POSCheckoutRequest
+from .payment_request import PaymentRequestRecord
 from .storefront import (
     Storefront,
     StorefrontDomain,

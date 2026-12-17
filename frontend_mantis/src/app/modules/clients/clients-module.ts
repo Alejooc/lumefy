@@ -7,6 +7,7 @@ import { ClientFormComponent } from './client-form/client-form';
 import { ClientService } from './client.service';
 import { SharedModule } from '../../theme/shared/shared.module';
 import { SkeletonComponent } from '../../theme/shared/components/skeleton/skeleton.component';
+import { RequestFeedbackComponent } from '../../theme/shared/components/request-feedback/request-feedback.component';
 import { ClientViewComponent } from './client-view/client-view.component';
 
 @NgModule({
@@ -21,7 +22,8 @@ import { ClientViewComponent } from './client-view/client-view.component';
     SharedModule,
     ReactiveFormsModule,
     FormsModule,
-    SkeletonComponent
+    SkeletonComponent,
+    RequestFeedbackComponent
   ],
   providers: [
     ClientService

@@ -13,6 +13,11 @@ from app.core.audit import log_activity
 
 router = APIRouter()
 
+
+def require_role_manager(user: User = Depends(PermissionChecker("manage_users"))) -> User:
+    """Role definitions require the same company permission as the panel."""
+    return PermissionChecker("manage_company")(user)
+
 DEFAULT_ROLE_TEMPLATES = [
     {
         "name": "ADMINISTRADOR",
@@ -26,6 +31,10 @@ DEFAULT_ROLE_TEMPLATES = [
         "permissions": {
             "view_dashboard": True,
             "manage_company": True,
+            "manage_storefront": True,
+            "manage_storefront_content": True,
+            "manage_storefront_promotions": True,
+            "manage_storefront_payments": True,
             "manage_settings": True,
             "manage_users": True,
             "view_products": True,
@@ -161,7 +170,7 @@ async def read_roles(
     db: AsyncSession = Depends(get_db),
     skip: int = 0,
     limit: int = 100,
-    current_user: User = Depends(PermissionChecker("manage_users")),
+    current_user: User = Depends(require_role_manager),
 ) -> Any:
     """
     Retrieve all roles for current company.
@@ -179,7 +188,7 @@ async def read_role(
     *,
     db: AsyncSession = Depends(get_db),
     role_id: UUID,
-    current_user: User = Depends(PermissionChecker("manage_users")),
+    current_user: User = Depends(require_role_manager),
 ) -> Any:
     """
     Get role by ID.
@@ -200,7 +209,7 @@ async def create_role(
     *,
     db: AsyncSession = Depends(get_db),
     role_in: schemas.RoleCreate,
-    current_user: User = Depends(PermissionChecker("manage_users")),
+    current_user: User = Depends(require_role_manager),
 ) -> Any:
     """
     Create a new role.
@@ -223,7 +232,7 @@ async def update_role(
     db: AsyncSession = Depends(get_db),
     role_id: UUID,
     role_in: schemas.RoleUpdate,
-    current_user: User = Depends(PermissionChecker("manage_users")),
+    current_user: User = Depends(require_role_manager),
 ) -> Any:
     """
     Update a role.
@@ -240,6 +249,8 @@ async def update_role(
         raise HTTPException(status_code=400, detail="Este rol base MVP esta congelado y no puede editarse.")
     
     update_data = role_in.model_dump(exclude_unset=True)
+    if "name" in update_data and _is_reserved_role_name(update_data["name"]):
+        raise HTTPException(status_code=400, detail="Ese nombre de rol esta reservado en la matriz MVP.")
     for field, value in update_data.items():
         setattr(role, field, value)
     
@@ -254,7 +265,7 @@ async def delete_role(
     *,
     db: AsyncSession = Depends(get_db),
     role_id: UUID,
-    current_user: User = Depends(PermissionChecker("manage_users")),
+    current_user: User = Depends(require_role_manager),
 ) -> Any:
     """
     Delete a role. Fails if users are still assigned to it.

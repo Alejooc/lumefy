@@ -9,6 +9,25 @@
     }
   </div>
 
+  @if (loading && !storefrontsLoaded) {
+    <div class="alert alert-info" role="status">Cargando configuración persistida de la tienda…</div>
+  }
+  @if (storefrontLoadError) {
+    <div class="alert alert-danger" role="alert">
+      {{ storefrontLoadError }}
+      <button type="button" class="btn btn-sm btn-outline-danger ms-2" (click)="loadStorefronts()" [disabled]="loading">Reintentar</button>
+    </div>
+  }
+  @if (priceListsLoadError || warehousesLoadError) {
+    <div class="alert alert-warning" role="alert">
+      {{ priceListsLoadError }} {{ warehousesLoadError }}
+      <button type="button" class="btn btn-sm btn-outline-warning ms-2" (click)="loadReferenceData()">Reintentar catálogos</button>
+    </div>
+  }
+  @if (storefrontsLoaded && (!priceListsLoaded || !warehousesLoaded)) {
+    <div class="alert alert-info" role="status">Cargando listas de precios y bodegas disponibles…</div>
+  }
+
   <div class="settings-hero card">
     <div class="card-body">
       <div class="row g-3 align-items-center">
@@ -79,7 +98,7 @@
           <div class="row g-3">
             <div class="col-md-7">
               <label class="form-label">Nombre de tienda</label>
-              <input class="form-control" [(ngModel)]="storefrontForm.name" placeholder="Ej. Jaofy Home" />
+              <input aria-label="Nombre de tienda" class="form-control" [(ngModel)]="storefrontForm.name" placeholder="Ej. Mi tienda" />
               <small class="form-hint">Nombre visible para clientes y equipo interno.</small>
             </div>
             <div class="col-md-5">
@@ -89,19 +108,19 @@
             </div>
             <div class="col-md-3">
               <label class="form-label">Moneda</label>
-              <select class="form-select" [(ngModel)]="storefrontForm.currency">
+              <select aria-label="Moneda" class="form-select" [(ngModel)]="storefrontForm.currency">
                 @for (currency of currencyOptions; track currency) {
                   <option [value]="currency">{{ currency }}</option>
                 }
               </select>
               <div class="form-check setting-check mt-2">
-                <input class="form-check-input" type="checkbox" [(ngModel)]="currencySettingsForm.show_decimals" />
-                <label class="form-check-label">Mostrar decimales</label>
+                <input id="store-show-decimals" class="form-check-input" type="checkbox" [(ngModel)]="currencySettingsForm.show_decimals" />
+                <label for="store-show-decimals" class="form-check-label">Mostrar decimales</label>
               </div>
             </div>
             <div class="col-md-3">
               <label class="form-label">Idioma</label>
-              <select class="form-select" [(ngModel)]="storefrontForm.language">
+              <select aria-label="Idioma" class="form-select" [(ngModel)]="storefrontForm.language">
                 @for (language of languageOptions; track language.value) {
                   <option [value]="language.value">{{ language.label }}</option>
                 }
@@ -109,7 +128,7 @@
             </div>
             <div class="col-12">
               <label class="form-label">Bodega de fulfillment</label>
-              <select class="form-select" [(ngModel)]="storefrontForm.fulfillment_warehouse_id">
+              <select aria-label="Bodega de fulfillment" class="form-select" [(ngModel)]="storefrontForm.fulfillment_warehouse_id">
                 <option [ngValue]="null">Selecciona la bodega que despacha pedidos online</option>
                 @for (warehouse of warehouses; track warehouse.id) {
                   <option [value]="warehouse.id">{{ warehouse.name }} · {{ warehouse.code }}</option>
@@ -119,7 +138,7 @@
             </div>
             <div class="col-12">
               <label class="form-label">Lista de precios de venta</label>
-              <select class="form-select" [(ngModel)]="storefrontForm.price_list_id">
+              <select aria-label="Lista de precios de venta" class="form-select" [(ngModel)]="storefrontForm.price_list_id">
                 <option [ngValue]="null">Usar precio base del producto</option>
                 @for (priceList of priceLists; track priceList.id) {
                   <option [value]="priceList.id">{{ priceList.name }} · {{ priceList.pricing_mode === 'FIXED' ? 'Precios fijos' : 'Regla global' }}</option>
@@ -178,15 +197,15 @@
               </small>
             </div>
             <div class="form-check form-switch storefront-toggle">
-              <input class="form-check-input" type="checkbox" [(ngModel)]="storefrontForm.is_enabled" />
-              <label class="form-check-label">Habilitar tienda</label>
+              <input id="store-enabled" class="form-check-input" type="checkbox" [(ngModel)]="storefrontForm.is_enabled" />
+              <label for="store-enabled" class="form-check-label">Habilitar tienda</label>
             </div>
           </div>
         </div>
       </div>
 
       <div class="d-flex justify-content-end mt-3">
-        <button class="btn btn-primary btn-lg px-4" (click)="saveStorefront()" [disabled]="saving">
+        <button class="btn btn-primary btn-lg px-4" (click)="saveStorefront()" [disabled]="!canSaveStorefront">
           {{ editingStorefrontId ? 'Guardar configuracion' : 'Crear tienda' }}
         </button>
       </div>
@@ -200,14 +219,24 @@
               <h5 class="mb-1">Dominios</h5>
               <small class="text-muted">Gestiona dominios propios desde una vista separada y mas limpia.</small>
             </div>
-            <span class="settings-pill">{{ domains.length }} configurados</span>
+            <span class="settings-pill">{{ domainsLoadError ? 'No disponibles' : domainsLoaded ? domains.length + ' configurados' : 'Cargando…' }}</span>
           </div>
 
           <div class="domain-highlight" [class.is-empty]="!primaryDomain">
             <span class="domain-highlight__label">Principal</span>
-            <strong>{{ primaryDomain?.domain || 'Sin dominio principal' }}</strong>
-            <small>{{ primaryDomain ? domainProvisioningLabel(primaryDomain) : 'Aun no hay dominio verificado' }}</small>
+            <strong>{{ primaryDomain?.domain || (domainsLoadError ? 'No se pudo consultar' : domainsLoaded ? 'Sin dominio principal' : 'Cargando dominios…') }}</strong>
+            <small>{{ primaryDomain ? domainProvisioningLabel(primaryDomain) : domainsLoadError ? 'Reintenta la consulta para conocer el estado real.' : domainsLoaded ? 'Aun no hay dominio verificado' : 'Consultando los dominios configurados.' }}</small>
           </div>
+
+          @if (domainsLoadError) {
+            <div class="alert alert-danger mt-3" role="alert">
+              {{ domainsLoadError }}
+              <button type="button" class="btn btn-sm btn-outline-danger ms-2" (click)="loadDomains()" [disabled]="loading">Reintentar</button>
+            </div>
+          }
+          @if (selectedStorefrontId && !domainsLoaded && !domainsLoadError) {
+            <div class="text-muted small mt-3" role="status">Cargando dominios…</div>
+          }
 
           <button class="btn btn-outline-primary w-100 mt-2" (click)="openDomainsModal()" [disabled]="!selectedStorefrontId">
             Administrar dominios
@@ -220,7 +249,7 @@
             </div>
           }
 
-          @if (selectedStorefrontId && domains.length === 0) {
+          @if (selectedStorefrontId && domainsLoaded && !domainsLoadError && domains.length === 0) {
             <div class="empty-state border rounded p-4 text-center text-muted mt-3">
               <p class="mb-1">No hay dominios configurados</p>
               <small>Puedes operar con subdominio mientras conectas un dominio propio.</small>
@@ -301,7 +330,7 @@
 
                 <div class="mb-3">
                   <label class="form-label">Dominio</label>
-                  <input class="form-control" [(ngModel)]="domainForm.domain" placeholder="tienda.midominio.com" />
+                  <input aria-label="Dominio" class="form-control" [(ngModel)]="domainForm.domain" placeholder="tienda.midominio.com" />
                 </div>
                 <div class="form-check setting-check mb-2">
                   <input class="form-check-input" type="checkbox" [(ngModel)]="domainForm.is_primary" />

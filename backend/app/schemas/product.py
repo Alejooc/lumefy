@@ -232,6 +232,17 @@ class ProductBulkPublishRequest(BaseModel):
     """Products to publish; omit IDs to publish the whole active catalog."""
 
     product_ids: Optional[List[UUID]] = Field(default=None, max_length=10000)
+    storefront_id: Optional[UUID] = None
+
+
+class ProductPublishableItem(BaseModel):
+    """Minimum public catalog data needed to choose storefront products."""
+
+    id: UUID
+    name: str
+    sku: Optional[str] = None
+    price: float
+    is_published: bool
 
 
 class ProductBulkPublishResponse(BaseModel):

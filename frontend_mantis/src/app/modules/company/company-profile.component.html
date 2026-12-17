@@ -24,28 +24,28 @@
       <form [formGroup]="profileForm" (ngSubmit)="saveCompanyProfile()">
         <div class="row g-3">
           <div class="col-md-6">
-            <label class="form-label">Nombre de empresa *</label>
-            <input type="text" class="form-control" formControlName="name" />
+            <label class="form-label" for="company-name">Nombre de empresa *</label>
+            <input type="text" class="form-control" id="company-name" formControlName="name" />
           </div>
 
           <div class="col-md-6">
-            <label class="form-label">NIT / RUC / Tax ID</label>
-            <input type="text" class="form-control" formControlName="tax_id" />
+            <label class="form-label" for="company-tax_id">NIT / RUC / Tax ID</label>
+            <input type="text" class="form-control" id="company-tax_id" formControlName="tax_id" />
           </div>
 
           <div class="col-md-6">
-            <label class="form-label">Email</label>
-            <input type="email" class="form-control" formControlName="email" />
+            <label class="form-label" for="company-email">Email</label>
+            <input type="email" class="form-control" id="company-email" formControlName="email" />
           </div>
 
           <div class="col-md-6">
-            <label class="form-label">Teléfono</label>
-            <input type="text" class="form-control" formControlName="phone" />
+            <label class="form-label" for="company-phone">Teléfono</label>
+            <input type="text" class="form-control" id="company-phone" formControlName="phone" />
           </div>
 
           <div class="col-md-6">
-            <label class="form-label">Moneda *</label>
-            <select class="form-select" formControlName="currency">
+            <label class="form-label" for="company-currency">Moneda *</label>
+            <select class="form-select" id="company-currency" formControlName="currency">
               @for (currency of currencies; track currency.code) {
               <option [value]="currency.code">{{ currency.code }}</option>
               }
@@ -53,23 +53,23 @@
           </div>
 
           <div class="col-md-6">
-            <label class="form-label">Símbolo monetario *</label>
-            <input type="text" class="form-control" formControlName="currency_symbol" />
+            <label class="form-label" for="company-currency_symbol">Símbolo monetario *</label>
+            <input type="text" class="form-control" id="company-currency_symbol" formControlName="currency_symbol" />
           </div>
 
           <div class="col-md-12">
-            <label class="form-label">Dirección</label>
-            <input type="text" class="form-control" formControlName="address" />
+            <label class="form-label" for="company-address">Dirección</label>
+            <input type="text" class="form-control" id="company-address" formControlName="address" />
           </div>
 
           <div class="col-md-6">
-            <label class="form-label">Sitio web</label>
-            <input type="text" class="form-control" formControlName="website" />
+            <label class="form-label" for="company-website">Sitio web</label>
+            <input type="text" class="form-control" id="company-website" formControlName="website" />
           </div>
 
           <div class="col-md-6">
-            <label class="form-label">URL logo</label>
-            <input type="text" class="form-control" formControlName="logo_url" />
+            <label class="form-label" for="company-logo_url">URL logo</label>
+            <input type="text" class="form-control" id="company-logo_url" formControlName="logo_url" />
           </div>
         </div>
 

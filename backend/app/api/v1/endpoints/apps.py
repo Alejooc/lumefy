@@ -57,6 +57,8 @@ def _unique(values: list[str]) -> list[str]:
 def _resolve_granted_scopes(app: AppDefinition, payload: schemas.AppInstallRequest) -> list[str]:
     requested_scopes = app.requested_scopes or []
     granted_scopes = payload.granted_scopes or requested_scopes
+    if any(scope not in requested_scopes for scope in granted_scopes):
+        raise HTTPException(status_code=422, detail="La aplicación solicitó permisos fuera de su configuración")
     missing = [scope for scope in requested_scopes if scope not in granted_scopes]
     if missing:
         raise HTTPException(

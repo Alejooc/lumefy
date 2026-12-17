@@ -4,22 +4,27 @@
       <div class="card-header d-flex justify-content-between align-items-center">
         <h5>Packing (Empaque) #{{ sale?.id | slice:0:8 }}</h5>
         <div>
-          <button class="btn btn-outline-primary me-2" (click)="createPackage(packageModal)">
+          <button class="btn btn-outline-primary me-2" (click)="createPackage(packageModal)" [disabled]="!loaded.sale || !loaded.packages || !loaded.packageTypes || !!loadErrors.sale || !!loadErrors.packages || !!loadErrors.packageTypes || packageTypes.length === 0">
             <i class="ti ti-package"></i> Nuevo Paquete
           </button>
-          <button class="btn btn-primary" (click)="finishPacking()">
+          <button class="btn btn-primary" (click)="finishPacking()" [disabled]="!loaded.sale || !loaded.packages || !!loadErrors.sale || !!loadErrors.packages">
             <i class="ti ti-truck"></i> Finalizar y Despachar
           </button>
         </div>
       </div>
       <div class="card-body">
-        @if (loading) {
+        @if (loading.sale || loading.packages || loading.packageTypes) {
           <div class="text-center">
             <div class="spinner-border text-primary" role="status"></div>
           </div>
         }
 
-        @if (!loading && sale) {
+        @if (loadErrors.sale) { <div class="alert alert-danger" role="alert">{{ loadErrors.sale }} <button class="btn btn-link p-0" (click)="loadSale()">Reintentar</button></div> }
+        @if (loadErrors.packages) { <div class="alert alert-danger" role="alert">{{ loadErrors.packages }} No es posible calcular lo pendiente con seguridad. <button class="btn btn-link p-0" (click)="loadPackages()">Reintentar</button></div> }
+        @if (loadErrors.packageTypes) { <div class="alert alert-warning" role="alert">{{ loadErrors.packageTypes }} <button class="btn btn-link p-0" (click)="loadPackageTypes()">Reintentar</button></div> }
+        @if (loaded.packageTypes && packageTypes.length === 0) { <div class="alert alert-warning" role="alert">Configura al menos un tipo de empaque para crear paquetes.</div> }
+
+        @if (loaded.sale && loaded.packages && sale && !loadErrors.sale && !loadErrors.packages) {
           <div class="row">
             <!-- Unpacked Items List -->
             <div class="col-md-4">
@@ -84,14 +89,14 @@
 <!-- Modal Create Package -->
 <ng-template #packageModal let-modal>
   <div class="modal-header">
-    <h4 class="modal-title">Crear Nuevo Paquete</h4>
+    <h4 id="packing-package-modal-title" class="modal-title">Crear Nuevo Paquete</h4>
     <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
   </div>
   <div class="modal-body">
     <form [formGroup]="packageForm">
       <div class="mb-3">
-        <label class="form-label">Tipo de Empaque</label>
-        <select class="form-select" formControlName="package_type_id">
+        <label class="form-label" for="packing-package-type">Tipo de Empaque</label>
+        <select id="packing-package-type" ngbAutofocus class="form-select" formControlName="package_type_id">
           <option [ngValue]="null">Seleccionar...</option>
           @for (type of packageTypes; track type) {
             <option [value]="type.id">
@@ -101,20 +106,20 @@
         </select>
       </div>
       <div class="mb-3">
-        <label class="form-label">Transportadora</label>
-        <input type="text" class="form-control" formControlName="carrier" placeholder="Ej. Coordinadora, Servientrega, DHL">
+        <label class="form-label" for="packing-carrier">Transportadora</label>
+        <input id="packing-carrier" type="text" class="form-control" formControlName="carrier" placeholder="Ej. Coordinadora, Servientrega, DHL">
       </div>
       <div class="mb-3">
-        <label class="form-label">Servicio</label>
-        <input type="text" class="form-control" formControlName="service_level" placeholder="Ej. Nacional, Express">
+        <label class="form-label" for="packing-service-level">Servicio</label>
+        <input id="packing-service-level" type="text" class="form-control" formControlName="service_level" placeholder="Ej. Nacional, Express">
       </div>
       <div class="mb-3">
-        <label class="form-label">Número de Rastreo (Opcional)</label>
-        <input type="text" class="form-control" formControlName="tracking_number">
+        <label class="form-label" for="packing-tracking-number">Número de Rastreo (Opcional)</label>
+        <input id="packing-tracking-number" type="text" class="form-control" formControlName="tracking_number">
       </div>
       <div class="mb-3">
-        <label class="form-label">Peso Real (kg)</label>
-        <input type="number" class="form-control" formControlName="weight">
+        <label class="form-label" for="packing-weight">Peso Real (kg)</label>
+        <input id="packing-weight" type="number" class="form-control" formControlName="weight">
       </div>
       <div class="mb-3">
         <label class="form-label">Contenido del Paquete</label>
@@ -137,7 +142,8 @@
                   <td class="text-center">{{ itemCtrl.value.max_quantity }}</td>
                   <td>
                     <input type="number" class="form-control form-control-sm" formControlName="quantity"
-                      min="0" [max]="itemCtrl.value.max_quantity">
+                      min="0" [max]="itemCtrl.value.max_quantity"
+                      [attr.aria-label]="'Cantidad a empacar de ' + itemCtrl.value.product_name">
                     </td>
                   </tr>
                 }

@@ -5,38 +5,46 @@
         <h5>{{ isEditing ? 'Editar Plan' : 'Nuevo Plan' }}</h5>
       </div>
       <div class="card-body">
+        @if (loadError) {
+          <div class="alert alert-warning d-flex justify-content-between align-items-center" role="alert">
+            <span>{{ loadError }}</span>
+            @if (planId) {
+              <button type="button" class="btn btn-sm btn-outline-warning" (click)="loadPlan(planId)">Reintentar</button>
+            }
+          </div>
+        }
         <form [formGroup]="planForm" (ngSubmit)="onSubmit()">
           <div class="row">
             <!-- Basics -->
             <div class="col-md-6 mb-3">
               <label class="form-label">Nombre del Plan</label>
-              <input type="text" class="form-control" formControlName="name"
+              <input aria-label="Nombre del Plan" type="text" class="form-control" formControlName="name"
                 placeholder="Ej. Pro Mensual">
               </div>
               <div class="col-md-6 mb-3">
                 <label class="form-label">Código (Único)</label>
-                <input type="text" class="form-control" formControlName="code"
+                <input aria-label="Código (Único)" type="text" class="form-control" formControlName="code"
                   placeholder="Ej. PRO_MONTHLY">
                 </div>
 
                 <div class="col-md-12 mb-3">
                   <label class="form-label">Descripción</label>
-                  <textarea class="form-control" formControlName="description" rows="2"></textarea>
+                  <textarea aria-label="Descripción" class="form-control" formControlName="description" rows="2"></textarea>
                 </div>
 
                 <div class="col-md-12 mb-3">
                   <label class="form-label">Texto del Botón (CTA)</label>
-                  <input type="text" class="form-control" formControlName="button_text"
+                  <input aria-label="Texto del Botón (CTA)" type="text" class="form-control" formControlName="button_text"
                     placeholder="Ej. Comenzar Prueba Gratis">
                   </div>
 
                   <div class="col-md-4 mb-3">
                     <label class="form-label">Precio</label>
-                    <input type="number" class="form-control" formControlName="price">
+                    <input aria-label="Precio" type="number" class="form-control" formControlName="price">
                   </div>
                   <div class="col-md-4 mb-3">
                     <label class="form-label">Moneda</label>
-                    <select class="form-control" formControlName="currency">
+                    <select aria-label="Moneda" class="form-control" formControlName="currency">
                       <option value="USD">USD</option>
                       <option value="EUR">EUR</option>
                       <option value="COP">COP</option>
@@ -44,24 +52,42 @@
                   </div>
                   <div class="col-md-4 mb-3">
                     <label class="form-label">Duración (Días)</label>
-                    <input type="number" class="form-control" formControlName="duration_days">
+                    <input aria-label="Duración (Días)" type="number" class="form-control" formControlName="duration_days">
                   </div>
                 </div>
 
                 <h5 class="mt-4">Límites</h5>
+                <p class="text-muted small">Deja el campo vacío para indicar que el recurso no tiene un límite configurado. Los límites afectan recursos nuevos.</p>
                 <div class="row">
                   <div class="col-md-4 mb-3">
                     <label class="form-label">Usuarios Máximos</label>
-                    <input type="number" class="form-control" formControlName="limit_users">
+                    <input aria-label="Usuarios Máximos" type="number" min="0" step="1" class="form-control" formControlName="limit_users" placeholder="Sin límite">
                   </div>
                   <div class="col-md-4 mb-3">
-                    <label class="form-label">Almacenamiento (MB)</label>
-                    <input type="number" class="form-control" formControlName="limit_storage">
+                    <label class="form-label">Productos</label>
+                    <input aria-label="Productos" type="number" min="0" step="1" class="form-control" formControlName="limit_products" placeholder="Sin límite">
                   </div>
                   <div class="col-md-4 mb-3">
                     <label class="form-label">Sucursales Permitidas</label>
-                    <input type="number" class="form-control" formControlName="limit_branches">
+                    <input aria-label="Sucursales Permitidas" type="number" min="0" step="1" class="form-control" formControlName="limit_branches" placeholder="Sin límite">
                   </div>
+                  <div class="col-md-4 mb-3">
+                    <label class="form-label">Tiendas online</label>
+                    <input aria-label="Tiendas online" type="number" min="0" step="1" class="form-control" formControlName="limit_storefronts" placeholder="Sin límite">
+                  </div>
+                  <div class="col-md-4 mb-3">
+                    <label class="form-label">Apps instaladas</label>
+                    <input aria-label="Apps instaladas" type="number" min="0" step="1" class="form-control" formControlName="limit_apps" placeholder="Sin límite">
+                  </div>
+                </div>
+                <div class="alert alert-info" role="note">
+                  Almacenamiento aún no tiene medición ni bloqueo automático. El valor heredado
+                  @if (planLimits['storage'] !== undefined && planLimits['storage'] !== null) {
+                    (<strong>{{ planLimits['storage'] }}</strong>)
+                  } @else {
+                    (si existe)
+                  }
+                  se conserva sin cambios y no debe anunciarse como cuota efectiva.
                 </div>
 
                 <h5 class="mt-4">Características (Features)</h5>
@@ -122,7 +148,7 @@
                       <div class="mt-4 text-end">
                         <button type="button" [routerLink]="['/admin/plans']"
                         class="btn btn-secondary me-2">Cancelar</button>
-                        <button type="submit" class="btn btn-primary" [disabled]="loading || planForm.invalid">
+                        <button type="submit" class="btn btn-primary" [disabled]="loading || !!loadError || planForm.invalid">
                           @if (loading) {
                             <span class="spinner-border spinner-border-sm me-1"></span>
                           }

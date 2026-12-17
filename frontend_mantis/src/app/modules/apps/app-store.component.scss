@@ -57,3 +57,14 @@
 
 .market-footer { display: flex; align-items: center; justify-content: space-between; gap: 24px; max-width: 1360px; margin: 0 auto; padding: 24px 4.5% 34px; border-top: 1px solid var(--market-line); color: var(--market-muted); font-size: 10px; }
 .market-footer-brand { color: var(--market-ink); font-size: 13px; font-weight: 700; letter-spacing: -.04em; }.market-footer-brand strong { font-weight: 800; }.market-footer-copy { margin-left: 14px; }.market-footer-back { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: transparent; color: var(--market-ink); cursor: pointer; font-size: 10px; font-weight: 750; }.market-footer-back:hover { color: #718e13; }
+
+@media (max-width: 991.98px) {
+  .market-brand { min-width: 44px; min-height: 44px; }
+  .browse-button, .account-chip, .market-main .button, .market-footer-back { min-height: 44px; }
+  .browse-button, .account-chip, .refresh-button { width: 44px; min-width: 44px; }
+  .account-chip, .refresh-button { height: 44px; }
+  .category-rail > button, .browse-categories button, .view-switch button,
+  .active-filters button { min-height: 44px; }
+  .search-clear { width: 44px; height: 44px; flex: 0 0 44px; }
+  .rail-note > button { display: inline-flex; min-height: 44px; align-items: center; }
+}

@@ -3,6 +3,32 @@ from fastapi import Depends, HTTPException, status
 from app.models.user import User
 from app.core import auth
 
+
+STOREFRONT_MANAGEMENT_PERMISSIONS = {
+    "manage_storefront",
+    "manage_storefront_content",
+    "manage_storefront_promotions",
+    "manage_storefront_payments",
+}
+
+
+def _has_permission(permissions: dict, required_permission: str) -> bool:
+    """Evaluate scoped storefront capabilities with legacy admin compatibility."""
+    if required_permission == "view_storefront":
+        return bool(
+            permissions.get("manage_company")
+            or permissions.get("manage_storefront")
+            or any(permissions.get(key) for key in STOREFRONT_MANAGEMENT_PERMISSIONS)
+            or permissions.get("view_storefront")
+        )
+    if required_permission in STOREFRONT_MANAGEMENT_PERMISSIONS:
+        return bool(
+            permissions.get("manage_company")
+            or permissions.get("manage_storefront")
+            or permissions.get(required_permission)
+        )
+    return bool(permissions.get(required_permission))
+
 class PermissionChecker:
     def __init__(self, required_permission: str):
         self.required_permission = required_permission
@@ -34,7 +60,9 @@ class PermissionChecker:
             return user
             
         # Check specific permission
-        if not user.role or not user.role.permissions or not user.role.permissions.get(self.required_permission):
+        if not user.role or not user.role.permissions or not _has_permission(
+            user.role.permissions, self.required_permission
+        ):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail=f"Operation not permitted. Required permission: {self.required_permission}"

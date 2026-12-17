@@ -8,6 +8,7 @@ import { ProductService, Product, ProductVariant } from '../../../core/services/
 import { PriceListService, PriceList, PriceListItem } from '../../../core/services/pricelist.service';
 import { BranchService, Branch } from '../../../core/services/branch.service';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { AuthService } from '../../../core/services/auth.service';
 import Swal from 'sweetalert2';
 
 interface SearchablePurchaseItem {
@@ -40,6 +41,8 @@ interface PurchaseFormItemValue {
     styleUrls: ['./purchase-form.component.scss']
 })
 export class PurchaseFormComponent implements OnInit {
+    private readonly auth = inject(AuthService);
+    readonly currencyCode = this.auth.currentCompanyValue?.currency || this.auth.currentUserValue?.company?.currency || 'USD';
     purchaseForm: FormGroup;
     suppliers: Supplier[] = [];
     products: Product[] = [];
@@ -49,6 +52,10 @@ export class PurchaseFormComponent implements OnInit {
     currentPriceList: PriceList | null = null;
     loading = false;
     error = '';
+    catalogLoadErrors: string[] = [];
+    private requiredCatalogErrors: string[] = [];
+    catalogsReady = false;
+    private requiredCatalogsPending = 0;
 
     // Inputs for adding item
     newItemQuantity: number = 1;
@@ -104,41 +111,51 @@ export class PurchaseFormComponent implements OnInit {
 
     loadDependencies() {
         this.loading = true;
-        // Parallel requests
+        this.error = '';
+        this.catalogsReady = false;
+        this.catalogLoadErrors = [];
+        this.requiredCatalogErrors = [];
+        this.requiredCatalogsPending = 3;
+        const settleRequiredCatalog = (errorMessage?: string) => {
+            if (errorMessage) {
+                this.catalogLoadErrors.push(errorMessage);
+                this.requiredCatalogErrors.push(errorMessage);
+            }
+            this.requiredCatalogsPending -= 1;
+            if (this.requiredCatalogsPending === 0) {
+                this.loading = false;
+                this.catalogsReady = this.requiredCatalogErrors.length === 0;
+                this.cdr.detectChanges();
+            }
+        };
+
         this.supplierService.getSuppliers().subscribe({
-            next: d => this.suppliers = d,
-            error: e => console.error('Suppliers error', e)
+            next: d => { this.suppliers = d; settleRequiredCatalog(); },
+            error: e => { console.error('Suppliers error', e); settleRequiredCatalog('No se pudieron cargar los proveedores.'); }
         });
         this.productService.getProducts().subscribe({
             next: d => {
                 this.products = d;
                 this.prepareSearchableItems();
+                settleRequiredCatalog();
             },
-            error: e => console.error('Products error', e)
+            error: e => { console.error('Products error', e); settleRequiredCatalog('No se pudo cargar el catálogo de productos.'); }
         });
         this.branchService.getBranches().subscribe({
-            next: d => this.branches = d,
-            error: e => console.error('Branches error', e)
+            next: d => { this.branches = d; settleRequiredCatalog(); },
+            error: e => { console.error('Branches error', e); settleRequiredCatalog('No se pudieron cargar las sucursales.'); }
         });
         this.priceListService.getPriceLists().subscribe({
             next: d => {
                 this.priceLists = d;
-                this.loading = false;
                 this.cdr.detectChanges();
             },
             error: e => {
                 console.error('PriceLists error', e);
-                this.loading = false;
-                this.cdr.detectChanges();
-            },
-            complete: () => {
-                this.loading = false;
+                this.catalogLoadErrors.push('No se pudieron cargar las listas de precios. Puedes continuar con coste manual.');
                 this.cdr.detectChanges();
             }
         });
-
-        // Timeout safety
-        setTimeout(() => this.loading = false, 3000);
     }
 
     prepareSearchableItems() {
@@ -361,6 +378,10 @@ export class PurchaseFormComponent implements OnInit {
     }
 
     onSubmit() {
+        if (!this.catalogsReady) {
+            this.error = 'No se puede guardar la compra hasta que proveedores, productos y sucursales se hayan cargado correctamente.';
+            return;
+        }
         if (this.purchaseForm.invalid) return;
         if (this.items.length === 0) {
             Swal.fire('Advertencia', 'Agregue al menos un producto.', 'warning');

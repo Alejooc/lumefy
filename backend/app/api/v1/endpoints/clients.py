@@ -1,13 +1,15 @@
-from typing import Any, List
+from typing import Annotated, Any, List
 from uuid import UUID
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from sqlalchemy import select, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.core import auth
 from app.core.permissions import PermissionChecker
 from app.core.database import get_db
 from app.core.tenant import get_company_owned
+from app.services.payment_requests import check_payment_request, remember_payment
 from app.models.client import Client
+from app.models.pricelist import PriceList
 from app.models.user import User
 from app.models.client_activity import ClientActivity, ActivityType
 from app.models.sale import Sale
@@ -19,6 +21,11 @@ from sqlalchemy import func, desc, and_
 from sqlalchemy.orm import selectinload
 
 router = APIRouter()
+
+
+async def _validate_price_list(db: AsyncSession, price_list_id: UUID | None, company_id: UUID) -> None:
+    if price_list_id is not None:
+        await get_company_owned(db, PriceList, price_list_id, company_id, "Lista de precios no encontrada")
 
 @router.get("/", response_model=List[schemas.Client])
 async def read_clients(
@@ -99,6 +106,7 @@ async def create_client(
     """
     Create new client.
     """
+    await _validate_price_list(db, client_in.price_list_id, current_user.company_id)
     client = Client(
         **client_in.model_dump(),
         company_id=current_user.company_id,
@@ -154,6 +162,7 @@ async def update_client(
         raise HTTPException(status_code=404, detail="Client not found")
         
     update_data = client_in.model_dump(exclude_unset=True)
+    await _validate_price_list(db, update_data.get("price_list_id"), current_user.company_id)
     for field, value in update_data.items():
         setattr(client, field, value)
         
@@ -230,14 +239,29 @@ async def register_client_payment(
     client_id: UUID,
     payment_in: account_ledger_schemas.PaymentRequest,
     current_user: User = Depends(PermissionChecker("manage_clients")),
+    idempotency_key: Annotated[UUID | None, Header()] = None,
 ) -> Any:
     """Register a payment to lower a client's debt balance."""
     from app.models.account_ledger import AccountLedger, LedgerType, PartnerType
 
+    operation = "client_payment"
+    digest, previous = await check_payment_request(
+        db, current_user.company_id, operation, idempotency_key,
+        {"client_id": str(client_id), **payment_in.model_dump(mode="json")},
+    )
+    if previous:
+        entry = await db.scalar(select(AccountLedger).where(
+            AccountLedger.id == previous, AccountLedger.company_id == current_user.company_id))
+        if not entry:
+            raise HTTPException(status_code=409, detail="No se encontró el abono original")
+        return entry
+
     if payment_in.amount <= 0:
         raise HTTPException(status_code=400, detail="Payment amount must be greater than 0")
 
-    query = select(Client).where(Client.id == client_id, Client.company_id == current_user.company_id)
+    query = select(Client).where(
+        Client.id == client_id, Client.company_id == current_user.company_id
+    ).with_for_update().execution_options(populate_existing=True)
     result = await db.execute(query)
     client = result.scalar_one_or_none()
     
@@ -264,6 +288,9 @@ async def register_client_payment(
         created_by_id=current_user.id,
     )
     db.add(ledger_entry)
+    if idempotency_key:
+        await db.flush()
+        remember_payment(db, current_user.company_id, operation, idempotency_key, digest, ledger_entry.id)
     await db.commit()
     await db.refresh(ledger_entry)
 

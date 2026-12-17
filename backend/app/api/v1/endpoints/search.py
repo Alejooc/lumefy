@@ -1,125 +1,81 @@
-from typing import Any, List, Dict
-from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import select, cast, String, or_
+from typing import Any, Dict, List
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import String, cast, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.core import auth
 from app.core.database import get_db
-from app.models.product import Product
+from app.core.permissions import PermissionChecker
 from app.models.client import Client
-from app.models.user import User
+from app.models.product import Product
 from app.models.sale import Sale
-from app.models.company import Company
-from uuid import UUID
+from app.models.user import User
 
 router = APIRouter()
 
+
+def _can_search(user: User, permission: str) -> bool:
+    try:
+        PermissionChecker(permission)(user)
+        return True
+    except HTTPException as exc:
+        if exc.status_code != 403:
+            raise
+        return False
+
+
 @router.get("", response_model=Dict[str, List[Any]])
 async def global_search(
-    q: str = Query(..., min_length=2, description="Search term"),
+    q: str = Query(..., min_length=2, max_length=100),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(auth.get_current_user),
-) -> Any:
-    """
-    Global search across multiple entities (Products, Clients, Sales, Users).
-    Scoped to the current user's company unless Super Admin (though UI context usually dictates scope).
-    For now, we scope everything to the tenant/company for safety.
-    """
+):
     if not current_user.company_id:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Platform administrators cannot access company-scoped operations directly.",
-        )
+        raise HTTPException(403, "La búsqueda requiere una empresa")
+    term = q.strip()
+    results = {"products": [], "clients": [], "sales": [], "users": []}
+    if len(term) < 2:
+        return results
 
-    search_term = f"%{q}%"
-    results = {
-        "products": [],
-        "clients": [],
-        "sales": [],
-        "users": []
-    }
-
-    # 1. Search Products (Name or SKU)
-    # ----------------------------------------------------------------
-    query_prod = select(Product).where(
-        Product.company_id == current_user.company_id,
-        or_(
-            Product.name.ilike(search_term),
-            Product.sku.ilike(search_term)
-        )
-    ).limit(5)
-    
-    products = await db.execute(query_prod)
-    for p in products.scalars().all():
-        results["products"].append({
-            "id": p.id,
-            "title": p.name,
-            "subtitle": f"SKU: {p.sku} | ${p.price}",
-            "url": f"/products/edit/{p.id}",
+    if _can_search(current_user, "view_products"):
+        products = (await db.scalars(select(Product).where(
+            Product.company_id == current_user.company_id, Product.is_active.is_(True),
+            or_(Product.name.icontains(term, autoescape=True), Product.sku.icontains(term, autoescape=True))
+        ).limit(5))).all()
+        results["products"] = [{
+            "id": p.id, "title": p.name, "subtitle": f"SKU: {p.sku or '-'}",
+            "url": f"/products/edit/{p.id}" if _can_search(current_user, "manage_inventory") else "/products",
             "icon": "shopping-cart"
-        })
+        } for p in products]
 
-    # 2. Search Clients (Name, Email, Phone)
-    # ----------------------------------------------------------------
-    query_client = select(Client).where(
-        Client.company_id == current_user.company_id,
-        or_(
-            Client.full_name.ilike(search_term),
-            Client.email.ilike(search_term),
-            Client.phone.ilike(search_term)
-        )
-    ).limit(5)
+    if _can_search(current_user, "manage_clients"):
+        clients = (await db.scalars(select(Client).where(
+            Client.company_id == current_user.company_id, Client.is_active.is_(True),
+            or_(Client.name.icontains(term, autoescape=True), Client.email.icontains(term, autoescape=True),
+                Client.phone.icontains(term, autoescape=True))
+        ).limit(5))).all()
+        results["clients"] = [{
+            "id": c.id, "title": c.name, "subtitle": c.email or "",
+            "url": f"/clients/view/{c.id}", "icon": "user"
+        } for c in clients]
 
-    clients = await db.execute(query_client)
-    for c in clients.scalars().all():
-        results["clients"].append({
-            "id": c.id,
-            "title": c.full_name,
-            "subtitle": c.email,
-            "url": f"/clients/edit/{c.id}",
-            "icon": "user"
-        })
+    if _can_search(current_user, "view_sales"):
+        sales = (await db.scalars(select(Sale).where(
+            Sale.company_id == current_user.company_id, cast(Sale.id, String).icontains(term, autoescape=True)
+        ).limit(5))).all()
+        results["sales"] = [{
+            "id": s.id, "title": f"Pedido #{str(s.id)[:8]}", "subtitle": str(s.status),
+            "url": f"/sales/view/{s.id}", "icon": "file-text"
+        } for s in sales]
 
-    # 3. Search Sales/Orders (ID or Status?)
-    # ----------------------------------------------------------------
-    # Casting UUID to string for search might be SLOW on large datasets, 
-    # but for typical tenant sizes it's acceptable for a convenience feature.
-    # Searching exact ID is better if q is a UUID, but q is partial text usually.
-    # We'll search ID cast to text.
-    
-    query_sale = select(Sale).where(
-        Sale.company_id == current_user.company_id,
-        cast(Sale.id, String).ilike(search_term)
-    ).limit(5)
-
-    sales = await db.execute(query_sale)
-    for s in sales.scalars().all():
-        results["sales"].append({
-            "id": s.id,
-            "title": f"Pedido #{str(s.id)[:8]}...", # Short ID for display
-            "subtitle": f"Total: ${s.total} | {s.status}",
-            "url": f"/sales/detail/{s.id}",
-            "icon": "file-text"
-        })
-
-    # 4. Search Users (Name, Email)
-    # ----------------------------------------------------------------
-    query_user = select(User).where(
-        User.company_id == current_user.company_id,
-        or_(User.role_id.is_not(None), User.is_superuser == True),
-        or_(
-            User.full_name.ilike(search_term),
-            User.email.ilike(search_term)
-        )
-    ).limit(5)
-
-    users = await db.execute(query_user)
-    for u in users.scalars().all():
-        results["users"].append({
-            "id": u.id,
-            "title": u.full_name,
-            "subtitle": u.email,
-            "url": f"/users/edit/{u.id}",
-            "icon": "team"
-        })
-
+    if _can_search(current_user, "manage_users"):
+        users = (await db.scalars(select(User).where(
+            User.company_id == current_user.company_id, User.is_superuser.is_(False),
+            or_(User.full_name.icontains(term, autoescape=True), User.email.icontains(term, autoescape=True))
+        ).limit(5))).all()
+        results["users"] = [{
+            "id": u.id, "title": u.full_name or u.email, "subtitle": u.email,
+            "url": f"/users/edit/{u.id}", "icon": "team"
+        } for u in users]
     return results

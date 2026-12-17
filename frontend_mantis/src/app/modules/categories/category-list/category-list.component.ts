@@ -1,6 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { Category, CategoryService } from '../category.service';
 import { SweetAlertService } from '../../../theme/shared/services/sweet-alert.service';
+import { PermissionService } from '../../../core/services/permission.service';
 
 @Component({
     selector: 'app-category-list',
@@ -12,26 +13,29 @@ export class CategoryListComponent implements OnInit {
     private categoryService = inject(CategoryService);
     private cdr = inject(ChangeDetectorRef);
     private swal = inject(SweetAlertService);
+    private permissions = inject(PermissionService);
 
     categories: Category[] = [];
     isLoading = false;
+    loadError = '';
+
+    get canManageInventory(): boolean { return this.permissions.hasPermission('manage_inventory'); }
 
     ngOnInit(): void {
-        console.log('CategoryListComponent initialized');
         this.loadCategories();
     }
 
     loadCategories() {
         this.isLoading = true;
+        this.loadError = '';
         this.categoryService.getCategories().subscribe({
             next: (data) => {
                 this.categories = data;
                 this.isLoading = false;
                 this.cdr.detectChanges(); // Force UI update
-                console.log('Categories loaded:', data.length);
             },
-            error: (err) => {
-                console.error('Error loading categories', err);
+            error: () => {
+                this.loadError = 'No se pudieron cargar las categorías.';
                 this.isLoading = false;
                 this.cdr.detectChanges();
             }
@@ -39,6 +43,7 @@ export class CategoryListComponent implements OnInit {
     }
 
     deleteCategory(id: string) {
+        if (!this.canManageInventory) return;
         this.swal.confirmDelete().then((confirmed) => {
             if (confirmed) {
                 this.isLoading = true;
