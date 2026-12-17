@@ -1,15 +1,17 @@
 import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import Swal from 'sweetalert2';
 
 import { AdminService } from '../admin.service';
 import { AdminSettingsComponent } from './admin-settings.component';
 
-vi.mock('sweetalert2', () => ({ default: { fire: vi.fn() } }));
-
 describe('AdminSettingsComponent saved configuration safety', () => {
+  afterEach(() => vi.restoreAllMocks());
+
   it('does not save defaults after a failed settings load and enables editing after retry', () => {
+    const alert = vi.spyOn(Swal, 'fire').mockResolvedValue({ isConfirmed: true, isDenied: false, isDismissed: false });
     const service = {
       getSettings: vi.fn().mockReturnValueOnce(throwError(() => new Error('offline'))).mockReturnValueOnce(of([])),
       updateSettings: vi.fn().mockReturnValue(of([]))
@@ -32,5 +34,6 @@ describe('AdminSettingsComponent saved configuration safety', () => {
     expect(component.loadError).toBe('');
     component.onSubmit();
     expect(service.updateSettings).toHaveBeenCalledWith(expect.any(Array), true);
+    expect(alert).toHaveBeenCalledWith('Guardado', expect.any(String), 'success');
   });
 });

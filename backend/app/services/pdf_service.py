@@ -5,7 +5,6 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.enums import TA_CENTER, TA_RIGHT, TA_LEFT
 from io import BytesIO
 from datetime import datetime
-import os
 import requests
 from pathlib import Path
 from reportlab.lib.utils import ImageReader
@@ -82,15 +81,11 @@ class PDFService:
             
             # 2. Handle Local Path (assets/...)
             elif url and "assets/" in url:
-                # Remove leading slash or definition issues
-                clean_path = url.replace("/", "\\")
-                if clean_path.startswith("\\"): clean_path = clean_path[1:]
-                
-                # Construct absolute path: c:\Angular\...\src\assets\images...
-                full_path = os.path.join(self.base_assets_path, clean_path)
-                
-                if os.path.exists(full_path):
-                    img_data = full_path
+                clean_path = url.replace("\\", "/").lstrip("/")
+                assets = (self.base_assets_path / "assets").resolve()
+                full_path = (self.base_assets_path / clean_path).resolve()
+                if full_path.is_relative_to(assets) and full_path.is_file():
+                    img_data = str(full_path)
 
             if img_data:
                 img = Image(img_data)
