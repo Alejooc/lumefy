@@ -133,7 +133,7 @@
                       }
                     </td>
                     <td>{{ sale.branch?.name }}</td>
-                    <td>{{ sale.created_at | date:'short' }}</td>
+                    <td>{{ formatSaleDate(sale.created_at) }}</td>
                     <td>{{ sale.total | currency }}</td>
                     <td>
                       @if (sale.payment_status) {
@@ -161,14 +161,19 @@
                           <button ngbDropdownItem [routerLink]="['/sales/view', sale.id]">
                             <i class="ti ti-eye text-info"></i> Ver Detalle
                           </button>
+                          @if (canManageSales && ['DRAFT', 'QUOTE'].includes(sale.status)) {
+                            <button ngbDropdownItem [routerLink]="['/sales/edit', sale.id]">
+                              <i class="ti ti-edit text-primary"></i> Editar {{ sale.status === 'QUOTE' ? 'cotización' : 'borrador' }}
+                            </button>
+                          }
                           @if (canManageCompany && sale.origin_channel !== 'EXTERNAL_APP') {
                             <button ngbDropdownItem (click)="exportToElegantHome(sale)">
                               <i class="ti ti-upload text-primary"></i> Crear orden en ElegantHome
                             </button>
                           }
                           <!-- PDF Options -->
-                          <button ngbDropdownItem (click)="downloadPdf(sale.id, 'invoice')">
-                            <i class="ti ti-file-text text-primary"></i> Ver Factura
+                          <button ngbDropdownItem (click)="downloadPdf(sale.id, sale.status === 'QUOTE' ? 'quote' : 'invoice')">
+                            <i class="ti ti-file-text text-primary"></i> {{ sale.status === 'QUOTE' ? 'Ver cotización' : 'Ver factura' }}
                           </button>
                           @if (['CONFIRMED', 'PICKING', 'PACKING', 'DISPATCHED', 'DELIVERED', 'COMPLETED'].includes(sale.status)) {
                             <button

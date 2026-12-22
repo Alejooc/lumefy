@@ -10,7 +10,7 @@ from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.schema import CreateTable
 
-from app.api.v1.endpoints.manufacturing import confirm_order, complete_order, create_order
+from app.api.v1.endpoints.manufacturing import cancel_order, confirm_order, complete_order, create_order
 from app.models.branch import Branch
 from app.models.inventory import Inventory
 from app.models.inventory_movement import InventoryMovement
@@ -30,7 +30,7 @@ async def _exercise(url):
     engine = create_async_engine(url, connect_args={"server_settings": {"search_path": schema}})
     sessions = async_sessionmaker(engine, expire_on_commit=False)
     user = SimpleNamespace(id=uuid4(), company_id=uuid4())
-    branch, other_branch, bom, order, component, finished = [uuid4() for _ in range(6)]
+    branch, other_branch, bom, order, component, finished, component_variant, finished_variant = [uuid4() for _ in range(8)]
     try:
         async with engine.begin() as conn:
             await conn.execute(text(f'CREATE SCHEMA "{schema}"'))
@@ -42,10 +42,11 @@ async def _exercise(url):
             db.add_all([
                 Branch(id=branch, name="A", company_id=user.company_id),
                 Branch(id=other_branch, name="B", company_id=uuid4()),
-                BillOfMaterials(id=bom, product_id=finished, quantity=1, company_id=user.company_id),
-                BillOfMaterialsLine(bom_id=bom, component_id=component, quantity=2, company_id=user.company_id),
+                BillOfMaterials(id=bom, product_id=finished, variant_id=finished_variant, quantity=1, company_id=user.company_id),
+                BillOfMaterialsLine(bom_id=bom, component_id=component, variant_id=component_variant, quantity=2, company_id=user.company_id),
                 ManufacturingOrder(id=order, bom_id=bom, branch_id=branch, quantity=3, company_id=user.company_id),
-                Inventory(product_id=component, branch_id=branch, company_id=user.company_id, quantity=10, average_cost=4),
+                Inventory(product_id=component, variant_id=component_variant, branch_id=branch, company_id=user.company_id, quantity=10, average_cost=4),
+                Inventory(product_id=component, branch_id=branch, company_id=user.company_id, quantity=7, average_cost=1),
             ])
         async with sessions() as db:
             with pytest.raises(HTTPException) as exc:
@@ -66,9 +67,41 @@ async def _exercise(url):
         async with sessions() as db:
             assert (await db.get(ManufacturingOrder, order)).status == ManufacturingStatus.DONE
             stock = (await db.scalars(select(Inventory))).all()
-            assert {row.product_id: (row.quantity, row.reserved_quantity) for row in stock} == {
-                component: (4, 0), finished: (3, 0)}
+            inventory_by_variant = {(row.product_id, row.variant_id): row for row in stock}
+            assert {(product_id, variant_id): (row.quantity, row.reserved_quantity)
+                    for (product_id, variant_id), row in inventory_by_variant.items()} == {
+                (component, component_variant): (4, 0),
+                (component, None): (7, 0),
+                (finished, finished_variant): (3, 0),
+            }
+            assert inventory_by_variant[(finished, finished_variant)].average_cost == pytest.approx(8)
+            movements = (await db.scalars(select(InventoryMovement).order_by(InventoryMovement.id))).all()
+            assert len(movements) == 2
+            assert sorted(movement.unit_cost for movement in movements) == [4, 8]
+            assert {movement.variant_id for movement in movements} == {component_variant, finished_variant}
+
+        async with sessions() as db:
+            cancelled = await create_order(
+                ManufacturingOrderIn(bom_id=bom, branch_id=branch, quantity=1), db, user
+            )
+            cancelled_id = cancelled.id
+        async with sessions() as db:
+            await confirm_order(cancelled_id, db, user)
+        async with sessions() as db:
+            cancelled = await cancel_order(cancelled_id, db, user)
+            assert cancelled.status == ManufacturingStatus.CANCELLED
+        async with sessions() as db:
+            component_stock = await db.scalar(select(Inventory).where(
+                Inventory.product_id == component, Inventory.variant_id == component_variant
+            ))
+            assert component_stock.quantity == 4 and component_stock.reserved_quantity == 0
+            base_component_stock = await db.scalar(select(Inventory).where(
+                Inventory.product_id == component, Inventory.variant_id.is_(None)
+            ))
+            assert base_component_stock.quantity == 7 and base_component_stock.reserved_quantity == 0
             assert len((await db.scalars(select(InventoryMovement))).all()) == 2
+            with pytest.raises(HTTPException):
+                await complete_order(cancelled_id, db, user)
     finally:
         async with engine.begin() as conn:
             await conn.execute(text(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE'))

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ApiService } from '../../core/services/api.service';
@@ -84,5 +84,57 @@ describe('ManufacturingComponent loading states', () => {
     expect(component.loadErrors.boms).toBeUndefined();
     expect(component.loaded.boms).toBe(true);
     expect(component.boms).toEqual([]);
+  });
+
+  it('rejects non-finite BOM and order quantities before sending requests', async () => {
+    const manufacturing = { listBoms: vi.fn().mockReturnValue(of([])), listOrders: vi.fn().mockReturnValue(of([])),
+      createBom: vi.fn(), createOrder: vi.fn() };
+    await TestBed.configureTestingModule({ providers: [
+      { provide: ApiService, useValue: { get: vi.fn().mockReturnValue(of([])) } },
+      { provide: ProductService, useValue: { getProducts: vi.fn().mockReturnValue(of([])) } },
+      { provide: BranchService, useValue: { getBranches: vi.fn().mockReturnValue(of([])) } },
+      { provide: ManufacturingService, useValue: manufacturing },
+      { provide: SweetAlertService, useValue: { success: vi.fn(), error: vi.fn() } }
+    ] }).compileComponents();
+    const component = TestBed.runInInjectionContext(() => new ManufacturingComponent());
+    component.products = [{ id: 'finished', name: 'Terminado', variants: [] }, { id: 'part', name: 'Insumo', variants: [] }] as typeof component.products;
+    component.bom.product_id = 'finished';
+    component.bom.lines[0].component_id = 'part';
+    component.bom.quantity = Number.NaN;
+    expect(component.validBom).toBe(false);
+    component.bom.quantity = 1;
+    component.bom.lines[0].quantity = Number.POSITIVE_INFINITY;
+    expect(component.validBom).toBe(false);
+    component.createBom();
+    component.order = { bom_id: 'bom', branch_id: 'branch', warehouse_id: '', quantity: Number.POSITIVE_INFINITY };
+    expect(component.validOrderQuantity).toBe(false);
+    component.createOrder();
+    expect(manufacturing.createBom).not.toHaveBeenCalled();
+    expect(manufacturing.createOrder).not.toHaveBeenCalled();
+  });
+
+  it('sends one transition while a manufacturing order action is pending', async () => {
+    const response = new Subject<{ id: string; status: 'CONFIRMED' }>();
+    const manufacturing = { listBoms: vi.fn().mockReturnValue(of([])), listOrders: vi.fn().mockReturnValue(of([])),
+      confirmOrder: vi.fn().mockReturnValue(response) };
+    const success = vi.fn();
+    await TestBed.configureTestingModule({ providers: [
+      { provide: ApiService, useValue: { get: vi.fn().mockReturnValue(of([])) } },
+      { provide: ProductService, useValue: { getProducts: vi.fn().mockReturnValue(of([])) } },
+      { provide: BranchService, useValue: { getBranches: vi.fn().mockReturnValue(of([])) } },
+      { provide: ManufacturingService, useValue: manufacturing },
+      { provide: SweetAlertService, useValue: { success, error: vi.fn() } }
+    ] }).compileComponents();
+    const component = TestBed.runInInjectionContext(() => new ManufacturingComponent());
+    const order = { id: 'order-1', status: 'DRAFT' } as { id: string; status: string };
+    component.confirm(order as never);
+    component.confirm(order as never);
+    expect(manufacturing.confirmOrder).toHaveBeenCalledTimes(1);
+    expect(component.isPending('order-1')).toBe(true);
+    response.next({ id: 'order-1', status: 'CONFIRMED' });
+    response.complete();
+    expect(component.isPending('order-1')).toBe(false);
+    expect(order.status).toBe('CONFIRMED');
+    expect(success).toHaveBeenCalledOnce();
   });
 });

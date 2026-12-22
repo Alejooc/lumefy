@@ -166,25 +166,28 @@ class PDFService:
         ])))
         elements.append(Spacer(1, 15))
 
-    def generate_invoice(self, sale, company=None):
+    def generate_invoice(self, sale, company=None, is_quote=False):
         buffer = BytesIO()
         doc = SimpleDocTemplate(buffer, pagesize=letter, rightMargin=30, leftMargin=30, topMargin=30, bottomMargin=30)
         elements = []
 
         # 1. Header
-        self._add_header(doc, elements, company, "FACTURA DE VENTA", str(sale.id).split('-')[0].upper())
+        self._add_header(doc, elements, company, "COTIZACIÓN" if is_quote else "FACTURA DE VENTA", str(sale.id).split('-')[0].upper())
 
         # 2. Client & Details Info (Side by Side)
-        client_name = sale.client.name.upper() if sale.client else 'CONSUMIDOR FINAL'
-        client_address = getattr(sale.client, 'address', '---')
-        client_phone = getattr(sale.client, 'phone', '---')
-        client_email = getattr(sale.client, 'email', '---')
+        client_name = (sale.client.name or '').upper() if sale.client else 'CONSUMIDOR FINAL'
+        client_name = client_name or 'CONSUMIDOR FINAL'
+        client_address = (getattr(sale.client, 'address', None) or '---') if sale.client else '---'
+        client_phone = (getattr(sale.client, 'phone', None) or '---') if sale.client else '---'
+        client_email = (getattr(sale.client, 'email', None) or '---') if sale.client else '---'
         
+        status = self._sale_status_label(sale.status)
+        salesperson = (getattr(sale.user, "full_name", None) or "No asignado") if sale.user else "No asignado"
         # Info Box Style
         info_data = [
             [
                 [
-                    Paragraph("FACTURAR A:", self.label_style),
+                    Paragraph("COTIZAR A:" if is_quote else "FACTURAR A:", self.label_style),
                     Paragraph(client_name, ParagraphStyle('CN', parent=self.value_style, fontSize=10, fontName='Helvetica-Bold')),
                     Paragraph(client_address, self.value_style),
                     Paragraph(f"Tel: {client_phone}", self.value_style),
@@ -192,9 +195,10 @@ class PDFService:
                 ],
                 [
                     Paragraph("DETALLES:", self.label_style),
-                    Paragraph(f"<b>Estado:</b> {sale.status}", self.value_style),
-                    Paragraph(f"<b>Vendedor:</b> {sale.user.full_name if sale.user else 'System'}", self.value_style),
-                    Paragraph(f"<b>Método Pago:</b> {sale.payment_method or 'Efectivo'}", self.value_style),
+                    Paragraph(f"<b>Estado:</b> {status}", self.value_style),
+                    Paragraph(f"<b>Vendedor:</b> {salesperson}", self.value_style),
+                    *([] if is_quote else [Paragraph(f"<b>Método Pago:</b> {sale.payment_method or 'Efectivo'}", self.value_style)]),
+                    *([Paragraph(f"<b>Vigencia:</b> {sale.valid_until.strftime('%d/%m/%Y') if sale.valid_until else 'Sin fecha límite'}", self.value_style)] if is_quote else []),
                 ]
             ]
         ]
@@ -270,13 +274,29 @@ class PDFService:
             elements.append(Paragraph(sale.notes, self.value_style))
             elements.append(Spacer(1, 10))
 
-        footer_text = "Gracias por su compra. Documento generado por Lumefy SaaS."
+        footer_text = ("Cotización sujeta a disponibilidad y vigencia indicada. No es factura ni comprobante de pago." if is_quote
+                       else "Gracias por su compra. Documento generado por Lumefy SaaS.")
         elements.append(Spacer(1, 20))
         elements.append(Paragraph(footer_text, ParagraphStyle('Footer', parent=self.value_style, alignment=TA_CENTER, textColor=colors.grey, fontSize=8)))
 
         doc.build(elements)
         buffer.seek(0)
         return buffer
+
+    @staticmethod
+    def _sale_status_label(status):
+        value = getattr(status, "value", status)
+        return {
+            "QUOTE": "Cotización",
+            "DRAFT": "Borrador",
+            "CONFIRMED": "Confirmada",
+            "PICKING": "En preparación",
+            "PACKING": "Empacada",
+            "DISPATCHED": "Despachada",
+            "DELIVERED": "Entregada",
+            "COMPLETED": "Completada",
+            "CANCELLED": "Cancelada",
+        }.get(str(value), "Estado no disponible")
 
     def generate_picking(self, sale, company=None):
         buffer = BytesIO()

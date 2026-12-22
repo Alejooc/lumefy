@@ -87,6 +87,11 @@ export class NavRightComponent implements OnInit {
   }
 
   ngOnInit() {
+    // A restored session can have a valid user but no cached company context.
+    // Load the authenticated user's company so the tenant scope stays visible.
+    if (this.authService.currentUserValue?.company_id && !this.authService.currentCompanyValue) {
+      this.authService.fetchCompany().subscribe({ error: () => undefined });
+    }
     this.loadNotifications();
   }
 

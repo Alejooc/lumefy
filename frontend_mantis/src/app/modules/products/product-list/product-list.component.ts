@@ -479,6 +479,36 @@ export class ProductListComponent implements OnInit {
             });
     }
 
+    archiveSelected(): void {
+        const productIds = Array.from(this.selectedProductIds);
+        if (!productIds.length || this.isLoading || !this.canManageInventory) return;
+
+        this.swal.confirm(
+            '¿Archivar productos seleccionados?',
+            `Se ocultarán ${productIds.length} producto(s) del catálogo, las ventas y la tienda. El historial y las existencias se conservarán y podrás reactivarlos desde «Ver archivados».`
+        ).then((result) => {
+            if (!result.isConfirmed) return;
+            this.isLoading = true;
+            this.apiService.post<{ archived: number; not_found: string[] }>('/products/bulk-archive', {
+                product_ids: productIds
+            }).subscribe({
+                next: (response) => {
+                    this.clearSelection();
+                    this.isLoading = false;
+                    this.swal.success('Productos archivados', `${response.archived} producto(s) archivado(s).`);
+                    this.loadProducts();
+                },
+                error: (err) => {
+                    const detail = err?.error?.detail;
+                    this.swal.error('No se pudieron archivar los productos',
+                        typeof detail === 'string' ? detail : 'Intenta nuevamente.');
+                    this.isLoading = false;
+                    this.cdr.detectChanges();
+                }
+            });
+        });
+    }
+
     deleteAllProducts(): void {
         if (!this.totalCatalogProducts || this.isLoading) {
             return;

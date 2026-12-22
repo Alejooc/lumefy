@@ -231,7 +231,7 @@ async def create_package(
     result = await db.execute(select(Sale).where(
         Sale.id == package_in.sale_id,
         Sale.company_id == current_user.company_id
-    ))
+    ).with_for_update())
     sale = result.scalars().first()
     if not sale:
         raise HTTPException(status_code=404, detail="Sale not found")

@@ -19,9 +19,11 @@ export class UserListComponent implements OnInit {
   users: User[] = [];
   isLoading = false;
   canManageRoles = false;
+  canManageUsers = false;
 
   ngOnInit(): void {
-    this.canManageRoles = this.permissionService.hasPermission('manage_company');
+    this.canManageUsers = this.permissionService.hasPermission('manage_users');
+    this.canManageRoles = this.canManageUsers && this.permissionService.hasPermission('manage_company');
     this.loadUsers();
   }
 

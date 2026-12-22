@@ -2,24 +2,31 @@
   <div class="col-sm-12">
     <div class="card">
       <div class="card-header d-flex justify-content-between align-items-center">
-        <h5>{{ isEditMode ? 'Editar' : 'Nueva' }} {{ isQuote ? 'Cotización' : 'Orden de Venta' }}</h5>
-        @if (isQuote) {
-          <span class="badge bg-info">Cotización</span>
-        }
-        @if (!isQuote) {
-          <span class="badge bg-primary">Venta</span>
-        }
+        <h5 class="mb-0">{{ isEditMode ? 'Editar' : 'Nueva' }} {{ isQuote ? 'cotización' : 'orden de venta' }}</h5>
       </div>
       <div class="card-body">
         <form [formGroup]="saleForm" (ngSubmit)="onSubmit()">
-
           @if (error) {
-            <div class="alert alert-danger">{{ error }}</div>
+            <div class="alert alert-danger" role="alert">
+              {{ error }}
+              @if (createOutcomeUnknown) {
+                <button type="button" class="btn btn-link p-0 ms-1" (click)="retryUncertainCreate()" [disabled]="loading">
+                  {{ loading ? 'Reintentando…' : 'Reintentar guardado' }}
+                </button>
+              }
+            </div>
           }
           @if (catalogErrors.length > 0) {
             <div class="alert alert-warning d-flex align-items-center justify-content-between gap-3" role="alert">
               <span>{{ catalogErrors.join(' ') }}</span>
-              <button type="button" class="btn btn-sm btn-outline-warning text-nowrap" (click)="loadDependencies()" [disabled]="catalogsLoading">Reintentar catálogos</button>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-warning text-nowrap"
+                (click)="loadDependencies()"
+                [disabled]="catalogsLoading"
+              >
+                Reintentar catálogos
+              </button>
             </div>
           }
           @if (clientCatalogError) {
@@ -38,173 +45,315 @@
           <!-- Header Fields -->
           <div class="row mb-3">
             <div class="col-md-4">
-              <label class="form-label" for="saleBranch">Sucursal <span class="text-danger">*</span></label>
-              <ng-select [items]="branches" bindLabel="name" bindValue="id" formControlName="branch_id"
+              <label class="form-label" for="saleBranch">
+                Sucursal
+                <span class="text-danger">*</span>
+              </label>
+              <ng-select
+                [items]="branches"
+                bindLabel="name"
+                bindValue="id"
+                formControlName="branch_id"
                 labelForId="saleBranch"
-                placeholder="Seleccionar sucursal" notFoundText="No hay sucursales">
-              </ng-select>
+                placeholder="Seleccionar sucursal"
+                notFoundText="No hay sucursales"
+              ></ng-select>
               @if (saleForm.get('branch_id')?.invalid && saleForm.get('branch_id')?.touched) {
-                <div class="text-danger small mt-1"
-                  >
-                  Requerido
+                <div class="text-danger small mt-1">Requerido</div>
+              }
+            </div>
+          </div>
+          <!-- Products Section -->
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="mb-0">Productos</h6>
+            <button
+              type="button"
+              class="btn btn-primary btn-sm"
+              (click)="addItem()"
+              [disabled]="!catalogsLoaded || catalogsLoading || loading"
+            >
+              + Agregar producto
+            </button>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="saleProductScanner">Escanear código de barras</label>
+            <input id="saleProductScanner" class="form-control" type="text" inputmode="none"
+              autocomplete="off" placeholder="SKU o código de barras y Enter"
+              [value]="scannerCode" (input)="scannerCode = $any($event.target).value"
+              (keydown)="scanProduct($event)" [disabled]="loading || scanning">
+            @if (scanning) { <small class="text-muted" role="status">Buscando producto…</small> }
+            @if (scannerMessage) { <small class="d-block mt-1" role="status">{{ scannerMessage }}</small> }
+          </div>
+
+          <!-- Products Table -->
+          @if (items.length > 0) {
+            <div class="table-responsive">
+              <table class="table table-sm align-middle" aria-label="Productos de la venta">
+                <thead class="table-light">
+                  <tr>
+                    <th style="width: 35%">Producto</th>
+                    <th style="width: 15%">Cantidad</th>
+                    <th style="width: 15%">Precio unitario</th>
+                    <th style="width: 12%">Descuento</th>
+                    <th style="width: 15%" class="text-end">Subtotal</th>
+                    <th style="width: 8%" class="text-center">Acción</th>
+                  </tr>
+                </thead>
+                <tbody formArrayName="items">
+                  @for (item of items.controls; track item; let i = $index) {
+                    <tr [formGroupName]="i">
+                      <td data-label="Producto">
+                        <label class="visually-hidden" [attr.for]="'saleProduct' + i">Producto {{ i + 1 }}</label>
+                        <ng-select
+                          [items]="products"
+                          bindLabel="name"
+                          [compareWith]="sameOption"
+                          [typeahead]="productTerms"
+                          (scrollToEnd)="loadMoreProducts()"
+                          [minTermLength]="0"
+                          [loading]="searching"
+                          [labelForId]="'saleProduct' + i"
+                          formControlName="selection"
+                          (close)="productTerms.next('')"
+                          [appendTo]="'body'"
+                          loadingText="Buscando…"
+                          placeholder="Nombre, SKU o código de barras"
+                          [notFoundText]="
+                            searchFailed ? 'Falló la búsqueda. Vuelve a escribir.' : 'Sin coincidencias. Prueba otro nombre o SKU.'
+                          "
+                        >
+                          <ng-template ng-option-tmp let-item="item">
+                            <div class="d-flex gap-2 align-items-center text-wrap text-break fw-semibold">
+                              @if (item.image_url) {
+                                <img class="sale-product-thumb" [src]="item.image_url" [alt]="''"
+                                  [hidden]="item.imageFailed" loading="lazy" (error)="item.imageFailed = true">
+                              }
+                              @if (!item.image_url || item.imageFailed) {
+                                <span class="sale-product-fallback" aria-hidden="true">{{ productInitials(item.name) }}</span>
+                              }
+                              <span>{{ item.name }}</span>
+                            </div>
+                            <div class="text-wrap text-break small">
+                              {{ item.sku ? 'SKU ' + item.sku : 'Sin SKU' }}
+                              @if (item.barcode) {
+                                · {{ item.barcode }}
+                              }
+                              · {{ item.price | currency: currencyCode : 'code' }}
+                            </div>
+                          </ng-template>
+                        </ng-select>
+                        @if (item.get('selection')?.value; as selected) {
+                          <small class="d-block text-break text-wrap">{{ selected.sku ? 'SKU ' + selected.sku : 'Sin SKU' }}</small>
+                        }
+                        @if (item.get('inventoryState')?.value === 'LOADING') {
+                          <small class="d-block text-muted" role="status">Consultando disponibilidad…</small>
+                        } @else if (item.get('inventoryState')?.value === 'NOT_TRACKED') {
+                          <small class="d-block text-muted">Sin control de inventario</small>
+                        } @else if (item.get('inventoryState')?.value === 'NO_WAREHOUSE') {
+                          <small class="d-block text-danger">La sucursal no tiene bodega activa</small>
+                        } @else if (item.get('inventoryState')?.value === 'ERROR') {
+                          <small class="d-block text-danger">No se pudo consultar la disponibilidad.</small>
+                          <button type="button" class="btn btn-link btn-sm p-0" (click)="loadItemAvailability(item)">Reintentar</button>
+                        } @else if (item.get('inventoryState')?.value === 'AVAILABLE') {
+                          <small class="d-block" [class.text-danger]="(item.get('availableQuantity')?.value ?? 0) < (item.get('quantity')?.value ?? 0)">
+                            Disponible: {{ item.get('availableQuantity')?.value ?? 0 }}
+                            @if (item.get('warehouseName')?.value) { · {{ item.get('warehouseName')?.value }} }
+                          </small>
+                        }
+                      </td>
+                      <td data-label="Cantidad">
+                        <input
+                          type="number"
+                          class="form-control form-control-sm"
+                          [attr.aria-label]="'Cantidad del producto ' + (i + 1)"
+                          formControlName="quantity"
+                          min="0.01"
+                          step="0.01"
+                        />
+                      </td>
+                      <td data-label="Precio unitario">
+                        <input
+                          type="number"
+                          class="form-control form-control-sm"
+                          [attr.aria-label]="'Precio del producto ' + (i + 1)"
+                          formControlName="price"
+                          (input)="markManualPrice(i)"
+                          [readOnly]="pricingLoading || !!effectivePriceListId"
+                          [attr.aria-describedby]="effectivePriceListId ? 'salePriceListNotice' : null"
+                          min="0"
+                          step="0.01"
+                        />
+                      </td>
+                      <td data-label="Descuento">
+                        <input
+                          type="number"
+                          class="form-control form-control-sm"
+                          [attr.aria-label]="'Descuento del producto ' + (i + 1)"
+                          formControlName="discount"
+                          min="0"
+                          step="0.01"
+                        />
+                      </td>
+                      <td data-label="Subtotal" class="text-end fw-bold">
+                        {{ getItemSubtotal(i) | currency: currencyCode : 'symbol' : '1.2-2' }}
+                      </td>
+                      <td data-label="Acción" class="text-center">
+                        <button
+                          type="button"
+                          class="btn btn-outline-danger btn-sm"
+                          (click)="removeItem(i)"
+                          title="Eliminar"
+                          [attr.aria-label]="'Eliminar producto ' + (i + 1)"
+                        >
+                          ✕
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+
+          @if (items.length === 0) {
+            <div class="text-center text-muted py-3">
+              <p>No hay productos agregados. Haz clic en "Agregar producto" para comenzar.</p>
+            </div>
+          }
+
+          <div class="row g-3 my-2">
+            <div class="col-md-8">
+              @if (pricingLoading) { <small class="d-block text-muted" role="status">Validando precios del cliente…</small> }
+              @if (pricingNotice) { <div id="salePriceListNotice" class="alert alert-info py-2" role="status">{{ pricingNotice }}</div> }
+              @if (pricingError) {
+                <div class="alert alert-warning py-2" role="alert">
+                  {{ pricingError }}
+                  <button type="button" class="btn btn-link btn-sm" (click)="refreshEffectivePrices()">Reintentar precios</button>
                 </div>
+              }
+              @if (canManageClients) {
+                <div class="d-flex align-items-center justify-content-between mb-1">
+                  <label for="saleClient" class="form-label mb-0">Cliente (opcional)</label>
+                  <button type="button" class="btn btn-link btn-sm" (click)="clientOpen = true" [disabled]="clientOpen">
+                    + Nuevo cliente
+                  </button>
+                </div>
+                <ng-select
+                  [items]="clients"
+                  bindLabel="name"
+                  bindValue="id"
+                  formControlName="client_id"
+                  labelForId="saleClient"
+                  [typeahead]="clientTerms"
+                  (scrollToEnd)="loadMoreClients()"
+                  [minTermLength]="0"
+                  [loading]="searchingClients"
+                  (close)="loadClients()"
+                  placeholder="Nombre, documento o correo"
+                  loadingText="Buscando…"
+                  notFoundText="Sin coincidencias. Puedes crear un cliente."
+                >
+                  <ng-template ng-option-tmp let-item="item">
+                    <strong>{{ item.name }}</strong>
+                    <div class="small">{{ item.tax_id }} {{ item.email }}</div>
+                  </ng-template>
+                </ng-select>
+                @if (clientOpen) {
+                  <fieldset class="border rounded p-3 mt-2" [formGroup]="quickClient" [disabled]="creatingClient">
+                    <legend class="float-none w-auto fs-6 px-1">Nuevo cliente</legend>
+                    <div class="row g-2">
+                      <div class="col-sm-6">
+                        <label for="quickName">Nombre *</label>
+                        <input id="quickName" class="form-control" formControlName="name" maxlength="120" required />
+                        @if (quickClient.controls.name.touched && quickClient.controls.name.invalid) {
+                          <small class="text-danger">Escribe al menos dos caracteres.</small>
+                        }
+                      </div>
+                      <div class="col-sm-6">
+                        <label for="quickTax">Documento o NIT</label>
+                        <input id="quickTax" class="form-control" formControlName="tax_id" maxlength="30" />
+                      </div>
+                      <div class="col-sm-6">
+                        <label for="quickPhone">Teléfono</label>
+                        <input id="quickPhone" class="form-control" type="tel" formControlName="phone" maxlength="25" />
+                      </div>
+                      <div class="col-sm-6">
+                        <label for="quickEmail">Correo electrónico</label>
+                        <input id="quickEmail" class="form-control" type="email" formControlName="email" />
+                        @if (quickClient.controls.email.invalid) {
+                          <small class="text-danger">Revisa el correo.</small>
+                        }
+                      </div>
+                    </div>
+                    @if (clientError) {
+                      <div role="alert" class="text-danger">{{ clientError }}</div>
+                    }
+                    <div class="mt-3 d-flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        class="btn btn-primary"
+                        [disabled]="quickClient.invalid || creatingClient"
+                        (click)="createClient()"
+                      >
+                        {{ creatingClient ? 'Guardando…' : 'Crear y seleccionar' }}
+                      </button>
+                      <button type="button" class="btn btn-outline-secondary" (click)="closeClient()">Cancelar alta</button>
+                    </div>
+                  </fieldset>
+                }
+              } @else {
+                <span class="form-label">Cliente ocasional</span>
+                <p class="small text-muted">Tu rol puede registrar la venta sin asignar un cliente.</p>
               }
             </div>
             <div class="col-md-4">
-              <label class="form-label" for="saleClient">Cliente</label>
-              <ng-select [items]="clients" bindLabel="name" bindValue="id" formControlName="client_id"
-                labelForId="saleClient"
-                placeholder="Cliente Ocasional (Opcional)" [clearable]="true"
-                notFoundText="No hay clientes">
-                <ng-template ng-option-tmp let-item="item">
-                  <div>
-                    <span class="fw-bold">{{ item.name }}</span>
-                    <br>
-                      <small class="text-muted">{{ item.email || '' }} {{ item.tax_id ? '| NIT: ' +
-                      item.tax_id : '' }}</small>
-                    </div>
-                  </ng-template>
-                </ng-select>
-                @if (!canManageClients) {
-                  <small class="form-text text-muted">Tu rol puede registrar la venta sin asignar un cliente.</small>
+              <label class="form-label" for="salePaymentMethod">Método de pago</label>
+              <select id="salePaymentMethod" class="form-select" formControlName="payment_method">
+                @for (pm of paymentMethods; track pm) {
+                  <option [value]="pm.value">{{ pm.label }}</option>
                 }
-              </div>
-              <div class="col-md-4">
-                <label class="form-label" for="salePaymentMethod">Método de Pago</label>
-                <select id="salePaymentMethod" class="form-select" formControlName="payment_method">
-                  @for (pm of paymentMethods; track pm) {
-                    <option [value]="pm.value">{{ pm.label }}</option>
-                  }
-                </select>
-              </div>
+              </select>
             </div>
+          </div>
 
-            <div class="row mb-3">
-              @if (isQuote) {
-                <div class="col-md-4">
-                  <label class="form-label" for="saleValidUntil">Válido Hasta</label>
-                  <input id="saleValidUntil" type="date" class="form-control" formControlName="valid_until">
-                </div>
-              }
-              <div class="col-md-4">
-                <label class="form-label" for="saleShippingAddress">Dirección de Envío</label>
-                <input id="saleShippingAddress" type="text" class="form-control" formControlName="shipping_address"
-                  placeholder="Dirección de envío (opcional)">
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label" for="saleNotes">Notas</label>
-                  <input id="saleNotes" type="text" class="form-control" formControlName="notes"
-                    placeholder="Notas internas o para el cliente">
-                  </div>
-                </div>
-
-                <hr>
-
-                  <!-- Products Section -->
-                  <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h6 class="mb-0">Productos</h6>
-                    <button type="button" class="btn btn-primary btn-sm" (click)="addItem()" [disabled]="!catalogsLoaded || catalogsLoading || loading">
-                      + Agregar Producto
-                    </button>
-                  </div>
-
-                  <!-- Products Table -->
-                  @if (items.length > 0) {
-                    <div class="table-responsive">
-                      <table class="table table-sm align-middle" aria-label="Productos de la venta">
-                        <thead class="table-light">
-                          <tr>
-                            <th style="width: 35%;">Producto</th>
-                            <th style="width: 15%;">Cantidad</th>
-                            <th style="width: 15%;">Precio Unit.</th>
-                            <th style="width: 12%;">Descuento</th>
-                            <th style="width: 15%;" class="text-end">Subtotal</th>
-                            <th style="width: 8%;" class="text-center">Acción</th>
-                          </tr>
-                        </thead>
-                        <tbody formArrayName="items">
-                          @for (item of items.controls; track item; let i = $index) {
-                            <tr [formGroupName]="i">
-                              <td data-label="Producto">
-                                <label class="visually-hidden" [attr.for]="'saleProduct' + i">Producto {{ i + 1 }}</label>
-                                <ng-select [items]="products" bindLabel="name" bindValue="id"
-                                  [labelForId]="'saleProduct' + i"
-                                  formControlName="product_id" placeholder="Buscar producto..."
-                                  notFoundText="No encontrado" [appendTo]="'body'">
-                                  <ng-template ng-option-tmp let-item="item">
-                                    <div>
-                                      <span class="fw-bold">{{ item.name }}</span>
-                                      <br>
-                                        <small class="text-muted">SKU: {{ item.sku || 'N/A' }} | ${{
-                                        item.price }}</small>
-                                      </div>
-                                    </ng-template>
-                                  </ng-select>
-                                </td>
-                                <td data-label="Cantidad">
-                                  <input type="number" class="form-control form-control-sm"
-                                    [attr.aria-label]="'Cantidad del producto ' + (i + 1)"
-                                    formControlName="quantity" min="0.01" step="1">
-                                  </td>
-                                  <td data-label="Precio unitario">
-                                    <input type="number" class="form-control form-control-sm"
-                                      [attr.aria-label]="'Precio del producto ' + (i + 1)"
-                                      formControlName="price" min="0" step="0.01">
-                                    </td>
-                                    <td data-label="Descuento">
-                                      <input type="number" class="form-control form-control-sm"
-                                        [attr.aria-label]="'Descuento del producto ' + (i + 1)"
-                                        formControlName="discount" min="0" step="0.01">
-                                      </td>
-                                      <td data-label="Subtotal" class="text-end fw-bold">
-                                        {{ getItemSubtotal(i) | currency:currencyCode:'symbol':'1.2-2' }}
-                                      </td>
-                                      <td data-label="Acción" class="text-center">
-                                        <button type="button" class="btn btn-outline-danger btn-sm"
-                                          (click)="removeItem(i)" title="Eliminar" [attr.aria-label]="'Eliminar producto ' + (i + 1)">
-                                          ✕
-                                        </button>
-                                      </td>
-                                    </tr>
-                                  }
-                                </tbody>
-                              </table>
-                            </div>
-                          }
-
-                          @if (items.length === 0) {
-                            <div class="text-center text-muted py-3">
-                              <p>No hay productos agregados. Haz clic en "Agregar Producto" para comenzar.</p>
-                            </div>
-                          }
-
-                          <!-- Totals -->
-                          <div class="d-flex justify-content-end mt-3">
-                            <div class="text-end">
-                              <div class="mb-1">
-                                <span class="text-muted">Subtotal:</span>
-                                <span class="ms-3">{{ subtotal | currency:currencyCode:'symbol':'1.2-2' }}</span>
-                              </div>
-                              <div class="border-top pt-1">
-                                <strong class="fs-5">Total: {{ totalAmount | currency:currencyCode:'symbol':'1.2-2' }}</strong>
-                              </div>
-                            </div>
-                          </div>
-
-                          <!-- Actions -->
-                          <div class="d-flex justify-content-end gap-2 mt-4">
-                            <button type="button" class="btn btn-secondary" [routerLink]="['/sales']">Cancelar</button>
-                            <button type="submit" class="btn btn-primary"
-                              [disabled]="loading || catalogsLoading || !catalogsLoaded || (isEditMode && !saleLoaded) || saleForm.invalid || items.length === 0">
-                              @if (loading) {
-                                <span class="spinner-border spinner-border-sm me-1"></span>
-                              }
-                              {{ loading ? 'Guardando...' : (isEditMode ? 'Actualizar' : (isQuote ? 'Crear Cotización' :
-                              'Crear Orden de Venta')) }}
-                            </button>
-                          </div>
-                        </form>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+          @if (isQuote) {
+            <label class="form-label" for="saleValidUntil">Válida hasta</label>
+            <input id="saleValidUntil" type="date" class="form-control mb-3" formControlName="valid_until" />
+          }
+          <details class="mb-3" [open]="isEditMode">
+            <summary class="py-2">Envío y notas (opcional)</summary>
+            <label for="saleShippingAddress">Dirección de envío</label>
+            <input id="saleShippingAddress" class="form-control mb-2" formControlName="shipping_address" />
+            <label for="saleNotes">Notas</label>
+            <textarea id="saleNotes" class="form-control" formControlName="notes"></textarea>
+          </details>
+          <div class="sale-summary" [class.sale-summary-sticky]="!pricingError">
+            <strong class="fs-5" aria-live="polite">Total {{ totalAmount | currency: currencyCode : 'code' : '1.2-2' }}</strong>
+            <button type="button" class="btn btn-outline-secondary" (click)="cancelForm()" [disabled]="creatingClient || loading || createOutcomeUnknown">
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              class="btn btn-primary"
+              [disabled]="
+                clientOpen ||
+                creatingClient ||
+                loading ||
+                createOutcomeUnknown ||
+                pricingLoading ||
+                !!pricingError ||
+                catalogsLoading ||
+                !catalogsLoaded ||
+                (isEditMode && !saleLoaded) ||
+                saleForm.invalid ||
+                items.length === 0
+              "
+            >
+              {{ loading ? 'Guardando…' : isEditMode ? 'Actualizar' : isQuote ? 'Crear cotización' : 'Crear orden' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

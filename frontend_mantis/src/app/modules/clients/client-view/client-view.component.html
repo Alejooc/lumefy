@@ -220,7 +220,7 @@
                         </span>
                         <div class="timeline-header d-flex justify-content-between">
                           <h6 class="mb-1 fw-bold">{{ item.category }}</h6>
-                          <small class="text-muted">{{ item.created_at | date:'short' }}</small>
+                          <small class="text-muted">{{ formatCompanyTimestamp(item.created_at) }}</small>
                         </div>
                         <p class="mb-0 text-secondary">{{ item.content }}</p>
                         @if (item.amount) {
@@ -274,7 +274,7 @@
                     @for (sale of sales; track sale) {
                       <tr>
                         <td><strong>#{{ sale.id.substring(0,8) }}</strong></td>
-                        <td>{{ sale.created_at | date:'short' }}</td>
+                        <td>{{ formatCompanyTimestamp(sale.created_at) }}</td>
                         <td>{{ sale.branch_id }}</td>
                         <td>{{ sale.items?.length || 0 }}</td>
                         <td>
@@ -331,7 +331,7 @@
                   <tbody>
                     @for (entry of statement?.entries; track entry) {
                       <tr>
-                        <td>{{ entry.created_at | date:'short' }}</td>
+                        <td>{{ formatCompanyTimestamp(entry.created_at) }}</td>
                         <td>
                           <span class="badge"
                             [ngClass]="entry.type === 'CHARGE' ? 'bg-light-danger text-danger' : 'bg-light-success text-success'">

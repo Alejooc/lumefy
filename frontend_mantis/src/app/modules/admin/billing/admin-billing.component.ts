@@ -30,6 +30,7 @@ export class AdminBillingComponent implements OnInit {
   portfolio: SaaSBillingPortfolioItem[] = [];
   filteredPortfolio: SaaSBillingPortfolioItem[] = [];
   stateFilter: BillingPortfolioFilter = 'ALL';
+  portfolioSearch = '';
   plans: Plan[] = [];
   loading = false;
   portfolioLoadFailed = false;
@@ -99,7 +100,12 @@ export class AdminBillingComponent implements OnInit {
 
   applyPortfolioFilter(filter: BillingPortfolioFilter = this.stateFilter): void {
     this.stateFilter = filter;
-    this.filteredPortfolio = filterBillingPortfolio(this.portfolio, filter);
+    const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es');
+    const query = normalize(this.portfolioSearch.trim());
+    this.filteredPortfolio = filterBillingPortfolio(this.portfolio, filter).filter((company) =>
+      !query || [company.company_name, company.plan, company.subscription_status]
+        .some((value) => value && normalize(value).includes(query))
+    );
   }
 
   stateFilterLabel(): string {

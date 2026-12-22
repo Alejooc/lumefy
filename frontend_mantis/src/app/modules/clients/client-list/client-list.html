@@ -41,7 +41,7 @@
         }
 
         @if (!isLoading && loadError) {
-          <app-request-feedback [error]="loadError" (retry)="loadClients()"></app-request-feedback>
+          <app-request-feedback [error]="loadError" (retry)="loadClients(false)"></app-request-feedback>
         }
         @if (clients.length > 0 && !isLoading && !loadError) {
           <div class="table-responsive">
@@ -97,11 +97,22 @@
               </tbody>
             </table>
           </div>
+          <div class="d-flex justify-content-between align-items-center gap-2 py-2">
+            <small class="text-muted">Clientes {{ pageSkip + 1 }}–{{ pageSkip + clients.length }}{{ canLoadMore ? '+' : '' }}</small>
+            <div class="btn-group" role="group" aria-label="Paginación de clientes">
+              <button class="btn btn-outline-secondary btn-sm" type="button" (click)="previousPage()" [disabled]="pageSkip === 0 || isLoading">Anterior</button>
+              <button class="btn btn-outline-secondary btn-sm" type="button" (click)="nextPage()" [disabled]="!canLoadMore || isLoading">Siguiente</button>
+            </div>
+          </div>
         }
 
         @if (clients.length === 0 && !isLoading && !loadError) {
           <div class="text-center py-5 border rounded bg-light-subtle">
-            <h6 class="mb-2">No hay clientes registrados</h6>
+            <h6 class="mb-2">{{ pageSkip > 0 ? 'No hay más clientes' : 'No hay clientes registrados' }}</h6>
+            @if (pageSkip > 0) {
+              <p class="text-muted mb-3">Llegaste al final de esta lista.</p>
+              <button class="btn btn-outline-secondary btn-sm" type="button" (click)="previousPage()">Volver a la página anterior</button>
+            }
             @if (!searchQuery) {
               <p class="text-muted mb-3">Crea tu primer cliente para asociarlo a ventas y
               reportes.</p>
@@ -110,9 +121,11 @@
               <p class="text-muted mb-3">No hubo coincidencias para <strong>"{{ searchQuery
               }}"</strong>.</p>
             }
-            <div class="d-flex justify-content-center gap-2 flex-wrap">
-              <a class="btn btn-primary btn-sm" [routerLink]="['/clients/new']">Crear primer cliente</a>
-            </div>
+            @if (pageSkip === 0) {
+              <div class="d-flex justify-content-center gap-2 flex-wrap">
+                <a class="btn btn-primary btn-sm" [routerLink]="['/clients/new']">Crear primer cliente</a>
+              </div>
+            }
           </div>
         }
       </app-card>

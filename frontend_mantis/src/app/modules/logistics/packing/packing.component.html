@@ -1,10 +1,10 @@
 <div class="row">
   <div class="col-sm-12">
     <div class="card">
-      <div class="card-header d-flex justify-content-between align-items-center">
-        <h5>Packing (Empaque) #{{ sale?.id | slice:0:8 }}</h5>
-        <div>
-          <button class="btn btn-outline-primary me-2" (click)="createPackage(packageModal)" [disabled]="!loaded.sale || !loaded.packages || !loaded.packageTypes || !!loadErrors.sale || !!loadErrors.packages || !!loadErrors.packageTypes || packageTypes.length === 0">
+      <div class="card-header d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2">
+        <h5 class="mb-0 text-break">Packing (Empaque) #{{ sale?.id | slice:0:8 }}</h5>
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-outline-primary" (click)="createPackage(packageModal)" [disabled]="!loaded.sale || !loaded.packages || !loaded.packageTypes || !!loadErrors.sale || !!loadErrors.packages || !!loadErrors.packageTypes || packageTypes.length === 0">
             <i class="ti ti-package"></i> Nuevo Paquete
           </button>
           <button class="btn btn-primary" (click)="finishPacking()" [disabled]="!loaded.sale || !loaded.packages || !!loadErrors.sale || !!loadErrors.packages">
@@ -155,7 +155,6 @@
     </div>
     <div class="modal-footer">
       <button type="button" class="btn btn-secondary" (click)="modal.dismiss()">Cancelar</button>
-      <button type="button" class="btn btn-primary" (click)="onSubmitPackage()" [disabled]="packageForm.invalid">Crear
-      Caja</button>
+      <button type="button" class="btn btn-primary" (click)="onSubmitPackage()" [disabled]="packageForm.invalid || savingPackage">{{ savingPackage ? 'Guardando…' : 'Crear Caja' }}</button>
     </div>
   </ng-template>

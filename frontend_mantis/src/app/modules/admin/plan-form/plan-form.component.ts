@@ -184,7 +184,8 @@ export class PlanFormComponent implements OnInit {
                 this.loading = false;
                 this.cdr.detectChanges();
                 Swal.fire('Guardado', 'Plan guardado exitosamente', 'success').then(() => {
-                    this.router.navigate(['/admin/plans']);
+                    const returnTo = this.route.snapshot.queryParamMap.get('returnTo');
+                    this.router.navigate(returnTo === '/admin/companies/new' ? [returnTo] : ['/admin/plans']);
                 });
             },
             error: (err) => {

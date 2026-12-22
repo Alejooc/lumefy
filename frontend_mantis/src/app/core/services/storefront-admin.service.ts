@@ -801,9 +801,9 @@ export class StorefrontAdminService {
   private collectionsRequests = new Map<string, Observable<StoreCollection[]>>();
   private navigationRequests = new Map<string, Observable<StoreNavigationItem[]>>();
 
-  getStorefronts(): Observable<Storefront[]> {
+  getStorefronts(suppressError = false): Observable<Storefront[]> {
     if (!this.storefrontsRequest$) {
-      this.storefrontsRequest$ = this.api.get<Storefront[]>('/storefront/').pipe(
+      this.storefrontsRequest$ = this.api.get<Storefront[]>('/storefront/', undefined, suppressError).pipe(
         shareReplay({ bufferSize: 1, refCount: false }),
       );
     }

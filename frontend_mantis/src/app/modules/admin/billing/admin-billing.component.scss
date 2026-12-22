@@ -1,4 +1,5 @@
 .billing-page {
+  #billing-company-search { width: min(14rem, 38vw); }
   .table {
     th {
       color: var(--bs-secondary-color);
@@ -15,6 +16,8 @@
 
 @media (max-width: 991.98px) {
   .billing-page {
+    .card-header > .d-flex { flex-wrap: wrap; width: 100%; }
+    #billing-company-search { width: 100%; }
     .table-responsive { overflow: visible; }
     .table-responsive table,
     .table-responsive tbody { display: block; width: 100%; }

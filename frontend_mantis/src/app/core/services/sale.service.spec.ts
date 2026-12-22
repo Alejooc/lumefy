@@ -54,4 +54,13 @@ describe('SaleService pagination', () => {
     expect(request.request.headers.get('X-Suppress-Error')).toBe('true');
     request.flush([], { status: 503, statusText: 'Service Unavailable' });
   });
+
+  it('keeps recoverable price-preview failures inline instead of opening the global dialog', () => {
+    service.previewPrices('client-1', [{ product_id: 'product-1', quantity: 1, price: 25 }])
+      .subscribe({ error: () => undefined });
+
+    const request = http.expectOne((req) => req.url === `${environment.apiUrl}/sales/price-preview`);
+    expect(request.request.headers.get('X-Suppress-Error')).toBe('true');
+    request.flush({ detail: 'Preview temporalmente no disponible' }, { status: 503, statusText: 'Service Unavailable' });
+  });
 });

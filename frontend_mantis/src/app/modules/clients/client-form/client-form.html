@@ -99,6 +99,20 @@
                   </div>
                 }
               </div>
+              @if (canAssignPriceList) {
+                <div class="col-md-4 mb-3">
+                  <label class="form-label" for="client-price-list">Lista de precios de venta</label>
+                  <select id="client-price-list" class="form-select" formControlName="price_list_id">
+                    <option [ngValue]="null">Precio predeterminado</option>
+                    @for (list of priceLists; track list.id) {
+                      <option [ngValue]="list.id">{{ list.name }} ({{ list.currency }})</option>
+                    }
+                  </select>
+                  @if (priceListLoadError) {
+                    <div class="form-text text-danger" role="alert">{{ priceListLoadError }}</div>
+                  }
+                </div>
+              }
               <div class="col-md-4 mb-3">
                 <label class="form-label">Etiquetas (Opcional)</label>
                 <input aria-label="Etiquetas (Opcional)" type="text" class="form-control" placeholder="VIP, Mayorista..." disabled

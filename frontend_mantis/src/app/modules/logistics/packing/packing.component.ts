@@ -35,6 +35,7 @@ type PackageItemFormGroup = FormGroup<{
     templateUrl: './packing.component.html'
 })
 export class PackingComponent implements OnInit {
+    savingPackage = false;
     saleId: string | null = null;
     sale: Sale | null = null;
     packages: SalePackage[] = [];
@@ -144,7 +145,7 @@ export class PackingComponent implements OnInit {
     }
 
     onSubmitPackage() {
-        if (!this.saleId) return;
+        if (!this.saleId || this.savingPackage) return;
         const formVal = this.packageForm.value as {
             package_type_id: string | null;
             carrier: string;
@@ -166,6 +167,7 @@ export class PackingComponent implements OnInit {
             return;
         }
 
+        this.savingPackage = true;
         const payload: CreatePackageRequest = {
             sale_id: this.saleId,
             package_type_id: formVal.package_type_id || undefined,
@@ -178,12 +180,14 @@ export class PackingComponent implements OnInit {
 
         this.logisticsService.createPackage(payload).subscribe({
             next: (pkg) => {
+                this.savingPackage = false;
                 this.packages.push(pkg);
                 this.modalService.dismissAll();
                 this.cdr.detectChanges();
                 Swal.fire('Exito', 'Paquete creado', 'success');
             },
             error: () => {
+                this.savingPackage = false;
                 Swal.fire('Error', 'No se pudo crear el paquete', 'error');
                 this.cdr.detectChanges();
             }

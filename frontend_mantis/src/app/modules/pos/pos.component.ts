@@ -289,12 +289,12 @@ export class PosComponent implements OnInit {
     filterProducts() {
         const query = this.searchQuery.toLowerCase();
         this.filteredProducts = this.products.filter((p) => {
-            const matchesSearch = !query || p.name.toLowerCase().includes(query) || (p.barcode && p.barcode.includes(query)) || (p.sku && p.sku.toLowerCase().includes(query));
+            const matchesSearch = !query || p.name.toLowerCase().includes(query) || (p.barcode && p.barcode.toLowerCase().includes(query)) || (p.sku && p.sku.toLowerCase().includes(query));
             const matchesCategory = !this.selectedCategory || p.category_name === this.selectedCategory;
             return matchesSearch && matchesCategory;
         });
 
-        if (this.searchQuery && this.filteredProducts.length === 1 && this.filteredProducts[0].barcode === this.searchQuery) {
+        if (this.searchQuery && this.filteredProducts.length === 1 && this.filteredProducts[0].barcode?.toLowerCase() === query) {
             this.addToCart(this.filteredProducts[0]);
             this.searchQuery = '';
             this.filterProducts();

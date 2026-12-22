@@ -147,6 +147,19 @@ class ProductBulkDeleteResponse(BaseModel):
     archived_ids: List[UUID] = Field(default_factory=list)
 
 
+class ProductBulkArchiveRequest(BaseModel):
+    """Active products selected for reversible catalog retirement."""
+
+    product_ids: List[UUID] = Field(min_length=1, max_length=500)
+
+
+class ProductBulkArchiveResponse(BaseModel):
+    requested: int
+    archived: int
+    archived_ids: List[UUID]
+    not_found: List[UUID]
+
+
 class ProductBulkRestoreArchivedRequest(BaseModel):
     """Restore selected archived products, or all archived products when empty."""
 

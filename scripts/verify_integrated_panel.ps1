@@ -8,7 +8,7 @@ $logs = @()
 $previous = @{}
 $names = @('DATABASE_URL','POSTGRES_SERVER','POSTGRES_PORT','POSTGRES_USER','POSTGRES_PASSWORD',
            'POSTGRES_DB','SECRET_KEY','FIRST_SUPERUSER','FIRST_SUPERUSER_PASSWORD',
-           'ENVIRONMENT','SQL_ECHO','LUMEFY_QA_API_ORIGIN')
+           'ENVIRONMENT','SQL_ECHO','LUMEFY_QA_API_ORIGIN','LUMEFY_QA_DISABLE_RATE_LIMIT')
 foreach ($name in $names) { $previous[$name] = [Environment]::GetEnvironmentVariable($name, 'Process') }
 try {
     if (!(Test-Path (Join-Path $root 'backend/.venv/Scripts/python.exe'))) { throw 'Falta el entorno Python local' }
@@ -43,11 +43,22 @@ try {
     $env:FIRST_SUPERUSER = 'platform@example.com'
     $env:FIRST_SUPERUSER_PASSWORD = [guid]::NewGuid().ToString('N')
     $env:ENVIRONMENT = 'development'
+    $env:LUMEFY_QA_DISABLE_RATE_LIMIT = '1'
     $env:SQL_ECHO = 'false'
     Push-Location (Join-Path $root 'backend')
     try {
-        .\.venv\Scripts\alembic.exe upgrade head 2>&1 | Out-Null
-        if ($LASTEXITCODE -ne 0) { throw 'Falló la migración de la base temporal' }
+        $migrationStdout = [System.IO.Path]::GetTempFileName()
+        $migrationStderr = [System.IO.Path]::GetTempFileName()
+        try {
+            $migration = Start-Process -FilePath (Join-Path (Get-Location) '.venv/Scripts/alembic.exe') `
+                -ArgumentList @('upgrade','head') -WorkingDirectory (Get-Location) -WindowStyle Hidden -Wait -PassThru `
+                -RedirectStandardOutput $migrationStdout -RedirectStandardError $migrationStderr
+            if ($migration.ExitCode -ne 0) {
+                throw ('Falló la migración de la base temporal: ' + (Get-Content $migrationStderr -Raw))
+            }
+        } finally {
+            Remove-Item $migrationStdout, $migrationStderr -Force -ErrorAction SilentlyContinue
+        }
         # Seed a disposable plan with room for the reader account.
         $seedPlan = "INSERT INTO plans (id,name,code,price,currency,duration_days,button_text,features,limits,is_active,is_public,created_at,updated_at) VALUES (gen_random_uuid(),'QA','FREE',0,'USD',30,'QA','{}'::json,json_build_object('users',10),true,true,now(),now()),(gen_random_uuid(),'QA Pro','PRO',49,'USD',30,'QA','{}'::json,json_build_object('users',50),true,true,now(),now());"
         docker exec $container psql -v ON_ERROR_STOP=1 -U postgres -d lumefy_qa -c $seedPlan 2>&1 | Out-Null

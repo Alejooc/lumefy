@@ -19,6 +19,15 @@ import { RequestFeedbackComponent } from '../../theme/shared/components/request-
   styles: [`
     .btn-primary { background-color: #0958d9; border-color: #0958d9; color: #fff; }
     :is(button, input, select):focus-visible { outline: 2px solid #0958d9; outline-offset: 2px; }
+    .invoice-cards { display: none; }
+    .invoice-card { border: 1px solid #dee2e6; border-radius: .5rem; padding: 1rem; margin-bottom: .75rem; }
+    .invoice-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; }
+    .invoice-card-heading strong { overflow-wrap: anywhere; }
+    .invoice-card-data { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin: 1rem 0; }
+    .invoice-card-data dt { color: #5c6670; font-size: .8125rem; font-weight: 600; }
+    .invoice-card-data dd { margin: .15rem 0 0; overflow-wrap: anywhere; }
+    .invoice-card-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+    @media (max-width: 767.98px) { .invoice-cards { display: block; } .invoice-table { display: none; } }
   `]
 })
 export class InvoiceListComponent implements OnInit {
@@ -26,6 +35,9 @@ export class InvoiceListComponent implements OnInit {
   loading = false;
   loadError = '';
   hasLoaded = false;
+  loadingMore = false;
+  hasMore = false;
+  loadMoreError = '';
   filterType = '';
   filterStatus = '';
   sourceType: InvoiceType = 'SALE';
@@ -52,13 +64,17 @@ export class InvoiceListComponent implements OnInit {
 
   loadInvoices(): void {
     this.loading = true;
+    this.loadingMore = false;
+    this.hasMore = false;
+    this.loadMoreError = '';
     this.loadError = '';
     this.invoiceService.list(
       this.filterType ? this.filterType as InvoiceType : undefined,
       this.filterStatus ? this.filterStatus as InvoiceStatus : undefined
-    ).subscribe({
+    , 0, 100).subscribe({
       next: (invoices) => {
         this.invoices = invoices;
+        this.hasMore = invoices.length === 100;
         this.hasLoaded = true;
         this.loading = false;
         this.cdr.detectChanges();
@@ -70,6 +86,31 @@ export class InvoiceListComponent implements OnInit {
       }
     });
   }
+
+  loadMoreInvoices(): void {
+    if (!this.hasMore || this.loading || this.loadingMore) return;
+    this.loadingMore = true;
+    this.loadMoreError = '';
+    this.invoiceService.list(
+      this.filterType ? this.filterType as InvoiceType : undefined,
+      this.filterStatus ? this.filterStatus as InvoiceStatus : undefined,
+      this.invoices.length, 100
+    ).subscribe({
+      next: (page) => {
+        this.invoices = [...this.invoices, ...page];
+        this.hasMore = page.length === 100;
+        this.loadingMore = false;
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.loadingMore = false;
+        this.loadMoreError = 'No se pudieron cargar más facturas. Inténtalo de nuevo.';
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  retryMoreInvoices(): void { this.loadMoreInvoices(); }
 
   createFromSource(): void {
     if (!this.sourceId.trim()) {

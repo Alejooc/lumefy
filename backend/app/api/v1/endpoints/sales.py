@@ -1,5 +1,5 @@
 from typing import Any, List
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
@@ -25,11 +25,98 @@ from app.services.inventory_consumption import consume_fifo_lots
 from app.services.sale_lifecycle import is_generic_sale_transition_allowed
 from app.services.pricing import load_price_list_context, resolve_price
 from app.services.storefront_tracking import enqueue_storefront_purchase_tracking
+from app.services.payment_requests import check_payment_request, remember_payment
 from app.schemas import sale as schemas
 import uuid
 from datetime import datetime, timezone
+from sqlalchemy import delete
 
 router = APIRouter()
+
+
+@router.post("/price-preview", response_model=schemas.SalePricePreviewResponse)
+async def sale_price_preview(
+    *, db: AsyncSession = Depends(get_db), payload: schemas.SalePricePreviewRequest,
+    current_user: User = Depends(PermissionChecker("view_sales")),
+) -> Any:
+    """Preview the same client price list and resolver used when a sale is written."""
+    if not payload.items:
+        return {"price_list_id": None, "items": []}
+    price_list_id = None
+    if payload.client_id:
+        client = await db.scalar(select(Client).where(
+            Client.id == payload.client_id, Client.company_id == current_user.company_id
+        ))
+        if not client:
+            raise HTTPException(status_code=404, detail="Cliente no encontrado")
+        price_list_id = client.price_list_id
+    if price_list_id:
+        active_list = await db.scalar(select(PriceList.id).where(
+            PriceList.id == price_list_id,
+            PriceList.company_id == current_user.company_id,
+            PriceList.type == "SALE",
+            PriceList.is_active.is_(True),
+            PriceList.active.is_(True),
+        ))
+        if not active_list:
+            raise HTTPException(status_code=400, detail="La lista de precios de venta del cliente no está activa")
+    product_ids = list({item.product_id for item in payload.items})
+    result = await db.execute(select(Product).options(selectinload(Product.variants)).where(
+        Product.id.in_(product_ids), Product.company_id == current_user.company_id, Product.is_active.is_(True)
+    ))
+    products = {product.id: product for product in result.scalars().all()}
+    if len(products) != len(product_ids):
+        raise HTTPException(status_code=404, detail="Uno o más productos no pertenecen a la empresa")
+    context = await load_price_list_context(db, price_list_id, product_ids, current_user.company_id)
+    items = []
+    for item in payload.items:
+        product = products[item.product_id]
+        variant = next((value for value in product.variants if value.id == item.variant_id), None) if item.variant_id else None
+        if item.variant_id and variant is None:
+            raise HTTPException(status_code=400, detail="La variante no pertenece al producto")
+        items.append({"product_id": item.product_id, "variant_id": item.variant_id,
+                      "price": resolve_price(context, product, variant)})
+    return {"price_list_id": price_list_id, "items": items}
+
+
+@router.get("/availability", response_model=List[schemas.SaleInventoryAvailability])
+async def sale_inventory_availability(
+    *, db: AsyncSession = Depends(get_db), branch_id: uuid.UUID, product_id: uuid.UUID,
+    current_user: User = Depends(PermissionChecker("view_sales")),
+) -> Any:
+    """Read sellable availability from the same default active warehouse used on creation/confirmation."""
+    branch_exists = await db.scalar(select(Branch.id).where(
+        Branch.id == branch_id, Branch.company_id == current_user.company_id
+    ))
+    product = await db.scalar(select(Product).options(selectinload(Product.variants)).where(
+        Product.id == product_id, Product.company_id == current_user.company_id, Product.is_active.is_(True)
+    ))
+    if not branch_exists or not product:
+        raise HTTPException(status_code=404, detail="Producto o sucursal no encontrados")
+    warehouse = await db.scalar(select(Warehouse).where(
+        Warehouse.branch_id == branch_id, Warehouse.is_active.is_(True)
+    ).order_by(Warehouse.is_default.desc(), Warehouse.name))
+    variants = product.variants or [None]
+    if not product.track_inventory:
+        return [schemas.SaleInventoryAvailability(
+            branch_id=branch_id, warehouse_id=warehouse.id if warehouse else None, product_id=product_id,
+            warehouse_name=warehouse.name if warehouse else None,
+            variant_id=variant.id if variant else None, track_inventory=False, state="NOT_TRACKED",
+        ) for variant in variants]
+    inventory_result = await db.execute(select(Inventory).where(
+        Inventory.company_id == current_user.company_id, Inventory.branch_id == branch_id,
+        Inventory.warehouse_id == (warehouse.id if warehouse else None), Inventory.product_id == product_id,
+    ))
+    balances = {row.variant_id: row for row in inventory_result.scalars().all()}
+    return [schemas.SaleInventoryAvailability(
+        branch_id=branch_id, warehouse_id=warehouse.id if warehouse else None, product_id=product_id,
+        warehouse_name=warehouse.name if warehouse else None,
+        variant_id=variant.id if variant else None, track_inventory=True,
+        available_quantity=max(0, float((balances.get(variant.id if variant else None).quantity or 0) -
+                                           (balances.get(variant.id if variant else None).reserved_quantity or 0)))
+        if balances.get(variant.id if variant else None) else 0,
+        state="AVAILABLE" if warehouse else "NO_WAREHOUSE",
+    ) for variant in variants]
 
 
 def _prepare_sale_for_response(sale: Sale | None) -> Sale | None:
@@ -296,6 +383,7 @@ async def create_sale(
     *,
     db: AsyncSession = Depends(get_db),
     sale_in: schemas.SaleCreate,
+    idempotency_key: uuid.UUID | None = Header(default=None, alias="Idempotency-Key"),
     current_user: User = Depends(PermissionChecker("create_sales")),
 ) -> Any:
     """
@@ -303,6 +391,12 @@ async def create_sale(
     Does NOT affect inventory immediately unless status is CONFIRMED (which shouldn't be initial status usually).
     """
     try:
+        request_hash, previous_sale_id = await check_payment_request(
+            db, current_user.company_id, "sales.create", idempotency_key,
+            sale_in.model_dump(mode="json"),
+        )
+        if previous_sale_id:
+            return await read_sale(db=db, id=previous_sale_id, current_user=current_user)
         await _validate_sale_relations(db, sale_in, current_user.company_id)
 
         effective_price_list_id = sale_in.price_list_id
@@ -399,7 +493,9 @@ async def create_sale(
             title="Venta creada",
             description="Venta creada desde el panel administrativo.",
             user_id=str(current_user.id),
+            occurred_at=sale.created_at.replace(tzinfo=timezone.utc) if sale.created_at.tzinfo is None else sale.created_at,
         )
+        remember_payment(db, current_user.company_id, "sales.create", idempotency_key, request_hash, sale.id)
         
         # Las cuentas por cobrar se generan al contabilizar una factura. Una
         # orden comercial por sí sola no debe modificar el saldo del cliente.
@@ -473,6 +569,102 @@ async def create_sale(
     except (TypeError, ValueError) as e:
         await db.rollback()
         raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.put("/{id}", response_model=schemas.Sale)
+async def update_sale(
+    *,
+    db: AsyncSession = Depends(get_db),
+    id: uuid.UUID,
+    sale_in: schemas.SaleUpdate,
+    current_user: User = Depends(PermissionChecker("manage_sales")),
+) -> Any:
+    """Edit a draft or quote atomically; confirmed/paid/imported orders are immutable here."""
+    try:
+        result = await db.execute(
+            select(Sale)
+            .options(selectinload(Sale.items), selectinload(Sale.payments), selectinload(Sale.storefront_order))
+            .where(Sale.id == id, Sale.company_id == current_user.company_id)
+            .with_for_update()
+        )
+        sale = result.scalars().first()
+        if not sale:
+            raise HTTPException(status_code=404, detail="Venta no encontrada")
+        if sale.status not in (SaleStatus.DRAFT, SaleStatus.QUOTE) or sale.storefront_order or sale.payments:
+            raise HTTPException(status_code=409, detail="Solo se pueden editar borradores y cotizaciones sin pagos")
+        if sale_in.expected_updated_at and sale.updated_at:
+            expected = sale_in.expected_updated_at
+            actual = sale.updated_at
+            if expected.tzinfo is None and actual.tzinfo is not None:
+                expected = expected.replace(tzinfo=actual.tzinfo)
+            elif actual.tzinfo is None and expected.tzinfo is not None:
+                actual = actual.replace(tzinfo=expected.tzinfo)
+            if expected != actual:
+                raise HTTPException(status_code=409, detail="La venta cambió desde que la abriste. Recarga antes de guardar.")
+        await _validate_sale_relations(db, sale_in, current_user.company_id)
+        warehouse = await db.scalar(select(Warehouse).where(
+            Warehouse.branch_id == sale_in.branch_id, Warehouse.is_active.is_(True)
+        ).order_by(Warehouse.is_default.desc(), Warehouse.name))
+        if not warehouse:
+            raise HTTPException(status_code=400, detail="La sucursal no tiene una bodega activa para la venta")
+        effective_price_list_id = sale_in.price_list_id
+        if effective_price_list_id is None and sale_in.client_id:
+            effective_price_list_id = await db.scalar(select(Client.price_list_id).where(
+                Client.id == sale_in.client_id, Client.company_id == current_user.company_id
+            ))
+        product_ids = list({item.product_id for item in sale_in.items})
+        result = await db.execute(select(Product).options(selectinload(Product.variants)).where(
+            Product.id.in_(product_ids), Product.company_id == current_user.company_id
+        ))
+        products = {product.id: product for product in result.scalars().all()}
+        context = await load_price_list_context(db, effective_price_list_id, product_ids, current_user.company_id)
+        total = 0.0
+        for item in sale_in.items:
+            product = products[item.product_id]
+            variant = next((v for v in product.variants if v.id == item.variant_id), None) if item.variant_id else None
+            price = resolve_price(context, product, variant) if context.price_list else item.price
+            line_total = price * item.quantity
+            if item.discount > line_total:
+                raise HTTPException(status_code=400, detail="El descuento no puede superar el valor del artículo")
+            total += line_total - item.discount
+        await db.execute(delete(SaleItem).where(SaleItem.sale_id == sale.id))
+        for item in sale_in.items:
+            product = products[item.product_id]
+            variant = next((v for v in product.variants if v.id == item.variant_id), None) if item.variant_id else None
+            price = resolve_price(context, product, variant) if context.price_list else item.price
+            db.add(SaleItem(sale_id=sale.id, product_id=item.product_id, variant_id=item.variant_id,
+                            quantity=item.quantity, price=price, discount=item.discount,
+                            total=price * item.quantity - item.discount))
+        sale.branch_id = sale_in.branch_id
+        sale.warehouse_id = warehouse.id
+        sale.client_id = sale_in.client_id
+        sale.payment_method = sale_in.payment_method
+        sale.notes = sale_in.notes
+        sale.shipping_address = sale_in.shipping_address
+        sale.valid_until = sale_in.valid_until if sale.status == SaleStatus.QUOTE else None
+        sale.subtotal = total
+        sale.discount = sum(item.discount for item in sale_in.items)
+        sale.total = total
+        await db.commit()
+        refreshed = await db.execute(
+            select(Sale).options(
+                selectinload(Sale.items).selectinload(SaleItem.product).options(
+                    selectinload(Product.images), selectinload(Product.variants), selectinload(Product.brand),
+                    selectinload(Product.unit_of_measure), selectinload(Product.purchase_uom), selectinload(Product.category)
+                ),
+                selectinload(Sale.items).selectinload(SaleItem.variant), selectinload(Sale.payments),
+                selectinload(Sale.client), selectinload(Sale.user), selectinload(Sale.branch),
+                selectinload(Sale.storefront_order),
+            ).where(Sale.id == id, Sale.company_id == current_user.company_id)
+            .execution_options(populate_existing=True)
+        )
+        return _prepare_sale_for_response(refreshed.scalars().first())
+    except HTTPException:
+        await db.rollback()
+        raise
+    except (TypeError, ValueError) as exc:
+        await db.rollback()
+        raise HTTPException(status_code=400, detail=str(exc))
     except Exception as e:
         await db.rollback()
         raise HTTPException(status_code=400, detail=str(e))
@@ -822,7 +1014,7 @@ async def download_pdf(
     """
     Download PDF document (invoice, picking, packing).
     """
-    if doc_type not in ["invoice", "picking", "packing"]:
+    if doc_type not in ["invoice", "quote", "picking", "packing"]:
         raise HTTPException(status_code=400, detail="Invalid document type")
 
     query = select(Sale).options(
@@ -848,6 +1040,11 @@ async def download_pdf(
     if not sale:
         raise HTTPException(status_code=404, detail="Sale not found")
 
+    if doc_type == "invoice" and sale.status in (SaleStatus.DRAFT, SaleStatus.QUOTE):
+        raise HTTPException(status_code=400, detail="Las cotizaciones y borradores no son facturas")
+    if doc_type == "quote" and sale.status != SaleStatus.QUOTE:
+        raise HTTPException(status_code=400, detail="El documento de cotización solo está disponible para cotizaciones")
+
     _prepare_sale_for_response(sale)
         
     # Validation logic
@@ -863,9 +1060,10 @@ async def download_pdf(
 
     service = PDFService()
     
-    if doc_type == "invoice":
-        buffer = service.generate_invoice(sale, company)
-        filename = f"Factura_{str(sale.id)[:8]}.pdf"
+    if doc_type in ("invoice", "quote"):
+        is_quote = doc_type == "quote"
+        buffer = service.generate_invoice(sale, company, is_quote=is_quote)
+        filename = f"{'Cotizacion' if is_quote else 'Factura'}_{str(sale.id)[:8]}.pdf"
     elif doc_type == "picking":
         buffer = service.generate_picking(sale, company)
         filename = f"Picking_{str(sale.id)[:8]}.pdf"

@@ -54,6 +54,15 @@ describe('PermissionGuard', () => {
     expect(permissions.hasAnyPermission).toHaveBeenCalledWith(['view_sales', 'manage_sales']);
   });
 
+  it('requires every permission in a combined route policy', () => {
+    permissions.hasPermission.mockImplementation((permission) => permission === 'manage_users');
+
+    expect(guard.canActivate({ data: { requiredPermissions: ['manage_users', 'manage_company'] } } as unknown as ActivatedRouteSnapshot)).toBe(accessDeniedTree);
+    expect(router.createUrlTree).toHaveBeenCalledWith(['/access-denied'], {
+      queryParams: { forbidden: 'manage_company' }
+    });
+  });
+
   it('fails closed when the guard has no permission policy configured', () => {
     expect(guard.canActivate({ data: {} } as unknown as ActivatedRouteSnapshot)).toBe(accessDeniedTree);
     expect(router.createUrlTree).toHaveBeenCalledWith(['/access-denied'], {

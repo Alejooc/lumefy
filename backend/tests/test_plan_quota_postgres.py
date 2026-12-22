@@ -38,7 +38,8 @@ async def _test_postgres_serializes_concurrent_product_quota_checks():
                     company_id uuid, name varchar, tax_id varchar, address varchar,
                     phone varchar, email varchar, website varchar, currency varchar,
                     currency_symbol varchar, logo_url varchar, plan varchar,
-                    valid_until varchar, subscription_status varchar
+                    valid_until varchar, subscription_status varchar,
+                    timezone varchar NOT NULL DEFAULT 'America/Bogota'
                 )
             """))
             await conn.execute(text("""

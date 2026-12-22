@@ -103,6 +103,10 @@
         <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
           <h5 class="mb-0">Cartera de empresas</h5>
           <div class="d-flex align-items-center gap-2">
+            <label class="visually-hidden" for="billing-company-search">Buscar empresa, plan o suscripción</label>
+            <input id="billing-company-search" class="form-control form-control-sm" type="search"
+              name="billing_company_search" [(ngModel)]="portfolioSearch" (ngModelChange)="applyPortfolioFilter()"
+              placeholder="Buscar empresa o plan" />
             <label class="visually-hidden" for="billing-state-filter">Filtrar cartera por estado</label>
             <select id="billing-state-filter" class="form-select form-select-sm" name="billing_state_filter"
               [(ngModel)]="stateFilter" (ngModelChange)="applyPortfolioFilter($event)">
@@ -134,7 +138,9 @@
               </div>
             }
             @if (!filteredPortfolio.length) {
-              <div class="p-4 text-center text-muted">No hay empresas con estado “{{ stateFilterLabel() }}”.</div>
+              <div class="p-4 text-center text-muted">{{ portfolioSearch.trim()
+                ? 'No hay empresas que coincidan con la búsqueda.'
+                : 'No hay empresas con estado “' + stateFilterLabel() + '”.' }}</div>
             } @else {
             <div class="table-responsive">
               <table class="table align-middle mb-0 portfolio-table">

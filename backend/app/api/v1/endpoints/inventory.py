@@ -45,7 +45,7 @@ async def _validate_company_product_and_branch(
         raise HTTPException(status_code=404, detail="Producto no encontrado")
     if product.variants and not variant_id:
         raise HTTPException(status_code=400, detail=f"Selecciona una variante para '{product.name}'")
-    if variant_id and not any(variant.id == variant_id for variant in product.variants):
+    if variant_id and not any(str(variant.id) == str(variant_id) for variant in product.variants):
         raise HTTPException(status_code=400, detail="La variante no pertenece al producto")
 
     branch_result = await db.execute(

@@ -27,7 +27,27 @@
         }
         @if (loadError) {<app-request-feedback [error]="loadError" (retry)="loadInvoices()"></app-request-feedback>}
         @if (!loading && !loadError && hasLoaded && invoices.length) {
-          <div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Número</th><th>Tipo</th><th>Emisión</th><th class="text-end">Total</th><th class="text-end">Pagado</th><th>Estado</th><th></th></tr></thead><tbody>@for (invoice of invoices; track invoice.id) {<tr><td class="fw-semibold">{{ invoice.number }}</td><td>{{ invoice.type === 'SALE' ? 'Venta' : 'Compra' }}</td><td>{{ invoice.issue_date | date:'mediumDate' }}</td><td class="text-end">{{ invoice.total | currency:currencyCode }}</td><td class="text-end">{{ invoice.amount_paid | currency:currencyCode }}</td><td><span class="badge" [ngClass]="statusClass(invoice.status)">{{ statusLabel(invoice.status) }}</span></td><td class="text-end">@if (invoice.status === 'DRAFT') {<button class="btn btn-sm btn-primary me-1" (click)="post(invoice)">Contabilizar</button><button class="btn btn-sm btn-outline-danger" (click)="cancel(invoice)">Cancelar</button>} @if (hasPendingPayment(invoice.id)) {<button class="btn btn-sm btn-warning" (click)="recoverPayment(invoice.id)">Revisar pago pendiente</button>} @else if (invoice.status === 'POSTED' || invoice.status === 'PARTIALLY_PAID') {<button class="btn btn-sm btn-success" (click)="pay(invoice)">Registrar pago</button>}</td></tr>}</tbody></table></div>
+          <div class="invoice-cards">
+            @for (invoice of invoices; track invoice.id) {
+              <article class="invoice-card">
+                <div class="invoice-card-heading"><strong>{{ invoice.number }}</strong><span class="badge" [ngClass]="statusClass(invoice.status)">{{ statusLabel(invoice.status) }}</span></div>
+                <dl class="invoice-card-data">
+                  <div><dt>Tipo</dt><dd>{{ invoice.type === 'SALE' ? 'Venta' : 'Compra' }}</dd></div>
+                  <div><dt>Emisión</dt><dd>{{ invoice.issue_date | date:'mediumDate' }}</dd></div>
+                  <div><dt>Total</dt><dd>{{ invoice.total | currency:currencyCode }}</dd></div>
+                  <div><dt>Pagado</dt><dd>{{ invoice.amount_paid | currency:currencyCode }}</dd></div>
+                </dl>
+                <div class="invoice-card-actions">
+                  @if (invoice.status === 'DRAFT') {<button type="button" class="btn btn-sm btn-primary" (click)="post(invoice)">Contabilizar</button><button type="button" class="btn btn-sm btn-outline-danger" (click)="cancel(invoice)">Cancelar</button>}
+                  @if (hasPendingPayment(invoice.id)) {<button type="button" class="btn btn-sm btn-warning" (click)="recoverPayment(invoice.id)">Revisar pago pendiente</button>}
+                  @else if (invoice.status === 'POSTED' || invoice.status === 'PARTIALLY_PAID') {<button type="button" class="btn btn-sm btn-success" (click)="pay(invoice)">Registrar pago</button>}
+                </div>
+              </article>
+            }
+          </div>
+          <div class="table-responsive invoice-table"><table class="table table-hover align-middle"><thead><tr><th>Número</th><th>Tipo</th><th>Emisión</th><th class="text-end">Total</th><th class="text-end">Pagado</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>@for (invoice of invoices; track invoice.id) {<tr><td class="fw-semibold">{{ invoice.number }}</td><td>{{ invoice.type === 'SALE' ? 'Venta' : 'Compra' }}</td><td>{{ invoice.issue_date | date:'mediumDate' }}</td><td class="text-end">{{ invoice.total | currency:currencyCode }}</td><td class="text-end">{{ invoice.amount_paid | currency:currencyCode }}</td><td><span class="badge" [ngClass]="statusClass(invoice.status)">{{ statusLabel(invoice.status) }}</span></td><td class="text-end">@if (invoice.status === 'DRAFT') {<button class="btn btn-sm btn-primary me-1" (click)="post(invoice)">Contabilizar</button><button class="btn btn-sm btn-outline-danger" (click)="cancel(invoice)">Cancelar</button>} @if (hasPendingPayment(invoice.id)) {<button class="btn btn-sm btn-warning" (click)="recoverPayment(invoice.id)">Revisar pago pendiente</button>} @else if (invoice.status === 'POSTED' || invoice.status === 'PARTIALLY_PAID') {<button class="btn btn-sm btn-success" (click)="pay(invoice)">Registrar pago</button>}</td></tr>}</tbody></table></div>
+          @if (loadMoreError) {<app-request-feedback [error]="loadMoreError" (retry)="retryMoreInvoices()"></app-request-feedback>}
+          @if (hasMore) {<div class="d-flex justify-content-center mt-3"><button type="button" class="btn btn-outline-primary" [disabled]="loadingMore" (click)="loadMoreInvoices()">{{ loadingMore ? 'Cargando…' : 'Cargar más facturas' }}</button></div>}
         } @else if (!loading && !loadError && hasLoaded) {<app-request-feedback empty="Aún no hay facturas para estos filtros."></app-request-feedback>}
         @if (loading) {<app-skeleton type="table" [rowCount]="5" [colCount]="7"></app-skeleton>}
       </div>

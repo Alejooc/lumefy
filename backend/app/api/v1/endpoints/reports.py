@@ -1,5 +1,6 @@
 from typing import Any, List, Optional
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, time, timedelta, timezone
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from sqlalchemy import select, func, desc, case
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -16,6 +17,7 @@ from app.models.product import Product
 from app.models.category import Category
 from app.models.return_order import ReturnOrder, ReturnStatus
 from app.models.pos_session import POSSession, POSSessionStatus
+from app.models.company import Company
 
 router = APIRouter()
 
@@ -119,17 +121,50 @@ def _reports_or_sales_manager(user: User = Depends(auth.get_current_user)) -> Us
     )
 
 
-def get_date_filter(model, start_date: Optional[datetime], end_date: Optional[datetime], days: int = 7):
-    # Default to last 'days' if no dates provided
+def _company_zone(timezone_name: Optional[str]) -> ZoneInfo:
+    try:
+        return ZoneInfo(timezone_name or "America/Bogota")
+    except (ZoneInfoNotFoundError, ValueError):
+        return ZoneInfo("America/Bogota")
+
+
+def company_local_to_utc_naive(value: datetime, timezone_name: Optional[str]) -> datetime:
+    """Convert report wall time to the UTC-naive timestamps stored by Lumefy."""
+    if value.tzinfo is not None:
+        return value.astimezone(timezone.utc).replace(tzinfo=None)
+    return value.replace(tzinfo=_company_zone(timezone_name)).astimezone(timezone.utc).replace(tzinfo=None)
+
+
+def company_day_bounds(day: date, timezone_name: Optional[str]) -> tuple[datetime, datetime]:
+    zone = _company_zone(timezone_name)
+    start = datetime.combine(day, time.min).replace(tzinfo=zone)
+    end = datetime.combine(day + timedelta(days=1), time.min).replace(tzinfo=zone)
+    return (
+        start.astimezone(timezone.utc).replace(tzinfo=None),
+        end.astimezone(timezone.utc).replace(tzinfo=None) - timedelta(microseconds=1),
+    )
+
+
+async def get_company_timezone(db: AsyncSession, current_user: User) -> str:
+    if not current_user.company_id:
+        return "America/Bogota"
+    return await db.scalar(select(Company.timezone).where(Company.id == current_user.company_id)) or "America/Bogota"
+
+
+async def get_date_filter(
+    db: AsyncSession, current_user: User, model,
+    start_date: Optional[datetime], end_date: Optional[datetime], days: int = 7,
+):
+    timezone_name = await get_company_timezone(db, current_user)
+    zone = _company_zone(timezone_name)
     if not start_date and not end_date:
-        start_date = datetime.utcnow() - timedelta(days=days)
+        start_date = datetime.now(zone).replace(tzinfo=None) - timedelta(days=days)
     conditions = []
     if start_date:
-        # Convert to model compatible
-        conditions.append(model.created_at >= start_date)
+        conditions.append(model.created_at >= company_local_to_utc_naive(start_date, timezone_name))
     if end_date:
-        conditions.append(model.created_at <= end_date)
-    return conditions
+        conditions.append(model.created_at <= company_local_to_utc_naive(end_date, timezone_name))
+    return conditions, timezone_name
 
 
 @router.get("/daily-close", response_model=DailyCloseSummary)
@@ -142,10 +177,9 @@ async def get_daily_close_summary(
     """
     Daily close summary for operations: sales, payments, returns and POS sessions.
     """
-    d = target_date or datetime.utcnow().date()
-    # DB stores naive timestamps; use naive boundaries to avoid asyncpg tz mismatch errors.
-    start_dt = datetime.combine(d, time.min)
-    end_dt = datetime.combine(d, time.max)
+    timezone_name = await get_company_timezone(db, current_user)
+    d = target_date or datetime.now(_company_zone(timezone_name)).date()
+    start_dt, end_dt = company_day_bounds(d, timezone_name)
 
     sale_conditions = [
         Sale.company_id == current_user.company_id,
@@ -271,9 +305,9 @@ async def get_pos_operations_summary(
     Consolidated operational report for POS sessions (day-level):
     opened/closed/reopened/open-now, cash over/short and top cashiers.
     """
-    d = target_date or datetime.utcnow().date()
-    start_dt = datetime.combine(d, time.min)
-    end_dt = datetime.combine(d, time.max)
+    timezone_name = await get_company_timezone(db, current_user)
+    d = target_date or datetime.now(_company_zone(timezone_name)).date()
+    start_dt, end_dt = company_day_bounds(d, timezone_name)
     threshold = float(alert_threshold or 20.0)
 
     session_base_conditions = [POSSession.company_id == current_user.company_id]
@@ -430,7 +464,7 @@ async def get_sales_summary(
     branch_id: Optional[uuid.UUID] = None
 ) -> Any:
     """Get daily sales summary."""
-    conditions = get_date_filter(Sale, start_date, end_date, days)
+    conditions, timezone_name = await get_date_filter(db, current_user, Sale, start_date, end_date, days)
     conditions.append(Sale.company_id == current_user.company_id)
     # Drafts and quotes are not confirmed sales; match the dashboard.
     conditions.append(Sale.status.notin_([SaleStatus.DRAFT, SaleStatus.QUOTE, SaleStatus.CANCELLED]))
@@ -438,15 +472,19 @@ async def get_sales_summary(
     if branch_id:
         conditions.append(Sale.branch_id == branch_id)
         
+    local_sale_timestamp = Sale.created_at
+    if db.get_bind().dialect.name == "postgresql":
+        local_sale_timestamp = func.timezone(timezone_name, func.timezone("UTC", Sale.created_at))
+    local_sale_date = func.date(local_sale_timestamp)
     query = (
         select(
-            func.date(Sale.created_at).label("date"),
+            local_sale_date.label("date"),
             func.sum(Sale.total).label("total"),
             func.count(Sale.id).label("count")
         )
         .where(*conditions)
-        .group_by(func.date(Sale.created_at))
-        .order_by(func.date(Sale.created_at))
+        .group_by(local_sale_date)
+        .order_by(local_sale_date)
     )
     
     result = await db.execute(query)
@@ -473,7 +511,7 @@ async def get_top_products(
     branch_id: Optional[uuid.UUID] = None
 ) -> Any:
     """Get top selling products by quantity."""
-    conditions = get_date_filter(Sale, start_date, end_date, days)
+    conditions, _timezone_name = await get_date_filter(db, current_user, Sale, start_date, end_date, days)
     conditions.append(Sale.company_id == current_user.company_id)
     conditions.append(Sale.status.notin_([SaleStatus.DRAFT, SaleStatus.QUOTE, SaleStatus.CANCELLED]))
     
@@ -556,7 +594,7 @@ async def get_financial_summary(
     branch_id: Optional[uuid.UUID] = None
 ) -> Any:
     """Get revenue, costs, and profit."""
-    conditions = get_date_filter(Sale, start_date, end_date, days)
+    conditions, _timezone_name = await get_date_filter(db, current_user, Sale, start_date, end_date, days)
     conditions.append(Sale.company_id == current_user.company_id)
     conditions.append(Sale.status.notin_([SaleStatus.DRAFT, SaleStatus.QUOTE, SaleStatus.CANCELLED]))
     
@@ -601,7 +639,7 @@ async def get_inventory_turnover(
     sort_by: str = "highest"
 ) -> Any:
     """Get products with highest/lowest turnover (sales vs stock)."""
-    conditions = get_date_filter(Sale, start_date, end_date, days)
+    conditions, _timezone_name = await get_date_filter(db, current_user, Sale, start_date, end_date, days)
     conditions.append(Sale.company_id == current_user.company_id)
     conditions.append(Sale.status.notin_([SaleStatus.DRAFT, SaleStatus.QUOTE, SaleStatus.CANCELLED]))
     
@@ -679,7 +717,7 @@ async def get_sales_by_category(
     branch_id: Optional[uuid.UUID] = None
 ) -> Any:
     """Get revenue grouped by category."""
-    conditions = get_date_filter(Sale, start_date, end_date, days)
+    conditions, _timezone_name = await get_date_filter(db, current_user, Sale, start_date, end_date, days)
     conditions.append(Sale.company_id == current_user.company_id)
     conditions.append(Sale.status.notin_([SaleStatus.DRAFT, SaleStatus.QUOTE, SaleStatus.CANCELLED]))
     

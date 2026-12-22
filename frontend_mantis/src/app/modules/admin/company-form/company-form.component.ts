@@ -18,6 +18,7 @@ interface Company {
     templateUrl: './company-form.component.html'
 })
 export class CompanyFormComponent implements OnInit {
+    private readonly draftStorageKey = 'lumefy_admin_company_draft_v1';
     companyForm: FormGroup;
     isEditMode = false;
     companyId: string | null = null;
@@ -66,8 +67,35 @@ export class CompanyFormComponent implements OnInit {
                 this.companyForm.get('admin_name')?.updateValueAndValidity();
                 this.companyForm.get('admin_email')?.updateValueAndValidity();
                 this.companyForm.get('admin_password')?.updateValueAndValidity();
+            } else {
+                this.restoreDraft();
             }
         });
+    }
+
+    private restoreDraft(): void {
+        try {
+            const raw = sessionStorage.getItem(this.draftStorageKey);
+            if (!raw) return;
+            const draft = JSON.parse(raw) as Record<string, unknown>;
+            const { name, tax_id, address, email, phone, plan, valid_until, is_active, admin_name, admin_email } = draft;
+            this.companyForm.patchValue({ name, tax_id, address, email, phone, plan, valid_until, is_active, admin_name, admin_email });
+            this.companyForm.get('admin_password')?.reset('');
+        } catch {
+            sessionStorage.removeItem(this.draftStorageKey);
+        }
+    }
+
+    openPlanCreation(): void {
+        const draft = { ...this.companyForm.getRawValue() };
+        delete draft.admin_password;
+        sessionStorage.setItem(this.draftStorageKey, JSON.stringify(draft));
+        void this.router.navigate(['/admin/plans/new'], { queryParams: { returnTo: '/admin/companies/new' } });
+    }
+
+    cancelForm(): void {
+        sessionStorage.removeItem(this.draftStorageKey);
+        void this.router.navigate(['/admin/companies']);
     }
 
     loadCompany(id: string) {
@@ -121,6 +149,7 @@ export class CompanyFormComponent implements OnInit {
     }
 
     onSubmit() {
+        if (this.loading) return;
         if (this.isEditMode && !this.editRecordLoaded) return;
         if (!this.isEditMode && this.plans.length === 0) {
             Swal.fire('No hay planes activos', 'Crea y activa al menos un plan antes de registrar una empresa.', 'warning');
@@ -148,26 +177,29 @@ export class CompanyFormComponent implements OnInit {
                 }
             });
         } else {
-            this.api.post('/admin/companies', data).subscribe({
-                next: () => {
-                    Swal.fire({
-                        icon: 'success',
-                        title: '¡Empresa Creada!',
-                        html: `
-                            <p>La empresa <strong>${data.name}</strong> ha sido creada exitosamente.</p>
-                            <hr>
-                            <p><strong>Datos de acceso del administrador:</strong></p>
-                            <p>📧 Email: <code>${data.admin_email}</code></p>
-                            <p>🔑 Contraseña: <code>${data.admin_password}</code></p>
-                            <p>🏢 Sucursal: Sede Principal</p>
-                        `
-                    });
-                    this.router.navigate(['/admin/companies']);
-                },
-                error: (err) => {
+            Swal.fire({
+                icon: 'question',
+                title: 'Revisar empresa',
+                text: `${data.name} · Plan ${data.plan} · Acceso inicial: ${data.admin_email}. El correo de contacto es ${data.email || 'no especificado'}.`,
+                showCancelButton: true,
+                confirmButtonText: 'Crear empresa',
+                cancelButtonText: 'Volver a editar'
+            }).then((result) => {
+                if (!result.isConfirmed) {
                     this.loading = false;
-                    Swal.fire('Error', 'No se pudo crear: ' + (err.error?.detail || err.message), 'error');
+                    return;
                 }
+                this.api.post('/admin/companies', data).subscribe({
+                    next: () => {
+                        sessionStorage.removeItem(this.draftStorageKey);
+                        Swal.fire('Empresa creada', `Se creó ${data.name}. El acceso inicial pertenece a ${data.admin_email}.`, 'success');
+                        this.router.navigate(['/admin/companies']);
+                    },
+                    error: (err) => {
+                        this.loading = false;
+                        Swal.fire('Error', 'No se pudo crear: ' + (err.error?.detail || err.message), 'error');
+                    }
+                });
             });
         }
     }

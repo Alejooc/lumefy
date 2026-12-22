@@ -1,7 +1,7 @@
 <div class="company-profile-page">
   <div class="page-header">
     <h4 class="mb-1">Perfil de Empresa</h4>
-    <p class="text-muted mb-0">Configura datos legales, contacto y moneda de tu negocio.</p>
+      <p class="text-muted mb-0">Configura datos legales, contacto, moneda y zona horaria de tu negocio.</p>
   </div>
 
   @if (loading) {
@@ -55,6 +55,16 @@
           <div class="col-md-6">
             <label class="form-label" for="company-currency_symbol">Símbolo monetario *</label>
             <input type="text" class="form-control" id="company-currency_symbol" formControlName="currency_symbol" />
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label" for="company-timezone">Zona horaria del negocio *</label>
+            <select class="form-select" id="company-timezone" formControlName="timezone">
+              @for (timezone of timezones; track timezone.value) {
+              <option [value]="timezone.value">{{ timezone.label }}</option>
+              }
+            </select>
+            <small class="form-text text-muted">Se usa para mostrar la fecha y hora de las ventas y su historial.</small>
           </div>
 
           <div class="col-md-12">

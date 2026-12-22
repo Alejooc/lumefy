@@ -81,6 +81,16 @@ export class AdminDashboardComponent implements OnInit {
   summaryCards: SummaryCard[] = [];
   subscriptionEntries: SubscriptionEntry[] = [];
 
+  get financialCards(): SummaryCard[] {
+    return this.summaryCards.filter((card) =>
+      card.title === 'Ingreso recurrente mensual estimado' || card.title === 'Cobros verificados' || card.title === 'Pagos por verificar'
+    );
+  }
+
+  get usageCards(): SummaryCard[] {
+    return this.summaryCards.filter((card) => !this.financialCards.includes(card));
+  }
+
   get collectionsPeriod(): string {
     return this.stats?.collections?.period_start?.slice(0, 7) ?? '';
   }

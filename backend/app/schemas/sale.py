@@ -1,5 +1,5 @@
 from typing import Any, Dict, List, Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator, model_validator
 from uuid import UUID
 from datetime import datetime
 from app.schemas.product import Product
@@ -7,6 +7,14 @@ from app.schemas.user import User
 from app.schemas.branch import Branch
 from app.schemas.client import Client # Added Import
 from app.schemas.product_variant import ProductVariant
+
+
+def normalize_sale_instant(value: datetime) -> datetime:
+    """Interpret legacy naive sale timestamps as UTC; preserve aware instants."""
+    if isinstance(value, datetime) and value.tzinfo is None:
+        from datetime import timezone
+        return value.replace(tzinfo=timezone.utc)
+    return value
 
 # --- Payment Schemas ---
 class PaymentBase(BaseModel):
@@ -28,9 +36,15 @@ class Payment(PaymentBase):
 class SaleItemBase(BaseModel):
     product_id: UUID
     variant_id: Optional[UUID] = None
-    quantity: float
-    price: float
-    discount: float = 0.0
+    quantity: float = Field(gt=0, allow_inf_nan=False)
+    price: float = Field(ge=0, allow_inf_nan=False)
+    discount: float = Field(default=0.0, ge=0, allow_inf_nan=False)
+
+    @model_validator(mode="after")
+    def discount_within_line_amount(self):
+        if self.discount > self.quantity * self.price:
+            raise ValueError("El descuento no puede superar el valor del artículo")
+        return self
 
 class SaleItemCreate(SaleItemBase):
     pass # total calculated by backend
@@ -61,6 +75,33 @@ class SaleCreate(SaleBase):
     payments: Optional[List[PaymentCreate]] = [] # Optional for Quotes/Orders
     status: Optional[str] = "DRAFT"
     # user_id comes from token
+
+class SaleUpdate(SaleBase):
+    items: List[SaleItemCreate]
+    expected_updated_at: Optional[datetime] = None
+
+class SaleInventoryAvailability(BaseModel):
+    branch_id: UUID
+    warehouse_id: Optional[UUID] = None
+    warehouse_name: Optional[str] = None
+    product_id: UUID
+    variant_id: Optional[UUID] = None
+    track_inventory: bool
+    available_quantity: Optional[float] = None
+    state: str
+
+class SalePricePreviewItem(BaseModel):
+    product_id: UUID
+    variant_id: Optional[UUID] = None
+    price: float
+
+class SalePricePreviewRequest(BaseModel):
+    client_id: Optional[UUID] = None
+    items: List[SaleItemCreate]
+
+class SalePricePreviewResponse(BaseModel):
+    price_list_id: Optional[UUID] = None
+    items: List[SalePricePreviewItem]
 
 class Sale(SaleBase):
     id: UUID
@@ -102,6 +143,14 @@ class Sale(SaleBase):
     class Config:
         from_attributes = True
 
+    @field_validator("created_at", "updated_at", mode="before")
+    @classmethod
+    def legacy_sale_timestamps_are_utc(cls, value: datetime) -> datetime:
+        # BaseModel historically stored datetime.utcnow() in timestamp-without-time-zone
+        # columns. Preserve those instants explicitly instead of letting browsers treat
+        # the serialized value as local wall time.
+        return normalize_sale_instant(value)
+
 
 class SaleTimelineEvent(BaseModel):
     id: UUID
@@ -114,6 +163,11 @@ class SaleTimelineEvent(BaseModel):
     metadata: Dict[str, Any] = Field(default_factory=dict)
     actor_type: str = "system"
     created_at: datetime
+
+    @field_validator("created_at", mode="before")
+    @classmethod
+    def legacy_timeline_timestamp_is_utc(cls, value: datetime) -> datetime:
+        return normalize_sale_instant(value)
 
 class SaleSummary(SaleBase):
     id: UUID
@@ -152,6 +206,11 @@ class SaleSummary(SaleBase):
     
     class Config:
         from_attributes = True
+
+    @field_validator("created_at", "updated_at", mode="before")
+    @classmethod
+    def legacy_summary_timestamps_are_utc(cls, value: datetime) -> datetime:
+        return normalize_sale_instant(value)
 
 # --- Delivery Confirmation ---
 class DeliveryConfirmation(BaseModel):

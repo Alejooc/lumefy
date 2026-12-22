@@ -53,7 +53,7 @@ async def read_clients(
     if status:
         query = query.where(Client.status == status)
         
-    query = query.offset(skip).limit(limit)
+    query = query.order_by(Client.name.asc(), Client.id.asc()).offset(skip).limit(limit)
     result = await db.execute(query)
     return result.scalars().all()
 

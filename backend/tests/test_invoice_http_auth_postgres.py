@@ -163,6 +163,10 @@ async def _exercise(url):
             status, rows = await _get(app, "/invoices/", bearer(email))
             assert status == 200
             assert [row["id"] for row in rows] == [str(invoice_ids[tenant, kind])]
+        status, page = await _get(app, "/invoices/?skip=0&limit=1", bearer("sales@example.com"))
+        assert status == 200 and [row["id"] for row in page] == [str(invoice_ids[company, InvoiceType.SALE])]
+        assert (await _get(app, "/invoices/?skip=-1", bearer("sales@example.com")))[0] == 422
+        assert (await _get(app, "/invoices/?limit=501", bearer("sales@example.com")))[0] == 422
         sales = bearer("sales@example.com")
         assert (await _get(app, "/invoices/?type=PURCHASE", sales))[0] == 403
         assert (await _get(app, f"/invoices/{invoice_ids[company, InvoiceType.PURCHASE]}", sales))[0] == 403

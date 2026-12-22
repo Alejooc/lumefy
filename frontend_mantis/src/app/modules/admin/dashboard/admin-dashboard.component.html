@@ -53,7 +53,10 @@
   </section>
 
   <div class="row">
-    @for (card of summaryCards; track card.title) {
+    <section class="col-12" aria-labelledby="platform-finance-title">
+      <h3 id="platform-finance-title" class="h5 mb-3">Finanzas de plataforma</h3>
+      <div class="row">
+      @for (card of financialCards; track card.title) {
       <div class="col-md-6 col-xl-3">
         <app-card [showHeader]="false" blockClass="dashboard-card">
           <div class="d-flex align-items-start justify-content-between">
@@ -69,9 +72,32 @@
           </div>
         </app-card>
       </div>
-    }
+      }
+      </div>
+    </section>
 
-    <div class="col-xl-7">
+    <section class="col-12 mt-3" aria-labelledby="platform-usage-title">
+      <h3 id="platform-usage-title" class="h5 mb-3">Actividad y uso</h3>
+      <div class="row">
+      @for (card of usageCards; track card.title) {
+      <div class="col-md-6 col-xl-3">
+        <app-card [showHeader]="false" blockClass="dashboard-card">
+          <div class="d-flex align-items-start justify-content-between">
+            <div>
+              <p class="mb-2 text-muted text-uppercase f-w-500">{{ card.title }}</p>
+              <h3 class="mb-1">{{ card.value }}</h3>
+              <p class="mb-0 text-muted text-sm">{{ card.detail }}</p>
+              <a class="small d-inline-block mt-2" [routerLink]="card.route" [queryParams]="card.queryParams">{{ card.action }}</a>
+            </div>
+            <span class="dashboard-icon {{ card.tone }}"><i antIcon type="{{ card.icon }}" theme="outline"></i></span>
+          </div>
+        </app-card>
+      </div>
+      }
+      </div>
+    </section>
+
+    <div class="col-xl-7 mt-3">
         <app-card cardTitle="Distribución de suscripciones vigentes">
         <div class="plan-summary">
           @for (plan of subscriptionEntries; track plan.code) {
@@ -87,7 +113,7 @@
       </app-card>
     </div>
 
-    <div class="col-xl-5">
+    <div class="col-xl-5 mt-3">
       <app-card cardTitle="Administración de la plataforma">
         <p class="text-muted mb-3">Gestiona empresas, planes y el catálogo global desde estas herramientas.</p>
         <div class="d-flex flex-wrap gap-2">

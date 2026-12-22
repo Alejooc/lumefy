@@ -37,9 +37,18 @@
                 <label class="form-label mb-0 fw-semibold text-muted small">Filtros:</label>
               </div>
               <div class="col-auto">
+                <div class="btn-group btn-group-sm" role="group" aria-label="Período del resumen">
+                  <button type="button" class="btn" [class.btn-primary]="period === 'today'" [class.btn-outline-primary]="period !== 'today'" (click)="setPeriod('today')">Hoy</button>
+                  <button type="button" class="btn" [class.btn-primary]="period === 'week'" [class.btn-outline-primary]="period !== 'week'" (click)="setPeriod('week')">Semana</button>
+                  <button type="button" class="btn" [class.btn-primary]="period === 'custom'" [class.btn-outline-primary]="period !== 'custom'" (click)="setPeriod('custom', false)">Personalizar</button>
+                </div>
+              </div>
+              @if (period === 'custom') {
+              <div class="col-auto">
                 <input type="date" aria-label="Fecha desde" class="form-control form-control-sm" [(ngModel)]="dateFrom" placeholder="Desde"
                   style="width: 150px;">
                 </div>
+              }
                 <div class="col-auto">
                   <input type="date" aria-label="Fecha hasta" class="form-control form-control-sm" [(ngModel)]="dateTo" placeholder="Hasta"
                     style="width: 150px;">
@@ -58,7 +67,7 @@
                     <button class="btn btn-primary btn-sm me-1" (click)="applyFilters()">
                       <i class="ti ti-filter"></i> Aplicar
                     </button>
-                    @if (dateFrom || dateTo || selectedBranchId) {
+                    @if (period === 'custom' || selectedBranchId) {
                       <button class="btn btn-outline-secondary btn-sm" (click)="clearFilters()"
                         >
                         <i class="ti ti-x"></i> Limpiar
@@ -75,7 +84,7 @@
               <div class="card"><div class="card-body">
                 <h5>Configuración de la empresa</h5>
                 <ul class="list-group list-group-flush">
-                  @for (step of onboardingSteps; track step.id) {
+                  @for (step of pendingOnboardingSteps; track step.id) {
                     <li class="list-group-item d-flex justify-content-between align-items-center">
                       <a [routerLink]="step.route">{{ step.title }}</a>
                       <span class="onboarding-step-status" [class.is-complete]="step.done" [class.is-pending]="!step.done">
@@ -84,8 +93,35 @@
                     </li>
                   }
                 </ul>
+                @if (completedOnboardingSteps.length > 0) {
+                  <button type="button" class="btn btn-link px-0 mt-2" (click)="showCompletedSetup = !showCompletedSetup" [attr.aria-expanded]="showCompletedSetup">
+                    {{ showCompletedSetup ? 'Ocultar' : 'Mostrar' }} {{ completedOnboardingSteps.length }} pasos completados
+                  </button>
+                  @if (showCompletedSetup) {
+                    <ul class="list-group list-group-flush" aria-label="Pasos completados">
+                      @for (step of completedOnboardingSteps; track step.id) {
+                        <li class="list-group-item d-flex justify-content-between align-items-center"><a [routerLink]="step.route">{{ step.title }}</a><span class="onboarding-step-status is-complete">✓ Completo</span></li>
+                      }
+                    </ul>
+                  }
+                }
               </div></div>
             </div>
+          }
+          @if (!priorityStep && alerts.length > 0) {
+            <section class="col-12 mb-3" aria-label="Alertas de operación">
+              <div class="row g-2">
+                @for (alert of alerts; track alert.kind) {
+                  <div class="col-12 col-md-6">
+                    <a class="dashboard-exception" [routerLink]="alert.route" [queryParams]="alert.kind === 'receivables' ? { type: 'SALE' } : null" [attr.aria-label]="alert.title + ': ' + alert.detail">
+                      <span class="dashboard-exception-count">{{ alert.count }}</span>
+                      <span class="dashboard-exception-copy"><strong>{{ alert.title }}</strong><small>{{ alert.detail }}</small></span>
+                      <span class="dashboard-exception-action">Revisar <span aria-hidden="true">→</span></span>
+                    </a>
+                  </div>
+                }
+              </div>
+            </section>
           }
           @if (!priorityStep && canViewSales) {
             @if (actionableRecentOrders.length > 0) {

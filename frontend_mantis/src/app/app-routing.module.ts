@@ -159,7 +159,7 @@ const routes: Routes = [
       {
         path: 'invoices',
         canActivate: [TenantGuard, PermissionGuard],
-        data: { requiredAnyPermission: ['manage_sales', 'manage_inventory'] },
+        data: { requiredAnyPermission: ['manage_sales', 'manage_inventory', 'manage_company'] },
         loadComponent: () => import('./modules/invoices/invoice-list.component').then(c => c.InvoiceListComponent)
       },
       {

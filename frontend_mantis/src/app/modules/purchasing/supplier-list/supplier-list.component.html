@@ -13,7 +13,7 @@
                     <div class="alert alert-danger" role="alert">{{ loadError }} <button type="button" class="btn btn-sm btn-outline-danger ms-2" (click)="loadSuppliers()" [disabled]="isLoading">Reintentar</button></div>
                 }
                 <div class="table-responsive">
-                    <table class="table table-hover">
+                    <table class="table table-hover supplier-table">
                         <thead>
                             <tr>
                                 <th>Nombre</th>
@@ -26,24 +26,24 @@
                         <tbody>
                             @for (supplier of suppliers; track supplier.id) {
                             <tr>
-                                <td>{{ supplier.name }}</td>
-                                <td>{{ supplier.email }}</td>
-                                <td>{{ supplier.phone }}</td>
-                                <td>{{ supplier.address }}</td>
-                                <td class="text-end">
+                                <td data-label="Nombre">{{ supplier.name }}</td>
+                                <td data-label="Email">{{ supplier.email || '—' }}</td>
+                                <td data-label="Teléfono">{{ supplier.phone || '—' }}</td>
+                                <td data-label="Dirección">{{ supplier.address || '—' }}</td>
+                                <td class="text-end supplier-actions" data-label="Acciones">
                                     <!-- View link -->
                                     <a [routerLink]="['/purchasing/suppliers/view', supplier.id]"
-                                        class="btn btn-icon btn-outline-info btn-sm me-2" title="Ver perfil">
+                                        class="btn btn-icon btn-outline-info btn-sm me-2" title="Ver perfil" [attr.aria-label]="'Ver proveedor ' + supplier.name">
                                         <i class="ti ti-eye"></i>
                                     </a>
                                     <!-- Edit link -->
                                     @if (canManageInventory) { <a [routerLink]="['/purchasing/suppliers/edit', supplier.id]"
-                                        class="btn btn-icon btn-outline-warning btn-sm me-2">
+                                        class="btn btn-icon btn-outline-warning btn-sm me-2" [attr.aria-label]="'Editar proveedor ' + supplier.name">
                                         <i class="ti ti-edit"></i>
                                     </a> }
                                     <!-- Delete button -->
                                     @if (canManageInventory) { <button (click)="deleteSupplier(supplier.id)"
-                                        class="btn btn-icon btn-outline-danger btn-sm">
+                                        class="btn btn-icon btn-outline-danger btn-sm" [attr.aria-label]="'Eliminar proveedor ' + supplier.name">
                                         <i class="ti ti-trash"></i>
                                     </button> }
                                 </td>

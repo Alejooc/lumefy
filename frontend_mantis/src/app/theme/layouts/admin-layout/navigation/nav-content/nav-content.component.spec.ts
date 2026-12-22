@@ -43,6 +43,7 @@ describe('Navigation by role', () => {
   it.each([
     { permissions: ['view_sales', 'manage_sales'], allowed: ['/sales', '/returns', '/invoices', '/logistics/board'], denied: ['/inventory', '/billing', '/admin/dashboard'] },
     { permissions: ['view_reports'], allowed: ['/reports'], denied: ['/sales', '/inventory', '/invoices'] },
+    { permissions: ['manage_company'], allowed: ['/invoices'], denied: ['/sales', '/inventory', '/admin/dashboard'] },
     { permissions: ['manage_inventory'], allowed: ['/manufacturing', '/invoices'], denied: ['/inventory', '/sales'] },
     { permissions: ['view_inventory', 'manage_inventory', 'view_products'], allowed: ['/inventory', '/purchasing/requests', '/manufacturing', '/invoices'], denied: ['/sales', '/pos', '/admin/dashboard'] }
   ])('limits navigation for $permissions', ({ permissions, allowed, denied }) => {

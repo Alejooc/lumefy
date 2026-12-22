@@ -11,9 +11,12 @@ export class PermissionGuard implements CanActivate {
 
   canActivate(route: ActivatedRouteSnapshot): boolean | UrlTree {
     const requiredPermission = route.data['requiredPermission'] as string | undefined;
+    const requiredPermissions = route.data['requiredPermissions'] as string[] | undefined;
     const requiredAnyPermission = route.data['requiredAnyPermission'] as string[] | undefined;
-    const hasPermissionPolicy = !!requiredPermission || !!requiredAnyPermission?.length;
-    const permitted = hasPermissionPolicy && (requiredPermission
+    const hasPermissionPolicy = !!requiredPermission || !!requiredPermissions?.length || !!requiredAnyPermission?.length;
+    const permitted = hasPermissionPolicy && (requiredPermissions?.length
+      ? requiredPermissions.every((permission) => this.permissions.hasPermission(permission))
+      : requiredPermission
       ? this.permissions.hasPermission(requiredPermission)
       : requiredAnyPermission
         ? this.permissions.hasAnyPermission(requiredAnyPermission)
@@ -23,7 +26,7 @@ export class PermissionGuard implements CanActivate {
     }
 
     return this.router.createUrlTree(['/access-denied'], {
-      queryParams: { forbidden: requiredPermission || requiredAnyPermission?.join(',') || 'configuration' }
+      queryParams: { forbidden: requiredPermission || requiredPermissions?.filter((permission) => !this.permissions.hasPermission(permission)).join(',') || requiredAnyPermission?.join(',') || 'configuration' }
     });
   }
 }

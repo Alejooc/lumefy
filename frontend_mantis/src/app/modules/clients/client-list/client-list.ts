@@ -22,12 +22,16 @@ export class ClientListComponent implements OnInit {
   private requestId = 0;
   searchQuery = '';
   selectedStatus = '';
+  pageSkip = 0;
+  readonly pageSize = 100;
+  canLoadMore = false;
 
   ngOnInit(): void {
     this.loadClients();
   }
 
-  loadClients() {
+  loadClients(resetPage = true) {
+    if (resetPage) this.pageSkip = 0;
     const requestId = ++this.requestId;
     this.isLoading = true;
     this.loadError = '';
@@ -38,11 +42,14 @@ export class ClientListComponent implements OnInit {
     if (this.selectedStatus) {
       params.status = this.selectedStatus;
     }
+    params.skip = this.pageSkip;
+    params.limit = this.pageSize;
 
     this.clientService.getClients(params).subscribe({
       next: (data) => {
         if (requestId !== this.requestId) return;
         this.clients = data;
+        this.canLoadMore = data.length === this.pageSize;
         this.isLoading = false;
         this.cdr.detectChanges();
       },
@@ -53,6 +60,18 @@ export class ClientListComponent implements OnInit {
         this.cdr.detectChanges();
       }
     });
+  }
+
+  previousPage() {
+    if (this.pageSkip === 0) return;
+    this.pageSkip = Math.max(0, this.pageSkip - this.pageSize);
+    this.loadClients(false);
+  }
+
+  nextPage() {
+    if (!this.canLoadMore || this.isLoading) return;
+    this.pageSkip += this.pageSize;
+    this.loadClients(false);
   }
 
   deleteClient(id: string) {

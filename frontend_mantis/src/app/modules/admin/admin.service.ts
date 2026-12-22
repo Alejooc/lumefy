@@ -136,6 +136,19 @@ export interface ManualNotificationPayload {
 
 export interface ManualNotificationResponse {
     message: string;
+    target_count?: number;
+}
+
+export interface ManualNotificationHistoryEntry {
+    id: string;
+    created_at: string;
+    target_all: boolean;
+    target_name: string;
+    target_count: number;
+    title: string;
+    message: string;
+    type: string;
+    link?: string | null;
 }
 
 @Injectable({
@@ -241,6 +254,17 @@ export class AdminService {
     }
 
     sendManualNotification(data: ManualNotificationPayload): Observable<ManualNotificationResponse> {
-        return this.http.post<ManualNotificationResponse>(`${this.apiUrl}/notifications/send`, data);
+        const headers = new HttpHeaders({ 'X-Suppress-Error': 'true' });
+        return this.http.post<ManualNotificationResponse>(`${this.apiUrl}/notifications/send`, data, { headers });
+    }
+
+    getManualNotificationRecipientCount(suppressGlobalError = false): Observable<{ count: number }> {
+        const headers = suppressGlobalError ? new HttpHeaders({ 'X-Suppress-Error': 'true' }) : undefined;
+        return this.http.get<{ count: number }>(`${this.apiUrl}/notifications/recipients/count`, headers ? { headers } : {});
+    }
+
+    getManualNotificationHistory(suppressGlobalError = false): Observable<ManualNotificationHistoryEntry[]> {
+        const headers = suppressGlobalError ? new HttpHeaders({ 'X-Suppress-Error': 'true' }) : undefined;
+        return this.http.get<ManualNotificationHistoryEntry[]>(`${this.apiUrl}/notifications/history`, headers ? { headers } : {});
     }
 }

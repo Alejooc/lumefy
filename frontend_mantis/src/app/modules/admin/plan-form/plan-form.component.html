@@ -33,7 +33,7 @@
                 </div>
 
                 <div class="col-md-12 mb-3">
-                  <label class="form-label">Texto del Botón (CTA)</label>
+                  <label class="form-label">Texto del botón</label>
                   <input aria-label="Texto del Botón (CTA)" type="text" class="form-control" formControlName="button_text"
                     placeholder="Ej. Comenzar Prueba Gratis">
                   </div>
@@ -76,8 +76,8 @@
                     <input aria-label="Tiendas online" type="number" min="0" step="1" class="form-control" formControlName="limit_storefronts" placeholder="Sin límite">
                   </div>
                   <div class="col-md-4 mb-3">
-                    <label class="form-label">Apps instaladas</label>
-                    <input aria-label="Apps instaladas" type="number" min="0" step="1" class="form-control" formControlName="limit_apps" placeholder="Sin límite">
+                    <label class="form-label">Aplicaciones instaladas</label>
+                    <input aria-label="Aplicaciones instaladas" type="number" min="0" step="1" class="form-control" formControlName="limit_apps" placeholder="Sin límite">
                   </div>
                 </div>
                 <div class="alert alert-info" role="note">
@@ -90,14 +90,15 @@
                   se conserva sin cambios y no debe anunciarse como cuota efectiva.
                 </div>
 
-                <h5 class="mt-4">Características (Features)</h5>
-                <p class="text-muted small">Agregue las características que se mostrarán en la Landing Page (ej:
+                <h5 class="mt-4">Características del plan</h5>
+                <p class="text-muted small">Estas características se mostrarán en la página pública de planes (por ejemplo:
                 "Soporte 24/7", "Usuarios Ilimitados").</p>
 
                 <div class="row">
                   <div class="col-md-10">
                     <div class="input-group mb-3">
-                      <input type="text" class="form-control" placeholder="Escriba una característica..."
+                      <label class="form-label" for="plan-feature-input">Característica</label>
+                      <input id="plan-feature-input" type="text" class="form-control" placeholder="Escriba una característica..."
                         [(ngModel)]="newFeatureText" [ngModelOptions]="{standalone: true}"
                         (keydown)="onFeatureKeydown($event)">
                         <button class="btn btn-outline-primary" type="button" (click)="addFeature()">
@@ -130,17 +131,37 @@
                     </div>
                   </div>
 
+                  <section class="card border mt-4" aria-labelledby="plan-live-preview-title">
+                    <div class="card-header"><h5 id="plan-live-preview-title" class="mb-0">Vista previa para clientes</h5></div>
+                    <div class="card-body">
+                      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                        <div><h4 class="mb-1">{{ planForm.get('name')?.value || 'Nombre del plan' }}</h4><p class="text-muted mb-0">{{ planForm.get('description')?.value || 'Descripción del plan' }}</p></div>
+                        <span class="badge" [ngClass]="planForm.get('is_active')?.value ? 'bg-success' : 'bg-secondary'">{{ planForm.get('is_active')?.value ? 'Disponible para asignar' : 'No disponible para asignar' }}</span>
+                      </div>
+                      <p class="fs-4 fw-bold my-3">{{ (planForm.get('price')?.value || 0) | currency:(planForm.get('currency')?.value || 'USD') }} <small class="fs-6 fw-normal text-muted">cada {{ planForm.get('duration_days')?.value || 30 }} días</small></p>
+                      <ul class="list-unstyled mb-3">
+                        <li>Usuarios: {{ planForm.get('limit_users')?.value === null || planForm.get('limit_users')?.value === '' ? 'Sin límite' : planForm.get('limit_users')?.value }}</li>
+                        <li>Productos: {{ planForm.get('limit_products')?.value === null || planForm.get('limit_products')?.value === '' ? 'Sin límite' : planForm.get('limit_products')?.value }}</li>
+                        <li>Sucursales: {{ planForm.get('limit_branches')?.value === null || planForm.get('limit_branches')?.value === '' ? 'Sin límite' : planForm.get('limit_branches')?.value }}</li>
+                        <li>Tiendas en línea: {{ planForm.get('limit_storefronts')?.value === null || planForm.get('limit_storefronts')?.value === '' ? 'Sin límite' : planForm.get('limit_storefronts')?.value }}</li>
+                        <li>Aplicaciones: {{ planForm.get('limit_apps')?.value === null || planForm.get('limit_apps')?.value === '' ? 'Sin límite' : planForm.get('limit_apps')?.value }}</li>
+                      </ul>
+                      @if (featuresList.length) { <ul class="mb-3">@for (feature of featuresList; track feature) { <li>{{ feature }}</li> }</ul> }
+                      <p class="mb-0 text-muted">{{ planForm.get('is_public')?.value ? 'Visible en la página pública' : 'Solo visible en administración' }}</p>
+                    </div>
+                  </section>
+
                   <div class="row mt-4">
                     <div class="col-md-6">
                       <div class="form-check">
                         <input class="form-check-input" type="checkbox" formControlName="is_active"
                           id="isActive">
-                          <label class="form-check-label" for="isActive">Activo (Disponible para asignar)</label>
+                          <label class="form-check-label" for="isActive">Activo · Disponible para asignar</label>
                         </div>
                         <div class="form-check">
                           <input class="form-check-input" type="checkbox" formControlName="is_public"
                             id="isPublic">
-                            <label class="form-check-label" for="isPublic">Público (Visible en web)</label>
+                            <label class="form-check-label" for="isPublic">Visible en la página pública</label>
                           </div>
                         </div>
                       </div>

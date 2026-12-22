@@ -81,6 +81,33 @@ describe('POS modal accessibility', () => {
 });
 
 describe('PosComponent mixed checkout', () => {
+  it('scans barcode without case sensitivity and increments the existing cart line', async () => {
+    await TestBed.configureTestingModule({ providers: [
+      { provide: PosService, useValue: {} },
+      { provide: AuthService, useValue: { currentUserValue: null } },
+      { provide: PermissionService, useValue: { hasPermission: () => true, hasAnyPermission: () => true } },
+      { provide: BranchService, useValue: {} },
+      { provide: ClientService, useValue: {} },
+      { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } }
+    ] }).compileComponents();
+    const component = TestBed.runInInjectionContext(() => new PosComponent());
+    component.currentSession = { id: 'session-1' } as never;
+    component.configReady = true;
+    component.sessionVerified = true;
+    component.productsReady = true;
+    component.products = [{ id: 'product-1', name: 'Producto escaneable', barcode: 'POS-AbC123',
+      sku: 'SKU-1', price: 25, stock: 5, variants: [] }] as never;
+    component.searchQuery = 'pos-abc123';
+    component.filterProducts();
+    expect(component.cart).toHaveLength(1);
+    expect(component.cart[0].quantity).toBe(1);
+    expect(component.searchQuery).toBe('');
+    component.searchQuery = 'POS-ABC123';
+    component.filterProducts();
+    expect(component.cart).toHaveLength(1);
+    expect(component.cart[0].quantity).toBe(2);
+  });
+
   it('sends a balanced cash/card split and cash tender under one idempotent checkout', async () => {
     const response = new Subject<{ success: boolean; sale_id: string; total: number; change: number }>();
     const posService = { checkout: vi.fn(() => response) };

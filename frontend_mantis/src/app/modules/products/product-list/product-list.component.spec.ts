@@ -12,6 +12,32 @@ import { ProductsModule } from '../products.module';
 import { ProductListComponent } from './product-list.component';
 
 describe('ProductListComponent loading states', () => {
+  it('archives selected products reversibly through the inventory permission path', async () => {
+    const api = {
+      get: vi.fn().mockReturnValue(of({ items: [], total: 0, page: 1, total_pages: 0 })),
+      post: vi.fn().mockReturnValue(of({ archived: 1, not_found: [] }))
+    };
+    const swal = { confirm: vi.fn().mockResolvedValue({ isConfirmed: true }), success: vi.fn() };
+    await TestBed.configureTestingModule({
+      imports: [ProductsModule],
+      providers: [
+        { provide: ApiService, useValue: api },
+        { provide: AuthService, useValue: { currentCompany: of(null) } },
+        { provide: PermissionService, useValue: { hasPermission: () => true } },
+        { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } },
+        { provide: SweetAlertService, useValue: swal },
+        { provide: ExportService, useValue: {} }
+      ]
+    }).compileComponents();
+    const component = TestBed.runInInjectionContext(() => new ProductListComponent());
+    component.selectedProductIds.add('product-1');
+    component.archiveSelected();
+    await Promise.resolve();
+    expect(api.post).toHaveBeenCalledWith('/products/bulk-archive', { product_ids: ['product-1'] });
+    expect(swal.success).toHaveBeenCalledWith('Productos archivados', '1 producto(s) archivado(s).');
+    expect(component.selectedProductIds.size).toBe(0);
+  });
+
   it('ignores older searches after a newer catalog request', async () => {
     const first = new Subject<unknown>();
     const second = new Subject<unknown>();

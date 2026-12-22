@@ -53,6 +53,22 @@ describe('AdminBillingComponent portfolio loading', () => {
     expect(component.filteredPortfolio).toEqual([company]);
   });
 
+  it('combines text search with the current billing state filter', async () => {
+    const component = await createComponent(vi.fn().mockReturnValue(of([])));
+    component.portfolio = [
+      { ...company, company_name: 'Árbol Café', plan: 'PRO', billing_state: 'PENDING' },
+      { ...company, company_id: 'tenant-2', company_name: 'Beta Moda', plan: 'PRO', billing_state: 'PAID' },
+      { ...company, company_id: 'tenant-3', company_name: 'Gamma Taller', plan: 'BASIC', billing_state: 'PENDING' }
+    ];
+
+    component.portfolioSearch = 'arbol';
+    component.applyPortfolioFilter('PENDING');
+    expect(component.filteredPortfolio.map((item) => item.company_id)).toEqual(['tenant-1']);
+    component.portfolioSearch = '';
+    component.applyPortfolioFilter();
+    expect(component.filteredPortfolio.map((item) => item.company_id)).toEqual(['tenant-1', 'tenant-3']);
+  });
+
   it('ignores an older company history after switching companies', async () => {
     const first = new Subject<unknown[]>();
     const second = new Subject<unknown[]>();

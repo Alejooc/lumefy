@@ -11,6 +11,9 @@ import { IntegrationService, IntegrationSource } from '../../../core/services/in
 import { StorefrontAdminService, Storefront } from '../../../core/services/storefront-admin.service';
 import { SkeletonComponent } from '../../../theme/shared/components/skeleton/skeleton.component';
 import { RequestFeedbackComponent } from '../../../theme/shared/components/request-feedback/request-feedback.component';
+import { AuthService } from '../../../core/services/auth.service';
+import { AppMarketplaceService } from '../../../core/services/app-marketplace.service';
+import { formatCompanyDate } from '../../../core/utils/company-date';
 
 @Component({
     selector: 'app-sales-list',
@@ -55,6 +58,12 @@ export class SalesListComponent implements OnInit {
     private exportService = inject(ExportService);
     private integrationService = inject(IntegrationService);
     private storefrontAdminService = inject(StorefrontAdminService);
+    private auth = inject(AuthService);
+    private appMarketplace = inject(AppMarketplaceService);
+
+    formatSaleDate(value: string | null | undefined): string {
+        return formatCompanyDate(value, this.auth.currentCompanyValue?.timezone || 'America/Bogota');
+    }
 
     ngOnInit() {
         this.canCreateSales = this.permissionService.hasPermission('create_sales');
@@ -64,13 +73,22 @@ export class SalesListComponent implements OnInit {
         this.loadSales();
         if (this.canManageCompany) {
             this.loadElegantHomeSources();
-            this.loadStorefronts();
+        }
+        if (this.permissionService.hasPermission('view_storefront')) {
+            this.appMarketplace.getAvailability().subscribe({
+                next: (apps) => {
+                    if (apps.some((app) => app.slug === 'ecommerce' && app.is_enabled)) this.loadStorefronts();
+                },
+                error: () => {
+                    // Storefront filtering is optional; don't trigger a global access error in Sales.
+                }
+            });
         }
     }
 
     loadStorefronts() {
         this.storefrontsLoadError = '';
-        this.storefrontAdminService.getStorefronts().subscribe({
+        this.storefrontAdminService.getStorefronts(true).subscribe({
             next: (storefronts) => {
                 this.storefronts = storefronts;
                 this.cdr.detectChanges();

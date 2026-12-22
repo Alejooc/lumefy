@@ -28,6 +28,7 @@ export interface Company {
     name: string;
     currency: string;
     currency_symbol: string;
+    timezone?: string;
     plan?: string;
     valid_until?: string | null;
     subscription_status?: string;

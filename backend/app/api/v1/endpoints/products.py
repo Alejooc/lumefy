@@ -3,7 +3,7 @@ from uuid import UUID
 from urllib.parse import urljoin, urlsplit
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import delete, func, or_, select, update
+from sqlalchemy import case, delete, func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import joinedload, load_only, selectinload
 import json
@@ -690,8 +690,22 @@ def _product_collection_query(
         )
     )
 
-    # Stable ordering is important: records must not jump between pages while
-    # the user navigates the catalog.
+    # Put exact identifiers first so a common-name collision cannot hide an
+    # exact SKU/barcode in the first page of the sales selector.
+    if search and search.strip():
+        term = search.strip().lower()
+        exact_identifier = case(
+            (func.lower(Product.sku) == term, 0),
+            (func.lower(Product.barcode) == term, 0),
+            (func.lower(Product.internal_reference) == term, 0),
+            (Product.variants.any(or_(
+                func.lower(ProductVariant.sku) == term,
+                func.lower(ProductVariant.barcode) == term,
+            )), 0),
+            else_=1,
+        )
+        return query.order_by(exact_identifier, Product.created_at.desc(), Product.id.desc())
+    # Stable ordering keeps catalog pages predictable.
     return query.order_by(Product.created_at.desc(), Product.id.desc())
 
 
@@ -1269,6 +1283,50 @@ async def bulk_delete_products(
     )
 
 
+@router.post("/bulk-archive", response_model=schemas.ProductBulkArchiveResponse)
+async def bulk_archive_products(
+    *,
+    product_in: schemas.ProductBulkArchiveRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(PermissionChecker("manage_inventory")),
+) -> schemas.ProductBulkArchiveResponse:
+    """Hide selected products from operational/storefront catalogs reversibly."""
+    requested_ids = list(dict.fromkeys(product_in.product_ids))
+    products = (
+        await db.execute(
+            select(Product)
+            .options(selectinload(Product.variants))
+            .where(
+                Product.company_id == current_user.company_id,
+                Product.id.in_(requested_ids),
+                Product.is_active.is_(True),
+            )
+        )
+    ).scalars().all()
+    products_by_id = {product.id: product for product in products}
+    not_found = [product_id for product_id in requested_ids if product_id not in products_by_id]
+    archived_ids = []
+    for product in products:
+        product.is_active = False
+        archived_ids.append(product.id)
+        await log_activity(
+            db,
+            action="ARCHIVE",
+            entity_type="Product",
+            entity_id=product.id,
+            user_id=current_user.id,
+            company_id=current_user.company_id,
+            details={"name": product.name},
+        )
+    await db.commit()
+    return schemas.ProductBulkArchiveResponse(
+        requested=len(requested_ids),
+        archived=len(archived_ids),
+        archived_ids=archived_ids,
+        not_found=not_found,
+    )
+
+
 async def _delete_products_guarded(
     *,
     db: AsyncSession,
@@ -1497,10 +1555,6 @@ async def bulk_restore_archived_products(
 
     for product in products:
         product.is_active = True
-        product.sale_ok = True
-        product.purchase_ok = True
-        for variant in product.variants:
-            variant.is_active = True
 
     if products:
         await log_activity(

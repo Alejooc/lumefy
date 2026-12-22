@@ -1,5 +1,5 @@
 from typing import List, Optional
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from datetime import datetime
 
 class DashboardCard(BaseModel):
@@ -32,12 +32,28 @@ class ChartData(BaseModel):
     categories: List[str]
     series: List[dict] # {name: str, data: List[number]}
 
+class DashboardAlert(BaseModel):
+    kind: str
+    title: str
+    detail: str
+    count: int
+    route: str
+
+class DashboardAlert(BaseModel):
+    kind: str
+    title: str
+    detail: str
+    count: int
+    route: str
+
 class DashboardStats(BaseModel):
     cards: List[DashboardCard]
     recent_orders: List[RecentOrder]
     transactions: List[TransactionHistory]
     monthly_sales: ChartData
     income_overview: ChartData
+    alerts: List[DashboardAlert] = Field(default_factory=list)
+    alerts: List[DashboardAlert] = []
 
 
 class DashboardHealth(BaseModel):

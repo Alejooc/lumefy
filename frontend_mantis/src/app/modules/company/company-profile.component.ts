@@ -16,6 +16,7 @@ type CompanyProfile = {
   website?: string | null;
   currency?: string | null;
   currency_symbol?: string | null;
+  timezone?: string | null;
   logo_url?: string | null;
   valid_until?: string | null;
 };
@@ -45,6 +46,16 @@ export class CompanyProfileComponent implements OnInit {
     { code: 'CLP', symbol: '$' }
   ];
 
+  readonly timezones = [
+    { value: 'America/Bogota', label: 'Bogotá (UTC−05:00)' },
+    { value: 'UTC', label: 'UTC' },
+    { value: 'America/Mexico_City', label: 'Ciudad de México' },
+    { value: 'America/Lima', label: 'Lima' },
+    { value: 'America/Santiago', label: 'Santiago' },
+    { value: 'America/Argentina/Buenos_Aires', label: 'Buenos Aires' },
+    { value: 'Europe/Madrid', label: 'Madrid' }
+  ];
+
   profileForm = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(120)]],
     tax_id: [''],
@@ -54,6 +65,7 @@ export class CompanyProfileComponent implements OnInit {
     website: [''],
     currency: ['USD', [Validators.required]],
     currency_symbol: ['$', [Validators.required, Validators.maxLength(10)]],
+    timezone: ['America/Bogota', [Validators.required]],
     logo_url: ['']
   });
 
@@ -82,6 +94,7 @@ export class CompanyProfileComponent implements OnInit {
           website: company.website ?? '',
           currency: company.currency ?? 'USD',
           currency_symbol: company.currency_symbol ?? '$',
+          timezone: company.timezone ?? 'America/Bogota',
           logo_url: company.logo_url ?? ''
         });
         this.loading = false;

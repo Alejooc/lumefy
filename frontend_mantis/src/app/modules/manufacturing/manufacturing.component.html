@@ -28,7 +28,10 @@
               }
             }
             <button class="btn btn-outline-secondary btn-sm me-2" (click)="addLine()">+ Componente</button>
-            <button class="btn btn-primary btn-sm" (click)="createBom()" [disabled]="!validBom">Guardar BOM</button>
+            <button class="btn btn-primary btn-sm" (click)="createBom()" [disabled]="!validBom || savingBom">
+              @if (savingBom) { <span class="spinner-border spinner-border-sm me-1" role="status"></span> }
+              Guardar lista
+            </button>
           }
         </div>
         <div class="col-lg-6">
@@ -47,7 +50,10 @@
               @for (w of branchWarehouses; track w.id) { <option [value]="w.id">{{ w.name }}</option> }
             </select>
             <input class="form-control mb-2" type="number" min="1" aria-label="Cantidad a producir" [(ngModel)]="order.quantity" placeholder="Cantidad a producir">
-            <button class="btn btn-primary" (click)="createOrder()" [disabled]="boms.length === 0 || branches.length === 0 || warehousesLoading || warehousesError">Crear orden</button>
+            <button class="btn btn-primary" (click)="createOrder()" [disabled]="boms.length === 0 || branches.length === 0 || warehousesLoading || warehousesError || savingOrder || !validOrderQuantity">
+              @if (savingOrder) { <span class="spinner-border spinner-border-sm me-1" role="status"></span> }
+              Crear orden
+            </button>
           }
         </div>
       </div>
@@ -58,8 +64,8 @@
       @if (loaded.orders && !loading.orders && !loadErrors.orders) {
         @if (orders.length === 0) { <div class="text-center text-muted py-3">No hay órdenes de fabricación todavía.</div> }
         @else {
-          <div class="table-responsive"><table class="table"><thead><tr><th>Producto</th><th>Sucursal</th><th>Cantidad</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
-            @for (o of orders; track o.id) { <tr><td>{{ orderProductName(o) }}</td><td>{{ branchName(o.branch_id) }} · {{ warehouseName(o.warehouse_id) }}</td><td>{{ o.quantity }}</td><td><span class="badge bg-secondary">{{ o.status }}</span></td><td class="d-flex gap-1">@if (o.status === 'DRAFT') { <button class="btn btn-outline-primary btn-sm" (click)="confirm(o)">Confirmar</button><button class="btn btn-outline-danger btn-sm" (click)="cancel(o)">Cancelar</button> } @if (o.status === 'CONFIRMED') { <button class="btn btn-success btn-sm" (click)="complete(o)">Completar</button><button class="btn btn-outline-danger btn-sm" (click)="cancel(o)">Cancelar</button> }</td></tr> }
+          <div class="table-responsive"><table class="table manufacturing-orders-table"><thead><tr><th>Producto</th><th>Sucursal</th><th>Cantidad</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+            @for (o of orders; track o.id) { <tr><td data-label="Producto">{{ orderProductName(o) }}</td><td data-label="Sucursal y bodega">{{ branchName(o.branch_id) }} · {{ warehouseName(o.warehouse_id) }}</td><td data-label="Cantidad">{{ o.quantity }}</td><td data-label="Estado"><span class="badge" [ngClass]="{ 'bg-secondary': o.status === 'DRAFT', 'bg-primary': o.status === 'CONFIRMED', 'bg-success': o.status === 'DONE', 'bg-danger': o.status === 'CANCELLED' }">{{ statusLabel(o.status) }}</span></td><td class="manufacturing-actions" data-label="Acciones">@if (o.status === 'DRAFT') { <button class="btn btn-outline-primary btn-sm" (click)="confirm(o)" [disabled]="isPending(o.id)" [attr.aria-label]="'Confirmar ' + orderProductName(o)">Confirmar</button><button class="btn btn-outline-danger btn-sm" (click)="cancel(o)" [disabled]="isPending(o.id)" [attr.aria-label]="'Cancelar ' + orderProductName(o)">Cancelar</button> } @if (o.status === 'CONFIRMED') { <button class="btn btn-success btn-sm" (click)="complete(o)" [disabled]="isPending(o.id)" [attr.aria-label]="'Completar ' + orderProductName(o)">Completar</button><button class="btn btn-outline-danger btn-sm" (click)="cancel(o)" [disabled]="isPending(o.id)" [attr.aria-label]="'Cancelar ' + orderProductName(o)">Cancelar</button> }</td></tr> }
           </tbody></table></div>
         }
       }

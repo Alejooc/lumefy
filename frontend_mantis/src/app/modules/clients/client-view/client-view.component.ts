@@ -13,6 +13,7 @@ import {
     ClientTimelineEntry
 } from '../client.service';
 import { Client } from '../client.model';
+import { formatCompanyDate } from '../../../core/utils/company-date';
 
 @Component({
     selector: 'app-client-view',
@@ -54,6 +55,10 @@ export class ClientViewComponent implements OnInit {
     activityForm: FormGroup;
 
     currencySymbol = '$';
+
+    formatCompanyTimestamp(value: string | null | undefined): string {
+        return formatCompanyDate(value, this.auth.currentCompanyValue?.timezone || 'America/Bogota');
+    }
 
     paymentForm: FormGroup;
     showPaymentModal = false;

@@ -397,6 +397,20 @@ export class PurchaseFormComponent implements OnInit {
 
         let notesKey = formVal.notes || '';
         const formItems = formVal.items as PurchaseFormItemValue[];
+        const invalidDiscount = formItems.some((item: PurchaseFormItemValue) => {
+            const quantity = Number(item.quantity);
+            const unitCost = Number(item.unit_cost);
+            const discount = Number(item.discount || 0);
+            return !Number.isFinite(quantity) || quantity <= 0 || !Number.isFinite(unitCost) || unitCost < 0 ||
+                !Number.isFinite(discount) || discount < 0 || discount > quantity * unitCost;
+        });
+        if (invalidDiscount) {
+            this.loading = false;
+            this.error = 'Revisa cantidad, costo y descuento: el descuento no puede superar el importe de la línea.';
+            this.cdr.detectChanges();
+            return;
+        }
+        this.error = '';
         const variantNotes = formItems
             .filter((i: PurchaseFormItemValue) => i.variant_id)
             .map((i: PurchaseFormItemValue) => `- ${i.quantity}x ${i.product_name}`)
@@ -420,12 +434,7 @@ export class PurchaseFormComponent implements OnInit {
                 product_id: i.product_id,
                 variant_id: i.variant_id || null, // Include variant_id
                 quantity: i.quantity,
-                unit_cost: i.unit_cost,
-                // discount? backend supports? PurchaseItem usually doesn't have discount column in simple models, but SaleItem does.
-                // Checking PurchaseItem model previously... it has unit_cost, quantity, subtotal. No discount.
-                // So we ignore discount or apply it to unit_cost.
-                // Let's deduct from unit cost for now (net cost) OR ignore.
-                // Let's assume unit_cost is the net cost.
+                unit_cost: Number(i.unit_cost) - (Number(i.discount || 0) / Number(i.quantity))
             }))
         };
 

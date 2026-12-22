@@ -6,6 +6,8 @@ import { Client } from './client.model';
 export interface ClientListParams {
     q?: string;
     status?: string;
+    skip?: number;
+    limit?: number;
 }
 
 export interface ClientStatement {

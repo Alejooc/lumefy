@@ -54,4 +54,21 @@ describe('PackingComponent loading states', () => {
       size: 'lg', ariaLabelledBy: 'packing-package-modal-title', keyboard: true
     });
   });
+
+  it('ignores a second create-package submit while the first request is pending', async () => {
+    const createPackage = vi.fn();
+    await TestBed.configureTestingModule({ providers: [
+      { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'sale-1' } } } },
+      { provide: Router, useValue: { navigate: vi.fn() } },
+      { provide: SaleService, useValue: {} },
+      { provide: LogisticsService, useValue: { createPackage } },
+      { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } },
+      { provide: NgbModal, useValue: {} }
+    ] }).compileComponents();
+    const component = TestBed.runInInjectionContext(() => new PackingComponent());
+    component.saleId = 'sale-1';
+    component.savingPackage = true;
+    component.onSubmitPackage();
+    expect(createPackage).not.toHaveBeenCalled();
+  });
 });

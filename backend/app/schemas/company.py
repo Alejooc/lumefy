@@ -1,6 +1,7 @@
 from typing import Optional, List
 from uuid import UUID
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 # Shared properties
 class CompanyBase(BaseModel):
@@ -12,12 +13,23 @@ class CompanyBase(BaseModel):
     website: Optional[str] = None
     currency: Optional[str] = "USD"
     currency_symbol: Optional[str] = "$"
+    timezone: Optional[str] = "America/Bogota"
     logo_url: Optional[str] = None
     
     plan: Optional[str] = "FREE"
     valid_until: Optional[str] = None
     subscription_status: Optional[str] = "ACTIVE"
     is_active: Optional[bool] = True
+
+    @field_validator("timezone")
+    @classmethod
+    def validate_timezone(cls, value: str | None) -> str | None:
+        if value is not None:
+            try:
+                ZoneInfo(value)
+            except (ZoneInfoNotFoundError, ValueError):
+                raise ValueError("Zona horaria IANA no válida")
+        return value
 
 # Properties to receive on creation
 class CompanyCreate(CompanyBase):
@@ -40,6 +52,17 @@ class CompanyUpdate(BaseModel):
     website: Optional[str] = None
     currency: Optional[str] = None
     currency_symbol: Optional[str] = None
+    timezone: Optional[str] = None
+
+    @field_validator("timezone")
+    @classmethod
+    def validate_timezone(cls, value: str | None) -> str | None:
+        if value is not None:
+            try:
+                ZoneInfo(value)
+            except (ZoneInfoNotFoundError, ValueError):
+                raise ValueError("Zona horaria IANA no válida")
+        return value
     logo_url: Optional[str] = None
 
 

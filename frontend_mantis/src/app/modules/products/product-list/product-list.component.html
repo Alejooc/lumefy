@@ -47,6 +47,9 @@
               </span>
             }
             @if (canManageInventory && selectedCount > 0 && !showArchived) {
+              <button class="btn btn-outline-warning btn-sm" (click)="archiveSelected()" [disabled]="isLoading">
+                <i class="ti ti-archive"></i> Archivar seleccionados
+              </button>
               <button class="btn btn-outline-danger btn-sm" (click)="deleteSelected()" [disabled]="isLoading">
                 <i class="ti ti-trash"></i> Eliminar seleccionados
               </button>
