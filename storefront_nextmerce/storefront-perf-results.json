@@ -1,0 +1,298 @@
+{
+  "fixture": "API local ficticia, un producto, caché de navegador fría; servidor caliente",
+  "chrome": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "mobile": "390x844, CPU 4x, 150ms, 1.6Mbps",
+  "desktop": "1440x900 sin limitación",
+  "window": "3.5s escritorio y 6.5s móvil tras navegación",
+  "rows": [
+    {
+      "device": "desktop",
+      "path": "/",
+      "lcp": 152,
+      "cls": 0.000967943298792791,
+      "blocking": 0,
+      "samples": [
+        {
+          "lcp": 512,
+          "cls": 0.000967943298792791,
+          "blocking": 0,
+          "title": "Tienda de prueba | Tienda online de productos y novedades",
+          "text": "Tienda de prueba\nCUENTA\n\nIngresar\n\n0\nCARRITO\n\n$0\n\nInicio\nProductos\nVistos recien",
+          "canonical": "https://demo.example.test/"
+        },
+        {
+          "lcp": 152,
+          "cls": 0.0004283550494169146,
+          "blocking": 0,
+          "title": "Tienda de prueba | Tienda online de productos y novedades",
+          "text": "Tienda de prueba\nCUENTA\n\nIngresar\n\n0\nCARRITO\n\n$0\n\nInicio\nProductos\nVistos recien",
+          "canonical": "https://demo.example.test/"
+        },
+        {
+          "lcp": 104,
+          "cls": 0.000967943298792791,
+          "blocking": 0,
+          "title": "Tienda de prueba | Tienda online de productos y novedades",
+          "text": "Tienda de prueba\nCUENTA\n\nIngresar\n\n0\nCARRITO\n\n$0\n\nInicio\nProductos\nVistos recien",
+          "canonical": "https://demo.example.test/"
+        }
+      ]
+    },
+    {
+      "device": "desktop",
+      "path": "/collections/hogar",
+      "lcp": 100,
+      "cls": 0.000429176430354639,
+      "blocking": 0,
+      "samples": [
+        {
+          "lcp": 168,
+          "cls": 0.00016271160357032933,
+          "blocking": 0,
+          "title": "Hogar | Tienda de prueba",
+          "text": "Tienda de prueba\nCUENTA\n\nIngresar\n\n0\nCARRITO\n\n$0\n\nInicio\nProductos\nVistos recien",
+          "canonical": "https://demo.example.test/collections/hogar"
+        },
+        {
+          "lcp": 100,
+          "cls": 0.000429176430354639,
+          "blocking": 0,
+          "title": "Hogar | Tienda de prueba",
+          "text": "Tienda de prueba\nCUENTA\n\nIngresar\n\n0\nCARRITO\n\n$0\n\nInicio\nProductos\nVistos recien",
+          "canonical": "https://demo.example.test/collections/hogar"
+        },
+        {
+          "lcp": 96,
+          "cls": 0.000429176430354639,
+          "blocking": 0,
+          "title": "Hogar | Tienda de prueba",
+          "text": "Tienda de prueba\nCUENTA\n\nIngresar\n\n0\nCARRITO\n\n$0\n\nInicio\nProductos\nVistos recien",
+          "canonical": "https://demo.example.test/collections/hogar"
+        }
+      ]
+    },
+    {
+      "device": "desktop",
+      "path": "/products?q=producto",
+      "lcp": 96,
+      "cls": 0.0005064212065250846,
+      "blocking": 0,
+      "samples": [
+        {
+          "lcp": 172,
+          "cls": 0.0005064212065250846,
+          "blocking": 0,
+          "title": "Productos | Tienda de prueba",
+          "text": "Tienda de prueba\nCUENTA\n\nIngresar\n\n0\nCARRITO\n\n$0\n\nInicio\nProductos\nVistos recien",
+          "canonical": "https://demo.example.test/products"
+        },
+        {
+          "lcp": 96,
+          "cls": 0.00041502655517937137,
+          "blocking": 0,
+          "title": "Productos | Tienda de prueba",
+          "text": "Tienda de prueba\nCUENTA\n\nIngresar\n\n0\nCARRITO\n\n$0\n\nInicio\nProductos\nVistos recien",
+          "canonical": "https://demo.example.test/products"
+        },
+        {
+          "lcp": 96,
+          "cls": 0.0006657212304640745,
+          "blocking": 0,
+          "title": "Productos | Tienda de prueba",
+          "text": "Tienda de prueba\nCUENTA\n\nIngresar\n\n0\nCARRITO\n\n$0\n\nInicio\nProductos\nVistos recien",
+          "canonical": "https://demo.example.test/products"
+        }
+      ]
+    },
+    {
+      "device": "desktop",
+      "path": "/products/producto-demo",
+      "lcp": 176,
+      "cls": 0.00036011345371225333,
+      "blocking": 0,
+      "samples": [
+        {
+          "lcp": 1396,
+          "cls": 0.00036011345371225333,
+          "blocking": 0,
+          "title": "Producto de prueba | Tienda de prueba",
+          "text": "Tienda de prueba\nCUENTA\n\nIngresar\n\n0\nCARRITO\n\n$0\n\nInicio\nProductos\nVistos recien",
+          "canonical": "https://demo.example.test/products/producto-demo"
+        },
+        {
+          "lcp": 176,
+          "cls": 0.00036011345371225333,
+          "blocking": 0,
+          "title": "Producto de prueba | Tienda de prueba",
+          "text": "Tienda de prueba\nCUENTA\n\nIngresar\n\n0\nCARRITO\n\n$0\n\nInicio\nProductos\nVistos recien",
+          "canonical": "https://demo.example.test/products/producto-demo"
+        },
+        {
+          "lcp": 148,
+          "cls": 0.0005918831606306213,
+          "blocking": 0,
+          "title": "Producto de prueba | Tienda de prueba",
+          "text": "Tienda de prueba\nCUENTA\n\nIngresar\n\n0\nCARRITO\n\n$0\n\nInicio\nProductos\nVistos recien",
+          "canonical": "https://demo.example.test/products/producto-demo"
+        }
+      ]
+    },
+    {
+      "device": "mobile",
+      "path": "/",
+      "lcp": 812,
+      "cls": 0.0004318402897163482,
+      "blocking": 10,
+      "samples": [
+        {
+          "lcp": 844,
+          "cls": 0.0004318402897163482,
+          "blocking": 0,
+          "title": "Tienda de prueba | Tienda online de productos y novedades",
+          "text": "Tienda de prueba\n0\nUNA CASA CON INTENCIÓN\n\nVIVE BONITO TODOS LOS DÍAS\n\nProductos",
+          "canonical": "https://demo.example.test/"
+        },
+        {
+          "lcp": 808,
+          "cls": 0.0004318402897163482,
+          "blocking": 18,
+          "title": "Tienda de prueba | Tienda online de productos y novedades",
+          "text": "Tienda de prueba\n0\nUNA CASA CON INTENCIÓN\n\nVIVE BONITO TODOS LOS DÍAS\n\nProductos",
+          "canonical": "https://demo.example.test/"
+        },
+        {
+          "lcp": 812,
+          "cls": 0.0004318402897163482,
+          "blocking": 10,
+          "title": "Tienda de prueba | Tienda online de productos y novedades",
+          "text": "Tienda de prueba\n0\nUNA CASA CON INTENCIÓN\n\nVIVE BONITO TODOS LOS DÍAS\n\nProductos",
+          "canonical": "https://demo.example.test/"
+        }
+      ]
+    },
+    {
+      "device": "mobile",
+      "path": "/collections/hogar",
+      "lcp": 1564,
+      "cls": 0.000691523881664314,
+      "blocking": 0,
+      "samples": [
+        {
+          "lcp": 1556,
+          "cls": 0.000691523881664314,
+          "blocking": 0,
+          "title": "Hogar | Tienda de prueba",
+          "text": "Tienda de prueba\n0\nColección\nHome\n/\nProductos\n/\nHogar\nHogar\nOrdenar productos\nMa",
+          "canonical": "https://demo.example.test/collections/hogar"
+        },
+        {
+          "lcp": 1564,
+          "cls": 0.000691523881664314,
+          "blocking": 0,
+          "title": "Hogar | Tienda de prueba",
+          "text": "Tienda de prueba\n0\nColección\nHome\n/\nProductos\n/\nHogar\nHogar\nOrdenar productos\nMa",
+          "canonical": "https://demo.example.test/collections/hogar"
+        },
+        {
+          "lcp": 1580,
+          "cls": 0.000691523881664314,
+          "blocking": 0,
+          "title": "Hogar | Tienda de prueba",
+          "text": "Tienda de prueba\n0\nColección\nHome\n/\nProductos\n/\nHogar\nHogar\nOrdenar productos\nMa",
+          "canonical": "https://demo.example.test/collections/hogar"
+        }
+      ]
+    },
+    {
+      "device": "mobile",
+      "path": "/products?q=producto",
+      "lcp": 1584,
+      "cls": 0.00047651746489268384,
+      "blocking": 0,
+      "samples": [
+        {
+          "lcp": 1584,
+          "cls": 0.00047651746489268384,
+          "blocking": 0,
+          "title": "Productos | Tienda de prueba",
+          "text": "Tienda de prueba\n0\nBusqueda: producto\nHome\n/\nProductos\nOrdenar productos\nMas rec",
+          "canonical": "https://demo.example.test/products"
+        },
+        {
+          "lcp": 1592,
+          "cls": 0.00047651746489268384,
+          "blocking": 0,
+          "title": "Productos | Tienda de prueba",
+          "text": "Tienda de prueba\n0\nBusqueda: producto\nHome\n/\nProductos\nOrdenar productos\nMas rec",
+          "canonical": "https://demo.example.test/products"
+        },
+        {
+          "lcp": 1516,
+          "cls": 0.00047651746489268384,
+          "blocking": 0,
+          "title": "Productos | Tienda de prueba",
+          "text": "Tienda de prueba\n0\nBusqueda: producto\nHome\n/\nProductos\nOrdenar productos\nMas rec",
+          "canonical": "https://demo.example.test/products"
+        }
+      ]
+    },
+    {
+      "device": "mobile",
+      "path": "/products/producto-demo",
+      "lcp": 2892,
+      "cls": 0.00020476463066406578,
+      "blocking": 0,
+      "samples": [
+        {
+          "lcp": 3104,
+          "cls": 0.00020476463066406578,
+          "blocking": 0,
+          "title": "Producto de prueba | Tienda de prueba",
+          "text": "Tienda de prueba\n0\nProducto de prueba\nHome\n/\nProductos\n/\nHogar\nProducto de prueb",
+          "canonical": "https://demo.example.test/products/producto-demo"
+        },
+        {
+          "lcp": 2892,
+          "cls": 0.00020476463066406578,
+          "blocking": 0,
+          "title": "Producto de prueba | Tienda de prueba",
+          "text": "Tienda de prueba\n0\nProducto de prueba\nHome\n/\nProductos\n/\nHogar\nProducto de prueb",
+          "canonical": "https://demo.example.test/products/producto-demo"
+        },
+        {
+          "lcp": 2872,
+          "cls": 0.00020476463066406578,
+          "blocking": 0,
+          "title": "Producto de prueba | Tienda de prueba",
+          "text": "Tienda de prueba\n0\nProducto de prueba\nHome\n/\nProductos\n/\nHogar\nProducto de prueb",
+          "canonical": "https://demo.example.test/products/producto-demo"
+        }
+      ]
+    }
+  ],
+  "variantSmoke": {
+    "before": {
+      "sku": true,
+      "canonical": "https://demo.example.test/products/producto-demo",
+      "financingBeforeSku": null,
+      "color": true
+    },
+    "after": {
+      "sku": true,
+      "soldOut": true,
+      "selected": "true"
+    }
+  },
+  "filterSmoke": {
+    "filter": {
+      "found": true,
+      "y": 730
+    },
+    "filterAfter": {
+      "y": 730,
+      "color": "Blanco",
+      "checked": true,
+      "grid": true
+    }
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "fixture": "API y pasarela Addi ficticias; script externo bloqueado",
+  "variantSmoke": {
+    "before": {
+      "sku": true,
+      "canonical": "https://demo.example.test/products/producto-demo",
+      "financingBeforeSku": true,
+      "color": true
+    },
+    "after": {
+      "sku": true,
+      "soldOut": true,
+      "selected": "true"
+    }
+  },
+  "filterSmoke": {
+    "filter": {
+      "found": true,
+      "y": 730
+    },
+    "filterLoading": {
+      "gridBusy": true,
+      "sidebarVisible": true
+    },
+    "filterAfter": {
+      "y": 730,
+      "color": "Blanco",
+      "checked": true,
+      "grid": true
+    }
+  },
+  "canonicalHosts": [
+    "demo.example.test",
+    "www.demo.example.test"
+  ],
+  "responsiveLayouts": [
+    {
+      "path": "/",
+      "width": 360,
+      "document": 360,
+      "body": 360,
+      "title": "Tienda de prueba | Tienda online de productos y novedades"
+    },
+    {
+      "path": "/collections/hogar",
+      "width": 360,
+      "document": 360,
+      "body": 360,
+      "title": "Hogar | Tienda de prueba"
+    },
+    {
+      "path": "/products?q=producto",
+      "width": 360,
+      "document": 360,
+      "body": 360,
+      "title": "Productos | Tienda de prueba"
+    },
+    {
+      "path": "/products/producto-demo",
+      "width": 360,
+      "document": 360,
+      "body": 360,
+      "title": "Producto de prueba | Tienda de prueba"
+    },
+    {
+      "path": "/",
+      "width": 768,
+      "document": 753,
+      "body": 753,
+      "title": "Tienda de prueba | Tienda online de productos y novedades"
+    },
+    {
+      "path": "/collections/hogar",
+      "width": 768,
+      "document": 753,
+      "body": 753,
+      "title": "Hogar | Tienda de prueba"
+    },
+    {
+      "path": "/products?q=producto",
+      "width": 768,
+      "document": 753,
+      "body": 753,
+      "title": "Productos | Tienda de prueba"
+    },
+    {
+      "path": "/products/producto-demo",
+      "width": 768,
+      "document": 753,
+      "body": 753,
+      "title": "Producto de prueba | Tienda de prueba"
+    },
+    {
+      "path": "/",
+      "width": 1440,
+      "document": 1425,
+      "body": 1425,
+      "title": "Tienda de prueba | Tienda online de productos y novedades"
+    },
+    {
+      "path": "/collections/hogar",
+      "width": 1440,
+      "document": 1425,
+      "body": 1425,
+      "title": "Hogar | Tienda de prueba"
+    },
+    {
+      "path": "/products?q=producto",
+      "width": 1440,
+      "document": 1425,
+      "body": 1425,
+      "title": "Productos | Tienda de prueba"
+    },
+    {
+      "path": "/products/producto-demo",
+      "width": 1440,
+      "document": 1425,
+      "body": 1425,
+      "title": "Producto de prueba | Tienda de prueba"
+    }
+  ]
+}
