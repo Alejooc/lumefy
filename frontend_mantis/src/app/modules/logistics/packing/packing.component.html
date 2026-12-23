@@ -2,12 +2,12 @@
   <div class="col-sm-12">
     <div class="card">
       <div class="card-header d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2">
-        <h5 class="mb-0 text-break">Packing (Empaque) #{{ sale?.id | slice:0:8 }}</h5>
+        <h5 class="mb-0 text-break">Empaque del pedido #{{ sale?.id | slice:0:8 }}</h5>
         <div class="d-flex flex-wrap gap-2">
-          <button class="btn btn-outline-primary" (click)="createPackage(packageModal)" [disabled]="!loaded.sale || !loaded.packages || !loaded.packageTypes || !!loadErrors.sale || !!loadErrors.packages || !!loadErrors.packageTypes || packageTypes.length === 0">
-            <i class="ti ti-package"></i> Nuevo Paquete
+          <button class="btn btn-outline-primary" (click)="createPackage(packageModal)" [disabled]="!loaded.sale || !loaded.packages || !loaded.packageTypes || !!loadErrors.sale || !!loadErrors.packages || !!loadErrors.packageTypes || packageTypes.length === 0 || getUnpackedItems().length === 0">
+            <i class="ti ti-package"></i> Crear paquete
           </button>
-          <button class="btn btn-primary" (click)="finishPacking()" [disabled]="!loaded.sale || !loaded.packages || !!loadErrors.sale || !!loadErrors.packages">
+          <button class="btn btn-primary" (click)="finishPacking()" [disabled]="!canFinishPacking">
             <i class="ti ti-truck"></i> Finalizar y Despachar
           </button>
         </div>
@@ -25,11 +25,19 @@
         @if (loaded.packageTypes && packageTypes.length === 0) { <div class="alert alert-warning" role="alert">Configura al menos un tipo de empaque para crear paquetes.</div> }
 
         @if (loaded.sale && loaded.packages && sale && !loadErrors.sale && !loadErrors.packages) {
+          <section class="alert mb-3" [ngClass]="pendingPackingUnits ? 'alert-warning' : 'alert-success'" role="status" aria-live="polite">
+            <div class="d-flex flex-wrap justify-content-between gap-2">
+              <strong>Progreso del empaque</strong>
+              <span>{{ packedUnits }} de {{ preparedUnits }} unidades empacadas</span>
+            </div>
+            @if (pendingPackingUnits) { <p class="mb-0 mt-1">Faltan {{ pendingPackingUnits }} unidades. El despacho se habilita al empacar el pedido completo.</p> }
+            @else { <p class="mb-0 mt-1">Todo está empacado y listo para despacho.</p> }
+          </section>
           <div class="row">
             <!-- Unpacked Items List -->
             <div class="col-md-4">
               <div class="card bg-light">
-                <div class="card-header">Pendientes de Empacar</div>
+              <div class="card-header">Unidades pendientes</div>
                 <ul class="list-group list-group-flush">
                   @for (item of getUnpackedItems(); track item) {
                     <li class="list-group-item d-flex justify-content-between align-items-center"
@@ -53,14 +61,14 @@
             </div>
             <!-- Packages List -->
             <div class="col-md-8">
-              <h6>Paquetes Creados ({{ packages.length }})</h6>
+              <h6>Paquetes creados ({{ packages.length }})</h6>
               <div class="row">
                 @for (pkg of packages; track pkg; let i = $index) {
                   <div class="col-md-6 mb-3">
                     <div class="card border-primary h-100">
                       <div class="card-body">
-                        <h6 class="card-title">Caja #{{ i + 1 }} - {{ pkg.package_type?.name || 'Caja
-                        Genérica' }}</h6>
+                        <h6 class="card-title">Paquete #{{ i + 1 }} - {{ pkg.package_type?.name || 'Paquete
+                        genérico' }}</h6>
                         <p class="card-text mb-1"><small>Tracking: {{ pkg.tracking_number || 'N/A'
                         }}</small></p>
                         @if (pkg.carrier) {
@@ -89,7 +97,7 @@
 <!-- Modal Create Package -->
 <ng-template #packageModal let-modal>
   <div class="modal-header">
-    <h4 id="packing-package-modal-title" class="modal-title">Crear Nuevo Paquete</h4>
+    <h4 id="packing-package-modal-title" class="modal-title">Crear paquete</h4>
     <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
   </div>
   <div class="modal-body">
@@ -122,25 +130,25 @@
         <input id="packing-weight" type="number" class="form-control" formControlName="weight">
       </div>
       <div class="mb-3">
-        <label class="form-label">Contenido del Paquete</label>
+        <label class="form-label">Contenido del paquete</label>
         <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
-          <table class="table table-sm table-bordered" formArrayName="items">
+          <table class="table table-sm table-bordered packing-items-table" formArrayName="items">
             <thead class="table-light">
               <tr>
                 <th>Producto</th>
                 <th>Pendiente</th>
-                <th style="width: 120px;">A Empacar</th>
+                <th style="width: 120px;">Unidades en este paquete</th>
               </tr>
             </thead>
             <tbody>
               @for (itemCtrl of itemsFormArray.controls; track itemCtrl; let i = $index) {
                 <tr [formGroupName]="i">
-                  <td>
+                  <td data-label="Producto">
                     <div>{{ itemCtrl.value.product_name }}</div>
                     <small class="text-muted">{{ itemCtrl.value.product_sku }}</small>
                   </td>
-                  <td class="text-center">{{ itemCtrl.value.max_quantity }}</td>
-                  <td>
+                  <td class="text-center" data-label="Pendiente">{{ itemCtrl.value.max_quantity }}</td>
+                  <td data-label="Unidades en este paquete">
                     <input type="number" class="form-control form-control-sm" formControlName="quantity"
                       min="0" [max]="itemCtrl.value.max_quantity"
                       [attr.aria-label]="'Cantidad a empacar de ' + itemCtrl.value.product_name">
@@ -151,10 +159,11 @@
             </table>
           </div>
         </div>
+        <p class="small text-muted mt-2 mb-0" aria-live="polite">Este paquete incluirá {{ draftPackageUnits }} {{ draftPackageUnits === 1 ? 'unidad' : 'unidades' }}.</p>
       </form>
     </div>
     <div class="modal-footer">
       <button type="button" class="btn btn-secondary" (click)="modal.dismiss()">Cancelar</button>
-      <button type="button" class="btn btn-primary" (click)="onSubmitPackage()" [disabled]="packageForm.invalid || savingPackage">{{ savingPackage ? 'Guardando…' : 'Crear Caja' }}</button>
+      <button type="button" class="btn btn-primary" (click)="onSubmitPackage()" [disabled]="packageForm.invalid || savingPackage">{{ savingPackage ? 'Guardando…' : 'Guardar paquete' }}</button>
     </div>
   </ng-template>

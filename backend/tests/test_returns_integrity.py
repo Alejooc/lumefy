@@ -19,7 +19,18 @@ def test_return_amount_uses_captured_net_line_value():
 
 def test_return_creation_requires_at_least_one_item():
     with pytest.raises(ValidationError):
-        ReturnOrderCreate(sale_id="12e77d25-4f0b-4425-92b8-fbb0e8e8422f", items=[])
+        ReturnOrderCreate(sale_id="12e77d25-4f0b-4425-92b8-fbb0e8e8422f", reason="Defectuoso", items=[])
+
+
+def test_return_creation_requires_a_descriptive_reason():
+    base = {"sale_id": "12e77d25-4f0b-4425-92b8-fbb0e8e8422f", "items": [{
+        "sale_item_id": "12e77d25-4f0b-4425-92b8-fbb0e8e8422f", "quantity": 1
+    }]}
+    with pytest.raises(ValidationError):
+        ReturnOrderCreate(**base)
+    with pytest.raises(ValidationError):
+        ReturnOrderCreate(**base, reason=" ")
+    assert ReturnOrderCreate(**base, reason="Producto defectuoso").reason == "Producto defectuoso"
 
 
 @pytest.mark.asyncio

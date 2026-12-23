@@ -1,6 +1,6 @@
 import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ApiService } from '../../core/services/api.service';
@@ -9,6 +9,42 @@ import { ReportsModule } from './reports.module';
 import { ReportsComponent } from './reports.component';
 
 describe('ReportsComponent loading states', () => {
+  it('ignores late values from an older filter request', async () => {
+    const requests: Subject<unknown>[] = [];
+    const api = { get: vi.fn(() => {
+      const request = new Subject<unknown>();
+      requests.push(request);
+      return request;
+    }) };
+    await TestBed.configureTestingModule({
+      imports: [ReportsModule],
+      providers: [
+        { provide: ApiService, useValue: api },
+        { provide: AuthService, useValue: { currentCompany: of(null) } },
+        { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } }
+      ]
+    }).compileComponents();
+
+    const component = TestBed.runInInjectionContext(() => new ReportsComponent());
+    component.loadData();
+    component.filterBranchId = 'branch-new';
+    component.loadData();
+    const latest = requests.slice(8);
+    latest[0].next([]);
+    latest[1].next([]);
+    latest[2].next({ total_items: 3, total_value: 60, low_stock_items: 0 });
+    latest[3].next({ revenue: 0, cost: 0, profit: 0, margin: 0 });
+    latest[4].next([]);
+    latest[5].next([]);
+    latest[6].next({});
+    latest[7].next({});
+    expect(component.inventoryValue.total_value).toBe(60);
+    expect(component.isLoading).toBe(false);
+    requests[2].next({ total_items: 99, total_value: 999, low_stock_items: 0 });
+    expect(component.inventoryValue.total_value).toBe(60);
+    expect(api.get).toHaveBeenCalledWith('/reports/inventory-value?branch_id=branch-new');
+  });
+
   it('identifies partial report failures and retries without losing the selected filters or tab', async () => {
     const api = { get: vi.fn()
       .mockReturnValueOnce(throwError(() => new Error('offline')))

@@ -559,7 +559,7 @@ async def get_inventory_value(
     query = (
         select(
             func.sum(Inventory.quantity).label("total_items"),
-            func.sum(Inventory.quantity * func.coalesce(Product.cost, Product.price, 0.0)).label("total_value"),
+            func.sum(Inventory.quantity * func.coalesce(Inventory.average_cost, 0.0)).label("total_value"),
             func.sum(
                 case(
                     (Inventory.quantity <= Product.min_stock, 1),

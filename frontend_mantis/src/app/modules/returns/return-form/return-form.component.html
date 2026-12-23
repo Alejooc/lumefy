@@ -9,22 +9,50 @@
         <!-- Sale Search -->
         @if (!sale) {
           <div class="row mb-4">
-            <div class="col-md-6">
-              <label class="form-label" for="return-sale-id">ID de Venta <span class="text-danger">*</span></label>
+            <div class="col-12">
+              <label class="form-label" for="return-sale-search">Buscar venta por número, cliente o fecha</label>
               <div class="input-group mb-2">
-                <input id="return-sale-id" type="text" class="form-control" [(ngModel)]="saleId"
-                  placeholder="Ingrese el ID largo de la venta" (keyup.enter)="searchSale()">
-                  <button class="btn btn-outline-primary" (click)="searchSale()" [disabled]="searchingSale">
-                    <i class="ti ti-search me-1"></i>Buscar
-                  </button>
-                </div>
-                <div class="alert alert-info py-2" role="alert">
-                  <i class="ti ti-info-circle me-1"></i>
-                  <strong>Tip:</strong> Para mayor practicidad, puedes ir al detalle de cualquier venta
-                  <strong>Entregada</strong> o <strong>Cerrada</strong> en el módulo de Ventas y usar el botón
-                  <span class="badge bg-warning text-dark"><i class="ti ti-repeat me-1"></i>Crear
-                Devolución</span> para que el ID se cargue automáticamente.
+                <input id="return-sale-search" type="search" class="form-control" [(ngModel)]="sourceSearch"
+                  placeholder="Número de venta, cliente o fecha" (keydown.enter)="$event.preventDefault(); loadSaleOptions()">
+                <button type="button" class="btn btn-outline-primary" (click)="loadSaleOptions()" [disabled]="sourceLoading">
+                  <i class="ti ti-search me-1"></i>{{ sourceLoading ? 'Buscando…' : 'Buscar ventas' }}
+                </button>
               </div>
+              <p class="small text-muted mb-3">Solo aparecen ventas entregadas o completadas. También puedes abrir la devolución desde el detalle de una venta.</p>
+              @if (sourceError) {
+                <div class="alert alert-danger" role="alert">{{ sourceError }}
+                  <button type="button" class="btn btn-sm btn-outline-danger ms-2" (click)="loadSaleOptions()">Reintentar búsqueda</button>
+                </div>
+              }
+              @if (sourceLoading) { <div class="text-muted py-3" role="status">Buscando ventas elegibles…</div> }
+              @else if (!sourceError && sourceSales.length) {
+                <div class="return-sale-results" role="list" aria-label="Ventas elegibles para devolución">
+                  @for (candidate of sourceSales; track candidate.id) {
+                    <article class="card return-sale-option" role="listitem">
+                      <div class="card-body d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2">
+                        <div class="text-break">
+                          <strong>Venta {{ candidate.id | slice:0:8 }}</strong>
+                          <div>{{ candidate.client?.name || candidate.storefront_customer_name || 'Cliente ocasional' }} · {{ candidate.branch?.name || 'Sucursal' }}</div>
+                          <small class="text-muted">{{ candidate.created_at | date:'dd/MM/yyyy' }} · {{ saleStatusLabel(candidate.status) }} · {{ formatCurrency(candidate.total) }}</small>
+                        </div>
+                        <button type="button" class="btn btn-primary btn-sm flex-shrink-0" [attr.data-sale-id]="candidate.id" (click)="selectSaleToReturn(candidate)" [disabled]="searchingSale">
+                          Revisar devolución
+                        </button>
+                      </div>
+                    </article>
+                  }
+                </div>
+              } @else if (!sourceError && !sourceLoading) {
+                <div class="alert alert-light border" role="status">No hay ventas entregadas o completadas que coincidan.</div>
+              }
+              <details class="mt-3">
+                <summary class="small text-muted">Buscar por ID completo</summary>
+                <div class="input-group mt-2">
+                  <input id="return-sale-id" type="text" class="form-control" [(ngModel)]="saleId"
+                    placeholder="ID completo de la venta" (keyup.enter)="searchSale()">
+                  <button type="button" class="btn btn-outline-secondary" (click)="searchSale()" [disabled]="searchingSale">Buscar ID</button>
+                </div>
+              </details>
             </div>
           </div>
         }
@@ -46,8 +74,7 @@
                 <strong>Venta #{{ sale.id | slice:0:8 }}</strong>
                 <span class="badge bg-info">{{ saleStatusLabel(sale.status) }}</span>
                 <span class="text-muted">{{ sale.client?.name || 'Cliente Ocasional' }}</span>
-                <span class="text-muted">Total: <strong>{{ formatCurrency(sale.total)
-                }}</strong></span>
+                <span class="text-muted">Total: <strong>{{ formatCurrency(sale.total) }}</strong></span>
               </div>
               <button class="btn btn-outline-secondary btn-sm align-self-start align-self-md-center"
               (click)="sale = null; formItems = []; returnItemsLoaded = false; returnItemsError = ''">Cambiar</button>
@@ -55,8 +82,8 @@
             <!-- Return Reason -->
             <div class="row mb-3">
               <div class="col-md-6">
-                <label class="form-label">Motivo de Devolución</label>
-                <select aria-label="Motivo de Devolución" class="form-select" [(ngModel)]="reason">
+                <label class="form-label" for="return-reason">Motivo de devolución <span class="text-danger">*</span></label>
+                <select id="return-reason" aria-label="Motivo de Devolución" class="form-select" [(ngModel)]="reason" required>
                   <option value="">Seleccionar motivo</option>
                   <option value="Producto defectuoso">Producto defectuoso</option>
                   <option value="Producto incorrecto">Producto incorrecto</option>
@@ -102,6 +129,7 @@
                       </div>
                       <dl class="row g-2 mt-2 mb-0">
                         <div class="col-6"><dt class="small text-muted">Vendido</dt><dd class="mb-0">{{ item.saleItem.quantity }}</dd></div>
+                        <div class="col-6"><dt class="small text-muted">Disponible para devolución</dt><dd class="mb-0 fw-semibold">{{ item.maxQuantity }}</dd></div>
                         <div class="col-6"><label class="small text-muted" [for]="'returnQtyMobile-' + item.saleItem.id">Cantidad a devolver</label><input [id]="'returnQtyMobile-' + item.saleItem.id" type="number" class="form-control form-control-sm" [(ngModel)]="item.quantity" [min]="1" [max]="item.maxQuantity" [disabled]="!item.selected"></div>
                         <div class="col-6"><dt class="small text-muted">Reembolso unitario</dt><dd class="mb-0">{{ formatCurrency(unitRefund(item.saleItem)) }}</dd></div>
                         <div class="col-6"><dt class="small text-muted">Subtotal de reembolso</dt><dd class="mb-0 fw-bold" [class.text-danger]="item.selected">{{ item.selected ? formatCurrency(item.quantity * unitRefund(item.saleItem)) : '—' }}</dd></div>
@@ -121,7 +149,8 @@
                         <input type="checkbox" class="form-check-input" aria-label="Seleccionar todos los productos" (change)="selectAll($event)">
                       </th>
                       <th>Producto</th>
-                      <th class="text-center">Vendido</th>
+                          <th class="text-center">Vendido</th>
+                          <th class="text-center">Disponible</th>
                       <th class="text-center" style="width: 120px;">Devolver</th>
                       <th class="text-end">Reembolso unit.</th>
                       <th class="text-end">Subtotal Reembolso</th>
@@ -139,6 +168,7 @@
                           <small class="text-muted">{{ item.saleItem.product?.sku }}</small>
                         </td>
                         <td class="text-center">{{ item.saleItem.quantity }}</td>
+                        <td class="text-center fw-semibold">{{ item.maxQuantity }}</td>
                         <td class="text-center">
                           <input type="number" class="form-control form-control-sm text-center"
                             [attr.aria-label]="'Cantidad a devolver de ' + (item.saleItem.product?.name || 'producto')"
@@ -154,14 +184,14 @@
                     </tbody>
                     <tfoot>
                       <tr>
-                        <td colspan="5" class="text-end fw-bold">Total Reembolso:</td>
+                        <td colspan="6" class="text-end fw-bold">Total Reembolso:</td>
                         <td class="text-end fw-bold text-danger fs-5">{{ formatCurrency(totalRefund) }}</td>
                       </tr>
                     </tfoot>
                   </table>
               </div>
               <div class="text-end mt-3">
-                  <button class="btn btn-primary" [disabled]="!hasSelectedItems || loading"
+                  <button class="btn btn-primary" [disabled]="!hasSelectedItems || !reason.trim() || loading"
                     (click)="submitReturn()">
                     <i class="ti ti-corner-up-left me-1"></i>Crear Devolución
                 </button>

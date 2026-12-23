@@ -1051,7 +1051,6 @@ async def pos_checkout(
 
         # 5. CRM: If CREDIT, register debt
         if sale.payment_method == "CREDIT" and sale.client_id:
-            from app.models.client import Client
             from app.models.account_ledger import AccountLedger, LedgerType, PartnerType
             
             client_result = await db.execute(select(Client).where(Client.id == sale.client_id))

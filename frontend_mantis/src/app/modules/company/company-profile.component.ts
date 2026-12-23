@@ -1,8 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import Swal from 'sweetalert2';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
 
@@ -35,7 +34,11 @@ export class CompanyProfileComponent implements OnInit {
 
   loading = false;
   saving = false;
+  loadError = '';
+  saveError = '';
+  saveSuccess = '';
   companyValidUntil: string | null = null;
+  @ViewChild('profileFormElement') private profileFormElement?: ElementRef<HTMLFormElement>;
 
   readonly currencies = [
     { code: 'USD', symbol: '$' },
@@ -82,6 +85,7 @@ export class CompanyProfileComponent implements OnInit {
 
   loadCompanyProfile(): void {
     this.loading = true;
+    this.loadError = '';
     this.api.get<CompanyProfile>('/companies/me').subscribe({
       next: (company) => {
         this.companyValidUntil = company.valid_until || null; // Store for display
@@ -101,7 +105,7 @@ export class CompanyProfileComponent implements OnInit {
       },
       error: (err) => {
         this.loading = false;
-        Swal.fire('Error', err?.error?.detail || 'No se pudo cargar el perfil de empresa.', 'error');
+        this.loadError = err?.error?.detail || 'No se pudo cargar el perfil de empresa. Revisa la conexión e inténtalo de nuevo.';
       }
     });
   }
@@ -109,10 +113,13 @@ export class CompanyProfileComponent implements OnInit {
   saveCompanyProfile(): void {
     if (this.profileForm.invalid) {
       this.profileForm.markAllAsTouched();
+      requestAnimationFrame(() => this.profileFormElement?.nativeElement.querySelector<HTMLElement>('.ng-invalid:not(form)')?.focus());
       return;
     }
 
     this.saving = true;
+    this.saveError = '';
+    this.saveSuccess = '';
     const payload = this.profileForm.getRawValue();
 
     this.api.put<CompanyProfile>('/companies/me', payload).subscribe({
@@ -120,17 +127,17 @@ export class CompanyProfileComponent implements OnInit {
         this.auth.fetchCompany().subscribe({
           next: () => {
             this.saving = false;
-            Swal.fire('Guardado', 'Perfil de empresa actualizado correctamente.', 'success');
+            this.saveSuccess = 'Perfil de empresa actualizado correctamente.';
           },
           error: () => {
             this.saving = false;
-            Swal.fire('Guardado', 'Perfil guardado. Se actualizaran datos de sesion al recargar.', 'success');
+            this.saveSuccess = 'Perfil guardado. Los datos de sesión se actualizarán al recargar.';
           }
         });
       },
       error: (err) => {
         this.saving = false;
-        Swal.fire('Error', err?.error?.detail || 'No se pudo guardar la informacion.', 'error');
+        this.saveError = err?.error?.detail || 'No se pudo guardar la información. Revisa los datos e inténtalo de nuevo.';
       }
     });
   }

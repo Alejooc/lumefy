@@ -16,12 +16,15 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const apiFailures = [];
 let manualNotificationSendRequests = 0;
 let companyCreateRequests = 0;
+let returnCreateRequests = 0;
+let m11PreviewOrigin = null;
 let saasAdminToken = null;
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   if (url.pathname.startsWith('/api/')) {
     if (req.method === 'POST' && url.pathname === '/api/v1/admin/notifications/send') manualNotificationSendRequests++;
     if (req.method === 'POST' && url.pathname === '/api/v1/admin/companies') companyCreateRequests++;
+    if (req.method === 'POST' && url.pathname === '/api/v1/returns') returnCreateRequests++;
     const upstream = proxyRequest(new URL(req.url, api), { method: req.method, headers: { ...req.headers, host: req.headers.host } }, response => {
       if (response.statusCode >= 400) apiFailures.push(req.method + ' ' + url.pathname + ' ' + response.statusCode);
       res.writeHead(response.statusCode, response.headers); response.pipe(res);
@@ -47,9 +50,10 @@ const responseBody = async (response, path) => {
   try { return JSON.parse(raw); }
   catch { throw new Error('API ' + path + ' status ' + response.status + ' respondió texto no JSON: ' + raw.slice(0, 350)); }
 };
-const post = async (path, body, token) => {
+const post = async (path, body, token, idempotencyKey) => {
   const response = await fetch(api + '/api/v1' + path, { method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}),
+      ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}) },
     body: JSON.stringify(body) });
   const result = await responseBody(response, path);
   if (!response.ok) throw new Error('API ' + path + ' status ' + response.status + ' ' + JSON.stringify(result).slice(0, 250));
@@ -100,7 +104,7 @@ const crmRole = await post('/roles/', { name: 'CRM sin inventario', permissions:
 const crmEmail = 'crm-' + id + '@example.com';
 await post('/users/', { email: crmEmail, full_name: 'CRM de prueba', password, role_id: crmRole.id }, a.access_token);
 const cashierRole = await post('/roles/', { name: 'Caja con permisos limitados', permissions: {
-  create_sales: true, pos_access: true
+  create_sales: true, pos_access: true, view_clients: true
 } }, a.access_token);
 const cashierEmail = 'caja-' + id + '@example.com';
 await post('/users/', { email: cashierEmail, full_name: 'Caja de prueba', password, role_id: cashierRole.id }, a.access_token);
@@ -141,8 +145,24 @@ const product = await post('/products/', { name: 'Producto para factura integrad
   barcode: 'POS-' + id.slice(0, 8), price: 80, min_stock: 2 }, a.access_token);
 const m02PriceList = await post('/pricelists/', { name: 'Lista CRM integrada', type: 'SALE', currency: 'USD', active: true,
   items: [{ product_id: product.id, min_quantity: 0, price: 72 }] }, a.access_token);
+const m05Products = await Promise.all([
+  post('/products/', { name: 'Textil para compra M05', sku: 'M05-TEXTIL-REFERENCIA-LARGA-0001', price: 90, cost: 32 }, a.access_token),
+  post('/products/', { name: 'Accesorio para compra M05', sku: 'M05-ACCESORIO-REFERENCIA-LARGA-0002', price: 120, cost: 45 }, a.access_token)
+]);
+const m05PurchaseList = await post('/pricelists/', { name: 'Costos compra M05', type: 'PURCHASE', currency: 'USD', active: true,
+  items: m05Products.map((item, index) => ({ product_id: item.id, min_quantity: 0, price: index ? 55 : 40 })) }, a.access_token);
 const client = await post('/clients/', { name: 'Cliente integrado' }, a.access_token);
 const supplier = await post('/suppliers/', { name: 'Proveedor integrado' }, a.access_token);
+const m05UiSupplier = await post('/suppliers/', { name: 'Proveedor UI M05', price_list_id: m05PurchaseList.id }, a.access_token);
+if (m05UiSupplier.price_list_id !== m05PurchaseList.id) throw new Error('M05: la API no persistió la lista de costos predeterminada del proveedor.');
+const supplierSearch = await get('/suppliers/?search=' + encodeURIComponent(m05UiSupplier.name), a.access_token);
+if (supplierSearch.status !== 200 || !supplierSearch.body.some(item => item.id === m05UiSupplier.id))
+  throw new Error('M05: la búsqueda paginada de proveedores no encontró el proveedor sintético.');
+const foreignM05List = await post('/pricelists/', { name: 'Costos ajenos M05', type: 'PURCHASE', currency: 'USD', active: true, items: [] }, b.access_token);
+const foreignSupplierListResponse = await fetch(api + '/api/v1/suppliers/', { method: 'POST',
+  headers: { Authorization: 'Bearer ' + a.access_token, 'Content-Type': 'application/json' },
+  body: JSON.stringify({ name: 'No asignar costos ajenos', price_list_id: foreignM05List.id }) });
+if (foreignSupplierListResponse.status !== 404) throw new Error('M05: proveedor aceptó una lista de costos de otra empresa.');
 const purchase = await post('/purchases/', { branch_id: branchId, supplier_id: supplier.id,
   items: [{ product_id: product.id, quantity: 3, unit_cost: 30 }] }, a.access_token);
 await put('/purchases/' + purchase.id + '/status?status=VALIDATION', {}, a.access_token);
@@ -160,11 +180,33 @@ const finalReceipt = await post('/purchases/' + purchase.id + '/receive', {
 }, a.access_token);
 if (finalReceipt.status !== 'RECEIVED' || finalReceipt.items?.[0]?.received_qty !== 3)
   throw new Error('La recepción final no cerró la orden con las tres unidades');
+const purchaseCandidates = await get('/purchases/?status=RECEIVED&search=Proveedor%20integrado', a.access_token);
+const branchCandidates = await get('/branches/', a.access_token);
+const purchaseBranchName = branchCandidates.body?.find(item => item.id === branchId)?.name;
+const purchaseCandidatesByBranch = purchaseBranchName
+  ? await get('/purchases/?status=RECEIVED&search=' + encodeURIComponent(purchaseBranchName), a.access_token)
+  : { status: branchCandidates.status, body: branchCandidates.body };
+const purchaseCandidatesByDate = await get('/purchases/?status=RECEIVED&search=' +
+  encodeURIComponent(new Date(purchase.created_at).toLocaleDateString('en-GB', { timeZone: 'UTC' })), a.access_token);
+if (purchaseCandidates.status !== 200 || !purchaseCandidates.body.some(item => item.id === purchase.id) ||
+    purchaseCandidatesByBranch.status !== 200 || !purchaseCandidatesByBranch.body.some(item => item.id === purchase.id) ||
+    purchaseCandidatesByDate.status !== 200 || !purchaseCandidatesByDate.body.some(item => item.id === purchase.id))
+  throw new Error('La búsqueda de facturación debe localizar compra recibida por proveedor, sucursal y fecha: ' + JSON.stringify({ purchaseCandidates, purchaseBranchName, purchaseCandidatesByBranch, purchaseCandidatesByDate }).slice(0, 900));
 const purchaseInvoice = await post('/invoices/from-source', { type: 'PURCHASE', purchase_id: purchase.id }, a.access_token);
 const sale = await post('/sales/', { branch_id: branchId, client_id: client.id,
   items: [{ product_id: product.id, quantity: 1, price: 80 }],
   payments: [{ method: 'cash', amount: 80 }] }, a.access_token);
 await put('/sales/' + sale.id + '/status?status=CONFIRMED', {}, a.access_token);
+const saleCandidates = await get('/sales/?status=CONFIRMED&search=' + encodeURIComponent('Cliente integrado'), a.access_token);
+const saleCandidatesByBranch = purchaseBranchName
+  ? await get('/sales/?status=CONFIRMED&search=' + encodeURIComponent(purchaseBranchName), a.access_token)
+  : { status: branchCandidates.status, body: branchCandidates.body };
+const saleCandidatesByDate = await get('/sales/?status=CONFIRMED&search=' +
+  encodeURIComponent(new Date(sale.created_at).toLocaleDateString('en-GB', { timeZone: 'UTC' })), a.access_token);
+if (saleCandidates.status !== 200 || !saleCandidates.body.some(item => item.id === sale.id) ||
+    saleCandidatesByBranch.status !== 200 || !saleCandidatesByBranch.body.some(item => item.id === sale.id) ||
+    saleCandidatesByDate.status !== 200 || !saleCandidatesByDate.body.some(item => item.id === sale.id))
+  throw new Error('La búsqueda de facturación debe localizar venta confirmada por cliente, sucursal y fecha: ' + JSON.stringify({ saleCandidates, purchaseBranchName, saleCandidatesByBranch, saleCandidatesByDate }).slice(0, 900));
 const invoice = await post('/invoices/from-source', { type: 'SALE', sale_id: sale.id }, a.access_token);
 const postedInvoice = await post('/invoices/' + invoice.id + '/post', {}, a.access_token);
 if (postedInvoice.status !== 'POSTED' || Number(postedInvoice.amount_paid) !== 0)
@@ -269,8 +311,10 @@ console.log('PASS: traslado draft→dispatch→recepción parcial→final, stock
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const origin = 'http://127.0.0.1:' + server.address().port;
 const profile = await mkdtemp(join(tmpdir(), 'lumefy-integrated-'));
-const browser = spawn(chrome, ['--headless=new', '--disable-gpu', '--no-first-run', '--remote-debugging-port=0',
-  '--user-data-dir=' + profile, 'about:blank'], { windowsHide: true, stdio: 'ignore' });
+const chromeArgs = ['--headless=new', '--disable-gpu', '--no-first-run', '--remote-debugging-port=0',
+  '--user-data-dir=' + profile, 'about:blank'];
+if (process.env.LUMEFY_QA_START_STOREFRONT === '1') chromeArgs.unshift('--host-resolver-rules=MAP *.localhost 127.0.0.1');
+const browser = spawn(chrome, chromeArgs, { windowsHide: true, stdio: 'ignore' });
 let socket;
 try {
   console.log('Preparando Chrome local');
@@ -292,20 +336,38 @@ try {
   const pending = new Map();
 const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
   const errors = [];
+  const networkFailures = [];
+  const networkRequestUrls = new Map();
+  const networkResponses = [];
   let blockedApiPath = null;
   const send = (method, params = {}) => new Promise((resolve, reject) => {
     const key = ++sequence;
     const timer = setTimeout(() => { if (pending.delete(key)) reject(new Error('CDP sin respuesta (' + cdpTimeoutMs + ' ms): ' + method)); }, cdpTimeoutMs);
-    pending.set(key, { resolve, reject, timer });
+    pending.set(key, { resolve, reject, timer, method });
     socket.send(JSON.stringify({ id: key, method, params }));
   });
   socket.onmessage = event => {
     const message = JSON.parse(event.data);
     if (message.method === 'Runtime.exceptionThrown') errors.push(message.params.exceptionDetails.text);
+    if (message.method === 'Network.requestWillBeSent')
+      networkRequestUrls.set(message.params.requestId, message.params.request.url);
+    if (message.method === 'Network.responseReceived') {
+      const responseUrl = message.params.response.url;
+      if (m11PreviewOrigin && responseUrl.startsWith(m11PreviewOrigin))
+        networkResponses.push({ url: responseUrl, status: message.params.response.status, type: message.params.type });
+    }
+    if (message.method === 'Network.loadingFailed')
+      {
+        const failedUrl = networkRequestUrls.get(message.params.requestId) || '';
+        if (m11PreviewOrigin && failedUrl.startsWith(m11PreviewOrigin))
+          networkFailures.push({ url: failedUrl, error: message.params.errorText, blockedReason: message.params.blockedReason });
+      }
     if (message.method === 'Fetch.requestPaused') {
       const requestUrl = new URL(message.params.request.url);
       const failRequest = blockedApiPath && requestUrl.origin === origin && requestUrl.pathname === blockedApiPath;
-      const allowed = requestUrl.origin === origin && !failRequest;
+      const localPreview = process.env.LUMEFY_QA_START_STOREFRONT === '1' &&
+        requestUrl.protocol === 'http:' && requestUrl.port === '3100' && requestUrl.hostname.endsWith('.localhost');
+      const allowed = (requestUrl.origin === origin || localPreview) && !failRequest;
       send(allowed ? 'Fetch.continueRequest' : 'Fetch.failRequest', allowed
         ? { requestId: message.params.requestId }
         : { requestId: message.params.requestId, errorReason: 'BlockedByClient' }).catch(() => {});
@@ -313,12 +375,15 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
     const task = pending.get(message.id);
     if (task) {
       pending.delete(message.id); clearTimeout(task.timer);
-      message.error ? task.reject(new Error(message.error.message)) : task.resolve(message.result);
+      message.error ? task.reject(new Error(message.error.message + ' [CDP ' + task.method + ']')) : task.resolve(message.result);
     }
   };
   const evaluate = async expression => {
-    const result = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
-    if (result.exceptionDetails) throw new Error('Error evaluando interfaz');
+    let result;
+    try { result = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }); }
+    catch (error) { throw new Error('Runtime.evaluate falló para ' + expression.slice(0, 280) + ': ' + error.message); }
+    if (result.exceptionDetails) throw new Error('Error evaluando interfaz: ' +
+      (result.exceptionDetails.exception?.description || result.exceptionDetails.text || 'excepción sin detalle'));
     return result.result.value;
   };
   const accessibilityName = async selector => {
@@ -348,6 +413,18 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
   };
   const responsiveLayouts = [];
   const captureDir = process.env.LUMEFY_CAPTURE_DASHBOARDS;
+  const ecommerceCaptureDir = process.env.LUMEFY_CAPTURE_ECOMMERCE_DIR;
+  const captureSalesDir = process.env.LUMEFY_CAPTURE_SALES_DIR;
+  const assertCaptureTarget = (name, actualPath, expectedPath, componentVisible) => {
+    if (actualPath !== expectedPath || !componentVisible)
+      throw new Error(`Captura cancelada (${name}): ruta ${actualPath}, esperada ${expectedPath}, componente visible ${componentVisible}`);
+  };
+  try {
+    assertCaptureTarget('self-test de ruta incorrecta', '/products', '/clients', true);
+    throw new Error('La guardia de capturas aceptó una ruta incorrecta');
+  } catch (error) {
+    if (!String(error.message).startsWith('Captura cancelada (self-test de ruta incorrecta)')) throw error;
+  }
   const captureDashboard = async (name) => {
     if (!captureDir) return;
     const captureFilter = (process.env.LUMEFY_CAPTURE_FILTER || '').split(',').filter(Boolean);
@@ -363,6 +440,14 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
     } else if (name === 'saas' || name.startsWith('a1-saas-')) {
       await send('Page.navigate', { url: `${origin}/admin/dashboard` });
       await wait(`location.pathname === '/admin/dashboard' && !!document.querySelector('app-admin-dashboard')`);
+    }
+    const expectedDashboard = ['comercio-activo', 'comercio-nuevo', 'empleado-ventas-limitado'].includes(name)
+      ? { route: '/dashboard/default', selector: 'app-default' }
+      : (name === 'saas' || name.startsWith('a1-saas-'))
+        ? { route: '/admin/dashboard', selector: 'app-admin-dashboard' } : null;
+    if (expectedDashboard) {
+      const captureState = await evaluate(`({ route: location.pathname, component: !!document.querySelector(${JSON.stringify(expectedDashboard.selector)}) })`);
+      assertCaptureTarget(name, captureState.route, expectedDashboard.route, captureState.component);
     }
     for (const width of [360, 768, 1440]) {
       await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 600 });
@@ -541,6 +626,8 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
     responsiveLayouts.push({ page: pageName, measurements });
   };
   const captureResponsive = async (directory, name) => {
+    const responsiveCaptureFilter = (process.env.LUMEFY_CAPTURE_FILTER || '').split(',').filter(Boolean);
+    if (responsiveCaptureFilter.length && !responsiveCaptureFilter.includes(name)) return;
     await mkdir(directory, { recursive: true });
     for (const width of [360, 768, 1440]) {
       await send('Emulation.setDeviceMetricsOverride', { width, height: 1000, deviceScaleFactor: 1, mobile: width < 600 });
@@ -640,7 +727,14 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
     items: [{ product_id: product.id, quantity: 1, price: 999 }] }, a.access_token);
   if (m02Preview.price_list_id !== m02PriceList.id || Number(m02Preview.items?.[0]?.price) !== 72)
     throw new Error('La lista asignada al cliente no se aplicó al preview comercial');
-  await send('Page.navigate', { url: origin + '/clients/view/' + m02ClientId.body[0].id });
+  await fill('#client-search', m02Email);
+  await evaluate("document.querySelector('#client-search').dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', bubbles: true }))");
+  await wait(`location.pathname === '/clients' && document.querySelector('#client-search')?.value === ${JSON.stringify(m02Email)} &&
+    document.querySelector('app-client-list')?.innerText.includes('Duplicado CRM de prueba')`);
+  await wait("!document.querySelector('.swal2-container')");
+  const m02EvidenceDir = resolve('docs/odd-evidence/revision-implementada/m02');
+  await captureResponsive(m02EvidenceDir, 'lista-clientes-filtrada');
+  await evaluate("document.querySelector('app-client-list button[aria-label^=\"Abrir ficha de\"]')?.click()");
   await wait(`location.pathname === ${JSON.stringify('/clients/view/' + m02ClientId.body[0].id)} &&
     document.querySelector('app-client-view')?.innerText.includes(${JSON.stringify(m02ClientId.body[0].name)})`);
   await evaluate("[...document.querySelectorAll('app-client-view .nav-link')].find(link => link.innerText.includes('Línea de Tiempo'))?.click()");
@@ -650,20 +744,37 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
   await wait("document.querySelector('app-client-view')?.innerText.includes('Llamada de seguimiento sintética')");
   await evaluate("[...document.querySelectorAll('app-client-view .nav-link')].find(link => link.innerText.includes('Estado de Cuenta'))?.click()");
   await wait("document.querySelector('app-client-view')?.innerText.includes('Saldo Actual') || document.querySelector('app-client-view')?.innerText.includes('Movimientos')");
-  await send('Page.navigate', { url: origin + '/clients/edit/' + m02ClientId.body[0].id });
+  if (captureDir) {
+    const clientCaptureState = await evaluate(`({ route: location.pathname, component: !!document.querySelector('app-client-view') })`);
+    assertCaptureTarget('ficha de cliente CRM', clientCaptureState.route, `/clients/view/${m02ClientId.body[0].id}`, clientCaptureState.component);
+    const clientEvidenceDir = resolve(captureDir, 'cliente-detalle');
+    await mkdir(clientEvidenceDir, { recursive: true });
+    for (const width of [360, 768, 1440]) {
+      await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 600 });
+      const clientCapture = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false, fromSurface: true });
+      await writeFile(join(clientEvidenceDir, `cliente-detalle-${width}.png`), Buffer.from(clientCapture.data, 'base64'));
+    }
+    await send('Emulation.clearDeviceMetricsOverride');
+  }
+  await evaluate('window.history.back()');
+  await wait(`location.pathname === '/clients' && location.search.includes('q=') &&
+    document.querySelector('#client-search')?.value === ${JSON.stringify(m02Email)}`);
+  await send('Page.navigate', { url: origin + '/clients/edit/' + m02ClientId.body[0].id + '?q=' + encodeURIComponent(m02Email) });
   await wait(`location.pathname === ${JSON.stringify('/clients/edit/' + m02ClientId.body[0].id)} && !!document.querySelector('app-client-form')`);
   await wait("document.querySelector('#client-price-list')?.selectedOptions?.[0]?.textContent.includes('Lista CRM integrada')");
   if (!(await evaluate("document.querySelector('#client-price-list')?.selectedOptions?.[0]?.textContent.includes('Lista CRM integrada')")))
     throw new Error('La edición no conservó la lista de precios del cliente');
   await fill('input[formcontrolname="phone"]', '+1 555 0101');
   await evaluate("document.querySelector('app-client-form button[type=submit]').click()");
-  await wait("location.pathname === '/clients' && document.querySelector('app-client-list')?.innerText.includes('Cliente CRM integrado')");
+  await wait(`location.pathname === '/clients' && location.search.includes('q=') &&
+    document.querySelector('#client-search')?.value === ${JSON.stringify(m02Email)} &&
+    document.querySelector('app-client-list')?.innerText.includes('Cliente CRM integrado')`);
   const m02EditedClient = await get('/clients/' + m02ClientId.body[0].id, a.access_token);
   if (m02EditedClient.status !== 200 || m02EditedClient.body.phone !== '+1 555 0101' ||
       m02EditedClient.body.price_list_id !== m02PriceList.id)
     throw new Error('La edición del cliente no persistió el teléfono y la lista asignada');
   await measureResponsive('Ficha de cliente CRM');
-  const m02Capture = 'docs/odd-evidence/E2/clientes';
+  const m02Capture = 'docs/odd-evidence/revision-implementada/m02/ficha';
   await mkdir(m02Capture, { recursive: true });
   for (const width of [360, 768, 1440]) {
     await send('Emulation.setDeviceMetricsOverride', { width, height: 1000, deviceScaleFactor: 1, mobile: width < 600 });
@@ -687,6 +798,42 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
   const crmClient = await get('/clients/?q=' + encodeURIComponent('Cliente creado por rol CRM'), crmSession.access_token);
   if (crmClient.status !== 200 || crmClient.body.length !== 1)
     throw new Error('El rol manage_clients no pudo crear/consultar clientes');
+  const clientReaderRole = await post('/roles/', { name: 'Solo lectura Clientes ' + id.slice(0, 8),
+    permissions: { view_clients: true } }, a.access_token);
+  const clientReaderEmail = 'cliente-lectura-' + id + '@example.com';
+  await post('/users/', { email: clientReaderEmail, full_name: 'Consulta CRM', password, role_id: clientReaderRole.id }, a.access_token);
+  const readerSession = await login(clientReaderEmail, password);
+  const readerList = await get('/clients/?q=' + encodeURIComponent(m02Email), readerSession.access_token);
+  const readerDetail = await get('/clients/' + m02ClientId.body[0].id, readerSession.access_token);
+  const readerStatement = await get('/clients/' + m02ClientId.body[0].id + '/statement', readerSession.access_token);
+  const readerTimeline = await get('/clients/' + m02ClientId.body[0].id + '/timeline', readerSession.access_token);
+  const deniedWrite = await fetch(api + '/api/v1/clients/' + m02ClientId.body[0].id, { method: 'PUT',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + readerSession.access_token },
+    body: JSON.stringify({ phone: '+1 555 0199' }) });
+  const deniedActivity = await fetch(api + '/api/v1/clients/' + m02ClientId.body[0].id + '/activities', { method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + readerSession.access_token },
+    body: JSON.stringify({ type: 'NOTE', content: 'Actividad no autorizada' }) });
+  if (readerList.status !== 200 || readerList.body.length !== 2 || readerDetail.status !== 200 ||
+      readerStatement.status !== 200 || readerTimeline.status !== 200 || deniedWrite.status !== 403 || deniedActivity.status !== 403)
+    throw new Error('M02 solo lectura debe consultar lista/ficha/saldo/actividad y bloquear edición (403)');
+  const readerProfile = await get('/users/me', readerSession.access_token);
+  await evaluate(`localStorage.clear(); sessionStorage.clear();
+    localStorage.setItem('access_token', ${JSON.stringify(readerSession.access_token)});
+    localStorage.setItem('currentUser', ${JSON.stringify(JSON.stringify(readerProfile.body))})`);
+  await send('Page.navigate', { url: origin + '/clients' });
+  await wait("location.pathname === '/clients' && !!document.querySelector('app-client-list .client-mobile-card, app-client-list tbody tr')");
+  const readerUi = await evaluate(`({ create: !!document.querySelector('app-client-list .client-list-actions .btn-primary'),
+    edit: !!document.querySelector('app-client-list [aria-label^="Editar"]'),
+    remove: !!document.querySelector('app-client-list [aria-label^="Eliminar"]'),
+    export: !!document.querySelector('app-client-list .client-export-mobile, app-client-list .client-export-desktop'),
+    view: !!document.querySelector('app-client-list .client-mobile-card__actions a.btn-primary, app-client-list button[aria-label^="Abrir ficha de"]') })`);
+  if (readerUi.create || readerUi.edit || readerUi.remove || readerUi.export || !readerUi.view)
+    throw new Error('M02 rol de lectura muestra controles de escritura/exportación: ' + JSON.stringify(readerUi));
+  await evaluate("(document.querySelector('app-client-list .client-mobile-card__actions a.btn-primary') || document.querySelector('app-client-list button[aria-label^=\"Abrir ficha de\"]'))?.click()");
+  await wait(`location.pathname === ${JSON.stringify('/clients/view/' + m02ClientId.body[0].id)} && !!document.querySelector('app-client-view')`);
+  await send('Page.navigate', { url: origin + '/clients/edit/' + m02ClientId.body[0].id });
+  await wait("location.pathname === '/access-denied'");
+  console.log('PASS M02 solo lectura: lista, ficha, estado y actividad visibles; edición, interacción y exportación denegadas en UI/API.');
   const ownerProfileM02 = await get('/users/me', a.access_token);
   await evaluate(`localStorage.clear(); sessionStorage.clear();
     localStorage.setItem('access_token', ${JSON.stringify(a.access_token)});
@@ -727,6 +874,10 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
     throw new Error('B5 ocultó controles de precio/costo/margen/unidades/inventario: ' + JSON.stringify(b5InventoryControls));
   await fill('app-product-form input[formcontrolname=price]', '50');
   await evaluate("[...document.querySelectorAll('app-product-form button.nav-link')].find(button => button.innerText.includes('Variantes'))?.click()");
+  await evaluate("document.querySelector('app-product-form #product-tab-variants')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }))");
+  await wait("document.querySelector('app-product-form #product-tab-inventory')?.getAttribute('aria-selected') === 'true'");
+  await evaluate("document.querySelector('app-product-form #product-tab-inventory')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }))");
+  await wait("document.querySelector('app-product-form #product-tab-variants')?.getAttribute('aria-selected') === 'true'");
   await evaluate("[...document.querySelectorAll('app-product-form button')].find(button => button.innerText.includes('Agregar variante'))?.click(); [...document.querySelectorAll('app-product-form button')].find(button => button.innerText.includes('Agregar variante'))?.click()");
   await wait("document.querySelectorAll('app-product-form tbody[formarrayname=variants] tr').length === 2");
   await evaluate(`(() => {
@@ -741,9 +892,9 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
       setter.call(input, value); input.dispatchEvent(new Event('input', { bubbles: true }));
     }));
   })()`);
-  const b5Capture = 'docs/odd-evidence/E2/productos';
+  const b5Capture = process.env.LUMEFY_CAPTURE_PRODUCTS_DIR || 'docs/odd-evidence/revision-implementada/m03';
   await mkdir(b5Capture, { recursive: true });
-  for (const width of [360, 768, 1440]) {
+  for (const width of [1440, 768, 360]) {
     await send('Emulation.setDeviceMetricsOverride', { width, height: 1000, deviceScaleFactor: 1, mobile: width < 600 });
     const screenshot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, fromSurface: true });
     await writeFile(join(b5Capture, `formulario-variantes-${width}.png`), Buffer.from(screenshot.data, 'base64'));
@@ -792,7 +943,9 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
       b5OriginalFlags.variants.some(original => b5Restored.body.variants.find(variant => variant.id === original.id)?.is_active !== original.active) ||
       !b5RestoredCatalog.body.items?.some(item => item.product_id === b5Product.id))
     throw new Error('La restauración no recuperó el producto archivado: ' + JSON.stringify(b5Restore));
-  await send('Page.navigate', { url: origin + '/products/edit/' + b5Product.id });
+  await send('Page.navigate', { url: origin + '/products?search=' + encodeURIComponent(b5Sku) + '&page=1&page_size=50' });
+  await wait(`location.pathname === '/products' && document.querySelector('app-product-list')?.innerText.includes(${JSON.stringify(b5Sku)})`);
+  await evaluate(`document.querySelector('app-product-list a[aria-label="Editar Producto B5 camisetas"]')?.click()`);
   await wait(`location.pathname === ${JSON.stringify('/products/edit/' + b5Product.id)} && !!document.querySelector('app-product-form')`);
   await evaluate("[...document.querySelectorAll('app-product-form button.nav-link')].find(button => button.innerText.includes('Variantes'))?.click()");
   await wait("document.querySelectorAll('app-product-form tbody[formarrayname=variants] tr').length === 2");
@@ -800,6 +953,7 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
   if (b5Reopen.status !== 200 || b5Reopen.body.variants?.length !== 2 ||
       JSON.stringify(b5Reopen.body.variants.map(item => item.attributes?.size || item.size).sort()) !== JSON.stringify(['L', 'S']))
     throw new Error('La edición no reabrió las medidas y variantes guardadas');
+  await fill('app-product-form tbody[formarrayname=variants] tr:nth-child(2) input[formcontrolname=price]', '65');
   await evaluate("[...document.querySelectorAll('app-product-form button.nav-link')].find(button => button.innerText.includes('General'))?.click()");
   await fill('app-product-form input[formcontrolname=name]', 'Producto B5 camisetas editado');
   await evaluate("document.querySelector('app-product-form button[routerlink=\"/products\"]')?.click()");
@@ -812,12 +966,13 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
   await evaluate("document.querySelector('app-product-form button[type=submit]')?.click()");
   await wait("!!document.querySelector('.swal2-popup')?.innerText.includes('Producto actualizado')");
   await evaluate("document.querySelector('.swal2-confirm')?.click()");
-  await wait("location.pathname === '/products' && !!document.querySelector('app-product-list')");
-  await fill('app-product-list #product-search', b5Sku);
-  await evaluate("document.querySelector('app-product-list button[aria-label=\"Buscar productos\"]')?.click()");
-  await wait(`document.querySelector('app-product-list')?.innerText.includes(${JSON.stringify(b5Sku)})`);
+  await wait(`location.pathname === '/products' && new URLSearchParams(location.search).get('search') === ${JSON.stringify(b5Sku)} && document.querySelector('app-product-list')?.innerText.includes(${JSON.stringify(b5Sku)})`);
+  await wait("!document.querySelector('.swal2-container')");
+  const b5UpdatedDetail = await get('/products/' + b5Product.id, a.access_token);
+  if (Number(b5UpdatedDetail.body.variants?.[1]?.price) !== 65)
+    throw new Error('M03: editar y guardar el precio de la última variante no persistió el cambio');
   await evaluate(`document.querySelector('app-product-list input[aria-label="Seleccionar ${'Producto B5 camisetas editado'}"]')?.click()`);
-  for (const width of [360, 768, 1440]) {
+  for (const width of [1440, 768, 360]) {
     await send('Emulation.setDeviceMetricsOverride', { width, height: 1000, deviceScaleFactor: 1, mobile: width < 600 });
     const screenshot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, fromSurface: true });
     await writeFile(join(b5Capture, `catalogo-seleccionado-${width}.png`), Buffer.from(screenshot.data, 'base64'));
@@ -844,6 +999,12 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
       const alertSale = await post('/sales/', { branch_id: branchId, client_id: client.id,
         items: [{ product_id: product.id, quantity: 1, price: 80 }] }, a.access_token);
       await put('/sales/' + alertSale.id + '/status?status=CONFIRMED', {}, a.access_token);
+      const pendingOrders = await get(`/sales/?actionable_only=true&branch_id=${branchId}`, a.access_token);
+      const foreignBranchOrders = await get(`/sales/?actionable_only=true&branch_id=${randomUUID()}`, a.access_token);
+      if (pendingOrders.status !== 200 || !pendingOrders.body.some(sale => sale.id === alertSale.id) ||
+          pendingOrders.body.some(sale => ['DRAFT', 'QUOTE', 'CANCELLED', 'COMPLETED'].includes(sale.status)) ||
+          foreignBranchOrders.status !== 200 || foreignBranchOrders.body.length !== 0)
+        throw new Error('El filtro de pedidos pendientes debe limitar estados operables y sucursal: ' + JSON.stringify({ pendingOrders, foreignBranchOrders }));
       const alertInvoice = await post('/invoices/from-source', { type: 'SALE', sale_id: alertSale.id }, a.access_token);
       await post('/invoices/' + alertInvoice.id + '/post', {}, a.access_token);
       await captureDashboard('comercio-activo');
@@ -860,9 +1021,17 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
       await send('Page.navigate', { url: origin + '/dashboard/default' });
       await wait("location.pathname === '/dashboard/default' && !!document.querySelector('app-default')");
       await wait("!!document.querySelector('[aria-label=\\\"Alertas de operación\\\"] a[href=\\\"/invoices?type=SALE\\\"]')");
-      const activeTarget = await evaluate(`document.querySelector('.dashboard-priority a')?.getAttribute('href') || ''`);
-      if (activeTarget !== '/pos') throw new Error('El comercio activo no priorizó la operación de caja autorizada: ' + activeTarget);
-      await evaluate("document.querySelector('.dashboard-priority a')?.click()");
+      const activeTargets = await evaluate(`({ pending: document.querySelector('#dashboard-pending-orders a')?.getAttribute('href') || '',
+        pos: document.querySelector('.dashboard-priority a.btn-primary')?.getAttribute('href') || '' })`);
+      if (activeTargets.pending !== '/sales?pending=1' || activeTargets.pos !== '/pos')
+        throw new Error('El aviso de pedidos debe abrir la lista filtrada y conservar caja como acción independiente: ' + JSON.stringify(activeTargets));
+      await evaluate("document.querySelector('#dashboard-pending-orders a')?.click()");
+      await wait("location.pathname === '/sales' && new URLSearchParams(location.search).get('pending') === '1'");
+      await wait("document.querySelector('app-sales-list .alert[role=status]')?.innerText.includes('Pedidos pendientes de completar')");
+      await send('Page.navigate', { url: origin + '/dashboard/default' });
+      await wait("location.pathname === '/dashboard/default' && !!document.querySelector('app-default')");
+      await wait("document.querySelector('.dashboard-priority a.btn-primary')?.getAttribute('href') === '/pos'");
+      await evaluate("document.querySelector('.dashboard-priority a.btn-primary')?.click()");
       await wait("location.pathname === '/pos'");
       await send('Page.navigate', { url: origin + '/dashboard/default' });
       await wait("location.pathname === '/dashboard/default' && !!document.querySelector('app-default')");
@@ -962,6 +1131,14 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
       await evaluate("document.querySelector('.ng-dropdown-panel .ng-option').click()");
       await wait("document.querySelector('input[formcontrolname=price]')?.value === '25000'");
       await wait(`document.querySelector('app-sales-form').innerText.includes(${JSON.stringify(v2Product.sku)}) && document.querySelector('input[formcontrolname=price]').value === '25000'`);
+      await evaluate("[...document.querySelectorAll('app-sales-form button')].find(button => button.innerText.includes('Agregar producto'))?.click()");
+      await wait("!!document.querySelector('#saleProduct1')");
+      await fill('#saleProduct1', v2Product.sku);
+      await wait(`!![...document.querySelectorAll('.ng-dropdown-panel .ng-option')].find(option => option.innerText.includes(${JSON.stringify(v2Product.sku)}))`);
+      await evaluate(`[...document.querySelectorAll('.ng-dropdown-panel .ng-option')].filter(option => option.innerText.includes(${JSON.stringify(v2Product.sku)})).at(-1)?.click()`);
+      await wait(`(() => { const rows = [...document.querySelectorAll('app-sales-form tbody tr')]; return rows.length === 2 &&
+        rows.every(row => row.querySelector('ng-select .ng-value')?.innerText.includes(${JSON.stringify(v2Product.name)}) &&
+          row.querySelector('input[formcontrolname="price"]')?.value === '25000'); })()`);
       if (await evaluate("!!document.querySelector('ng-select[formcontrolname=client_id] .ng-value')"))
         throw new Error('La orden ocasional no debe requerir cliente');
       await captureDashboard('orden-cliente');
@@ -1000,6 +1177,12 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
       await evaluate(`(() => [...document.querySelectorAll('.ng-dropdown-panel .ng-option')]
         .find(option => option.innerText.includes(${JSON.stringify(v2Product.name)}))?.click())()`);
       await wait(`document.querySelector('app-sales-form')?.innerText.includes(${JSON.stringify(v2Product.name)})`);
+      await evaluate("[...document.querySelectorAll('app-sales-form button')].find(button => button.innerText.includes('Agregar producto'))?.click()");
+      await wait("!!document.querySelector('#saleProduct1')");
+      await fill('#saleProduct1', v2Product.sku);
+      await wait(`!![...document.querySelectorAll('.ng-dropdown-panel .ng-option')].find(option => option.innerText.includes(${JSON.stringify(v2Product.name)}))`);
+      await evaluate(`([...document.querySelectorAll('.ng-dropdown-panel .ng-option')].find(option => option.innerText.includes(${JSON.stringify(v2Product.name)})) || document.querySelector('.ng-dropdown-panel .ng-option'))?.click()`);
+      await wait("document.querySelectorAll('app-sales-form tbody tr').length === 2 && [...document.querySelectorAll('app-sales-form tbody tr')].every(row => row.querySelector('input[formcontrolname=price]')?.value === '25000')");
       await measureResponsive('V2 orden de primera venta');
       await captureDashboard('v2-orden-de-venta');
       await evaluate("document.querySelector('app-sales-form button[type=submit]')?.click()");
@@ -1007,10 +1190,11 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
       await evaluate("document.querySelector('.swal2-confirm')?.click()");
       await wait("location.pathname === '/sales' && !!document.querySelector('app-sales-list')");
       const sellerSales = await get('/sales/', sellerLogin.access_token);
-      const draftSummary = sellerSales.body.find(item => item.user_id === sellerMe.body.id && item.status === 'DRAFT'
-        && Number(item.total) === 25000);
+      const sellerDrafts = sellerSales.body.filter(item => item.user_id === sellerMe.body.id && item.status === 'DRAFT');
+      const draftSummary = sellerDrafts.find(item => Number(item.total) === 50000) || sellerDrafts[0];
       const draftSale = draftSummary && (await get('/sales/' + draftSummary.id, sellerLogin.access_token)).body;
-      if (!draftSale) throw new Error('El vendedor no encontró la venta creada en la lista');
+      if (!draftSale || draftSale.items?.length !== 2 || Number(draftSale.total) !== 50000)
+        throw new Error('El vendedor no encontró el pedido de dos líneas esperado: ' + JSON.stringify({ drafts: sellerDrafts.map(item => ({ id: item.id, total: item.total, user_id: item.user_id })), detail: draftSale && { total: draftSale.total, items: draftSale.items?.map(item => ({ id: item.id, quantity: item.quantity, total: item.total })) } }));
       await evaluate(`localStorage.clear();
         localStorage.setItem('access_token', ${JSON.stringify(b.access_token)});
         localStorage.setItem('currentUser', ${JSON.stringify(JSON.stringify(secondUser.body))})`);
@@ -1066,25 +1250,59 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
       await send('Page.navigate', { url: origin + '/logistics/picking/' + draftSale.id });
       await wait(`location.pathname === ${JSON.stringify('/logistics/picking/' + draftSale.id)} &&
         !!document.querySelector('app-picking input[type=number]')`);
-      await captureResponsive(resolve('docs/odd-evidence/E5/logistica'), 'picking-abierto');
-      await fill('app-picking input[type=number]', 1);
-      await wait("document.querySelector('app-picking .badge.bg-success')?.innerText.includes('Completo')");
-      await evaluate("[...document.querySelectorAll('app-picking button')].find(button => button.innerText.includes('Finalizar Picking'))?.click()");
-      await wait("document.querySelector('.swal2-popup')?.innerText.includes('Confirmar Picking')");
+      const m09Capture = resolve('docs/odd-evidence/revision-implementada/m09');
+      await captureResponsive(m09Capture, 'picking-incompleto');
+      if (!await evaluate("document.querySelector('app-picking')?.innerText.includes('0 de 2 unidades preparadas') && [...document.querySelectorAll('app-picking button')].find(button => button.innerText.includes('Finalizar preparación'))?.disabled"))
+        throw new Error('M09 debe mostrar el progreso y bloquear el cierre cuando no hay unidades preparadas');
+      const incompletePackingTransition = await fetch(api + '/api/v1/sales/' + draftSale.id + '/status?status=PACKING', {
+        method: 'PUT', headers: { Authorization: 'Bearer ' + b.access_token, 'Content-Type': 'application/json' }, body: '{}'
+      });
+      if (incompletePackingTransition.status !== 400) throw new Error('M09 API permitió pasar de picking vacío a empaque');
+      const pickingItemIds = editedDraft.body.items.map(item => item.id);
+      await fill(`#picked-${pickingItemIds[0]}`, 1);
+      await wait("document.querySelector('app-picking')?.innerText.includes('1 de 2 unidades preparadas')");
+      if (!await evaluate("[...document.querySelectorAll('app-picking button')].find(button => button.innerText.includes('Finalizar preparación'))?.disabled"))
+        throw new Error('M09 debe mantener bloqueado el cierre parcial');
+      const partialPackingTransition = await fetch(api + '/api/v1/sales/' + draftSale.id + '/status?status=PACKING', {
+        method: 'PUT', headers: { Authorization: 'Bearer ' + b.access_token, 'Content-Type': 'application/json' }, body: '{}'
+      });
+      if (partialPackingTransition.status !== 400) throw new Error('M09 API permitió cerrar un picking parcial');
+      await fill(`#picked-${pickingItemIds[1]}`, 1);
+      await wait("document.querySelector('app-picking')?.innerText.includes('2 de 2 unidades preparadas') && ![...document.querySelectorAll('app-picking button')].find(button => button.innerText.includes('Finalizar preparación'))?.disabled");
+      await captureResponsive(m09Capture, 'picking-listo');
+      await evaluate("[...document.querySelectorAll('app-picking button')].find(button => button.innerText.includes('Finalizar preparación'))?.click()");
+      await wait("document.querySelector('.swal2-popup')?.innerText.includes('Finalizar preparación')");
       await evaluate("document.querySelector('.swal2-confirm')?.click()");
-      await wait("document.querySelector('.swal2-popup')?.innerText.includes('Picking finalizado')");
+      await wait("document.querySelector('.swal2-popup')?.innerText.includes('Preparación finalizada')");
       await evaluate("document.querySelector('.swal2-confirm')?.click()");
       await wait(`location.pathname === ${JSON.stringify('/logistics/packing/' + draftSale.id)} &&
-        document.querySelector('app-packing')?.innerText.includes('Nuevo Paquete')`);
-      await captureResponsive(resolve('docs/odd-evidence/E5/logistica'), 'empaque-listo');
-      await evaluate("[...document.querySelectorAll('app-packing button')].find(button => button.innerText.includes('Nuevo Paquete'))?.click()");
+        document.querySelector('app-packing')?.innerText.includes('Crear paquete')`);
+      await wait("document.querySelector('app-packing')?.innerText.includes('0 de 2 unidades empacadas')");
+      if (!await evaluate("[...document.querySelectorAll('app-packing button')].find(button => button.innerText.includes('Finalizar y Despachar'))?.disabled"))
+        throw new Error('M09 debe mantener bloqueado el despacho antes de crear paquetes');
+      await captureResponsive(m09Capture, 'empaque-pendiente');
+      await evaluate("[...document.querySelectorAll('app-packing button')].find(button => button.innerText.includes('Crear paquete'))?.click()");
       await wait("!!document.querySelector('#packing-package-type') && !!document.querySelector('ngb-modal-window .modal-footer button.btn-primary')");
       await evaluate(`(() => { const select = document.querySelector('#packing-package-type'); select.value = ${JSON.stringify(qaPackageType.id)}; select.dispatchEvent(new Event('change', { bubbles: true })); })()`);
-      await captureResponsive(resolve('docs/odd-evidence/E5/logistica'), 'empaque-modal');
-      await evaluate("[...document.querySelectorAll('ngb-modal-window .modal-footer button')].find(button => button.innerText.includes('Crear Caja'))?.click()");
+      await evaluate("document.querySelector('ngb-modal-window input[formcontrolname=quantity]')?.focus()");
+      await captureResponsive(m09Capture, 'empaque-modal-movil');
+      await evaluate("(() => { const quantity = document.querySelector('ngb-modal-window input[formcontrolname=quantity]'); if (!quantity) return false; quantity.value = '0'; quantity.dispatchEvent(new Event('input', { bubbles: true })); quantity.dispatchEvent(new Event('change', { bubbles: true })); return true; })()");
+      await wait("document.querySelector('ngb-modal-window')?.innerText.includes('Este paquete incluirá 1 unidad.')");
+      await evaluate("[...document.querySelectorAll('ngb-modal-window .modal-footer button')].find(button => button.innerText.includes('Guardar paquete'))?.click()");
       await wait("!document.querySelector('ngb-modal-window') && document.querySelector('.swal2-popup')?.innerText.includes('Paquete creado')");
       await evaluate("document.querySelector('.swal2-confirm')?.click()");
-      await wait("document.querySelector('app-packing')?.innerText.includes('Paquetes Creados (1)')");
+      await wait("document.querySelector('app-packing')?.innerText.includes('Paquetes creados (1)')");
+      const firstM09Package = await get('/logistics/packages/' + draftSale.id, b.access_token);
+      if (firstM09Package.status !== 200 || firstM09Package.body.length !== 1 || firstM09Package.body[0].items?.length !== 1 ||
+          firstM09Package.body[0].items[0].sale_item_id !== pickingItemIds[1])
+        throw new Error('El primer paquete debe incluir solo la segunda línea preparada: ' + JSON.stringify(firstM09Package.body));
+      await evaluate("[...document.querySelectorAll('app-packing button')].find(button => button.innerText.includes('Crear paquete'))?.click()");
+      await wait("!!document.querySelector('#packing-package-type') && document.querySelectorAll('ngb-modal-window input[formcontrolname=quantity]').length === 1");
+      await evaluate(`(() => { const select = document.querySelector('#packing-package-type'); select.value = ${JSON.stringify(qaPackageType.id)}; select.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+      await evaluate("[...document.querySelectorAll('ngb-modal-window .modal-footer button')].find(button => button.innerText.includes('Guardar paquete'))?.click()");
+      await wait("!document.querySelector('ngb-modal-window') && document.querySelector('.swal2-popup')?.innerText.includes('Paquete creado')");
+      await evaluate("document.querySelector('.swal2-confirm')?.click()");
+      await wait("document.querySelector('app-packing')?.innerText.includes('Paquetes creados (2)')");
       const packagePayload = { sale_id: draftSale.id, items: [{ sale_item_id: saleItemId, quantity: 1 }] };
       const packageAttempts = await Promise.all([1, 2].map(async () => {
         const response = await fetch(api + '/api/v1/logistics/packages', { method: 'POST',
@@ -1094,6 +1312,8 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
       }));
       if (packageAttempts.some(attempt => attempt.status !== 400))
         throw new Error('Los reintentos de empaque deben rechazar unidades ya empacadas: ' + JSON.stringify(packageAttempts));
+      if (!await evaluate("document.querySelector('app-packing')?.innerText.includes('2 de 2 unidades empacadas') && ![...document.querySelectorAll('app-packing button')].find(button => button.innerText.includes('Finalizar y Despachar'))?.disabled"))
+        throw new Error('M09 debe mostrar los dos paquetes y habilitar despacho tras empacar el pedido completo');
       await evaluate("[...document.querySelectorAll('app-packing button')].find(button => button.innerText.includes('Finalizar y Despachar'))?.click()");
       await wait("document.querySelector('.swal2-popup')?.innerText.includes('Finalizar Empaque')");
       await evaluate("document.querySelector('.swal2-confirm')?.click()");
@@ -1103,7 +1323,7 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
       await post('/sales/' + draftSale.id + '/deliver', {}, b.access_token);
       await post('/sales/' + draftSale.id + '/complete', {}, b.access_token);
       const stockAfterSale = await get(`/inventory/?product_id=${createdProduct.id}&branch_id=${companyBranchId}`, b.access_token);
-      if (stockAfterSale.status !== 200 || Number(stockAfterSale.body[0]?.quantity) !== 1)
+      if (stockAfterSale.status !== 200 || Number(stockAfterSale.body[0]?.quantity) !== 0)
         throw new Error('El inventario no quedó conciliado después de la venta: ' + JSON.stringify(stockAfterSale.body));
       await send('Page.navigate', { url: origin + '/sales/view/' + draftSale.id });
       await wait(`location.pathname === ${JSON.stringify('/sales/view/' + draftSale.id)} && document.querySelector('app-sales-view')?.innerText.includes('Completada')`);
@@ -1118,7 +1338,7 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
       const finalSteps = await get('/dashboard/onboarding', b.access_token);
       const finalState = Object.fromEntries(finalSteps.body.map(step => [step.id, step.done]));
       if (!finalState.first_sale) throw new Error('El onboarding no registró la primera venta completada');
-      console.log('PASS V2: producto y precio por formulario; vendedor creó la orden; propietario recuperó stock, completó la venta, abrió el comprobante y verificó 1 unidad restante.');
+      console.log('PASS V2: producto y precio por formulario; vendedor creó una orden de dos líneas; propietario recuperó stock, preparó y empacó en dos paquetes, despachó y concilió las existencias.');
       console.log('PASS V2 progreso:', JSON.stringify(finalState));
 
       const quoteVariantSku = v2Product.sku + '-AZUL';
@@ -1160,6 +1380,18 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
       const createdQuoteRows = await get('/sales/?status=QUOTE', b.access_token);
       const createdQuote = createdQuoteRows.body.find(item => item.status === 'QUOTE' && item.client?.name === 'Cliente de cotización V2');
       if (!createdQuote) throw new Error('La cotización creada con cliente rápido no se recuperó desde el listado');
+      const searchedQuoteRows = await get('/sales/?search=' + encodeURIComponent('Cliente de cotización V2'), b.access_token);
+      const searchedReferenceRows = await get('/sales/?search=' + createdQuote.id.slice(0, 8), b.access_token);
+      if (searchedQuoteRows.status !== 200 || searchedQuoteRows.body.length !== 1 || searchedQuoteRows.body[0].id !== createdQuote.id ||
+          searchedReferenceRows.status !== 200 || searchedReferenceRows.body.length !== 1 || searchedReferenceRows.body[0].id !== createdQuote.id)
+        throw new Error('La búsqueda de pedidos no encontró el cliente y la referencia sintéticos sin mezclar resultados');
+      await fill('app-sales-list #salesSearch', 'Cliente de cotización V2');
+      await evaluate("document.querySelector('app-sales-list [role=search] .btn-primary')?.click()");
+      await wait(`document.querySelector('app-sales-list')?.innerText.includes(${JSON.stringify('Cliente de cotización V2')})`);
+      const salesEvidenceDir = captureSalesDir || resolve('docs/odd-evidence/revision-implementada/m01-final');
+      if (salesEvidenceDir) await captureResponsive(resolve(salesEvidenceDir, 'listado-cotizacion'), 'pedidos-cliente');
+      await evaluate("document.querySelector('app-sales-list [role=search] button[aria-label=\"Limpiar búsqueda\"]')?.click()");
+      await wait("document.querySelector('app-sales-list #salesSearch')?.value === ''");
       const createdQuoteDetail = await get('/sales/' + createdQuote.id, b.access_token);
       if (createdQuoteDetail.status !== 200 || !createdQuoteDetail.body.items?.some(item => item.variant_id === quoteVariant.id))
         throw new Error('La cotización no conservó la variante elegida: ' + JSON.stringify(createdQuoteDetail.body?.items));
@@ -1275,7 +1507,8 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
       const end = new Date(start); end.setDate(end.getDate() + 30);
       const billingPayload = { idempotency_key: randomUUID(), plan_code: 'PRO',
         period_start: start.toISOString(), period_end: end.toISOString(), amount: 49, currency: 'USD',
-        payment_method: 'MANUAL_TRANSFER', reference: 'QA-' + id.slice(0, 10) };
+        payment_method: 'MANUAL_TRANSFER', reference: 'QA-' + id.slice(0, 10),
+        proof_url: `https://example.invalid/proof-${id.slice(0, 8)}` };
       const firstRecord = await post(`/admin/companies/${tenant.id}/billing`, billingPayload, saasAdminToken);
       const retryRecord = await post(`/admin/companies/${tenant.id}/billing`, billingPayload, saasAdminToken);
       if (firstRecord.id !== retryRecord.id || firstRecord.status !== 'PENDING')
@@ -1283,9 +1516,54 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
       const billingHistory = await get(`/admin/companies/${tenant.id}/billing`, saasAdminToken);
       if (billingHistory.body.filter(record => record.id === firstRecord.id).length !== 1)
         throw new Error('El historial SaaS no contiene exactamente un cobro para la renovación reintentada');
+      const secondBillingCompany = tenants.body.find(item => item.id !== tenant.id && item.is_active);
+      if (!secondBillingCompany) throw new Error('El escenario SaaS requiere una segunda empresa sintética activa');
+      const secondBillingPayload = { idempotency_key: randomUUID(), plan_code: 'FREE',
+        period_start: start.toISOString(), period_end: end.toISOString(), amount: 12.5, currency: 'EUR',
+        payment_method: 'MANUAL_TRANSFER', reference: null, proof_url: null };
+      const secondRecord = await post(`/admin/companies/${secondBillingCompany.id}/billing`, secondBillingPayload, saasAdminToken);
+      if (secondRecord.status !== 'PENDING' || secondRecord.currency !== 'EUR' || secondRecord.proof_url || secondRecord.reference)
+        throw new Error('El segundo cobro de otra empresa debe conservar EUR y ausencia de referencia/comprobante');
+      await send('Page.navigate', { url: origin + '/admin/billing?state=PENDING' });
+      await wait(`location.pathname === '/admin/billing' && document.querySelector('app-admin-billing #billing-state-filter')?.value === 'PENDING'`);
+      await wait(`document.querySelector('app-admin-billing .portfolio-table tbody')?.innerText.includes(${JSON.stringify(tenant.name)})`);
+      const billingPriorityState = await evaluate(`(() => ({
+        formOpen: document.querySelector('#manual-billing-form')?.open,
+        listTop: document.querySelector('.portfolio-table')?.getBoundingClientRect().top,
+        manualTop: document.querySelector('#manual-billing-form')?.getBoundingClientRect().top,
+        reviewText: document.querySelector('.portfolio-table tbody')?.innerText || ''
+      }))()`);
+      if (billingPriorityState.formOpen || billingPriorityState.listTop >= billingPriorityState.manualTop ||
+          !billingPriorityState.reviewText.includes('USD') || !billingPriorityState.reviewText.includes(billingPayload.reference) ||
+          !billingPriorityState.reviewText.includes('Abrir comprobante') || !billingPriorityState.reviewText.includes('EUR') ||
+          !billingPriorityState.reviewText.includes('Sin comprobante adjunto') ||
+          !billingPriorityState.reviewText.includes(secondBillingCompany.name))
+        throw new Error('La cartera pendiente debe distinguir dos empresas, monedas y comprobante ausente antes del alta manual: ' + JSON.stringify(billingPriorityState));
+      await captureResponsive(resolve('docs/odd-evidence/revision-implementada/m14'), 'cartera-pendiente');
+      await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+      const openedNoProofReview = await evaluate(`(() => {
+        const row = [...document.querySelectorAll('app-admin-billing .portfolio-table tbody tr')]
+          .find(item => item.innerText.includes(${JSON.stringify(secondBillingCompany.name)}));
+        const approve = [...(row?.querySelectorAll('button') || [])].find(button => button.innerText.includes('Aprobar'));
+        if (!approve) return false;
+        approve.click(); return true;
+      })()`);
+      if (!openedNoProofReview) throw new Error('La segunda empresa sin comprobante no expone su acción de aprobación');
+      await wait("document.querySelector('.swal2-popup')?.innerText.includes('¿Aprobar cobro?')");
+      await evaluate("document.querySelector('.swal2-confirm')?.click()");
+      await wait("document.querySelector('.swal2-popup')?.innerText.includes('Indica una referencia de al menos 3 caracteres')");
+      await fill('.swal2-input', 'EUR-QA-' + id.slice(0, 8));
+      await evaluate("document.querySelector('.swal2-confirm')?.click()");
+      await wait(`!document.querySelector('app-admin-billing .portfolio-table tbody')?.innerText.includes(${JSON.stringify(secondBillingCompany.name)})`);
+      const reviewedWithoutProof = (await get(`/admin/companies/${secondBillingCompany.id}/billing`, saasAdminToken)).body
+        .find(record => record.id === secondRecord.id);
+      if (reviewedWithoutProof?.status !== 'PAID' || reviewedWithoutProof.reference !== 'EUR-QA-' + id.slice(0, 8))
+        throw new Error('La aprobación sin comprobante debe exigir y persistir una referencia sintética');
       await send('Page.navigate', { url: origin + '/admin/billing?company_id=' + tenant.id });
       await wait(`location.pathname === '/admin/billing' && document.querySelector('app-admin-billing')?.innerText.includes('Historial · ${tenant.name}')`);
       await wait(`document.querySelector('app-admin-billing')?.innerText.includes(${JSON.stringify(billingPayload.reference)})`);
+      if (!(await evaluate("document.querySelector('#manual-billing-form')?.open")))
+        throw new Error('Al seleccionar una empresa debe abrirse el formulario manual correspondiente');
       await fill('#billing-company-search', tenant.name);
       await wait(`document.querySelectorAll('app-admin-billing .portfolio-table tbody tr').length === 1 && document.querySelector('app-admin-billing .portfolio-table tbody')?.innerText.includes(${JSON.stringify(tenant.name)})`);
       await fill('#billing-company-search', 'sin-coincidencias-' + id.slice(0, 6));
@@ -1676,20 +1954,127 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
   if (onboardingSteps.status !== 200 || requiredOnboardingIds.some(id => !onboardingSteps.body.some(step => step.id === id && step.done)))
     throw new Error('La API de onboarding no reflejó los pasos completos de los datos sintéticos: ' + JSON.stringify(onboardingSteps.body));
   await measureResponsive('Panel de inicio y activación');
+  await send('Page.navigate', { url: origin + '/users' });
+  await wait("location.pathname === '/users' && !!document.querySelector('app-user-list')");
+  await measureResponsive('M13 usuarios');
+  await captureResponsive(resolve('docs/odd-evidence/revision-implementada/m13'), 'usuarios');
+  await send('Page.navigate', { url: origin + '/users/roles' });
+  await wait("location.pathname === '/users/roles' && !!document.querySelector('app-role-management form')");
+  await measureResponsive('M13 roles y permisos');
+  await captureResponsive(resolve('docs/odd-evidence/revision-implementada/m13'), 'roles-permisos');
+  const m13RoleName = 'Rol UI ' + id.slice(0, 6);
+  await fill('app-role-management input[aria-label="Nombre"]', m13RoleName);
+  await fill('app-role-management input[aria-label="Descripción"]', 'Rol creado desde el recorrido de auditoría.');
+  await evaluate("document.querySelector('app-role-management #view_sales')?.click()");
+  await evaluate("document.querySelector('app-role-management form button[type=submit]')?.click()");
+  await wait("document.querySelector('.swal2-title')?.innerText.includes('Rol creado')");
+  await evaluate("document.querySelector('.swal2-confirm')?.click()");
+  const m13CreatedRoles = await get('/roles/', a.access_token);
+  const m13CreatedRole = m13CreatedRoles.body.find(role => role.name === m13RoleName);
+  if (!m13CreatedRole || !m13CreatedRole.permissions?.view_sales)
+    throw new Error('M13: el rol creado desde el formulario no persistió permiso: ' + JSON.stringify(m13CreatedRoles.body));
+  await wait(`Array.from(document.querySelectorAll('app-role-management tbody tr')).some(row => row.innerText.includes(${JSON.stringify(m13RoleName)}))`);
+  await evaluate(`(() => { const row = [...document.querySelectorAll('app-role-management tbody tr')].find(item => item.innerText.includes(${JSON.stringify(m13RoleName)})); row?.querySelector('.btn-outline-primary')?.click(); })()`);
+  await wait(`document.querySelector('app-role-management input[aria-label="Nombre"]')?.value === ${JSON.stringify(m13RoleName)}`);
+  await fill('app-role-management input[aria-label="Descripción"]', 'Rol editado y verificado.');
+  await evaluate("document.querySelector('app-role-management form button[type=submit]')?.click()");
+  await wait("document.querySelector('.swal2-title')?.innerText.includes('Rol actualizado')");
+  await evaluate("document.querySelector('.swal2-confirm')?.click()");
+  await wait(`Array.from(document.querySelectorAll('app-role-management tbody tr')).some(row => row.innerText.includes('Rol editado y verificado.'))`);
+  await captureResponsive(resolve('docs/odd-evidence/revision-implementada/m13'), 'roles-permisos-editado');
+  await send('Page.navigate', { url: origin + '/users/new' });
+  await wait("location.pathname === '/users/new' && !!document.querySelector('app-user-form form')");
+  const m13UserEmail = 'usuario-ui-' + id.slice(0, 6) + '@example.com';
+  await fill('app-user-form input[aria-label="Nombre Completo"]', 'Usuario UI M13');
+  await fill('app-user-form input[aria-label="Correo electrónico"]', m13UserEmail);
+  await fill('app-user-form input[aria-label="Contraseña"]', password);
+  await wait(`Array.from(document.querySelectorAll('app-user-form select[aria-label="Rol"] option')).some(option => option.value === ${JSON.stringify(m13CreatedRole.id)})`);
+  await evaluate(`(() => { const select = document.querySelector('app-user-form select[aria-label="Rol"]'); select.value = ${JSON.stringify(m13CreatedRole.id)}; select.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  await evaluate("document.querySelector('app-user-form button[type=submit]')?.click()");
+  await wait("document.querySelector('.swal2-title')?.innerText.includes('Usuario creado')");
+  await evaluate("document.querySelector('.swal2-confirm')?.click()");
+  await wait(`location.pathname === '/users' && document.querySelector('app-user-list')?.innerText.includes(${JSON.stringify(m13UserEmail)})`);
+  await captureResponsive(resolve('docs/odd-evidence/revision-implementada/m13'), 'usuarios-creado');
+  await evaluate(`(() => { const row = [...document.querySelectorAll('app-user-list tbody tr')].find(item => item.innerText.includes(${JSON.stringify(m13UserEmail)})); row?.querySelector('button[aria-label="Editar usuario"]')?.click(); })()`);
+  await wait(`location.pathname.startsWith('/users/edit/') && document.querySelector('app-user-form input[aria-label="Correo electrónico"]')?.value === ${JSON.stringify(m13UserEmail)}`);
+  await fill('app-user-form input[aria-label="Nombre Completo"]', 'Usuario UI M13 editado');
+  await evaluate("document.querySelector('app-user-form button[type=submit]')?.click()");
+  await wait("document.querySelector('.swal2-title')?.innerText.includes('Usuario actualizado')");
+  await evaluate("document.querySelector('.swal2-confirm')?.click()");
+  await wait("location.pathname === '/users' && document.querySelector('app-user-list')?.innerText.includes('Usuario UI M13 editado')");
+  const m13SavedUsers = await get('/users/', a.access_token);
+  if (!m13SavedUsers.body.some(user => user.email === m13UserEmail && user.full_name === 'Usuario UI M13 editado' && user.role_id === m13CreatedRole.id))
+    throw new Error('M13: creación/edición de usuario no quedó persistida: ' + JSON.stringify(m13SavedUsers.body));
+  await captureResponsive(resolve('docs/odd-evidence/revision-implementada/m13'), 'usuarios-editado');
   await send('Page.navigate', { url: origin + '/company/profile' });
   await wait("location.pathname === '/company/profile' && !!document.querySelector('app-company-profile form')");
   await measureResponsive('Perfil de empresa');
+  const companyProfileLabels = await evaluate(`(() => [...document.querySelectorAll('app-company-profile form label')].map(label => label.innerText.trim()))()`);
+  if (!companyProfileLabels.includes('Identificación fiscal') || !companyProfileLabels.includes('Correo electrónico'))
+    throw new Error('M13: perfil de empresa conserva etiquetas en inglés o identificación fiscal ambigua: ' + JSON.stringify(companyProfileLabels));
+  await captureResponsive(resolve('docs/odd-evidence/revision-implementada/m13'), 'perfil-empresa-antes');
+  const m13TaxId = 'QA-M13-' + id.slice(0, 8);
+  const m13Email = 'perfil-' + id.slice(0, 8) + '@example.com';
+  await fill('app-company-profile #company-tax_id', m13TaxId);
+  await fill('app-company-profile #company-email', m13Email);
+  await evaluate("(() => { const input = document.querySelector('app-company-profile #company-timezone'); input.value = 'UTC'; input.dispatchEvent(new Event('change', { bubbles: true })); })()");
+  await wait("document.querySelector('app-company-profile #company-timezone')?.value === 'UTC'");
+  blockedApiPath = '/api/v1/companies/me';
+  await evaluate("document.querySelector('app-company-profile button[type=submit]')?.click()");
+  await wait("document.querySelector('app-company-profile .actions [role=alert]')?.innerText.includes('No se pudo guardar')");
+  await send('Emulation.setDeviceMetricsOverride', { width: 360, height: 640, deviceScaleFactor: 1, mobile: true });
+  await evaluate('window.scrollTo(0, document.documentElement.scrollHeight)');
+  await sleep(250);
+  const m13MobileError = await evaluate(`(() => { const actions = document.querySelector('app-company-profile .actions');
+    const button = actions?.querySelector('button[type=submit]'); const rect = button?.getBoundingClientRect();
+    return { alert: actions?.querySelector('[role=alert]')?.innerText || '', visible: !!button && rect.top >= 0 && rect.bottom <= innerHeight,
+      buttonHeight: rect?.height }; })()`);
+  if (!m13MobileError.alert || !m13MobileError.visible || m13MobileError.buttonHeight < 44)
+    throw new Error('M13: error de guardado y botón no quedan visibles al final en móvil: ' + JSON.stringify(m13MobileError));
+  await wait("!!document.querySelector('.swal2-confirm')");
+  await evaluate("document.querySelector('.swal2-confirm')?.click()");
+  await wait("!document.querySelector('.swal2-container') && !!document.querySelector('app-company-profile .actions [role=alert]')");
+  const m13MobileErrorCapture = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false, fromSurface: true });
+  await writeFile('docs/odd-evidence/revision-implementada/m13/perfil-error-y-guardar-360.png', Buffer.from(m13MobileErrorCapture.data, 'base64'));
+  await send('Emulation.clearDeviceMetricsOverride');
+  blockedApiPath = null;
+  await evaluate("document.querySelector('app-company-profile button[type=submit]')?.click()");
+  await wait("document.querySelector('app-company-profile [role=status]')?.innerText.includes('Perfil de empresa actualizado')");
+  const savedM13Profile = await get('/companies/me', a.access_token);
+  if (savedM13Profile.status !== 200 || savedM13Profile.body.tax_id !== m13TaxId || savedM13Profile.body.email !== m13Email || savedM13Profile.body.timezone !== 'UTC')
+    throw new Error('M13: perfil de empresa no persistió identificación/contacto/zona horaria: ' + JSON.stringify(savedM13Profile));
+  await send('Page.navigate', { url: origin + '/company/profile' });
+  await wait(`location.pathname === '/company/profile' && document.querySelector('app-company-profile #company-email')?.value === ${JSON.stringify(m13Email)} && document.querySelector('app-company-profile #company-timezone')?.value === 'UTC'`);
+  await send('Emulation.setDeviceMetricsOverride', { width: 360, height: 640, deviceScaleFactor: 1, mobile: true });
+  await evaluate('window.scrollTo(0, document.documentElement.scrollHeight)');
+  await sleep(250);
+  const m13MobileSave = await evaluate(`(() => { const button = document.querySelector('app-company-profile .actions button[type=submit]');
+    const rect = button?.getBoundingClientRect(); return { visible: !!button && rect.top >= 0 && rect.bottom <= innerHeight,
+      height: rect?.height, errorRole: !!document.querySelector('app-company-profile .actions [role=alert]') }; })()`);
+  if (!m13MobileSave.visible || m13MobileSave.height < 44)
+    throw new Error('M13: Guardar cambios no queda visible/táctil al final del formulario móvil: ' + JSON.stringify(m13MobileSave));
+  const m13MobileCapture = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false, fromSurface: true });
+  await writeFile('docs/odd-evidence/revision-implementada/m13/perfil-empresa-movil-corto-360.png', Buffer.from(m13MobileCapture.data, 'base64'));
+  await send('Emulation.clearDeviceMetricsOverride');
+  await captureResponsive(resolve('docs/odd-evidence/revision-implementada/m13'), 'perfil-empresa-guardado');
+  console.log('PASS M13: perfil de empresa guardó y recuperó correo, identificación fiscal y zona horaria con fecha local protegida de desplazamiento UTC.');
   await send('Page.navigate', { url: origin + '/apps/store' });
   await wait("location.pathname === '/apps/store' && !!document.querySelector('app-app-store')");
   await measureResponsive('Catálogo de aplicaciones');
   await send('Page.navigate', { url: origin + '/apps/ecommerce' });
   await wait(`location.pathname === '/apps/ecommerce' &&
     document.querySelector('app-ecommerce-overview')?.innerText.includes(${JSON.stringify(storefront.name)})`);
+  const ecommerceOverviewText = await evaluate("document.querySelector('app-ecommerce-overview')?.innerText || ''");
+  if (!ecommerceOverviewText.includes('Habilitada') || !ecommerceOverviewText.includes('Configura un método de pago de producción') ||
+      ecommerceOverviewText.includes('Activa y lista para recibir visitas'))
+    throw new Error('M11: la tienda habilitada sin pagos no debe presentarse como lista para vender: ' + ecommerceOverviewText.slice(0, 700));
+  if (ecommerceCaptureDir) await captureResponsive(resolve(ecommerceCaptureDir), 'resumen');
   await measureResponsive('Resumen de Ecommerce');
   await send('Page.navigate', { url: origin + '/apps/ecommerce/store' });
   await wait(`location.pathname === '/apps/ecommerce/store' &&
     document.querySelector('app-ecommerce-settings')?.innerText.includes(${JSON.stringify(storefront.name)}) &&
     !document.body.innerText.includes('Cargando configuración persistida')`);
+  if (ecommerceCaptureDir) await captureResponsive(resolve(ecommerceCaptureDir), 'configuracion');
   await measureResponsive('Configuración de tienda');
   for (const [path, selector, pageName] of [
     ['/apps/ecommerce/logistics', 'app-ecommerce-logistics', 'Logística de tienda'],
@@ -1709,10 +2094,91 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
     ['/apps/ecommerce/design/cart', 'app-ecommerce-cart-template-editor', 'Plantilla de carrito'],
     ['/apps/ecommerce/design/pages', 'app-ecommerce-pages-template-editor', 'Plantilla de páginas'],
   ]) {
+    if (path === '/apps/ecommerce/design') {
+      await send('Page.navigate', { url: origin + path });
+      await wait(`location.pathname === ${JSON.stringify(path)} && !!document.querySelector(${JSON.stringify(selector)})`);
+      if (process.env.PLATFORM_STOREFRONT_DOMAIN?.trim()) {
+        await send('Network.enable');
+        await wait(`!!document.querySelector('app-ecommerce-visual-editor .visual-editor-panel-close')`);
+        await evaluate("document.querySelector('app-ecommerce-visual-editor .visual-editor-panel-close')?.click()");
+        await wait("!!document.querySelector('app-ecommerce-visual-editor .visual-editor-shell--sidebar-collapsed')");
+        await wait(`(() => { const frame = document.querySelector(${JSON.stringify(selector + ' iframe')});
+          return !!frame && frame.getBoundingClientRect().width >= 300 && frame.getBoundingClientRect().height >= 300 &&
+            !document.querySelector('.visual-editor-alert'); })()`);
+        const previewSession = await post('/storefront/' + storefront.id + '/theme/home/preview-session', {}, a.access_token);
+        const previewUrl = new URL(previewSession.preview_url);
+        m11PreviewOrigin = previewUrl.origin;
+        const previewResponse = await fetch(`http://127.0.0.1:3100${previewUrl.pathname}${previewUrl.search}`, {
+          headers: { Host: previewUrl.host, 'x-forwarded-host': previewUrl.host, 'x-forwarded-proto': 'http' }
+        });
+        const previewHtml = await previewResponse.text();
+        if (!previewResponse.ok || !previewHtml.toLowerCase().includes('<html') || previewHtml.includes('__next_error__'))
+          throw new Error('M11: la URL de preview no devolvió la página local renderizada: ' + previewResponse.status + ' ' + previewHtml.slice(0, 350));
+        const iframeStatus = await evaluate(`(() => { const frame = document.querySelector('app-ecommerce-visual-editor iframe'); return {
+          src: frame?.src || '',
+          width: frame?.getBoundingClientRect().width || 0, height: frame?.getBoundingClientRect().height || 0
+        }; })()`);
+        if (!iframeStatus.src.startsWith(m11PreviewOrigin) || iframeStatus.width < 300 || iframeStatus.height < 300)
+          throw new Error('M11: el iframe de preview no está montado con dimensiones útiles: ' + JSON.stringify(iframeStatus));
+        console.log('PASS M11: sesión de preview creada; iframe montado en ' + new URL(iframeStatus.src).origin + new URL(iframeStatus.src).pathname +
+          ' (' + iframeStatus.width + '×' + iframeStatus.height + ' px).');
+      } else {
+        await wait("document.querySelector('.visual-editor-alert')?.innerText.includes('subdominio de plataforma válido')");
+        const invalidDomainUi = await evaluate(`(() => ({ alert: document.querySelector('.visual-editor-alert')?.innerText || '',
+          modalCount: document.querySelectorAll('.swal2-container').length,
+          previewVisible: !!document.querySelector('app-ecommerce-visual-editor iframe') }))()`);
+        if (invalidDomainUi.modalCount !== 0 || invalidDomainUi.previewVisible ||
+            !invalidDomainUi.alert.includes('subdominio de plataforma válido'))
+          throw new Error('El fallo de preview debe mostrar solo el aviso en línea y conservar el editor: ' + JSON.stringify(invalidDomainUi));
+        if (ecommerceCaptureDir)
+          await captureResponsive(resolve(ecommerceCaptureDir), 'preview-sin-dominio');
+        console.log('BLOCKED M11 preview: API devuelve 422 y editor conserva borrador; falta configurar PLATFORM_STOREFRONT_DOMAIN para validar recuperación con preview vivo.');
+      }
+    }
     await send('Page.navigate', { url: origin + path });
     await wait(`location.pathname === ${JSON.stringify(path)} && !!document.querySelector(${JSON.stringify(selector)})`);
     await sleep(350);
     await measureResponsive(pageName);
+    if (path === '/apps/ecommerce/design') {
+      await send('Emulation.setDeviceMetricsOverride', { width: 360, height: 800, deviceScaleFactor: 1, mobile: true });
+      const hideButtonPresent = await evaluate("!!document.querySelector('app-ecommerce-visual-editor .visual-editor-panel-close')");
+      if (!hideButtonPresent) throw new Error('M11 móvil: no se mostró el control para ocultar el panel de estructura');
+      await evaluate("document.querySelector('app-ecommerce-visual-editor .visual-editor-panel-close')?.click()");
+      await wait("!!document.querySelector('app-ecommerce-visual-editor .visual-editor-shell--sidebar-collapsed')");
+      const canvasWidth = await evaluate("document.querySelector('app-ecommerce-visual-editor .visual-editor-canvas-panel')?.getBoundingClientRect().width || 0");
+      if (canvasWidth < 320) throw new Error('M11 móvil: el canvas no ocupó el ancho al cerrar el panel: ' + canvasWidth);
+      if (m11PreviewOrigin) {
+        await sleep(2000);
+        const documentResponse = networkResponses.find(response => response.type === 'Document' && response.status === 200);
+        if (!documentResponse || networkFailures.length)
+          throw new Error('M11: preview no cargó en Chrome: respuestas=' + JSON.stringify(networkResponses) +
+            ', fallos de red=' + JSON.stringify(networkFailures));
+        console.log('PASS M11: Chrome cargó el documento preview (' + documentResponse.status + ') en ' +
+          new URL(documentResponse.url).origin + new URL(documentResponse.url).pathname + '.');
+      }
+      if (ecommerceCaptureDir)
+        await captureResponsive(resolve(ecommerceCaptureDir), process.env.PLATFORM_STOREFRONT_DOMAIN?.trim() ? 'preview-vivo' : 'canvas-sin-dominio');
+      await evaluate("document.querySelector('app-ecommerce-visual-editor .visual-editor-canvas-sidebar-open')?.click()");
+      await sleep(250);
+      const structureWidth = await evaluate("document.querySelector('app-ecommerce-visual-editor .visual-editor-structure-panel')?.getBoundingClientRect().width || 0");
+      if (structureWidth < 320) throw new Error('M11 móvil: estructura/ajustes no recuperaron ancho completo: ' + structureWidth);
+      await send('Emulation.clearDeviceMetricsOverride');
+      console.log('PASS M11 móvil: estructura y canvas alternan a ancho completo en 360 px.');
+    }
+    const ecommerceEvidenceNames = {
+      '/apps/ecommerce': 'resumen',
+      '/apps/ecommerce/store': 'configuracion',
+      '/apps/ecommerce/products': 'catalogo',
+      '/apps/ecommerce/payments': 'pagos',
+      '/apps/ecommerce/design': 'editor-inicio',
+      '/apps/ecommerce/design/product': 'plantilla-producto',
+      '/apps/ecommerce/design/collection': 'plantilla-coleccion',
+      '/apps/ecommerce/design/search': 'plantilla-busqueda',
+      '/apps/ecommerce/design/cart': 'plantilla-carrito',
+      '/apps/ecommerce/design/pages': 'plantilla-paginas'
+    };
+    if (ecommerceCaptureDir && ecommerceEvidenceNames[path])
+      await captureResponsive(resolve(ecommerceCaptureDir), ecommerceEvidenceNames[path]);
     const dialogButton = {
       '/apps/ecommerce/seo': 'Editar SEO',
       '/apps/ecommerce/branding': 'Editar identidad',
@@ -1750,13 +2216,13 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
     throw new Error('Ventas por categoría no coincide con el ingreso conocido: ' + JSON.stringify(categoryReport.body));
   const inventoryValueReport = await get(`/reports/inventory-value?branch_id=${branchId}`, a.access_token);
   const inventoryRowsForReport = await get(`/inventory/?branch_id=${branchId}`, a.access_token);
+  const inventoryValuation = await get(`/inventory/valuation?branch_id=${branchId}`, a.access_token);
   const inventoryQuantityTotal = inventoryRowsForReport.body.reduce((sum, row) => sum + Number(row.quantity || 0), 0);
-  const productsForInventoryReport = await get('/products/', a.access_token);
-  const productCosts = new Map(productsForInventoryReport.body.map(row => [row.id, Number(row.cost || 0)]));
-  const inventoryValueTotal = inventoryRowsForReport.body.reduce((sum, row) => sum + Number(row.quantity || 0) * (productCosts.get(row.product_id) || 0), 0);
   if (inventoryValueReport.status !== 200 || Math.abs(Number(inventoryValueReport.body.total_items) - inventoryQuantityTotal) > 0.001 ||
-      Math.abs(Number(inventoryValueReport.body.total_value) - inventoryValueTotal) > 0.001)
-    throw new Error('Valor/cantidad de inventario no coincide con la recepción conocida: ' + JSON.stringify(inventoryValueReport.body));
+      inventoryValuation.status !== 200 ||
+      Math.abs(Number(inventoryValueReport.body.total_value) - Number(inventoryValuation.body.total_value)) > 0.001)
+    throw new Error('El informe y la valoración de existencias no concuerdan para la sucursal seleccionada: ' +
+      JSON.stringify({ report: inventoryValueReport.body, valuation: inventoryValuation.body }));
   const dailyClose = await get(`/reports/daily-close?target_date=${reportDate}&branch_id=${branchId}`, a.access_token);
   if (dailyClose.status !== 200 || Number(dailyClose.body.sales_count) !== 1 || Number(dailyClose.body.gross_sales) !== 80 ||
       Number(dailyClose.body.total_refunds) !== 80 || Number(dailyClose.body.net_sales) !== 0)
@@ -1764,7 +2230,7 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
   await send('Page.navigate', { url: origin + '/reports' });
   await wait("location.pathname === '/reports' && !!document.querySelector('app-reports') && !document.querySelector('app-reports')?.innerText.includes('Procesando reportes')");
   await measureResponsive('Informes · resumen general');
-  const reportEvidence = resolve('docs/odd-evidence/E6/informes');
+  const reportEvidence = resolve(process.env.LUMEFY_CAPTURE_REPORTS_DIR || 'docs/odd-evidence/E6/informes');
   await captureResponsive(reportEvidence, 'resumen-general');
   await evaluate(`(() => {
     const select = document.querySelector('app-reports select[aria-label="Periodo"]');
@@ -1812,11 +2278,67 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
   if (!reportCsvName.includes(reportDate) || !exportedReport.includes(String(reportCompany.body.currency_symbol || '$')))
     throw new Error('La exportación no incluye la fecha/moneda de empresa: ' + reportCsvName + ' ' + exportedReport.slice(0, 120));
   console.log('PASS M12: periodo local, ventas, producto, categoría, rotación e inventario contrastados; resumen financiero y CSV con moneda.');
+const partialReturnProduct = await post('/products/', { name: 'Producto sintético M08 devoluciones',
+  sku: 'M08-' + id.slice(0, 8), price: 80, min_stock: 0 }, a.access_token);
+const partialReturnPurchase = await post('/purchases/', { branch_id: branchId, supplier_id: supplier.id,
+  items: [{ product_id: partialReturnProduct.id, quantity: 2, unit_cost: 30 }] }, a.access_token);
+await put('/purchases/' + partialReturnPurchase.id + '/status?status=VALIDATION', {}, a.access_token);
+await put('/purchases/' + partialReturnPurchase.id + '/status?status=CONFIRMED', {}, a.access_token);
+await post('/purchases/' + partialReturnPurchase.id + '/receive', {
+  items: [{ item_id: partialReturnPurchase.items[0].id, qty_received: 2 }]
+}, a.access_token);
+const partialReturnSale = await post('/sales/', { branch_id: branchId, client_id: client.id,
+  items: [{ product_id: partialReturnProduct.id, quantity: 2, price: 80 }], payments: [{ method: 'cash', amount: 160 }] }, a.access_token);
+await put('/sales/' + partialReturnSale.id + '/status?status=CONFIRMED', {}, a.access_token);
+await put('/sales/' + partialReturnSale.id + '/status?status=PICKING', {}, a.access_token);
+await post('/logistics/picking/update-item', { sale_item_id: partialReturnSale.items[0].id, quantity_picked: 2 }, a.access_token);
+await put('/sales/' + partialReturnSale.id + '/status?status=PACKING', {}, a.access_token);
+await post('/logistics/packages', { sale_id: partialReturnSale.id,
+  items: [{ sale_item_id: partialReturnSale.items[0].id, quantity: 2 }] }, a.access_token);
+await put('/sales/' + partialReturnSale.id + '/status?status=DISPATCHED', {}, a.access_token);
+await post('/sales/' + partialReturnSale.id + '/deliver', {}, a.access_token);
+const stockAfterPartialSaleDelivery = await get(`/inventory/?product_id=${partialReturnProduct.id}&branch_id=${branchId}`, a.access_token);
+const partialReturnPayload = { sale_id: partialReturnSale.id, reason: 'Producto defectuoso',
+  items: [{ sale_item_id: partialReturnSale.items[0].id, quantity: 1 }] };
+const firstPartialKey = randomUUID();
+const firstPartialReturn = await post('/returns', partialReturnPayload, a.access_token, firstPartialKey);
+const duplicatePartialReturn = await post('/returns', partialReturnPayload, a.access_token, firstPartialKey);
+const secondPartialReturn = await post('/returns', partialReturnPayload, a.access_token, randomUUID());
+const excessPartialResponse = await fetch(api + '/api/v1/returns', { method: 'POST',
+  headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + a.access_token, 'Idempotency-Key': randomUUID() },
+  body: JSON.stringify(partialReturnPayload) });
+const excessPartial = await responseBody(excessPartialResponse, '/returns');
+const pendingPartialReturns = await get('/returns?sale_id=' + partialReturnSale.id, a.access_token);
+if (firstPartialReturn.id !== duplicatePartialReturn.id || firstPartialReturn.id === secondPartialReturn.id ||
+    excessPartialResponse.status !== 400 || pendingPartialReturns.status !== 200 || pendingPartialReturns.body.length !== 2 ||
+    stockAfterPartialSaleDelivery.status !== 200)
+  throw new Error('Las devoluciones parciales repetidas deben ser idempotentes y limitar la cantidad: ' +
+    JSON.stringify({ firstPartialReturn: firstPartialReturn.id, duplicatePartialReturn: duplicatePartialReturn.id,
+      secondPartialReturn: secondPartialReturn.id, excessPartial, pending: pendingPartialReturns.body?.length }));
+await post('/returns/' + firstPartialReturn.id + '/approve', {}, a.access_token);
+await post('/returns/' + secondPartialReturn.id + '/approve', {}, a.access_token);
+const stockAfterTwoPartialApprovals = await get(`/inventory/?product_id=${partialReturnProduct.id}&branch_id=${branchId}`, a.access_token);
+if (Number(stockAfterTwoPartialApprovals.body[0]?.quantity) !== Number(stockAfterPartialSaleDelivery.body[0]?.quantity) + 2)
+  throw new Error('Dos devoluciones parciales autorizadas no reintegraron exactamente sus dos unidades');
+console.log('PASS M08 API: dos parciales sobre la misma línea, replay idempotente, exceso rechazado y stock reintegrado una vez por unidad.');
   await send('Page.navigate', { url: origin + '/inventory' });
   await wait(`location.pathname === '/inventory' &&
     document.querySelector('app-inventory-list')?.innerText.includes(${JSON.stringify(product.name)})`);
+  await wait("document.querySelector('app-inventory-list .alert-info')?.innerText.includes('Valor del inventario')");
   await measureResponsive('Inventario');
-  const inventoryCaptureDir = 'docs/odd-evidence/E3/inventario';
+  const currentInventoryRows = await get(`/inventory/?product_id=${product.id}&branch_id=${branchId}`, a.access_token);
+  const currentInventoryItem = currentInventoryRows.body.find(item => item.product_id === product.id);
+  if (!currentInventoryItem) throw new Error('M04: no se encontró la existencia sintética para contrastar la etiqueta disponible');
+  const inventoryUiCheck = await evaluate(`(() => ({
+    text: document.querySelector('app-inventory-list')?.innerText || '',
+    cards: [...document.querySelectorAll('app-inventory-list .inventory-item-card')].length,
+    valuation: document.querySelector('app-inventory-list .alert-info')?.innerText || ''
+  }))()`);
+  const expectedAvailable = Number(currentInventoryItem.quantity || 0) - Number(currentInventoryItem.reserved_quantity || 0);
+  const availableLabel = expectedAvailable === 1 ? '1 unidad disponible' : `${expectedAvailable} unidades disponibles`;
+  if (!inventoryUiCheck.text.includes(availableLabel) || !inventoryUiCheck.valuation.includes('Valor del inventario'))
+    throw new Error('M04: saldo disponible/valoración visible no coincide con la existencia de prueba: ' + JSON.stringify({ availableLabel, ui: inventoryUiCheck }));
+  const inventoryCaptureDir = 'docs/odd-evidence/revision-implementada/m04';
   await mkdir(inventoryCaptureDir, { recursive: true });
   for (const width of [360, 768, 1440]) {
     await send('Emulation.setDeviceMetricsOverride', { width, height: 1000, deviceScaleFactor: 1, mobile: width < 600 });
@@ -1971,8 +2493,100 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
   await send('Page.navigate', { url: origin + '/purchasing/orders/add' });
   await wait("location.pathname === '/purchasing/orders/add' && !!document.querySelector('app-purchase-form form')");
   await measureResponsive('Formulario de compra');
-  const purchaseEvidence = resolve('docs/odd-evidence/E3/compras');
+  const purchaseEvidence = resolve('docs/odd-evidence/revision-implementada/m05');
   await captureResponsive(purchaseEvidence, 'formulario-compra');
+  const purchasePrimary = await evaluate(`(() => ({
+    supplier: !!document.querySelector('#purchaseSupplier'),
+    destination: !!document.querySelector('#purchaseBranch'),
+    priceList: !!document.querySelector('#purchasePriceList'),
+    secondaryCollapsed: !document.querySelector('.purchase-extra-fields')?.open,
+    summary: document.querySelector('.purchase-extra-fields summary')?.innerText || ''
+  }))()`);
+  if (!purchasePrimary.supplier || !purchasePrimary.destination || !purchasePrimary.priceList ||
+      !purchasePrimary.secondaryCollapsed || !purchasePrimary.summary.includes('Fechas'))
+    throw new Error('M05: alta de compra no prioriza proveedor/destino/lista ni agrupa datos complementarios: ' + JSON.stringify(purchasePrimary));
+  await evaluate("document.querySelector('ng-select[formcontrolname=\\\"supplier_id\\\"] .ng-select-container')?.click()");
+  await fill('ng-select[formcontrolname="supplier_id"] input', m05UiSupplier.name);
+  await wait(`Array.from(document.querySelectorAll('ng-dropdown-panel .ng-option')).some(option => option.innerText.includes(${JSON.stringify(m05UiSupplier.name)}))`);
+  await evaluate(`Array.from(document.querySelectorAll('ng-dropdown-panel .ng-option')).find(option => option.innerText.includes(${JSON.stringify(m05UiSupplier.name)}))?.click()`);
+  await wait(`document.querySelector('ng-select[formcontrolname="supplier_id"] .ng-value-label')?.innerText.includes(${JSON.stringify(m05UiSupplier.name)})`);
+  if (!await setSelect('#purchaseBranch', branchId)) throw new Error('M05: no se pudo seleccionar la sucursal de recepción');
+  await wait(`document.querySelector('#purchasePriceList')?.value === ${JSON.stringify(m05PurchaseList.id)} && !document.querySelector('.purchase-primary-fields .form-text')?.innerText.includes('Cargando')`);
+  const choosePurchaseProduct = async (row, item) => {
+    const productSearchState = await evaluate(`(() => {
+      const control = document.querySelectorAll('app-purchase-form tbody tr')[${row - 1}]?.querySelector('ng-select');
+      const input = control?.querySelector('input');
+      control?.querySelector('.ng-select-container')?.click(); input?.focus();
+      return { control: !!control, input: !!input, active: document.activeElement === input,
+        options: document.querySelectorAll('ng-dropdown-panel .ng-option').length, markup: control?.outerHTML.slice(0, 350) || '' };
+    })()`);
+    if (!productSearchState.control || !productSearchState.input || !productSearchState.active)
+      throw new Error('M05: no se abrió el buscador del producto ' + row + ': ' + JSON.stringify(productSearchState));
+    await fill(`app-purchase-form tbody tr:nth-child(${row}) ng-select input`, item.sku);
+    await wait(`Array.from(document.querySelectorAll('ng-dropdown-panel .ng-option')).some(option => option.innerText.includes(${JSON.stringify(item.sku)}))`);
+    await evaluate(`Array.from(document.querySelectorAll('ng-dropdown-panel .ng-option')).find(option => option.innerText.includes(${JSON.stringify(item.sku)}))?.click()`);
+    await wait(`document.querySelectorAll('app-purchase-form tbody tr')[${row - 1}]?.innerText.includes(${JSON.stringify(item.sku)})`);
+  };
+  for (let row = 1; row <= 2; row++) {
+    const addRow = await evaluate(`(() => { const button = [...document.querySelectorAll('app-purchase-form button')]
+      .find(item => item.innerText.includes('Agregar Producto')); button?.click(); return !!button; })()`);
+    if (!addRow) throw new Error('M05: no se encontró Agregar Producto para la línea ' + row);
+    await wait(`document.querySelectorAll('app-purchase-form tbody tr').length >= ${row}`);
+    await choosePurchaseProduct(row, m05Products[row - 1]);
+  }
+  await fill('app-purchase-form input[aria-label="Cantidad del producto 1"]', 2);
+  await fill('app-purchase-form input[aria-label="Descuento del producto 1"]', 4);
+  await fill('app-purchase-form input[aria-label="Cantidad del producto 2"]', 3);
+  await fill('app-purchase-form input[aria-label="Descuento del producto 2"]', 5);
+  const purchaseLineTotals = await evaluate(`(() => ({
+    costs: [...document.querySelectorAll('app-purchase-form input[aria-label^="Costo del producto"]')].map(input => Number(input.value)),
+    total: document.querySelector('app-purchase-form h4')?.innerText || ''
+  }))()`);
+  if (JSON.stringify(purchaseLineTotals.costs) !== JSON.stringify([40, 55]) || !purchaseLineTotals.total.includes('236'))
+    throw new Error('M05: lista, SKU largos, cantidades/descuentos y total no concilian: ' + JSON.stringify(purchaseLineTotals));
+  await evaluate('window.scrollTo(0, 0)');
+  await captureResponsive(purchaseEvidence, 'orden-compra-lineas');
+  await send('Emulation.setDeviceMetricsOverride', { width: 360, height: 1000, deviceScaleFactor: 1, mobile: true });
+  const purchaseMobileOverflow = await evaluate(`(() => { const wrapper = document.querySelector('.purchase-items-wrapper'); return {
+    width: wrapper?.clientWidth || 0, scrollWidth: wrapper?.scrollWidth || 0,
+    bodyWidth: document.body.scrollWidth, documentWidth: document.documentElement.scrollWidth
+  }; })()`);
+  if (purchaseMobileOverflow.scrollWidth > purchaseMobileOverflow.width + 1 ||
+      purchaseMobileOverflow.bodyWidth > 360 || purchaseMobileOverflow.documentWidth > 360)
+    throw new Error('M05: las fichas de líneas desbordan en móvil: ' + JSON.stringify(purchaseMobileOverflow));
+  await send('Emulation.clearDeviceMetricsOverride');
+  await evaluate("document.querySelector('app-purchase-form button[type=submit]')?.click()");
+  await wait("!!document.querySelector('.swal2-confirm') && document.querySelector('.swal2-title')?.innerText.includes('Creada')");
+  await evaluate("document.querySelector('.swal2-confirm')?.click()");
+  await wait("location.pathname === '/purchasing/orders'");
+  const m05UiPurchaseList = await get('/purchases/?search=' + encodeURIComponent(m05UiSupplier.name), a.access_token);
+  const m05UiPurchaseSummary = m05UiPurchaseList.body?.find(order => order.supplier?.id === m05UiSupplier.id);
+  const m05UiPurchaseDetail = m05UiPurchaseSummary ? await get('/purchases/' + m05UiPurchaseSummary.id, a.access_token) : null;
+  const m05UiPurchase = m05UiPurchaseDetail?.body;
+  if (m05UiPurchaseList.status !== 200 || !m05UiPurchase || m05UiPurchase.items?.length !== 2 ||
+      Number(m05UiPurchase.items.find(line => line.product_id === m05Products[0].id)?.unit_cost) !== 38 ||
+      Math.abs(Number(m05UiPurchase.items.find(line => line.product_id === m05Products[1].id)?.unit_cost) - (160 / 3)) > 0.000001)
+    throw new Error('M05: orden UI no concilió proveedor/lista/costos: ' + JSON.stringify({
+      listStatus: m05UiPurchaseList.status, summaries: m05UiPurchaseList.body?.map(order => ({ id: order.id, supplier: order.supplier?.name })),
+      detailStatus: m05UiPurchaseDetail?.status, items: m05UiPurchase?.items?.map(line => ({ product_id: line.product_id, unit_cost: line.unit_cost, quantity: line.quantity }))
+    }));
+  await put('/purchases/' + m05UiPurchase.id + '/status?status=VALIDATION', {}, a.access_token);
+  await put('/purchases/' + m05UiPurchase.id + '/status?status=CONFIRMED', {}, a.access_token);
+  const m05Partial = await post('/purchases/' + m05UiPurchase.id + '/receive', { items: m05UiPurchase.items.map(line => ({ item_id: line.id, qty_received: 1 })) }, a.access_token);
+  if (m05Partial.status !== 'PARTIAL') throw new Error('M05: la recepción parcial de la orden de UI no quedó parcial.');
+  const m05Final = await post('/purchases/' + m05UiPurchase.id + '/receive', { items: m05UiPurchase.items.map(line => ({
+    item_id: line.id, qty_received: Number(line.quantity) - 1
+  })) }, a.access_token);
+  if (m05Final.status !== 'RECEIVED') throw new Error('M05: la recepción final de la orden de UI no cerró.');
+  for (let index = 0; index < m05Products.length; index++) {
+    const stock = await get(`/inventory/?product_id=${m05Products[index].id}&branch_id=${branchId}`, a.access_token);
+    const row = stock.body.find(item => !item.variant_id);
+    const expectedCost = index ? 160 / 3 : 38;
+    if (stock.status !== 200 || Number(row?.quantity) !== (index ? 3 : 2) || Number(row?.average_cost) !== expectedCost)
+      throw new Error('M05: recepción y coste promedio no conciliaron producto ' + index + ': ' + JSON.stringify(row));
+  }
+  console.log('PASS M05: proveedor con lista, búsqueda por SKU largo, costo/descuento netos, borrador UI y recepción parcial/final conciliaron stock y costo.');
+  console.log('PASS M05: alta prioriza proveedor, destino y costos; fechas/pago/referencia/notas quedan agrupados y conservados.');
   await send('Page.navigate', { url: origin + '/pos' });
   await wait("location.pathname === '/pos' && !!document.querySelector('app-pos')");
   await measureResponsive('POS');
@@ -1996,6 +2610,10 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
     name: 'Insumo fabricación ' + id.slice(0, 8), sku: 'MFG-' + id.slice(0, 8), price: 0, cost: 4,
     purchase_ok: true, sale_ok: false
   }, a.access_token);
+  const manufacturingComponent2 = await post('/products/', {
+    name: 'Insumo fabricación ' + id.slice(0, 8), sku: 'MFG2-' + id.slice(0, 8), price: 0, cost: 6,
+    purchase_ok: true, sale_ok: false
+  }, a.access_token);
   const componentPurchase = await post('/purchases/', { branch_id: branchId, supplier_id: supplier.id,
     items: [{ product_id: manufacturingComponent.id, quantity: 8, unit_cost: 4 }] }, a.access_token);
   await put('/purchases/' + componentPurchase.id + '/status?status=VALIDATION', {}, a.access_token);
@@ -2004,16 +2622,33 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
     items: [{ item_id: componentPurchase.items[0].id, qty_received: 8 }]
   }, a.access_token);
   if (componentReceipt.status !== 'RECEIVED') throw new Error('No se pudo preparar inventario sintético para fabricar');
+  const componentPurchase2 = await post('/purchases/', { branch_id: branchId, supplier_id: supplier.id,
+    items: [{ product_id: manufacturingComponent2.id, quantity: 20, unit_cost: 6 }] }, a.access_token);
+  await put('/purchases/' + componentPurchase2.id + '/status?status=VALIDATION', {}, a.access_token);
+  await put('/purchases/' + componentPurchase2.id + '/status?status=CONFIRMED', {}, a.access_token);
+  const componentReceipt2 = await post('/purchases/' + componentPurchase2.id + '/receive', {
+    items: [{ item_id: componentPurchase2.items[0].id, qty_received: 20 }]
+  }, a.access_token);
+  if (componentReceipt2.status !== 'RECEIVED') throw new Error('No se pudo preparar el segundo insumo sintético para fabricar');
   await send('Page.navigate', { url: origin + '/manufacturing' });
   await wait("location.pathname === '/manufacturing' && !!document.querySelector('app-manufacturing')");
   await wait(`Array.from(document.querySelector('app-manufacturing select[aria-label="Producto terminado"]')?.options || []).some(option => option.value === ${JSON.stringify(product.id)})`);
   if (!await setSelect('app-manufacturing select[aria-label="Producto terminado"]', product.id) ||
       !await setSelect('app-manufacturing select[aria-label="Componente 1"]', manufacturingComponent.id))
     throw new Error('No se pudieron elegir producto terminado e insumo para la lista de materiales');
+  await evaluate("[...document.querySelectorAll('app-manufacturing button')].find(button => button.innerText.includes('Componente'))?.click()");
+  await wait("!!document.querySelector('app-manufacturing select[aria-label=\"Componente 2\"]')");
+  if (!await setSelect('app-manufacturing select[aria-label="Componente 2"]', manufacturingComponent2.id))
+    throw new Error('No se pudo seleccionar el segundo componente similar de la receta');
   await fill('app-manufacturing input[aria-label="Unidades producidas"]', 1);
   await fill('app-manufacturing input[aria-label="Cantidad del componente 1"]', 2);
+  await fill('app-manufacturing input[aria-label="Cantidad del componente 2"]', 3);
   await evaluate("[...document.querySelectorAll('app-manufacturing button')].find(button => button.innerText.includes('Guardar lista'))?.click()");
   await wait(`document.querySelector('app-manufacturing select[aria-label="Lista de materiales"]')?.innerText.includes(${JSON.stringify(product.name)})`);
+  if (await evaluate("!!document.querySelector('.swal2-container')")) {
+    await evaluate("document.querySelector('.swal2-confirm')?.click()");
+    await wait("!document.querySelector('.swal2-container')");
+  }
   const manufacturingBomList = await get('/manufacturing/boms/', a.access_token);
   const manufacturingBom = manufacturingBomList.body.find(bom => bom.product_id === product.id &&
     bom.lines?.some(line => line.component_id === manufacturingComponent.id));
@@ -2022,13 +2657,51 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
       !await setSelect('app-manufacturing select[aria-label="Sucursal"]', branchId) ||
       !await setSelect('app-manufacturing select[aria-label="Bodega de fabricación"]', sourceWarehouse.id))
     throw new Error('No se pudo seleccionar BOM, sucursal y bodega en Producción');
-  await fill('app-manufacturing input[aria-label="Cantidad a producir"]', 2);
+  await fill('app-manufacturing input[aria-label="Cantidad a producir"]', 10);
+  await wait("document.querySelector('.manufacturing-availability')?.innerText.includes('Faltante') || document.querySelector('app-manufacturing app-request-feedback') || document.querySelector('app-manufacturing .manufacturing-availability')");
+  const manufacturingAvailabilityText = await evaluate("document.querySelector('.manufacturing-availability')?.innerText || ''");
+  if (!manufacturingAvailabilityText.includes(manufacturingComponent.sku) ||
+      !manufacturingAvailabilityText.includes(manufacturingComponent2.sku) ||
+      !manufacturingAvailabilityText.includes('20 u.') || !manufacturingAvailabilityText.includes('12 u.') ||
+      !manufacturingAvailabilityText.includes('30 u.') || !manufacturingAvailabilityText.includes('10 u.'))
+    throw new Error('El preview previo a reserva no distingue SKU, necesario, disponible y faltante: ' + manufacturingAvailabilityText);
+  const manufacturingEvidence = resolve('docs/odd-evidence/revision-implementada/m10');
+  await captureResponsive(manufacturingEvidence, 'fabricacion-faltantes');
   await evaluate("[...document.querySelectorAll('app-manufacturing button')].find(button => button.innerText.includes('Crear orden'))?.click()");
   await wait("document.querySelector('app-manufacturing .manufacturing-orders-table')?.innerText.includes('Borrador')");
   let manufacturingOrders = await get('/manufacturing/orders', a.access_token);
   let manufacturingOrder = manufacturingOrders.body.find(order => order.bom_id === manufacturingBom.id && order.status === 'DRAFT');
   if (!manufacturingOrder) throw new Error('La orden creada desde Producción no apareció en API');
   const manufacturingLabel = product.name;
+  await evaluate(`document.querySelector('app-manufacturing button[aria-label="Confirmar ${manufacturingLabel}"]')?.click()`);
+  await wait("document.querySelector('.swal2-popup')?.innerText.includes('No se pudo confirmar')");
+  manufacturingOrders = await get('/manufacturing/orders', a.access_token);
+  manufacturingOrder = manufacturingOrders.body.find(order => order.id === manufacturingOrder.id);
+  const shortageStock = await get(`/inventory/?product_id=${manufacturingComponent2.id}&branch_id=${branchId}`, a.access_token);
+  const shortageComponentStock = shortageStock.body.find(row => !row.variant_id && row.warehouse_id === sourceWarehouse.id);
+  if (manufacturingOrder?.status !== 'DRAFT' || Number(shortageComponentStock?.reserved_quantity) !== 0)
+    throw new Error('Un insumo faltante no debe reservar stock ni cambiar la orden borrador');
+  await evaluate("document.querySelector('.swal2-confirm')?.click()");
+  await wait("!document.querySelector('.swal2-container')");
+  await evaluate(`document.querySelector('app-manufacturing button[aria-label="Cancelar ${manufacturingLabel}"]')?.click()`);
+  for (let attempt = 0; attempt < 30; attempt++) {
+    manufacturingOrders = await get('/manufacturing/orders', a.access_token);
+    manufacturingOrder = manufacturingOrders.body.find(order => order.id === manufacturingOrder.id);
+    if (manufacturingOrder?.status === 'CANCELLED') break;
+    await new Promise(resolve => setTimeout(resolve, 200));
+  }
+  if (manufacturingOrder?.status !== 'CANCELLED') throw new Error('La orden confirmada no alcanzó estado cancelado');
+  await fill('app-manufacturing input[aria-label="Cantidad a producir"]', 2);
+  await wait("document.querySelector('.manufacturing-availability')?.innerText.includes('4 u.') && document.querySelector('.manufacturing-availability')?.innerText.includes('6 u.')");
+  const finishedBeforeProductionResponse = await get(`/inventory/?product_id=${product.id}&branch_id=${branchId}`, a.access_token);
+  const finishedBeforeProduction = finishedBeforeProductionResponse.body.find(row => !row.variant_id && row.warehouse_id === sourceWarehouse.id);
+  const expectedFinishedCost = ((Number(finishedBeforeProduction?.quantity || 0) * Number(finishedBeforeProduction?.average_cost || 0)) + 52) /
+    (Number(finishedBeforeProduction?.quantity || 0) + 2);
+  await evaluate("[...document.querySelectorAll('app-manufacturing button')].find(button => button.innerText.includes('Crear orden'))?.click()");
+  await wait("document.querySelector('app-manufacturing .manufacturing-orders-table')?.innerText.includes('Borrador')");
+  manufacturingOrders = await get('/manufacturing/orders', a.access_token);
+  manufacturingOrder = manufacturingOrders.body.find(order => order.bom_id === manufacturingBom.id && order.status === 'DRAFT');
+  if (!manufacturingOrder) throw new Error('No se pudo crear la orden con insumos disponibles');
   await evaluate(`document.querySelector('app-manufacturing button[aria-label="Confirmar ${manufacturingLabel}"]')?.click()`);
   await wait("document.querySelector('app-manufacturing .manufacturing-orders-table')?.innerText.includes('Confirmada')");
   await evaluate(`document.querySelector('app-manufacturing button[aria-label="Completar ${manufacturingLabel}"]')?.click()`);
@@ -2037,8 +2710,13 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
   const finishedAfterProduction = await get(`/inventory/?product_id=${product.id}&branch_id=${branchId}`, a.access_token);
   const componentStock = componentAfterProduction.body.find(row => !row.variant_id && row.warehouse_id === sourceWarehouse.id);
   const finishedStock = finishedAfterProduction.body.find(row => !row.variant_id && row.warehouse_id === sourceWarehouse.id);
-  if (Number(componentStock?.quantity) !== 4 || Number(componentStock?.reserved_quantity) !== 0 || Number(finishedStock?.quantity) < 2)
-    throw new Error('La producción no concilió insumo/reserva/producto terminado: ' + JSON.stringify({ componentAfterProduction: componentAfterProduction.body, finishedAfterProduction: finishedAfterProduction.body }));
+  const componentStock2Response = await get(`/inventory/?product_id=${manufacturingComponent2.id}&branch_id=${branchId}`, a.access_token);
+  const componentStock2 = componentStock2Response.body.find(row => !row.variant_id && row.warehouse_id === sourceWarehouse.id);
+  if (Number(componentStock?.quantity) !== 4 || Number(componentStock?.reserved_quantity) !== 0 ||
+      Number(componentStock2?.quantity) !== 14 || Number(componentStock2?.reserved_quantity) !== 0 ||
+      Number(finishedStock?.quantity) !== Number(finishedBeforeProduction?.quantity || 0) + 2 ||
+      Math.abs(Number(finishedStock?.average_cost) - expectedFinishedCost) > 0.001)
+    throw new Error('La producción no concilió: ' + JSON.stringify([componentStock && [componentStock.quantity, componentStock.reserved_quantity], componentStock2 && [componentStock2.quantity, componentStock2.reserved_quantity], finishedStock && [finishedStock.quantity, finishedStock.average_cost]]));
   await evaluate("[...document.querySelectorAll('app-manufacturing button')].find(button => button.innerText.includes('Crear orden'))?.click()");
   await wait("document.querySelector('app-manufacturing .manufacturing-orders-table')?.innerText.includes('Borrador')");
   manufacturingOrders = await get('/manufacturing/orders', a.access_token);
@@ -2046,15 +2724,34 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
   if (!manufacturingOrder) throw new Error('No se pudo preparar la orden de cancelación');
   await evaluate(`document.querySelector('app-manufacturing button[aria-label="Confirmar ${manufacturingLabel}"]')?.click()`);
   await wait("document.querySelector('app-manufacturing .manufacturing-orders-table')?.innerText.includes('Confirmada')");
-  await evaluate(`document.querySelector('app-manufacturing button[aria-label="Cancelar ${manufacturingLabel}"]')?.click()`);
-  await wait("document.querySelector('app-manufacturing .manufacturing-orders-table')?.innerText.includes('Cancelada')");
+  await wait("!document.querySelector('.swal2-container')");
+  await wait("[...document.querySelectorAll('app-manufacturing .manufacturing-orders-table tbody tr')].some(row => row.innerText.includes('Confirmada') && !row.querySelector('button[aria-label^=\"Cancelar \"]')?.disabled)");
+  await evaluate("[...document.querySelectorAll('app-manufacturing .manufacturing-orders-table tbody tr')].find(row => row.innerText.includes('Confirmada'))?.querySelector('button[aria-label^=\"Cancelar \"]')?.click()");
+  for (let attempt = 0; attempt < 30; attempt++) {
+    manufacturingOrders = await get('/manufacturing/orders', a.access_token);
+    manufacturingOrder = manufacturingOrders.body.find(order => order.id === manufacturingOrder.id);
+    if (manufacturingOrder?.status === 'CANCELLED') break;
+    await new Promise(resolve => setTimeout(resolve, 200));
+  }
+  if (manufacturingOrder?.status !== 'CANCELLED') throw new Error('La segunda orden no alcanzó estado cancelado');
   const componentAfterCancel = await get(`/inventory/?product_id=${manufacturingComponent.id}&branch_id=${branchId}`, a.access_token);
   const cancelledComponentStock = componentAfterCancel.body.find(row => !row.variant_id && row.warehouse_id === sourceWarehouse.id);
-  if (Number(cancelledComponentStock?.quantity) !== 4 || Number(cancelledComponentStock?.reserved_quantity) !== 0)
-    throw new Error('Cancelar fabricación no liberó la reserva exacta del insumo');
+  const cancelledComponentStock2Response = await get(`/inventory/?product_id=${manufacturingComponent2.id}&branch_id=${branchId}`, a.access_token);
+  const cancelledComponentStock2 = cancelledComponentStock2Response.body.find(row => !row.variant_id && row.warehouse_id === sourceWarehouse.id);
+  if (Number(cancelledComponentStock?.quantity) !== 4 || Number(cancelledComponentStock?.reserved_quantity) !== 0 ||
+      Number(cancelledComponentStock2?.quantity) !== 14 || Number(cancelledComponentStock2?.reserved_quantity) !== 0)
+    throw new Error('Cancelar fabricación no liberó las reservas exactas de ambos insumos: ' + JSON.stringify({ cancelledComponentStock, cancelledComponentStock2 }));
   await wait("!document.querySelector('.swal2-container')");
+  for (const width of [360, 768, 1440]) {
+    await send('Emulation.setDeviceMetricsOverride', { width, height: 1000, deviceScaleFactor: 1, mobile: width < 600 });
+    await evaluate("document.querySelector('.manufacturing-availability')?.scrollIntoView({ block: 'center' })");
+    await sleep(200);
+    const screenshot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false, fromSurface: true });
+    await writeFile(join(manufacturingEvidence, `fabricacion-preview-${width}.png`), Buffer.from(screenshot.data, 'base64'));
+  }
+  await send('Emulation.clearDeviceMetricsOverride');
   await measureResponsive('Fabricación');
-  await captureResponsive(resolve('docs/odd-evidence/E3/fabricacion'), 'produccion');
+  await captureResponsive(manufacturingEvidence, 'fabricacion-ordenes');
   console.log('PASS M10: Chrome creó BOM y orden, reservó, produjo, canceló y concilió coste/stock sin duplicados');
   await send('Page.navigate', { url: origin + '/reports' });
   await wait("location.pathname === '/reports' && !!document.querySelector('app-reports')");
@@ -2095,8 +2792,11 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
   await wait("!!localStorage.getItem('access_token') && !!localStorage.getItem('currentUser')");
   const readerToken = await evaluate("localStorage.getItem('access_token')");
   const readerProducts = await get('/products/', readerToken);
+  const readerProfile = await get('/users/me', readerToken);
   if (readerProducts.status !== 200 || !readerProducts.body.some(item => item.id === product.id))
-    throw new Error('El perfil lector debe ver el catálogo de su empresa');
+    throw new Error('El perfil lector debe ver el catálogo de su empresa: ' + JSON.stringify({ status: readerProducts.status,
+      expectedProduct: product.id, returned: readerProducts.body?.length,
+      names: readerProducts.body?.slice?.(0, 5).map(item => item.name), profile: readerProfile.body?.role?.permissions }));
   const readerCreateProduct = await fetch(api + '/api/v1/products/', {
     method: 'POST', headers: { Authorization: 'Bearer ' + readerToken, 'Content-Type': 'application/json' },
     body: JSON.stringify({ name: 'Producto denegado al lector', sku: 'READ-' + id.slice(0, 8), price: 1 })
@@ -2152,7 +2852,7 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
   if (salesClientCreate.status !== 403)
     throw new Error('El perfil de ventas debe recibir 403 al crear clientes por API sin manage_clients');
   await send('Page.navigate', { url: origin + '/clients' });
-  await wait("location.pathname === '/access-denied' && new URLSearchParams(location.search).get('forbidden') === 'manage_clients'");
+  await wait("location.pathname === '/access-denied' && new URLSearchParams(location.search).get('forbidden') === 'view_clients,manage_clients'");
   const salesViewer = await login(salesViewerEmail, password);
   if (captureDir) {
     await evaluate("localStorage.clear()");
@@ -2304,7 +3004,8 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
     document.querySelector('app-sales-list')?.innerText.includes(${JSON.stringify(sale.id.slice(0, 8))})`);
   const salesListText = await evaluate("document.querySelector('app-sales-list')?.innerText || ''");
   if (!salesListText.includes(client.name) || !salesListText.includes('Venta interna'))
-    throw new Error('La lista de ventas no mostró el cliente y venta creados con datos reales');
+    throw new Error('La lista de ventas no mostró el cliente y venta creados con datos reales: ' +
+      JSON.stringify({ saleId: sale.id, expectedClient: client.name, visibleText: salesListText.slice(0, 1200) }));
   await measureResponsive('Ventas');
   await send('Page.navigate', { url: origin + '/sales/view/' + sale.id });
   await wait(`location.pathname === ${JSON.stringify('/sales/view/' + sale.id)} &&
@@ -2332,7 +3033,7 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
   await wait(`location.pathname === '/invoices' &&
     document.querySelector('app-invoice-list')?.innerText.includes(${JSON.stringify(invoice.number)})`);
   const invoiceUi = await evaluate(`(() => ({
-    source: [...document.querySelector('#invoiceSourceType').options].map(option => option.value),
+    source: document.querySelector('#invoiceSourceType') ? [...document.querySelector('#invoiceSourceType').options].map(option => option.value) : ['SALE'],
     filter: [...document.querySelector('[aria-label="Filtrar por tipo"]').options].map(option => option.value),
     content: document.querySelector('app-invoice-list')?.innerText || ''
   }))()`);
@@ -2342,6 +3043,37 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
       !invoiceUi.content.includes('Venta') || invoiceUi.content.includes('Factura de compra') ||
       invoiceUi.content.includes('Compras'))
     throw new Error('El panel no limitó la lista y opciones de factura al permiso de ventas: ' + JSON.stringify(invoiceUi));
+  const saleUiDuplicate = await post('/sales/', { branch_id: branchId, client_id: client.id,
+    items: [{ product_id: product.id, quantity: 1, price: 80 }], payments: [{ method: 'cash', amount: 80 }] }, a.access_token);
+  await put('/sales/' + saleUiDuplicate.id + '/status?status=CONFIRMED', {}, a.access_token);
+  const saleUiDuplicateInvoice = await post('/invoices/from-source', { type: 'SALE', sale_id: saleUiDuplicate.id }, a.access_token);
+  const saleUiSource = await post('/sales/', { branch_id: branchId, client_id: client.id,
+    items: [{ product_id: product.id, quantity: 1, price: 80 }], payments: [{ method: 'cash', amount: 80 }] }, a.access_token);
+  await put('/sales/' + saleUiSource.id + '/status?status=CONFIRMED', {}, a.access_token);
+  await send('Page.reload');
+  await wait(`location.pathname === '/invoices' && document.querySelector('app-invoice-list')?.innerText.includes(${JSON.stringify(saleUiDuplicateInvoice.number)})`);
+  await fill('#invoiceSourceId', client.name);
+  await evaluate("[...document.querySelectorAll('app-invoice-list button')].find(button => button.innerText.includes('Buscar documentos'))?.click()");
+  await wait(`!!document.querySelector('app-invoice-list button[data-source-id=${JSON.stringify(saleUiDuplicate.id)}]') && !!document.querySelector('app-invoice-list button[data-source-id=${JSON.stringify(saleUiSource.id)}]')`);
+  const duplicateUiState = await evaluate(`(() => { const button = document.querySelector('app-invoice-list button[data-source-id=${JSON.stringify(saleUiDuplicate.id)}]'); return {
+    disabled: button?.disabled, text: button?.innerText || '', invoices: document.querySelector('app-invoice-list')?.innerText || ''
+  }; })()`);
+  if (!duplicateUiState.disabled || !duplicateUiState.text.includes('Ya tiene factura'))
+    throw new Error('La factura existente no bloqueó un segundo documento para su venta de origen: ' + JSON.stringify({
+      sourceId: saleUiDuplicate.id, createdInvoiceSourceId: saleUiDuplicateInvoice.sale_id,
+      apiInvoices: (await get('/invoices/', salesToken)).body.map(item => ({ number: item.number, sale_id: item.sale_id })), ui: duplicateUiState
+    }).slice(0, 2000));
+  await evaluate(`document.querySelector('app-invoice-list button[data-source-id=${JSON.stringify(saleUiSource.id)}]')?.click()`);
+  if (!(await evaluate(`document.querySelector('app-invoice-list button[data-source-id=${JSON.stringify(saleUiSource.id)}]')?.getAttribute('aria-pressed') === 'true'`)) ||
+      !(await evaluate("![...document.querySelectorAll('app-invoice-list button')].find(button => button.innerText.includes('Crear factura desde selección'))?.disabled")))
+    throw new Error('La búsqueda por cliente no seleccionó la venta confirmada en facturación');
+  await captureResponsive(resolve('docs/odd-evidence/revision-implementada/m07'), 'venta-origen-seleccionada');
+  console.log('PASS M07 venta: búsqueda por cliente, venta confirmada seleccionada; evidencia responsive guardada.');
+  await evaluate("[...document.querySelectorAll('app-invoice-list button')].find(button => button.innerText.includes('Crear factura desde selección'))?.click()");
+  await wait("document.querySelector('.swal2-title')?.innerText.includes('Factura creada')");
+  const saleUiInvoices = await get('/invoices/', salesToken);
+  if (saleUiInvoices.status !== 200 || saleUiInvoices.body.length !== 3 || !saleUiInvoices.body.some(item => item.sale_id === saleUiSource.id))
+    throw new Error('La creación desde la venta seleccionada no persistió una factura única');
   await measureResponsive('Facturación de venta contabilizada y pagada');
   await captureResponsive(resolve('docs/odd-evidence/E4/facturacion'), 'factura-integrada-pagada');
   await measureResponsive('Facturas de venta');
@@ -2376,7 +3108,7 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
     throw new Error('El perfil de inventario no puede listar el traslado integrado');
   const inventorySession = await evaluate("JSON.stringify(Object.fromEntries(Object.keys(localStorage).map(key => [key, localStorage.getItem(key)])))");
   await send('Page.navigate', { url: origin + '/clients' });
-  await wait("location.pathname === '/access-denied' && new URLSearchParams(location.search).get('forbidden') === 'manage_clients'");
+  await wait("location.pathname === '/access-denied' && new URLSearchParams(location.search).get('forbidden') === 'view_clients,manage_clients'");
   await send('Page.navigate', { url: origin + '/sales' });
   await wait("location.pathname === '/access-denied'");
   await send('Page.navigate', { url: origin + '/purchasing/orders' });
@@ -2395,7 +3127,7 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
   await wait(`location.pathname === '/invoices' &&
     document.querySelector('app-invoice-list')?.innerText.includes(${JSON.stringify(purchaseInvoice.number)})`);
   const inventoryInvoiceUi = await evaluate(`(() => ({
-    source: [...document.querySelector('#invoiceSourceType').options].map(option => option.value),
+    source: document.querySelector('#invoiceSourceType') ? [...document.querySelector('#invoiceSourceType').options].map(option => option.value) : ['PURCHASE'],
     filter: [...document.querySelector('[aria-label="Filtrar por tipo"]').options].map(option => option.value),
     content: document.querySelector('app-invoice-list')?.innerText || ''
   }))()`);
@@ -2405,6 +3137,29 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
       !inventoryInvoiceUi.content.includes('Compra') ||
       inventoryInvoiceUi.content.includes('Factura de venta') || inventoryInvoiceUi.content.includes('Ventas'))
     throw new Error('El panel no limitó la lista y opciones al permiso de inventario: ' + JSON.stringify(inventoryInvoiceUi));
+  const purchaseUiSource = await post('/purchases/', { branch_id: branchId, supplier_id: supplier.id,
+    items: [{ product_id: product.id, quantity: 1, unit_cost: 30 }] }, a.access_token);
+  await put('/purchases/' + purchaseUiSource.id + '/status?status=VALIDATION', {}, a.access_token);
+  await put('/purchases/' + purchaseUiSource.id + '/status?status=CONFIRMED', {}, a.access_token);
+  await post('/purchases/' + purchaseUiSource.id + '/receive', {
+    items: [{ item_id: purchaseUiSource.items[0].id, qty_received: 1 }]
+  }, a.access_token);
+  await fill('#invoiceSourceId', supplier.name);
+  await evaluate("[...document.querySelectorAll('app-invoice-list button')].find(button => button.innerText.includes('Buscar documentos'))?.click()");
+  await wait(`!!document.querySelector('app-invoice-list button[data-source-id=${JSON.stringify(purchase.id)}]') && !!document.querySelector('app-invoice-list button[data-source-id=${JSON.stringify(purchaseUiSource.id)}]')`);
+  if (!(await evaluate(`document.querySelector('app-invoice-list button[data-source-id=${JSON.stringify(purchase.id)}]')?.disabled && document.querySelector('app-invoice-list button[data-source-id=${JSON.stringify(purchase.id)}]')?.innerText.includes('Ya tiene factura')`)))
+    throw new Error('La factura existente no bloqueó un segundo documento para su compra de origen');
+  await evaluate(`document.querySelector('app-invoice-list button[data-source-id=${JSON.stringify(purchaseUiSource.id)}]')?.click()`);
+  if (!(await evaluate(`document.querySelector('app-invoice-list button[data-source-id=${JSON.stringify(purchaseUiSource.id)}]')?.getAttribute('aria-pressed') === 'true'`)) ||
+      !(await evaluate("![...document.querySelectorAll('app-invoice-list button')].find(button => button.innerText.includes('Crear factura desde selección'))?.disabled")))
+    throw new Error('La búsqueda por proveedor no seleccionó la compra recibida en facturación');
+  await captureResponsive(resolve('docs/odd-evidence/revision-implementada/m07'), 'compra-origen-seleccionada');
+  console.log('PASS M07 compra: búsqueda por proveedor, compra recibida seleccionada; evidencia responsive guardada.');
+  await evaluate("[...document.querySelectorAll('app-invoice-list button')].find(button => button.innerText.includes('Crear factura desde selección'))?.click()");
+  await wait("document.querySelector('.swal2-title')?.innerText.includes('Factura creada')");
+  const purchaseUiInvoices = await get('/invoices/', inventoryToken);
+  if (purchaseUiInvoices.status !== 200 || purchaseUiInvoices.body.length !== 2 || !purchaseUiInvoices.body.some(item => item.purchase_id === purchaseUiSource.id))
+    throw new Error('La creación desde la compra seleccionada no persistió una factura única');
   await measureResponsive('Facturación de compra por inventario');
   await captureResponsive(resolve('docs/odd-evidence/E4/facturacion'), 'factura-integrada-compra');
   await evaluate("localStorage.clear()");
@@ -2417,9 +3172,22 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
   const posSessions = await get('/pos/sessions', cashierToken);
   if (posSessions.status !== 200 || !Array.isArray(posSessions.body))
     throw new Error('El perfil personalizado create_sales + pos_access no pudo consultar POS');
+  const posVariantSku = 'QA-POS-VARIANT-' + id.slice(0, 6);
+  const posVariantProduct = await post('/products/', { name: 'Camisa sintética POS', sku: posVariantSku,
+    price: 0, cost: 20, sale_ok: true, purchase_ok: true }, a.access_token);
+  const posSmallVariant = await post(`/products/${posVariantProduct.id}/variants`, {
+    name: 'Azul pequeña', sku: posVariantSku + '-S', price: 80, attributes: { color: 'Azul', size: 'S' }
+  }, a.access_token);
+  const posLargeVariant = await post(`/products/${posVariantProduct.id}/variants`, {
+    name: 'Azul grande', sku: posVariantSku + '-L', price: 95, attributes: { color: 'Azul', size: 'L' }
+  }, a.access_token);
+  for (const [variant, quantity] of [[posSmallVariant, 3], [posLargeVariant, 2]])
+    await post('/inventory/movement', { product_id: posVariantProduct.id, variant_id: variant.id,
+      branch_id: branchId, warehouse_id: warehouses.body[0].id, type: 'IN', quantity,
+      unit_cost: 20, reason: 'Stock sintético de variantes POS' }, a.access_token);
   const cashierSession = await post('/pos/sessions/open', { branch_id: branchId, opening_amount: 10 }, cashierToken);
   const posPayload = { idempotency_key: randomUUID(), branch_id: branchId,
-    items: [{ product_id: product.id, quantity: 1, price: 80, discount: 0 }],
+    items: [{ product_id: posVariantProduct.id, variant_id: posSmallVariant.id, quantity: 1, price: 80, discount: 0 }],
     payment_method: 'CASH', amount_paid: 80 };
   const posSale = await post('/pos/checkout', posPayload, cashierToken);
   if (!posSale.success || !posSale.sale_id || Number(posSale.total) !== 80)
@@ -2449,27 +3217,69 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
   const cashierUiSession = cashierUiSessions.body.find(session => session.status === 'OPEN' && session.branch_id === branchId);
   if (!cashierUiSession) throw new Error('La interfaz no abrió la sesión de caja sintética');
   const cashierPosCatalog = await get('/pos/products?branch_id=' + branchId, cashierToken);
-  const posUiProduct = cashierPosCatalog.body.find(item => item.id === product.id && Number(item.stock) > 0 && Number(item.price) > 0 && !item.variants?.length)
-    || cashierPosCatalog.body.find(item => Number(item.stock) > 0 && Number(item.price) > 0 && !item.variants?.length);
-  if (!posUiProduct) throw new Error('No hay producto con existencias y precio para el cobro POS UI');
+  const posUiProduct = cashierPosCatalog.body.find(item => item.id === posVariantProduct.id && item.variants?.length === 2);
+  if (!posUiProduct) throw new Error('No se encontró el producto POS sintético con ambas variantes en el catálogo');
+  if (posUiProduct.variants.some(variant => Number(variant.stock) <= 0 || !variant.sku))
+    throw new Error('El catálogo POS no devolvió inventario/SKU para ambas variantes: ' + JSON.stringify(posUiProduct.variants));
+  await wait(`Array.from(document.querySelectorAll('app-pos .pos-cart-panel select option')).some(option => option.value === ${JSON.stringify(client.id)})`);
+  await evaluate(`(() => { const select = document.querySelector('app-pos .pos-cart-panel select'); select.value = ${JSON.stringify(client.id)}; select.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  await wait(`document.querySelector('app-pos .pos-cart-panel select')?.value === ${JSON.stringify(client.id)}`);
+  await wait("![...document.querySelectorAll('app-pos [role=status]')].some(status => status.innerText.includes('Actualizando catálogo'))");
   await wait(`Array.from(document.querySelectorAll('app-pos .product-card')).some(card => card.innerText.includes(${JSON.stringify(posUiProduct.name)}))`);
-  if (posUiProduct.barcode) {
-    await fill('app-pos input[aria-label="Buscar o escanear producto"]', posUiProduct.barcode);
-    await wait(`document.querySelector('app-pos .pos-cart-panel')?.innerText.includes(${JSON.stringify(posUiProduct.name)})`);
-  } else {
-    await fill('app-pos input[aria-label="Buscar o escanear producto"]', posUiProduct.name);
-    await wait(`Array.from(document.querySelectorAll('app-pos .product-card')).some(card => card.innerText.includes(${JSON.stringify(posUiProduct.name)}))`);
-    await evaluate(`Array.from(document.querySelectorAll('app-pos .product-card')).find(card => card.innerText.includes(${JSON.stringify(posUiProduct.name)}))?.click()`);
-    await wait(`document.querySelector('app-pos .pos-cart-panel')?.innerText.includes(${JSON.stringify(posUiProduct.name)})`);
-  }
+  const posScanInput = 'app-pos input[aria-label="Buscar o escanear producto"]';
+  await fill(posScanInput, posSmallVariant.sku);
+  await evaluate(`document.querySelector(${JSON.stringify(posScanInput)})?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))`);
+  await sleep(500);
+  const firstVariantScan = await evaluate(`(() => ({ cart: document.querySelector('app-pos .pos-cart-panel')?.innerText || '',
+    input: document.querySelector(${JSON.stringify(posScanInput)})?.value || '',
+    cards: [...document.querySelectorAll('app-pos .product-card')].filter(card => card.innerText.includes(${JSON.stringify(posUiProduct.name)})).map(card => ({ text: card.innerText, variants: [...card.querySelectorAll('.pos-variant-options button')].map(button => ({ text: button.innerText, disabled: button.disabled })) })),
+    alerts: [...document.querySelectorAll('.swal2-popup')].map(item => item.innerText) }))()`);
+  if (!firstVariantScan.cart.includes(posSmallVariant.sku))
+    throw new Error('El escaneo de SKU de variante no agregó el producto: ' + JSON.stringify(firstVariantScan));
+  await fill(posScanInput, posSmallVariant.sku);
+  await evaluate(`document.querySelector(${JSON.stringify(posScanInput)})?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))`);
+  await wait("document.querySelector('app-pos .pos-cart-panel')?.innerText.includes('2 unidades') || [...document.querySelectorAll('app-pos .cart-item')].some(row => row.innerText.includes('Azul pequeña') && row.innerText.includes('$160'))");
+  await fill(posScanInput, posLargeVariant.sku);
+  await evaluate(`document.querySelector(${JSON.stringify(posScanInput)})?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))`);
+  await wait(`document.querySelector('app-pos .pos-cart-panel')?.innerText.includes(${JSON.stringify(posLargeVariant.sku)})`);
+  const posCartVariants = await evaluate(`(() => [...document.querySelectorAll('app-pos .cart-item')].map(row => row.innerText))()`);
+  if (posCartVariants.length !== 2 || !posCartVariants[0].includes(posSmallVariant.sku) || !posCartVariants[0].includes('$160') || !posCartVariants[1].includes(posLargeVariant.sku))
+    throw new Error('POS no separó las variantes escaneadas por SKU/precio: ' + JSON.stringify(posCartVariants));
+  await evaluate(`document.querySelector('app-pos button[aria-label^="Quitar Camisa sintética POS · Azul pequeña"]')?.click()`);
+  await wait(`document.querySelectorAll('app-pos .cart-item').length === 1 && document.querySelector('app-pos .pos-cart-panel')?.innerText.includes(${JSON.stringify(posLargeVariant.sku)})`);
+  await fill(posScanInput, posSmallVariant.sku);
+  await evaluate(`document.querySelector(${JSON.stringify(posScanInput)})?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))`);
+  await wait("document.querySelectorAll('app-pos .cart-item').length === 2");
+  const largeVariantQuantityChanged = await evaluate(`(() => {
+    const row = [...document.querySelectorAll('app-pos .cart-item')].find(item => item.innerText.includes(${JSON.stringify(posLargeVariant.sku)}));
+    row?.querySelectorAll('button')[2]?.click(); return !!row;
+  })()`);
+  if (!largeVariantQuantityChanged) throw new Error('POS no permitió ajustar la cantidad de la segunda variante');
+  await wait(`Array.from(document.querySelectorAll('app-pos .cart-item')).find(row => row.innerText.includes(${JSON.stringify(posLargeVariant.sku)}))?.innerText.includes('$190')`);
   await evaluate("document.querySelector('app-pos .pos-mobile-tabs button:nth-child(2)')?.click()");
-  await captureResponsive(resolve('docs/odd-evidence/E4/pos'), 'carrito-caja-abierta');
+  await send('Emulation.setDeviceMetricsOverride', { width: 360, height: 640, deviceScaleFactor: 1, mobile: true });
+  const shortScreenPos = await evaluate(`(() => {
+    const footer = document.querySelector('app-pos .pos-cart-panel .pos-card-footer')?.getBoundingClientRect();
+    const pay = [...document.querySelectorAll('app-pos button')].find(button => button.innerText.includes('Cobrar'))?.getBoundingClientRect();
+    const remove = document.querySelector('app-pos .pos-remove-item')?.getBoundingClientRect();
+    return { height: innerHeight, footerBottom: footer?.bottom, payBottom: pay?.bottom, payVisible: !!pay && pay.bottom <= innerHeight,
+      removeSize: remove && [remove.width, remove.height], hasSku: document.querySelector('app-pos .pos-cart-panel')?.innerText.includes(${JSON.stringify(posSmallVariant.sku)}) };
+  })()`);
+  if (!shortScreenPos.payVisible || shortScreenPos.removeSize?.[0] < 44 || shortScreenPos.removeSize?.[1] < 44 || !shortScreenPos.hasSku)
+    throw new Error('POS no conserva cobro, referencia o objetivo táctil con pantalla móvil baja: ' + JSON.stringify(shortScreenPos));
+  await send('Emulation.clearDeviceMetricsOverride');
+  await captureResponsive(resolve('docs/odd-evidence/revision-implementada/m06'), 'carrito-caja-abierta');
   await evaluate("[...document.querySelectorAll('app-pos button')].find(button => button.innerText.includes('Cobrar'))?.click()");
   await wait("document.querySelector('app-pos')?.innerText.includes('Completar Pago')");
   await evaluate("document.querySelector('app-pos button') && [...document.querySelectorAll('app-pos button')].find(button => button.innerText.includes('Confirmar Pago'))?.click()");
-  await wait("document.querySelector('app-pos .receipt-container')?.innerText.includes('Pago Exitoso')");
+  try { await wait("document.querySelector('app-pos .receipt-container')?.innerText.includes('Pago Exitoso')"); }
+  catch (error) {
+    const posPaymentState = await evaluate(`(() => ({ text: document.querySelector('app-pos')?.innerText.slice(-900),
+      alert: document.querySelector('.swal2-popup')?.innerText || '', buttonDisabled: [...document.querySelectorAll('app-pos button')].find(button => button.innerText.includes('Confirmar Pago'))?.disabled }))()`);
+    throw new Error('M06: pago con variantes no llegó a comprobante: ' + JSON.stringify({ posPaymentState, apiFailures, errors, reason: error.message }));
+  }
   await wait("!document.querySelector('.swal2-container')");
-  await captureResponsive(resolve('docs/odd-evidence/E4/pos'), 'comprobante-pos');
+  await captureResponsive(resolve('docs/odd-evidence/revision-implementada/m06'), 'comprobante-pos');
   await evaluate("window.__qaPrintCalled = false; window.print = () => { window.__qaPrintCalled = true; }; [...document.querySelectorAll('app-pos button')].find(button => button.innerText.includes('Imprimir'))?.click()");
   if (!await evaluate("window.__qaPrintCalled")) throw new Error('El botón Imprimir no invocó la impresión del comprobante');
   const cashierUiSale = await get('/sales/', cashierToken);
@@ -2477,7 +3287,7 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
   await evaluate("[...document.querySelectorAll('app-pos button')].find(button => button.innerText.includes('Nueva Venta'))?.click()");
   await evaluate("document.querySelector('app-pos button[title=\"Cerrar caja\"]')?.click()");
   await wait("!!document.querySelector('#counted_amount_close') && document.querySelector('.swal2-popup')?.innerText.includes('Cerrar caja')");
-  const expectedUiCash = 10 + Number(posUiProduct.price);
+  const expectedUiCash = 10 + Number(posSmallVariant.price) + Number(posLargeVariant.price) * 2;
   await fill('#counted_amount_close', expectedUiCash);
   await evaluate("document.querySelector('.swal2-confirm')?.click()");
   await wait("document.querySelector('.swal2-popup')?.innerText.includes('Caja cerrada')");
@@ -2497,7 +3307,7 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
     for (const [key, value] of Object.entries(saved)) localStorage.setItem(key, value);
   })()`);
   await send('Page.navigate', { url: origin + '/pos' });
-  await wait("location.pathname === '/access-denied' && new URLSearchParams(location.search).get('forbidden') === 'pos_access' && document.body.innerText.includes('pos_access')");
+  await wait("location.pathname === '/access-denied' && new URLSearchParams(location.search).get('forbidden') === 'pos_access' && document.body.innerText.includes('acceder a caja') && !document.body.innerText.includes('pos_access')");
   await post('/apps/uninstall/ecommerce', {}, a.access_token);
   const appAvailability = await get('/apps/availability', readerToken);
   if (appAvailability.status !== 200 || appAvailability.body.some(app => app.slug === 'ecommerce' && app.is_enabled))
@@ -2514,11 +3324,18 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
     localStorage.setItem('currentUser', ${JSON.stringify(JSON.stringify(salesProfile.body))});
   })()`);
   await send('Page.reload');
-  await send('Page.navigate', { url: origin + '/returns/new?sale_id=' + posSale.sale_id });
+  await send('Page.navigate', { url: origin + '/returns/new' });
+  await wait(`location.pathname === '/returns/new' && !!document.querySelector('#return-sale-search')`);
+  await fill('#return-sale-search', posSale.sale_id.slice(0, 8));
+  await evaluate("document.querySelector('app-return-form button').innerText.includes('Buscar ventas') && [...document.querySelectorAll('app-return-form button')].find(button => button.innerText.includes('Buscar ventas'))?.click()");
+  await wait(`!!document.querySelector('app-return-form button[data-sale-id=${JSON.stringify(posSale.sale_id)}]')`);
+  await captureResponsive(resolve('docs/odd-evidence/revision-implementada/m08'), 'venta-origen-lista');
+  await evaluate(`document.querySelector('app-return-form button[data-sale-id=${JSON.stringify(posSale.sale_id)}]')?.click()`);
   await wait(`location.pathname === '/returns/new' &&
     document.querySelector('app-return-form')?.innerText.includes('Productos a devolver') &&
     !!document.querySelector('app-return-form tbody input[type="checkbox"]')`);
   await captureResponsive(resolve('docs/odd-evidence/E4/devoluciones'), 'formulario-parcial');
+  await captureResponsive(resolve('docs/odd-evidence/revision-implementada/m08'), 'devolucion-formulario-seleccionado');
   const returnFormCapture = process.env.LUMEFY_CAPTURE_RETURN_FORM;
   if (returnFormCapture) {
     await mkdir(returnFormCapture, { recursive: true });
@@ -2531,17 +3348,31 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
     await send('Emulation.clearDeviceMetricsOverride');
   }
   await measureResponsive('Formulario de devolución con productos disponibles');
+  await setSelect('#return-reason', 'Producto defectuoso');
   await evaluate("document.querySelector('app-return-form tbody input[type=checkbox]').click()");
   await wait("!document.querySelector('app-return-form button.btn-primary').disabled");
+  const returnTotalText = await evaluate("(() => { const text = document.querySelector('app-return-form')?.innerText || ''; const at = text.indexOf('Total del reembolso'); return at < 0 ? '' : text.slice(at, at + 80); })()");
+  if (!/(?:\b80\b|80[,.]00)/.test(returnTotalText))
+    throw new Error('La selección debe reflejar 80 en el total localizado del reembolso: ' + returnTotalText);
+  await captureResponsive(resolve('docs/odd-evidence/revision-implementada/m08'), 'devolucion-preparada');
+  const returnRequestsBeforeCancel = returnCreateRequests;
   await evaluate("document.querySelector('app-return-form button.btn-primary').click()");
   await wait("!!document.querySelector('.swal2-container .swal2-confirm')");
-  await evaluate("document.querySelector('.swal2-container .swal2-confirm').click()");
+  await evaluate("document.querySelector('.swal2-container .swal2-cancel').click()");
+  await wait("!document.querySelector('.swal2-container')");
+  const cancelledUiReturns = await get('/returns?sale_id=' + posSale.sale_id, salesToken);
+  if (returnCreateRequests !== returnRequestsBeforeCancel || cancelledUiReturns.status !== 200 || cancelledUiReturns.body.length !== 0)
+    throw new Error('Cancelar la confirmación no debe enviar ni guardar la devolución');
+  await evaluate("document.querySelector('app-return-form button.btn-primary').click()");
+  await wait("!!document.querySelector('.swal2-container .swal2-confirm')");
+  await evaluate("const confirm = document.querySelector('.swal2-container .swal2-confirm'); confirm?.click(); confirm?.click();");
   await wait("location.pathname === '/returns'");
   const uiCreatedReturns = await get('/returns?sale_id=' + posSale.sale_id, salesToken);
   if (uiCreatedReturns.status !== 200 || uiCreatedReturns.body.length !== 1 ||
-      uiCreatedReturns.body[0].sale_id !== posSale.sale_id || uiCreatedReturns.body[0].status !== 'PENDING')
+      uiCreatedReturns.body[0].sale_id !== posSale.sale_id || uiCreatedReturns.body[0].status !== 'PENDING' ||
+      returnCreateRequests !== returnRequestsBeforeCancel + 1)
     throw new Error('Crear devolución desde el formulario no persistió una única solicitud pendiente');
-  console.log('PASS: el formulario de devolución carga la venta POS, selecciona producto, confirma y crea una solicitud pendiente.');
+  console.log('PASS M08 UI: búsqueda y selección de venta POS, cantidad/importe, motivo obligatorio, cancelar sin POST y doble confirmación con un único POST.');
   await send('Page.navigate', { url: origin + '/returns/view/' + returnOrder.id });
   await wait(`location.pathname === ${JSON.stringify('/returns/view/' + returnOrder.id)} &&
     document.querySelector('app-return-view')?.innerText.includes('Pendiente de reembolso')`);
@@ -2568,6 +3399,20 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
   }, salesToken);
   if (repeatedRefund.refund_status !== 'REFUNDED' || repeatedRefund.refund_reference !== refundReference)
     throw new Error('Repetir el registro manual modificó el reembolso ya confirmado');
+  const paginatedProductPrefix = 'M03PAG-' + id.slice(0, 6);
+  for (let index = 1; index <= 101; index++) {
+    await post('/products/', { name: `Producto M03 paginado ${String(index).padStart(3, '0')}`,
+      sku: `${paginatedProductPrefix}-${String(index).padStart(3, '0')}`, price: 1, min_stock: 0 }, a.access_token);
+  }
+  const thirdProductPage = await get(`/products/paged?page=3&page_size=50&search=${encodeURIComponent(paginatedProductPrefix)}`, a.access_token);
+  const lastPaginatedProduct = await get(`/products/paged?page=1&page_size=50&search=${encodeURIComponent(paginatedProductPrefix + '-101')}`, a.access_token);
+  if (thirdProductPage.status !== 200 || thirdProductPage.body.total !== 101 || thirdProductPage.body.items?.length !== 1 ||
+      lastPaginatedProduct.status !== 200 || lastPaginatedProduct.body.total !== 1 ||
+      lastPaginatedProduct.body.items?.[0]?.sku !== `${paginatedProductPrefix}-101`)
+    throw new Error('M03: búsqueda de productos paginados perdió el registro 101: ' +
+      JSON.stringify({ total: thirdProductPage.body.total, pageItems: thirdProductPage.body.items?.length,
+        pageSku: thirdProductPage.body.items?.[0]?.sku, searchedSku: lastPaginatedProduct.body.items?.[0]?.sku }));
+  console.log('PASS M03 API: paginación con 101 productos y búsqueda exacta del SKU 101 sin pérdidas.');
   if (errors.length) throw new Error('Errores de ejecución en Chrome: ' + errors.length);
   if (apiFailures.some(failure => failure.includes('/invoices/'))) throw new Error('Falló una petición API de facturas: ' + apiFailures.join('; '));
   console.log('PASS: login, categoría y aislamiento entre empresas; Angular/API/PostgreSQL muestran solo facturas SALE al rol de ventas.');

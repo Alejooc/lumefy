@@ -8,8 +8,43 @@ import { ManufacturingService } from '../../core/services/manufacturing.service'
 import { ProductService } from '../../core/services/product.service';
 import { SweetAlertService } from '../../theme/shared/services/sweet-alert.service';
 import { ManufacturingComponent } from './manufacturing.component';
+import { InventoryItem } from '../inventory/inventory.service';
 
 describe('ManufacturingComponent loading states', () => {
+  it('shows exact component requirements, available stock, reservations and shortages before confirmation', async () => {
+    const inventory = vi.fn((_: string, params: { get: (key: string) => string | null }) => of([
+      { id: 'stock', product_id: params.get('product_id') || '', variant_id: null, quantity: params.get('product_id') === 'bolt' ? 4 : 5,
+        reserved_quantity: params.get('product_id') === 'bolt' ? 1 : 0 } as InventoryItem
+    ]));
+    await TestBed.configureTestingModule({ providers: [
+      { provide: ApiService, useValue: { get: inventory } },
+      { provide: ProductService, useValue: { getProducts: vi.fn().mockReturnValue(of([])) } },
+      { provide: BranchService, useValue: { getBranches: vi.fn().mockReturnValue(of([])) } },
+      { provide: ManufacturingService, useValue: { listBoms: vi.fn().mockReturnValue(of([])), listOrders: vi.fn().mockReturnValue(of([])) } },
+      { provide: SweetAlertService, useValue: {} }
+    ] }).compileComponents();
+
+    const component = TestBed.runInInjectionContext(() => new ManufacturingComponent());
+    component.products = [
+      { id: 'bolt', name: 'Perno corto', sku: 'PER-1' },
+      { id: 'nut', name: 'Perno corto', sku: 'PER-2' }
+    ] as typeof component.products;
+    component.boms = [{ id: 'bom', product_id: 'finished', quantity: 2, lines: [
+      { component_id: 'bolt', quantity: 4 }, { component_id: 'nut', quantity: 2 }
+    ] }];
+    component.order = { bom_id: 'bom', branch_id: 'branch', warehouse_id: 'warehouse', quantity: 3 };
+
+    component.refreshAvailability();
+
+    expect(component.availabilityRows).toEqual([
+      expect.objectContaining({ name: 'Perno corto', sku: 'PER-1', required: 6, available: 3, missing: 3 }),
+      expect.objectContaining({ name: 'Perno corto', sku: 'PER-2', required: 3, available: 5, missing: 0 })
+    ]);
+    expect(component.hasAvailabilityShortage).toBe(true);
+    expect(component.needsWarehouseSelection).toBe(false);
+    expect(inventory).toHaveBeenCalledTimes(2);
+  });
+
   it('loads independent resources and keeps successful lists visible when another request fails', async () => {
     const products = [{ id: 'p1', name: 'Producto' }];
     const productApi = { getProducts: vi.fn().mockReturnValue(of(products)) };

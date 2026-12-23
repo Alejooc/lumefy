@@ -1,7 +1,7 @@
 import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { BranchService } from '../../../core/services/branch.service';
@@ -10,10 +10,54 @@ import { ProductService } from '../../../core/services/product.service';
 import { PurchaseService } from '../../../core/services/purchase.service';
 import { SupplierService } from '../../../core/services/supplier.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { PriceList } from '../../../core/services/pricelist.service';
 import { PurchaseFormComponent } from './purchase-form.component';
 import Swal from 'sweetalert2';
 
 describe('PurchaseFormComponent catalog readiness', () => {
+  it('ignores a stale price-list response and restores manual-cost mode when the list is cleared', () => {
+    const older = new Subject<PriceList>();
+    const newer = new Subject<PriceList>();
+    const priceListService = {
+      getPriceLists: vi.fn().mockReturnValue(of([])),
+      getPriceList: vi.fn((id: string) => id === 'older' ? older : newer)
+    };
+    TestBed.configureTestingModule({ providers: [
+      { provide: SupplierService, useValue: { getSuppliers: vi.fn().mockReturnValue(of([])) } },
+      { provide: ProductService, useValue: { getProducts: vi.fn().mockReturnValue(of([])) } },
+      { provide: BranchService, useValue: { getBranches: vi.fn().mockReturnValue(of([])) } },
+      { provide: PriceListService, useValue: priceListService },
+      { provide: PurchaseService, useValue: {} },
+      { provide: AuthService, useValue: { currentCompanyValue: { currency: 'COP' } } },
+      { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } },
+      { provide: ActivatedRoute, useValue: {} },
+      { provide: Router, useValue: { navigate: vi.fn() } }
+    ] });
+    const component = TestBed.runInInjectionContext(() => new PurchaseFormComponent());
+    component.loadDependencies();
+    component.addItem();
+    component.items.at(0).patchValue({ product_id: 'p1', quantity: 2, unit_cost: 10 });
+    component.purchaseForm.patchValue({ price_list_id: 'older' }, { emitEvent: false });
+    component.handlePriceListChange('older');
+    component.purchaseForm.patchValue({ price_list_id: 'newer' }, { emitEvent: false });
+    component.handlePriceListChange('newer');
+    const list = (id: string, name: string, price: number): PriceList => ({
+      id, name, type: 'PURCHASE', currency: 'COP', active: true, pricing_mode: 'FIXED',
+      base_source: 'INTERNAL_COST', adjustment_value: 0, rounding_mode: 'NEAREST', rounding_step: 1,
+      items: [{ product_id: 'p1', min_quantity: 0, price }]
+    });
+    newer.next(list('newer', 'Actual', 15));
+    older.next(list('older', 'Obsoleta', 30));
+    expect(component.currentPriceList?.id).toBe('newer');
+    expect(component.items.at(0).get('unit_cost')?.value).toBe(15);
+
+    component.purchaseForm.patchValue({ price_list_id: '' }, { emitEvent: false });
+    component.handlePriceListChange('');
+    expect(component.currentPriceList).toBeNull();
+    expect(component.priceListNotice).toContain('Costo manual');
+    expect(component.items.at(0).get('unit_cost')?.value).toBe(15);
+  });
+
   it('blocks saving after required catalogs fail, then enables the form after retry', () => {
     const suppliers = { getSuppliers: vi.fn().mockReturnValueOnce(throwError(() => new Error('offline'))).mockReturnValueOnce(of([{ id: 's1', name: 'Proveedor' }])) };
     const products = { getProducts: vi.fn().mockReturnValueOnce(of([])).mockReturnValueOnce(of([{ id: 'p1', name: 'Producto' }])) };

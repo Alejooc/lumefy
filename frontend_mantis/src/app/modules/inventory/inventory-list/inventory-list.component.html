@@ -76,7 +76,7 @@
               <header>
                 <div><h6>{{ item.product?.name || 'Producto #' + item.product_id }}</h6>
                   <span>{{ item.variant?.name || 'Producto base' }}{{ item.variant?.sku ? ' · SKU ' + item.variant.sku : '' }}</span></div>
-                <span class="badge" [ngClass]="stockBadgeClass(item)">{{ availableQuantity(item) }} disponibles</span>
+                <span class="badge" [ngClass]="stockBadgeClass(item)">{{ availableQuantity(item) }} {{ availableQuantity(item) === 1 ? 'unidad disponible' : 'unidades disponibles' }}</span>
               </header>
               <dl>
                 <div><dt>Existencia física</dt><dd>{{ item.quantity }} <span class="text-muted">· reservado {{ item.reserved_quantity }}</span></dd></div>
@@ -103,7 +103,6 @@
           <thead>
             <tr>
               <th>Producto</th>
-              <th>Variante</th>
               <th>Sucursal</th>
               <th>Bodega</th>
               <th>Disponible</th>
@@ -118,14 +117,15 @@
           <tbody>
             @for (item of inventoryItems; track item) {
               <tr>
-                <td>{{ item.product?.name || 'Producto #' + item.product_id }}</td>
                 <td>
-                  @if (item.variant) {
-                    <span class="badge bg-light-primary text-primary">{{ item.variant.name }}</span>
-                    @if (item.variant.sku) { <small class="d-block text-muted">SKU: {{ item.variant.sku }}</small> }
-                  } @else {
-                    <span class="text-muted">Producto base</span>
-                  }
+                  <strong>{{ item.product?.name || 'Producto #' + item.product_id }}</strong>
+                  <small class="d-block text-muted">
+                    @if (item.variant) {
+                      {{ item.variant.name }}{{ item.variant.sku ? ' · SKU ' + item.variant.sku : '' }}
+                    } @else {
+                      Producto base{{ item.product?.sku ? ' · SKU ' + item.product.sku : '' }}
+                    }
+                  </small>
                 </td>
                 <td>{{ item.branch?.name || 'Sucursal #' + item.branch_id }}</td>
                 <td>{{ item.warehouse?.name || (item.warehouse_id ? 'Bodega #' + item.warehouse_id : 'Sin bodega') }}</td>

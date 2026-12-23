@@ -454,7 +454,7 @@ export const NavigationItems: NavigationItem[] = [
         url: '/clients',
         icon: 'user',
         breadcrumbs: false,
-        permissions: ['manage_clients']
+        permissions: ['view_clients', 'manage_clients']
       },
       {
         id: 'crm',

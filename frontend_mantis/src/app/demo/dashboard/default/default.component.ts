@@ -93,6 +93,10 @@ export class DefaultComponent implements OnInit {
     return null;
   }
 
+  get priorityPendingQueryParams(): { pending: string; branch_id: string | null } {
+    return { pending: '1', branch_id: this.selectedBranchId || null };
+  }
+
   get priorityTitle(): string {
     if (this.onboardingError) return 'No se pudo cargar tu avance';
     return this.priorityStep ? 'Prepara tu comercio' : 'Tu operación de hoy';

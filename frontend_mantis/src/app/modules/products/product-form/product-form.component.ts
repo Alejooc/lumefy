@@ -35,7 +35,6 @@ interface ProductDetailResponse {
 interface ProductSaveResponse {
     id: string;
 }
-
 @Component({
     selector: 'app-product-form',
     standalone: true,
@@ -215,7 +214,7 @@ export class ProductFormComponent implements OnInit, OnDestroy {
                 console.error(err);
                 this.isLoading = false;
                 Swal.fire('Error', 'No se pudo cargar el producto', 'error');
-                this.router.navigate(['/products']);
+                this.returnToCatalog();
             }
         });
     }
@@ -255,6 +254,45 @@ export class ProductFormComponent implements OnInit, OnDestroy {
 
     setTab(tab: string) {
         this.activeTab = tab;
+    }
+
+    get returnQueryParams(): Record<string, string | number> {
+        const query = this.route.snapshot.queryParamMap;
+        return {
+            ...(query.get('search') ? { search: query.get('search')! } : {}),
+            ...(query.get('page') ? { page: Number(query.get('page')) } : {}),
+            ...(query.get('page_size') ? { page_size: Number(query.get('page_size')) } : {}),
+            ...(query.get('archived') === 'true' ? { archived: 'true' } : {})
+        };
+    }
+
+    private returnToCatalog(): void {
+        const queryParams = this.returnQueryParams;
+        if (Object.keys(queryParams).length) {
+            void this.router.navigate(['/products'], { queryParams });
+        } else {
+            void this.router.navigate(['/products']);
+        }
+    }
+
+    onTabKeydown(event: KeyboardEvent): void {
+        const tablist = (event.currentTarget as HTMLElement | null)?.closest('[role="tablist"]');
+        const tabs = Array.from(tablist?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? []);
+        if (!tabs.length) return;
+
+        const currentIndex = tabs.indexOf(event.currentTarget as HTMLButtonElement);
+        let nextIndex = currentIndex;
+        if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') nextIndex = 0;
+        else if (event.key === 'End') nextIndex = tabs.length - 1;
+        else return;
+
+        event.preventDefault();
+        const nextTab = tabs[nextIndex];
+        nextTab.focus();
+        nextTab.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+        nextTab.click();
     }
 
     onSubmit() {
@@ -300,7 +338,7 @@ export class ProductFormComponent implements OnInit, OnDestroy {
                         this.saveVariantsAfterCreate(productId, variantsToSave);
                     } else {
                         Swal.fire('Exito', this.isEditMode ? 'Producto actualizado' : 'Producto creado', 'success');
-                        this.router.navigate(['/products']);
+                        this.returnToCatalog();
                     }
                 }
             },
@@ -316,7 +354,7 @@ export class ProductFormComponent implements OnInit, OnDestroy {
         const newVariants = variants.filter((v: ProductVariantInput) => !v.id);
         if (newVariants.length === 0) {
             Swal.fire('Exito', 'Producto creado', 'success');
-            this.router.navigate(['/products']);
+            this.returnToCatalog();
             return;
         }
 
@@ -353,7 +391,7 @@ export class ProductFormComponent implements OnInit, OnDestroy {
         if (total === 0) {
             this.isLoading = false;
             Swal.fire('Exito', 'Producto actualizado', 'success');
-            this.router.navigate(['/products']);
+            this.returnToCatalog();
             return;
         }
 
@@ -401,7 +439,7 @@ export class ProductFormComponent implements OnInit, OnDestroy {
         this.variantSaveError = '';
         this.form.markAsPristine();
         Swal.fire('Éxito', successMessage, 'success');
-        this.router.navigate(['/products']);
+        this.returnToCatalog();
     }
 
     private toVariantPayload(variant: ProductVariantInput): Record<string, unknown> {

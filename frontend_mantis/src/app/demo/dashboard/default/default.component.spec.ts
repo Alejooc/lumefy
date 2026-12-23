@@ -111,6 +111,44 @@ describe('DefaultComponent role-aware dashboard', () => {
     expect(fixture.nativeElement.textContent).toContain('Crear sucursal');
   });
 
+  it('opens pending orders with the actionable filter and keeps the POS action independent', async () => {
+    const { dashboard, fixture } = await renderWithPermissions([
+      'view_dashboard', 'view_sales', 'create_sales', 'pos_access'
+    ]);
+    dashboard.getStats.mockReturnValue(of({
+      cards: [], recent_orders: [{ id: 'sale-pending', status_type: 'text-warning' }], transactions: [],
+      monthly_sales: { categories: [], series: [] }, income_overview: { categories: [], series: [] }, alerts: []
+    }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.priorityRoute).toBe('/pos');
+    expect(fixture.componentInstance.priorityAction).toBe('Abrir punto de venta');
+    expect(fixture.nativeElement.querySelector('.dashboard-priority a.btn-primary')?.getAttribute('href')).toBe('/pos');
+    expect(fixture.nativeElement.querySelector('#dashboard-pending-orders a')?.getAttribute('href')).toBe('/sales?pending=1');
+    expect(fixture.nativeElement.querySelector('#dashboard-pending-orders')).not.toBeNull();
+  });
+
+  it('puts operational alerts and pending orders before dashboard filters and setup', async () => {
+    const { dashboard, fixture } = await renderWithPermissions(['view_dashboard', 'view_sales', 'view_inventory']);
+    dashboard.getStats.mockReturnValue(of({
+      cards: [], recent_orders: [{ id: 'sale-pending', status_type: 'text-warning' }], transactions: [],
+      monthly_sales: { categories: [], series: [] }, income_overview: { categories: [], series: [] },
+      alerts: [{ kind: 'stock', title: 'Existencias por reponer', detail: '1 producto.', count: 1, route: '/inventory/replenishment' }]
+    }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const alertPosition = fixture.nativeElement.querySelector('[aria-label="Alertas de operación"]').compareDocumentPosition(
+      fixture.nativeElement.querySelector('#dashboard-filters'));
+    expect(alertPosition & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const pendingPosition = fixture.nativeElement.querySelector('#dashboard-pending-orders').compareDocumentPosition(
+      fixture.nativeElement.querySelector('#dashboard-filters'));
+    expect(pendingPosition & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('sets week and custom date filter modes without losing the selected period', async () => {
     const { fixture } = await renderWithPermissions(['view_dashboard', 'view_sales']);
     fixture.detectChanges();

@@ -32,7 +32,8 @@ type PackageItemFormGroup = FormGroup<{
     selector: 'app-packing',
     standalone: true,
     imports: [CommonModule, RouterModule, FormsModule, ReactiveFormsModule, NgbNavModule],
-    templateUrl: './packing.component.html'
+    templateUrl: './packing.component.html',
+    styleUrls: ['./packing.component.scss']
 })
 export class PackingComponent implements OnInit {
     savingPackage = false;
@@ -106,7 +107,7 @@ export class PackingComponent implements OnInit {
     getUnpackedItems(): UnpackedSaleItem[] {
         if (!this.sale?.items) return [];
         const items: UnpackedSaleItem[] = this.sale.items
-            .filter((item): item is SaleItem & { id: string } => !!item.id)
+            .filter((item): item is SaleItem & { id: string } => !!item.id && item.product?.product_type !== 'SERVICE')
             .map((item) => ({ ...item, id: item.id, packed: 0 }));
 
         this.packages.forEach((pkg) => {
@@ -117,6 +118,28 @@ export class PackingComponent implements OnInit {
         });
 
         return items.filter((item) => (item.quantity_picked || 0) - item.packed > 0);
+    }
+
+    get preparedUnits(): number {
+        return (this.sale?.items || []).filter(item => item.product?.product_type !== 'SERVICE')
+            .reduce((total, item) => total + Number(item.quantity_picked || 0), 0);
+    }
+
+    get packedUnits(): number {
+        return this.packages.reduce((total, pkg) => total + pkg.items.reduce((sum, item) => sum + Number(item.quantity || 0), 0), 0);
+    }
+
+    get pendingPackingUnits(): number {
+        return Math.max(0, this.preparedUnits - this.packedUnits);
+    }
+
+    get canFinishPacking(): boolean {
+        return !!this.sale && this.loaded.sale && this.loaded.packages &&
+            !this.loadErrors.sale && !this.loadErrors.packages && this.getUnpackedItems().length === 0;
+    }
+
+    get draftPackageUnits(): number {
+        return this.itemsFormArray.controls.reduce((sum, control) => sum + Number(control.controls.quantity.value || 0), 0);
     }
 
     get itemsFormArray(): FormArray<PackageItemFormGroup> {
@@ -195,7 +218,7 @@ export class PackingComponent implements OnInit {
     }
 
     finishPacking() {
-        if (!this.saleId) return;
+        if (!this.saleId || !this.canFinishPacking) return;
         const unpacked = this.getUnpackedItems();
         if (unpacked.length > 0) {
             Swal.fire(

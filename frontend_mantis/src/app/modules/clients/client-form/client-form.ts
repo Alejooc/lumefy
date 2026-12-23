@@ -31,6 +31,7 @@ export class ClientFormComponent implements OnInit {
   priceLists: PriceList[] = [];
   canAssignPriceList = false;
   priceListLoadError = '';
+  private returnQueryParams: Record<string, string | number> = {};
 
   constructor() {
     this.form = this.fb.group({
@@ -48,6 +49,15 @@ export class ClientFormComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    const queryParams = this.route.snapshot.queryParamMap;
+    const returnSearch = queryParams.get('q');
+    const returnStatus = queryParams.get('status');
+    const returnSkip = Number(queryParams.get('skip') || 0);
+    this.returnQueryParams = {
+      ...(returnSearch ? { q: returnSearch } : {}),
+      ...(returnStatus ? { status: returnStatus } : {}),
+      ...(Number.isFinite(returnSkip) && returnSkip > 0 ? { skip: returnSkip } : {})
+    };
     const permissions = this.auth.currentUserValue?.role?.permissions;
     this.canAssignPriceList = !!(permissions?.['manage_inventory'] || permissions?.['all']);
     if (this.canAssignPriceList) {
@@ -127,7 +137,7 @@ export class ClientFormComponent implements OnInit {
       this.clientService.updateClient(this.id, clientData).subscribe({
         next: () => {
           this.swal.success('Cliente actualizado');
-          this.router.navigate(['/clients']);
+          this.router.navigate(['/clients'], { queryParams: this.returnQueryParams });
         },
         error: (err) => {
           console.error(err);
@@ -139,7 +149,7 @@ export class ClientFormComponent implements OnInit {
       this.clientService.createClient(clientData).subscribe({
         next: () => {
           this.swal.success('Cliente creado');
-          this.router.navigate(['/clients']);
+          this.router.navigate(['/clients'], { queryParams: this.returnQueryParams });
         },
         error: (err) => {
           console.error(err);

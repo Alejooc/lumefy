@@ -201,6 +201,15 @@ export class ReportsComponent implements OnInit {
         this.initCharts();
     }
 
+    get filterSummary(): string {
+        const periods: Record<string, string> = {
+            '7': 'Últimos 7 días', '30': 'Últimos 30 días', '90': 'Últimos 3 meses',
+            '365': 'Último año', custom: `Personalizado: ${this.filterStartDate || 'inicio'} – ${this.filterEndDate || 'hoy'}`
+        };
+        const branch = this.branches.find(item => item.id === this.filterBranchId)?.name || 'Todas las sucursales';
+        return `${periods[this.filterDays] || periods['30']} · ${branch}`;
+    }
+
     ngOnInit(): void {
         this.auth.currentCompany.subscribe((company) => {
             const nextTimezone = company?.timezone || 'America/Bogota';

@@ -186,4 +186,37 @@ describe('PosComponent mixed checkout', () => {
     component.processPayment();
     expect(posService.checkout).not.toHaveBeenCalled();
   });
+
+  it('adds scanned variant SKUs as separate cart lines with variant price and stock', () => {
+    TestBed.configureTestingModule({ providers: [
+      { provide: PosService, useValue: {} },
+      { provide: AuthService, useValue: { currentUserValue: null } },
+      { provide: PermissionService, useValue: {} },
+      { provide: BranchService, useValue: {} },
+      { provide: ClientService, useValue: {} },
+      { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } }
+    ] });
+    const component = TestBed.runInInjectionContext(() => new PosComponent());
+    component.configReady = true;
+    component.sessionVerified = true;
+    component.productsReady = true;
+    component.currentSession = { id: 'session' } as never;
+    const product = { id: 'base', name: 'Camisa', price: 100, stock: 5, variants: [
+      { id: 'small', name: 'Talla S', sku: 'CAM-S', price: 110, stock: 2 },
+      { id: 'large', name: 'Talla L', sku: 'CAM-L', price: 120, stock: 3 }
+    ] };
+    component.products = [product];
+    component.searchQuery = 'cam-s';
+    component.filterProducts();
+    component.searchQuery = 'cam-l';
+    component.filterProducts();
+    expect(component.cart).toHaveLength(2);
+    expect(component.cart.map(item => [item.variant_id, item.price, item._tempProduct?.name])).toEqual([
+      ['small', 110, 'Camisa · Talla S'], ['large', 120, 'Camisa · Talla L']
+    ]);
+    expect(component.total).toBe(230);
+    component.scanProductCode({ preventDefault: vi.fn(), target: { value: 'cam-s' } } as unknown as KeyboardEvent);
+    expect(component.cart[0].quantity).toBe(2);
+    expect(component.total).toBe(340);
+  });
 });

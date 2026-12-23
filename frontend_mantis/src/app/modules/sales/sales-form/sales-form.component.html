@@ -84,6 +84,13 @@
             @if (scanning) { <small class="text-muted" role="status">Buscando producto…</small> }
             @if (scannerMessage) { <small class="d-block mt-1" role="status">{{ scannerMessage }}</small> }
           </div>
+          <p class="small text-muted mb-3" role="note">
+            @if (isQuote) {
+              La cotización no reserva existencias; la disponibilidad se valida al convertirla en pedido.
+            } @else {
+              El borrador no reserva existencias; el stock se valida y reserva al confirmar la orden.
+            }
+          </p>
 
           <!-- Products Table -->
           @if (items.length > 0) {
@@ -138,7 +145,7 @@
                               @if (item.barcode) {
                                 · {{ item.barcode }}
                               }
-                              · {{ item.price | currency: currencyCode : 'code' }}
+                              · {{ currencyCode }} {{ item.price | number:'1.2-2' }}
                             </div>
                           </ng-template>
                         </ng-select>
@@ -195,7 +202,7 @@
                         />
                       </td>
                       <td data-label="Subtotal" class="text-end fw-bold">
-                        {{ getItemSubtotal(i) | currency: currencyCode : 'symbol' : '1.2-2' }}
+                        {{ currencyCode }} {{ getItemSubtotal(i) | number:'1.2-2' }}
                       </td>
                       <td data-label="Acción" class="text-center">
                         <button
@@ -328,7 +335,7 @@
             <textarea id="saleNotes" class="form-control" formControlName="notes"></textarea>
           </details>
           <div class="sale-summary" [class.sale-summary-sticky]="!pricingError">
-            <strong class="fs-5" aria-live="polite">Total {{ totalAmount | currency: currencyCode : 'code' : '1.2-2' }}</strong>
+            <strong class="fs-5" aria-live="polite">Total <bdi>{{ currencyCode }} {{ totalAmount | number:'1.2-2' }}</bdi></strong>
             <button type="button" class="btn btn-outline-secondary" (click)="cancelForm()" [disabled]="creatingClient || loading || createOutcomeUnknown">
               Cancelar
             </button>

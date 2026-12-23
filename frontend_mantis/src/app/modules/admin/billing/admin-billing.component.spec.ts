@@ -3,7 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
-import { AdminService } from '../admin.service';
+import { AdminService, SaaSBillingPortfolioItem } from '../admin.service';
 import { PlanService } from '../plan.service';
 import { AdminBillingComponent } from './admin-billing.component';
 
@@ -98,5 +98,39 @@ describe('AdminBillingComponent portfolio loading', () => {
 
     expect(component.errorMessage).toBe('El importe debe ser mayor que cero.');
     expect(component.saving).toBe(false);
+  });
+
+  it('opens manual registration from a selected company and keeps current and charge plans distinct', async () => {
+    const component = await createComponent(vi.fn().mockReturnValue(of([company])));
+    component.plans = [
+      { id: 'plan-pro', code: 'PRO', name: 'Profesional', price: 49, currency: 'USD', duration_days: 30, is_active: true } as never
+    ];
+    const selected = { ...company, company_name: 'Tienda de prueba', plan: 'BASIC', valid_until: '2027-01-31' };
+
+    component.selectCompany(selected);
+
+    expect(component.showManualForm).toBe(true);
+    expect(component.form.company_id).toBe(selected.company_id);
+    expect(component.form.plan_code).toBe('PRO');
+    expect(component.form.currency).toBe('USD');
+    expect(component.subscriptionStatusLabel('ACTIVE')).toBe('Activa');
+    expect(component.subscriptionStatusLabel('PAST_DUE')).toBe('Vencida');
+    expect(component.recordStatusLabel('PENDING')).toBe('Pendiente');
+    expect(component.recordStatusLabel('REJECTED')).toBe('Rechazado');
+  });
+
+  it('can show a pending charge with no proof without losing its reference data', async () => {
+    const component = await createComponent(vi.fn().mockReturnValue(of([])));
+    const pending: SaaSBillingPortfolioItem = { ...company, latest_record: {
+      id: 'charge-1', company_id: company.company_id, status: 'PENDING', amount: 49, currency: 'EUR',
+      plan_code: 'PRO', period_start: '2026-12-22T00:00:00Z', period_end: '2027-01-21T00:00:00Z',
+      reference: null, proof_url: null
+    } };
+    component.portfolio = [pending];
+    component.applyPortfolioFilter('PENDING');
+
+    expect(component.filteredPortfolio[0].latest_record?.currency).toBe('EUR');
+    expect(component.filteredPortfolio[0].latest_record?.proof_url).toBeNull();
+    expect(component.filteredPortfolio[0].latest_record?.status).toBe('PENDING');
   });
 });

@@ -183,6 +183,7 @@ async def exercise(url):
 
     app.dependency_overrides[get_db] = database
     company, other, role, branch, foreign_branch, warehouse, product, foreign_product, pos_app, foreign_role = (uuid4() for _ in range(10))
+    second_warehouse, zero_cost_product = uuid4(), uuid4()
     try:
         async with engine.begin() as conn:
             await conn.execute(text(f'CREATE SCHEMA "{schema}"'))
@@ -224,10 +225,16 @@ async def exercise(url):
                         Branch(id=branch, name="A", company_id=company),
                         Branch(id=foreign_branch, name="B", company_id=other),
                         Warehouse(id=warehouse, name="Bodega A", code="A", branch_id=branch, company_id=company, is_default=True),
-                        Product(id=product, name="Producto A", price=10, company_id=company),
-                        Product(id=foreign_product, name="Producto B", price=20, company_id=other),
+                        Warehouse(id=second_warehouse, name="Bodega B", code="B", branch_id=branch, company_id=company),
+                        Product(id=product, name="Producto A", price=40, cost=10, company_id=company),
+                        Product(id=foreign_product, name="Producto B", price=20, cost=10, company_id=other),
+                        Product(id=zero_cost_product, name="Producto costo cero", price=40, cost=0, company_id=company),
                         Inventory(product_id=product, branch_id=branch, warehouse_id=warehouse,
-                                  company_id=company, quantity=10)])
+                                  company_id=company, quantity=10, average_cost=20),
+                        Inventory(product_id=zero_cost_product, branch_id=branch, warehouse_id=second_warehouse,
+                                  company_id=company, quantity=3, average_cost=0),
+                        Inventory(product_id=foreign_product, branch_id=foreign_branch, warehouse_id=None,
+                                  company_id=other, quantity=2, average_cost=30)])
         await verify_role_http_matrix(sessions, app, company)
         code, _ = await request(app, "POST", "/login/access-token", "", {
             "username": "seller@example.com", "password": "incorrect"
@@ -238,6 +245,16 @@ async def exercise(url):
         }, form=True)
         assert code == 200, login
         token = login["access_token"]
+        report_value_status, report_value = await request(app, "GET", "/reports/inventory-value", token)
+        inventory_value_status, inventory_value = await request(app, "GET", f"/inventory/valuation?branch_id={branch}", token)
+        assert report_value_status == inventory_value_status == 200
+        assert report_value["total_items"] == 13 and report_value["total_value"] == 200
+        assert inventory_value["total_value"] == 200, (report_value, inventory_value)
+        foreign_report_status, foreign_report = await request(app, "GET", f"/reports/inventory-value?branch_id={foreign_branch}", token)
+        foreign_valuation_status, foreign_valuation = await request(app, "GET", f"/inventory/valuation?branch_id={foreign_branch}", token)
+        assert foreign_report_status == foreign_valuation_status == 200
+        assert foreign_report["total_items"] == foreign_report["total_value"] == 0
+        assert foreign_valuation["total_value"] == 0
         exact_product = uuid4()
         async with sessions.begin() as db:
             db.add_all([Product(id=uuid4(), name=f"VTA02_MATCH nombre {index}", price=1, company_id=company)
@@ -309,11 +326,20 @@ async def exercise(url):
         assert code == 200 and updated["probability"] == 100, updated
         status, steps = await request(app, "GET", "/dashboard/onboarding", token)
         assert status == 200 and any(s["id"] == "first_sale" and not s["done"] for s in steps)
-        body = {"branch_id": str(branch), "items": [{"product_id": str(product), "quantity": 2, "price": 10}]}
+        body = {"branch_id": str(branch), "client_id": client["id"],
+                "items": [{"product_id": str(product), "quantity": 2, "price": 10}]}
         create_key = str(uuid4())
         status, sale = await request(app, "POST", "/sales/", token, body, idempotency_key=create_key)
         assert status == 200, sale
-        assert sale["total"] == 20 and sale["status"] == "DRAFT"
+        assert sale["total"] == 14 and sale["status"] == "DRAFT", sale
+        assert sale["items"][0]["price"] == 7, sale["items"]
+        search_client_status, search_client_sales = await request(app, "GET", "/sales/?search=Cliente%20local", token)
+        search_reference_status, search_reference_sales = await request(app, "GET", f"/sales/?search={sale['id'][:8]}", token)
+        search_foreign_status, search_foreign_sales = await request(app, "GET", "/sales/?search=Cliente%20ajeno", token)
+        assert search_client_status == search_reference_status == search_foreign_status == 200
+        assert [row["id"] for row in search_client_sales] == [sale["id"]]
+        assert [row["id"] for row in search_reference_sales] == [sale["id"]]
+        assert search_foreign_sales == []
         code, _ = await request(app, "GET", f"/sales/{sale['id']}/pdf/invoice", token)
         assert code == 400, "Un borrador no debe presentarse como factura"
         code, _ = await request(app, "GET", f"/sales/{sale['id']}/pdf/quote", token)
@@ -329,9 +355,10 @@ async def exercise(url):
         code, foreign_edit = await request(app, "PUT", f"/sales/{sale['id']}", foreign_token, body)
         assert code == 404, foreign_edit
         edit_body = {**body, "expected_updated_at": sale["updated_at"],
+                     "notes": "Edición de precio manual contrastada con lista del cliente",
                      "items": [{"product_id": str(product), "quantity": 2, "price": 12}]}
         status, edited = await request(app, "PUT", f"/sales/{sale['id']}", token, edit_body)
-        assert status == 200 and edited["total"] == 24 and edited["items"][0]["price"] == 12, edited
+        assert status == 200 and edited["total"] == 14 and edited["items"][0]["price"] == 7, edited
         status, conflict = await request(app, "PUT", f"/sales/{sale['id']}", token, edit_body)
         assert status == 409, conflict
         sale = edited
@@ -408,14 +435,14 @@ async def exercise(url):
                                       {"branch_id": str(branch), "opening_amount": 100})
         assert code == 200, session
         checkout = {"idempotency_key": str(uuid4()), "branch_id": str(branch),
-                    "items": [{"product_id": str(product), "quantity": 1, "price": 10}],
-                    "payment_method": "CASH", "amount_paid": 10}
+                    "items": [{"product_id": str(product), "quantity": 1, "price": 40}],
+                    "payment_method": "CASH", "amount_paid": 40}
         results = await asyncio.gather(*(request(app, "POST", "/pos/checkout", token, checkout) for _ in range(2)))
         assert all(code == 200 for code, _ in results), results
         assert results[0][1] == results[1][1]
         code, closed = await request(app, "POST", f"/pos/sessions/{session['id']}/close", token,
-                                     {"counted_amount": 110})
-        assert code == 200 and closed["expected_amount"] == 110 and closed["over_short"] == 0, closed
+                                     {"counted_amount": 140})
+        assert code == 200 and closed["expected_amount"] == 140 and closed["over_short"] == 0, closed
         async with sessions() as db:
             assert await db.scalar(select(func.count()).select_from(Sale)) == 3
             assert await db.scalar(select(Inventory.quantity).where(Inventory.product_id == product)) == 7
@@ -508,7 +535,7 @@ async def exercise(url):
             stock = (await db.execute(select(Inventory.product_id, Inventory.quantity, Inventory.reserved_quantity)
                                       .where(Inventory.company_id == company))).all()
             assert {row.product_id: (row.quantity, row.reserved_quantity) for row in stock} == {
-                product: (3, 1), finished: (2, 0)
+                product: (3, 1), finished: (2, 0), zero_cost_product: (3, 0)
             }
         async with sessions.begin() as db:
             foreign_user = User(id=uuid4(), email="foreign@example.com", hashed_password="unused", company_id=other)
@@ -640,6 +667,12 @@ async def exercise(url):
                                        {"items": [{"item_id": purchase["items"][0]["id"], "qty_received": 2}]},
                                        idempotency_key=str(uuid4()))
         assert code == 200 and received["status"] == "RECEIVED", received
+        code, source_matches = await request(app, "GET", "/purchases/?status=RECEIVED&search=Proveedor%20local", token)
+        assert code == 200 and [item["id"] for item in source_matches] == [purchase["id"]], source_matches
+        code, ineligible_sources = await request(app, "GET", "/purchases/?status=CONFIRMED", token)
+        assert code == 200 and all(item["status"] == "CONFIRMED" for item in ineligible_sources), ineligible_sources
+        code, _ = await request(app, "GET", "/purchases/?status=NOT_A_STATUS", token)
+        assert code == 400
         async with sessions() as db:
             assert await db.scalar(select(Inventory.quantity).where(Inventory.variant_id == variant_id,
                                                                     Inventory.warehouse_id == warehouse)) == 3
@@ -1052,6 +1085,13 @@ async def exercise(url):
         assert event_instant == created_instant, (first_sale["created_at"], created_event["created_at"])
         code, _ = await request(app, "PUT", f"/sales/{first_sale['id']}/status?status=CONFIRMED", new_token)
         assert code == 200
+        code, pending_sales = await request(app, "GET",
+            f"/sales/?actionable_only=true&branch_id={new_branch}", new_token)
+        assert code == 200 and first_sale["id"] in {sale["id"] for sale in pending_sales}, pending_sales
+        assert all(sale["branch_id"] == str(new_branch) for sale in pending_sales), pending_sales
+        code, wrong_branch_sales = await request(app, "GET",
+            f"/sales/?actionable_only=true&branch_id={uuid4()}", new_token)
+        assert code == 200 and wrong_branch_sales == [], wrong_branch_sales
         sale_id = first_sale["id"]
         sale_item = first_sale["items"][0]["id"]
         code, _ = await request(app, "PUT", f"/sales/{sale_id}/status?status=PICKING", new_token)
@@ -1074,6 +1114,8 @@ async def exercise(url):
         assert code == 200
         code, _ = await request(app, "POST", f"/sales/{first_sale['id']}/complete", new_token)
         assert code == 200
+        code, pending_sales = await request(app, "GET", "/sales/?actionable_only=true", new_token)
+        assert code == 200 and all(sale["id"] != first_sale["id"] for sale in pending_sales), pending_sales
         code, lifecycle_timeline = await request(app, "GET", f"/sales/{first_sale['id']}/timeline", new_token)
         assert code == 200, lifecycle_timeline
         lifecycle_instants = [datetime.fromisoformat(item["created_at"].replace("Z", "+00:00"))

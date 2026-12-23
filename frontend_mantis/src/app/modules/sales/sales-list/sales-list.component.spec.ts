@@ -2,6 +2,7 @@ import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
 
 import { ExportService } from '../../../core/services/export.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -13,6 +14,60 @@ import { StorefrontAdminService } from '../../../core/services/storefront-admin.
 import { SalesListComponent } from './sales-list.component';
 
 describe('SalesListComponent request ordering', () => {
+  it('loads the pending-only route using the backend lifecycle filter', () => {
+    const getSales = vi.fn().mockReturnValue(of([]));
+    const queryParamMap = of(convertToParamMap({ pending: '1', branch_id: 'branch-one' }));
+    TestBed.configureTestingModule({
+      imports: [SalesListComponent],
+      providers: [
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({ pending: '1', branch_id: 'branch-one' }) }, queryParamMap } },
+        { provide: SaleService, useValue: { getSales } },
+        { provide: AuthService, useValue: { currentCompanyValue: { timezone: 'America/Bogota' } } },
+        { provide: PermissionService, useValue: { hasPermission: () => false } },
+        { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } },
+        { provide: ExportService, useValue: {} },
+        { provide: IntegrationService, useValue: {} },
+        { provide: AppMarketplaceService, useValue: { getAvailability: vi.fn().mockReturnValue(of([])) } },
+        { provide: StorefrontAdminService, useValue: {} }
+      ]
+    });
+    const component = TestBed.runInInjectionContext(() => new SalesListComponent());
+    component.ngOnInit();
+
+    expect(component.pendingOnly).toBe(true);
+    expect(getSales).toHaveBeenCalledWith('', undefined,
+      expect.objectContaining({ actionableOnly: true, branchId: 'branch-one' }), 0, 51, true);
+  });
+
+  it('searches by customer/reference with existing filters and resets to the first page', () => {
+    const getSales = vi.fn().mockReturnValue(of([]));
+    TestBed.configureTestingModule({
+      imports: [SalesListComponent],
+      providers: [
+        { provide: SaleService, useValue: { getSales } },
+        { provide: AuthService, useValue: { currentCompanyValue: { timezone: 'America/Bogota' } } },
+        { provide: PermissionService, useValue: { hasPermission: () => true } },
+        { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } },
+        { provide: ExportService, useValue: {} },
+        { provide: IntegrationService, useValue: { listSources: vi.fn().mockReturnValue(of([])) } },
+        { provide: AppMarketplaceService, useValue: { getAvailability: vi.fn().mockReturnValue(of([])) } },
+        { provide: StorefrontAdminService, useValue: {} }
+      ]
+    });
+    const component = TestBed.runInInjectionContext(() => new SalesListComponent());
+    component.pageIndex = 3;
+    component.filterStatus = 'QUOTE';
+    component.searchQuery = '  Cliente local  ';
+    component.submitSearch();
+
+    expect(component.pageIndex).toBe(0);
+    expect(getSales).toHaveBeenCalledWith('QUOTE', undefined, expect.objectContaining({ search: 'Cliente local' }), 0, 51, true);
+    expect(component.activeFilterCount).toBe(1);
+    component.clearSearch();
+    expect(component.searchQuery).toBe('');
+    expect(getSales).toHaveBeenLastCalledWith('QUOTE', undefined, expect.objectContaining({ search: undefined }), 0, 51, true);
+  });
+
   it('does not request storefronts for a sales manager without storefront permission', () => {
     const getStorefronts = vi.fn().mockReturnValue(of([]));
     const listSources = vi.fn().mockReturnValue(of([]));

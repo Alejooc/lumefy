@@ -14,6 +14,8 @@ STOREFRONT_MANAGEMENT_PERMISSIONS = {
 
 def _has_permission(permissions: dict, required_permission: str) -> bool:
     """Evaluate scoped storefront capabilities with legacy admin compatibility."""
+    if required_permission == "view_clients":
+        return bool(permissions.get("view_clients") or permissions.get("manage_clients"))
     if required_permission == "view_storefront":
         return bool(
             permissions.get("manage_company")

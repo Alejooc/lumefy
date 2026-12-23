@@ -36,6 +36,7 @@ export class AdminBillingComponent implements OnInit {
   portfolioLoadFailed = false;
   plansLoadFailed = false;
   saving = false;
+  showManualForm = false;
   errorMessage = '';
   form: BillingForm = this.emptyForm();
   historyCompany: SaaSBillingPortfolioItem | null = null;
@@ -113,6 +114,7 @@ export class AdminBillingComponent implements OnInit {
   }
 
   selectCompany(company: SaaSBillingPortfolioItem): void {
+    this.showManualForm = true;
     const plan = this.plans.find((item) => item.code === company.plan) || this.plans[0];
     this.form.company_id = company.company_id;
     this.form.plan_code = plan?.code || company.plan || '';
@@ -131,6 +133,7 @@ export class AdminBillingComponent implements OnInit {
     this.form.period_start = this.toDateTimeInput(start);
     this.form.period_end = this.toDateTimeInput(end);
     this.loadCompanyHistory(company);
+    setTimeout(() => document.getElementById('manual-billing-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0);
   }
 
   loadCompanyHistory(company: SaaSBillingPortfolioItem): void {
@@ -302,6 +305,15 @@ export class AdminBillingComponent implements OnInit {
       DUE_SOON: 'text-bg-info',
       NO_RECORD: 'text-bg-secondary'
     }[state];
+  }
+
+  recordStatusLabel(status: string): string {
+    return ({ PENDING: 'Pendiente', PAID: 'Pagado', REJECTED: 'Rechazado', OVERDUE: 'Vencido' } as Record<string, string>)[status] || status;
+  }
+
+  subscriptionStatusLabel(status: string | null | undefined): string {
+    const normalized = (status || 'ACTIVE').toUpperCase();
+    return ({ ACTIVE: 'Activa', PAST_DUE: 'Vencida', SUSPENDED: 'Suspendida', CANCELED: 'Cancelada', CANCELLED: 'Cancelada' } as Record<string, string>)[normalized] || status || 'Activa';
   }
 
   private emptyForm(): BillingForm {

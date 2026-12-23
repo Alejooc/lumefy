@@ -6,7 +6,7 @@
           <h5 class="mb-1">{{ isEditMode ? 'Editar producto' : 'Nuevo producto' }}</h5>
           <small class="text-muted">Completa los datos esenciales y guarda cuando termines.</small>
         </div>
-        <button type="button" class="btn btn-outline-secondary btn-sm" routerLink="/products">
+        <button type="button" class="btn btn-outline-secondary btn-sm" routerLink="/products" [queryParams]="returnQueryParams">
           <i class="ti ti-arrow-left"></i> Volver al catálogo
         </button>
       </div>
@@ -14,17 +14,26 @@
         <form [formGroup]="form" (ngSubmit)="onSubmit()">
           <ul class="nav nav-tabs mb-4 product-form-tabs" role="tablist">
             <li class="nav-item">
-              <button type="button" class="nav-link" [class.active]="activeTab === 'general'" (click)="setTab('general')">
+              <button type="button" id="product-tab-general" role="tab" class="nav-link"
+                [class.active]="activeTab === 'general'" [attr.aria-selected]="activeTab === 'general'"
+                [attr.tabindex]="activeTab === 'general' ? 0 : -1" aria-controls="product-panel-general"
+                (click)="setTab('general')" (keydown)="onTabKeydown($event)">
                 <i class="ti ti-box"></i> General
               </button>
             </li>
             <li class="nav-item">
-              <button type="button" class="nav-link" [class.active]="activeTab === 'inventory'" (click)="setTab('inventory')">
+              <button type="button" id="product-tab-inventory" role="tab" class="nav-link"
+                [class.active]="activeTab === 'inventory'" [attr.aria-selected]="activeTab === 'inventory'"
+                [attr.tabindex]="activeTab === 'inventory' ? 0 : -1" aria-controls="product-panel-inventory"
+                (click)="setTab('inventory')" (keydown)="onTabKeydown($event)">
                 <i class="ti ti-database"></i> Inventario y precios
               </button>
             </li>
             <li class="nav-item">
-              <button type="button" class="nav-link" [class.active]="activeTab === 'variants'" (click)="setTab('variants')">
+              <button type="button" id="product-tab-variants" role="tab" class="nav-link"
+                [class.active]="activeTab === 'variants'" [attr.aria-selected]="activeTab === 'variants'"
+                [attr.tabindex]="activeTab === 'variants' ? 0 : -1" aria-controls="product-panel-variants"
+                (click)="setTab('variants')" (keydown)="onTabKeydown($event)">
                 <i class="ti ti-layers-linked"></i> Variantes
                 @if (variants.length > 0) {
                   <span class="badge bg-primary ms-1">{{ variants.length }}</span>
@@ -34,7 +43,7 @@
           </ul>
 
           @if (activeTab === 'general') {
-            <div>
+            <div id="product-panel-general" role="tabpanel" aria-labelledby="product-tab-general" tabindex="0">
               <div class="row">
                 <div class="col-md-8">
                   <div class="row mb-3">
@@ -188,7 +197,7 @@
           }
 
           @if (activeTab === 'inventory') {
-            <div>
+            <div id="product-panel-inventory" role="tabpanel" aria-labelledby="product-tab-inventory" tabindex="0">
               <h6 class="mb-3">Precios</h6>
               <div class="row mb-4">
                 <div class="col-md-3">
@@ -291,7 +300,7 @@
           }
 
           @if (activeTab === 'variants') {
-            <div>
+            <div id="product-panel-variants" role="tabpanel" aria-labelledby="product-tab-variants" tabindex="0">
               @if (variantSaveError) {
                 <div class="alert alert-warning" role="alert" aria-live="assertive">
                   <strong>Guardado parcial.</strong> {{ variantSaveError }}

@@ -69,8 +69,11 @@ export class PurchaseService {
 
     private apiUrl = `${environment.apiUrl}/purchases`;
 
-    getPurchases(): Observable<PurchaseOrder[]> {
-        return this.http.get<PurchaseOrder[]>(this.apiUrl);
+    getPurchases(status?: string, search?: string, skip = 0, limit = 100): Observable<PurchaseOrder[]> {
+        const params: Record<string, string> = { skip: String(skip), limit: String(limit) };
+        if (status) params['status'] = status;
+        if (search?.trim()) params['search'] = search.trim();
+        return this.http.get<PurchaseOrder[]>(this.apiUrl, { params });
     }
 
     getPurchase(id: string): Observable<PurchaseOrder> {

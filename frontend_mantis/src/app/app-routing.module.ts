@@ -122,7 +122,7 @@ const routes: Routes = [
       {
         path: 'clients',
         canActivate: [TenantGuard, PermissionGuard],
-        data: { requiredPermission: 'manage_clients' },
+        data: { requiredAnyPermission: ['view_clients', 'manage_clients'] },
         loadChildren: () => import('./modules/clients/clients-module').then((m) => m.ClientsModule)
       },
       {

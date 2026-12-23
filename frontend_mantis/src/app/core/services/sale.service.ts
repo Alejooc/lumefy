@@ -13,7 +13,7 @@ export interface SaleItem {
     price: number;
     discount: number;
     total?: number;
-    product?: { name: string; sku: string };
+    product?: { name: string; sku: string; product_type?: string };
 }
 
 export interface Payment {
@@ -139,6 +139,9 @@ export class SaleService {
             onlineOnly?: boolean;
             paymentStatus?: string;
             paymentProvider?: string;
+            search?: string;
+            branchId?: string;
+            actionableOnly?: boolean;
         },
         skip = 0,
         limit = 100,
@@ -151,6 +154,9 @@ export class SaleService {
         if (filters?.onlineOnly) params['online_only'] = 'true';
         if (filters?.paymentStatus) params['payment_status'] = filters.paymentStatus;
         if (filters?.paymentProvider) params['payment_provider'] = filters.paymentProvider;
+        if (filters?.search?.trim()) params['search'] = filters.search.trim();
+        if (filters?.branchId) params['branch_id'] = filters.branchId;
+        if (filters?.actionableOnly) params['actionable_only'] = 'true';
         const headers = suppressError ? { 'X-Suppress-Error': 'true' } : undefined;
         return this.http.get<Sale[]>(this.apiUrl, { params, headers });
     }

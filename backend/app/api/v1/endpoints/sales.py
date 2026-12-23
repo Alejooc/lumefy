@@ -1,7 +1,7 @@
 from typing import Any, List
-from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import func, select
+from sqlalchemy import and_, cast, func, or_, select, String
 from sqlalchemy.orm import selectinload
 
 from app.core.database import get_db
@@ -187,10 +187,13 @@ async def read_sales(
     limit: int = 100,
     status: str = None,
     client_id: str = None,
+    branch_id: uuid.UUID | None = None,
+    actionable_only: bool = False,
     storefront_id: uuid.UUID | None = None,
     online_only: bool = False,
     payment_status: str | None = None,
     payment_provider: str | None = None,
+    search: str | None = Query(default=None, max_length=120),
     current_user: User = Depends(PermissionChecker("view_sales")),
 ) -> Any:
     """
@@ -207,6 +210,12 @@ async def read_sales(
          
     if status:
         query = query.where(Sale.status == status)
+    if branch_id:
+        query = query.where(Sale.branch_id == branch_id)
+    if actionable_only:
+        query = query.where(Sale.status.notin_([
+            SaleStatus.DRAFT, SaleStatus.QUOTE, SaleStatus.CANCELLED, SaleStatus.COMPLETED
+        ]))
     if client_id:
         query = query.where(Sale.client_id == uuid.UUID(client_id))
     if online_only:
@@ -221,6 +230,20 @@ async def read_sales(
         query = query.where(
             Sale.storefront_order.has(func.lower(StorefrontOrder.payment_provider) == payment_provider.strip().lower())
         )
+    search_term = (search or "").strip()
+    if search_term:
+        pattern = f"%{search_term}%"
+        query = query.where(or_(
+            cast(Sale.id, String).ilike(f"{search_term}%"),
+            cast(Sale.created_at, String).ilike(pattern),
+            func.to_char(Sale.created_at, "DD/MM/YYYY").ilike(pattern),
+            Sale.branch.has(Branch.name.ilike(pattern)),
+            Sale.client.has(and_(Client.company_id == current_user.company_id, Client.name.ilike(pattern))),
+            Sale.storefront_order.has(or_(
+                StorefrontOrder.customer_name.ilike(pattern),
+                StorefrontOrder.customer_email.ilike(pattern),
+            )),
+        ))
         
     result = await db.execute(query)
     sales = result.scalars().all()

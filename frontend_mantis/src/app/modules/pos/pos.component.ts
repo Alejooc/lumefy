@@ -8,7 +8,7 @@ import { AuthService, User } from '../../core/services/auth.service';
 import { BranchService, Branch } from '../../core/services/branch.service';
 import { ClientService } from '../clients/client.service';
 import { Client } from '../clients/client.model';
-import { POSCartItem, POSCheckout, POSConfig, POSDailyCloseSummary, POSProduct, POSSession, POSSessionListItem, POSSessionStats, PosService } from '../../core/services/pos.service';
+import { POSCartItem, POSCheckout, POSConfig, POSDailyCloseSummary, POSProduct, POSProductVariant, POSSession, POSSessionListItem, POSSessionStats, PosService } from '../../core/services/pos.service';
 import { ReceiptTicketComponent } from './components/receipt-ticket/receipt-ticket.component';
 import { PermissionService } from '../../core/services/permission.service';
 import { RequestFeedbackComponent } from '../../theme/shared/components/request-feedback/request-feedback.component';
@@ -267,7 +267,16 @@ export class PosComponent implements OnInit {
             this.filteredProducts = data;
             for (const item of this.cart) {
                 const product = data.find((entry) => entry.id === item.product_id);
-                if (product) item.price = product.price;
+                if (product) {
+                    const variant = item.variant_id ? product.variants?.find(entry => entry.id === item.variant_id) : undefined;
+                    if (variant) {
+                        item.price = variant.price;
+                        item._tempProduct = { ...product, name: `${product.name} · ${variant.name}`, sku: variant.sku || product.sku };
+                    } else if (!item.variant_id) {
+                        item.price = product.price;
+                        item._tempProduct = product;
+                    }
+                }
             }
             this.cdr.detectChanges();
         }, error: () => {
@@ -289,43 +298,72 @@ export class PosComponent implements OnInit {
     filterProducts() {
         const query = this.searchQuery.toLowerCase();
         this.filteredProducts = this.products.filter((p) => {
-            const matchesSearch = !query || p.name.toLowerCase().includes(query) || (p.barcode && p.barcode.toLowerCase().includes(query)) || (p.sku && p.sku.toLowerCase().includes(query));
+            const matchesSearch = !query || p.name.toLowerCase().includes(query) || (p.barcode && p.barcode.toLowerCase().includes(query)) || (p.sku && p.sku.toLowerCase().includes(query)) || p.variants?.some(variant => variant.name.toLowerCase().includes(query) || variant.sku?.toLowerCase().includes(query));
             const matchesCategory = !this.selectedCategory || p.category_name === this.selectedCategory;
             return matchesSearch && matchesCategory;
         });
 
-        if (this.searchQuery && this.filteredProducts.length === 1 && this.filteredProducts[0].barcode?.toLowerCase() === query) {
-            this.addToCart(this.filteredProducts[0]);
+        const exactVariant = query ? this.products.flatMap(product => (product.variants || []).map(variant => ({ product, variant })))
+            .find(({ variant }) => variant.sku?.toLowerCase() === query) : undefined;
+        const exactProduct = query ? this.products.find(product => (product.barcode?.toLowerCase() === query || product.sku?.toLowerCase() === query) && !product.variants?.length) : undefined;
+        if (exactVariant || exactProduct) {
+            if (exactVariant) this.addVariantToCart(exactVariant.product, exactVariant.variant);
+            else this.addToCart(exactProduct!);
             this.searchQuery = '';
             this.filterProducts();
         }
     }
 
+    scanProductCode(event: Event) {
+        event.preventDefault();
+        const code = (event.target as HTMLInputElement | null)?.value.trim().toLowerCase();
+        if (!code) return;
+        const variantMatch = this.products.flatMap(product => (product.variants || []).map(variant => ({ product, variant })))
+            .find(({ variant }) => variant.sku?.toLowerCase() === code || variant.name.toLowerCase() === code);
+        const productMatch = this.products.find(product => !product.variants?.length &&
+            (product.barcode?.toLowerCase() === code || product.sku?.toLowerCase() === code));
+        if (variantMatch) this.addVariantToCart(variantMatch.product, variantMatch.variant);
+        else if (productMatch) this.addToCart(productMatch);
+        else return;
+        this.searchQuery = '';
+        this.filterProducts();
+    }
+
     addToCart(product: POSProduct) {
+        this.addCatalogItem(product);
+    }
+
+    addVariantToCart(product: POSProduct, variant: POSProductVariant) {
+        this.addCatalogItem(product, variant);
+    }
+
+    private addCatalogItem(product: POSProduct, variant?: POSProductVariant) {
         if (!this.configReady || !this.sessionVerified || !this.productsReady) return;
         if (!this.currentSession) {
             Swal.fire('Caja cerrada', 'Debes abrir caja antes de vender en POS.', 'warning');
             return;
         }
-        if (product.stock <= 0) {
-            Swal.fire('Sin Stock', `El producto ${product.name} no tiene existencias.`, 'warning');
+        const stock = variant?.stock ?? product.stock;
+        if (stock <= 0) {
+            Swal.fire('Sin stock', `El producto ${product.name}${variant ? ' · ' + variant.name : ''} no tiene existencias.`, 'warning');
             return;
         }
 
-        const existingItem = this.cart.find((item) => item.product_id === product.id);
+        const existingItem = this.cart.find((item) => item.product_id === product.id && item.variant_id === variant?.id);
         if (existingItem) {
-            if (existingItem.quantity >= product.stock) {
-                Swal.fire('Limite', 'No puedes agregar mas unidades de las disponibles en stock.', 'warning');
+            if (existingItem.quantity >= stock) {
+                Swal.fire('Límite de existencias', 'No puedes agregar más unidades de las disponibles.', 'warning');
                 return;
             }
             existingItem.quantity += 1;
         } else {
             this.cart.push({
                 product_id: product.id,
+                variant_id: variant?.id,
                 quantity: 1,
-                price: product.price,
+                price: variant?.price ?? product.price,
                 discount: 0,
-                _tempProduct: product
+                _tempProduct: variant ? { ...product, name: `${product.name} · ${variant.name}`, sku: variant.sku || product.sku } : product
             });
         }
         this.cdr.detectChanges();
@@ -335,11 +373,12 @@ export class PosComponent implements OnInit {
         const product = this.products.find((p) => p.id === item.product_id);
         if (!product) return;
 
+        const stock = item.variant_id ? product.variants?.find(variant => variant.id === item.variant_id)?.stock || 0 : product.stock;
         const newQty = item.quantity + delta;
         if (newQty <= 0) {
             this.removeItem(item);
-        } else if (newQty > product.stock) {
-            Swal.fire('Limite', 'Stock insuficiente', 'warning');
+        } else if (newQty > stock) {
+            Swal.fire('Límite de existencias', 'No hay suficientes unidades disponibles.', 'warning');
         } else {
             item.quantity = newQty;
         }

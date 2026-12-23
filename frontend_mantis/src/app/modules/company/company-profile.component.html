@@ -17,11 +17,17 @@
       <div class="alert alert-info d-flex align-items-center mb-4" role="alert">
         <i class="ti ti-calendar me-2"></i>
         <div>
-          Tu plan actual es válido hasta: <strong>{{ companyValidUntil | date:'mediumDate' }}</strong>
+          Tu plan actual es válido hasta: <strong>{{ companyValidUntil | date:'dd/MM/yyyy':'UTC' }}</strong>
         </div>
       </div>
       }
-      <form [formGroup]="profileForm" (ngSubmit)="saveCompanyProfile()">
+      @if (loadError) {
+        <div class="alert alert-danger" role="alert">{{ loadError }}
+          <button type="button" class="btn btn-link p-0 ms-1" (click)="loadCompanyProfile()">Reintentar</button>
+        </div>
+      }
+      @if (!loadError) {
+      <form #profileFormElement [formGroup]="profileForm" (ngSubmit)="saveCompanyProfile()">
         <div class="row g-3">
           <div class="col-md-6">
             <label class="form-label" for="company-name">Nombre de empresa *</label>
@@ -29,13 +35,17 @@
           </div>
 
           <div class="col-md-6">
-            <label class="form-label" for="company-tax_id">NIT / RUC / Tax ID</label>
+            <label class="form-label" for="company-tax_id">Identificación fiscal</label>
             <input type="text" class="form-control" id="company-tax_id" formControlName="tax_id" />
+            <small class="form-text text-muted">NIT, RUC u otro identificador tributario de tu país.</small>
           </div>
 
           <div class="col-md-6">
-            <label class="form-label" for="company-email">Email</label>
+            <label class="form-label" for="company-email">Correo electrónico</label>
             <input type="email" class="form-control" id="company-email" formControlName="email" />
+            @if (profileForm.get('email')?.invalid && profileForm.get('email')?.touched) {
+              <small class="text-danger" role="alert">Ingresa un correo electrónico válido.</small>
+            }
           </div>
 
           <div class="col-md-6">
@@ -84,11 +94,14 @@
         </div>
 
         <div class="actions">
+          @if (saveError) { <div class="alert alert-danger mb-0 me-auto" role="alert">{{ saveError }}</div> }
+          @if (saveSuccess) { <div class="alert alert-success mb-0 me-auto" role="status">{{ saveSuccess }}</div> }
           <button type="submit" class="btn btn-primary" [disabled]="saving">
             {{ saving ? 'Guardando...' : 'Guardar cambios' }}
           </button>
         </div>
       </form>
+      }
     </div>
   </div>
   }

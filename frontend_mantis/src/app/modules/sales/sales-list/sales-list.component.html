@@ -1,16 +1,16 @@
 <div class="row">
   <div class="col-sm-12">
     <div class="card">
-      <div class="card-header d-flex justify-content-between align-items-center">
-        <h5>Ventas y Cotizaciones</h5>
-        <div>
-          <div class="btn-group btn-group-sm me-2">
-            <button class="btn btn-outline-success" (click)="exportData('excel')">
-              <i class="ti ti-file"></i> Excel
+      <div class="card-header d-flex justify-content-end align-items-center sales-list-header">
+        <div class="sales-header-actions">
+          <div ngbDropdown class="sales-export-menu">
+            <button class="btn btn-outline-success btn-sm" ngbDropdownToggle aria-label="Exportar pedidos">
+              <i class="ti ti-download me-1"></i> Exportar
             </button>
-            <button class="btn btn-outline-success" (click)="exportData('csv')">
-              <i class="ti ti-file-text"></i> CSV
-            </button>
+            <div ngbDropdownMenu>
+              <button ngbDropdownItem (click)="exportData('excel')">Exportar a Excel</button>
+              <button ngbDropdownItem (click)="exportData('csv')">Exportar a CSV</button>
+            </div>
           </div>
           @if (canCreateSales) {
             <a [routerLink]="['/sales/quote']" class="btn btn-secondary btn-sm me-2">
@@ -23,13 +23,31 @@
         </div>
       </div>
       <div class="card-body">
+        @if (pendingOnly) {
+          <div class="alert alert-primary d-flex align-items-center justify-content-between gap-2" role="status">
+            <span>Pedidos pendientes de completar</span>
+            <button class="btn btn-sm btn-outline-primary" type="button" (click)="clearPendingFilter()">Ver todos</button>
+          </div>
+        }
         @if (storefrontsLoadError) {
           <div class="alert alert-warning d-flex justify-content-between align-items-center gap-2" role="alert"><span>{{ storefrontsLoadError }} Los pedidos siguen disponibles; el filtro por tienda podría estar incompleto.</span><button class="btn btn-sm btn-outline-warning" type="button" (click)="loadStorefronts()">Reintentar</button></div>
         }
         @if (elegantHomeSourcesLoadError) {
           <div class="alert alert-warning d-flex justify-content-between align-items-center gap-2" role="alert"><span>{{ elegantHomeSourcesLoadError }} La exportación está bloqueada hasta recuperar esa consulta.</span><button class="btn btn-sm btn-outline-warning" type="button" (click)="loadElegantHomeSources()">Reintentar</button></div>
         }
-        <div class="row mb-3">
+        <div class="input-group mb-3" role="search" aria-label="Buscar pedidos">
+          <input id="salesSearch" type="search" class="form-control" [(ngModel)]="searchQuery"
+            placeholder="Buscar por cliente, comprador o referencia" aria-label="Cliente o referencia del pedido"
+            (keydown.enter)="submitSearch()">
+          <button type="button" class="btn btn-primary" (click)="submitSearch()" [disabled]="loading">Buscar</button>
+          @if (searchQuery) {
+            <button type="button" class="btn btn-outline-secondary" (click)="clearSearch()" aria-label="Limpiar búsqueda">Limpiar</button>
+          }
+        </div>
+        <details class="sales-filters mb-3">
+          <summary class="sales-filters-summary py-2">Filtros{{ activeFilterCount ? ' (' + activeFilterCount + ')' : '' }}</summary>
+          <div class="sales-filters-body">
+          <div class="row mb-3">
           <div class="col-md-3 mb-2 mb-md-0">
             <label class="form-label" for="salesStatus">Despacho</label>
             <select id="salesStatus" class="form-select" [(ngModel)]="filterStatus" (change)="loadSales()">
@@ -97,10 +115,12 @@
               </div>
             </div>
           }
-        </div>
+          </div>
+          </div>
+        </details>
 
         @if (sales.length > 0) {
-          <div class="table-responsive">
+          <div class="table-responsive sales-list-table">
             <table class="table table-hover">
               <thead>
                 <tr>
@@ -201,6 +221,46 @@
                 }
               </tbody>
             </table>
+          </div>
+          <div class="sales-mobile-cards">
+            @for (sale of sales; track sale.id) {
+              <article class="card border mb-2">
+                <div class="card-body p-3">
+                  <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <div class="min-w-0">
+                      <h6 class="mb-1 text-break">{{ getSaleCustomerName(sale) }}</h6>
+                      <small class="text-muted">#{{ sale.id | slice:0:8 }} · {{ sale.branch?.name || 'Sin sucursal' }}</small>
+                      @if (isOnlineSale(sale)) {
+                        <span class="badge bg-light-info text-info ms-1">Online</span>
+                      } @else {
+                        <span class="badge bg-light text-muted ms-1">Venta interna</span>
+                      }
+                    </div>
+                    <span [ngClass]="getStatusClass(sale.status)">{{ getStatusLabel(sale.status) }}</span>
+                  </div>
+                  <div class="sales-card-grid small mb-3">
+                    <div><span class="d-block text-muted">Fecha</span><strong>{{ formatSaleDate(sale.created_at) }}</strong></div>
+                    <div><span class="d-block text-muted">Total</span><strong>{{ sale.total | currency }}</strong></div>
+                    <div><span class="d-block text-muted">Pago</span><strong>{{ getPaymentStatusLabel(sale.payment_status) }}</strong></div>
+                  </div>
+                  <div class="sales-card-actions">
+                    <a class="btn btn-sm btn-primary" [routerLink]="['/sales/view', sale.id]">Abrir pedido</a>
+                    <div ngbDropdown container="body">
+                      <button class="btn btn-sm btn-outline-secondary" ngbDropdownToggle [attr.aria-label]="'Más acciones para pedido ' + (sale.id | slice:0:8)">Más</button>
+                      <div ngbDropdownMenu>
+                        @if (canManageSales && ['DRAFT', 'QUOTE'].includes(sale.status)) {
+                          <button ngbDropdownItem [routerLink]="['/sales/edit', sale.id]">Editar {{ sale.status === 'QUOTE' ? 'cotización' : 'borrador' }}</button>
+                        }
+                        <button ngbDropdownItem (click)="downloadPdf(sale.id, sale.status === 'QUOTE' ? 'quote' : 'invoice')">{{ sale.status === 'QUOTE' ? 'Ver cotización' : 'Ver factura' }}</button>
+                        @if (canManageSales && ['DRAFT', 'QUOTE'].includes(sale.status)) {
+                          <button ngbDropdownItem class="text-danger" (click)="deleteSale(sale.id)">Eliminar</button>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            }
           </div>
         }
 

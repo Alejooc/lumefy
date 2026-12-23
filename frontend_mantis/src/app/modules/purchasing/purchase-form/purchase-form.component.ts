@@ -10,6 +10,8 @@ import { BranchService, Branch } from '../../../core/services/branch.service';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { AuthService } from '../../../core/services/auth.service';
 import Swal from 'sweetalert2';
+import { Subject, of } from 'rxjs';
+import { catchError, debounceTime, distinctUntilChanged, finalize, switchMap } from 'rxjs/operators';
 
 interface SearchablePurchaseItem {
     unique_key: string;
@@ -26,6 +28,7 @@ interface PurchaseFormItemValue {
     selected_item: SearchablePurchaseItem | null;
     product_id: string;
     product_name: string;
+    product_sku?: string;
     variant_id: string | null;
     quantity: number;
     unit_cost: number;
@@ -50,12 +53,17 @@ export class PurchaseFormComponent implements OnInit {
     selectedSearchItem: SearchablePurchaseItem | null = null; // Bound to ng-select
 
     currentPriceList: PriceList | null = null;
+    priceListLoading = false;
+    priceListNotice = '';
+    private priceListRequestId = 0;
     loading = false;
     error = '';
     catalogLoadErrors: string[] = [];
     private requiredCatalogErrors: string[] = [];
     catalogsReady = false;
     private requiredCatalogsPending = 0;
+    private readonly supplierSearchTerms = new Subject<string>();
+    supplierSearchLoading = false;
 
     // Inputs for adding item
     newItemQuantity: number = 1;
@@ -93,20 +101,51 @@ export class PurchaseFormComponent implements OnInit {
         return this.purchaseForm.get('items') as FormArray;
     }
 
+    getSupplierName(supplierId: string): string {
+        return this.suppliers.find(supplier => supplier.id === supplierId)?.name || 'Seleccionado';
+    }
+
+    getBranchName(branchId: string): string {
+        return this.branches.find(branch => branch.id === branchId)?.name || 'Seleccionado';
+    }
+
     private route = inject(ActivatedRoute);
 
     ngOnInit() {
         this.loading = true;
+
+        this.supplierSearchTerms.pipe(
+            debounceTime(250),
+            distinctUntilChanged(),
+            switchMap(term => {
+                this.supplierSearchLoading = true;
+                return this.supplierService.getSuppliers(term, 0, 100).pipe(
+                    catchError(() => of(this.suppliers)),
+                    finalize(() => this.supplierSearchLoading = false)
+                );
+            })
+        ).subscribe(suppliers => {
+            const selectedId = this.purchaseForm.get('supplier_id')?.value;
+            const selected = this.suppliers.find(supplier => supplier.id === selectedId);
+            this.suppliers = selected && !suppliers.some(supplier => supplier.id === selected.id)
+                ? [selected, ...suppliers]
+                : suppliers;
+            this.cdr.detectChanges();
+        });
 
         this.purchaseForm.get('supplier_id')?.valueChanges.subscribe(supplierId => {
             this.handleSupplierChange(supplierId);
         });
 
         this.purchaseForm.get('price_list_id')?.valueChanges.subscribe(plId => {
-            if (plId) this.handlePriceListChange(plId);
+            this.handlePriceListChange(plId || '');
         });
 
         this.loadDependencies();
+    }
+
+    searchSuppliers(term: string): void {
+        this.supplierSearchTerms.next(term || '');
     }
 
     loadDependencies() {
@@ -196,6 +235,7 @@ export class PurchaseFormComponent implements OnInit {
             selected_item: [null], // Bound to ng-select
             product_id: ['', Validators.required],
             product_name: [''],
+            product_sku: [''],
             variant_id: [null],
             quantity: [1, [Validators.required, Validators.min(1)]],
             unit_cost: [0, [Validators.required, Validators.min(0)]],
@@ -265,11 +305,14 @@ export class PurchaseFormComponent implements OnInit {
     }
 
     updateRowWithItem(row: FormGroup, product: Product, variant: ProductVariant | null = null) {
-        const cost = this.getCost(product);
+        const exactVariantCost = variant
+            ? this.currentPriceList?.items?.find(item => item.product_id === product.id && item.variant_id === variant.id)?.price ?? null
+            : null;
+        const cost = exactVariantCost ?? this.getCost(product);
         // If variant has extra cost, add it? 
         // Variant should have cost_extra.
         let finalCost = cost;
-        if (variant && variant.cost_extra) {
+        if (variant && exactVariantCost === null && variant.cost_extra) {
             finalCost += variant.cost_extra;
         }
 
@@ -278,6 +321,7 @@ export class PurchaseFormComponent implements OnInit {
         row.patchValue({
             product_id: product.id,
             product_name: name,
+            product_sku: variant?.sku || product.sku || '',
             variant_id: variant ? variant.id : null,
             unit_cost: finalCost,
             // selected_item is already set by ng-select binding, but if this came from modal 
@@ -315,7 +359,6 @@ export class PurchaseFormComponent implements OnInit {
 
     handleSupplierChange(supplierId: string) {
         if (!supplierId) {
-            this.currentPriceList = null;
             this.purchaseForm.patchValue({ price_list_id: '' });
             return;
         }
@@ -329,29 +372,58 @@ export class PurchaseFormComponent implements OnInit {
     }
 
     handlePriceListChange(priceListId: string) {
+        const requestId = ++this.priceListRequestId;
+        this.currentPriceList = null;
+        this.priceListLoading = false;
+        this.priceListNotice = '';
+        if (!priceListId) {
+            this.priceListNotice = 'Costo manual: puedes conservar o editar el costo de cada línea.';
+            return;
+        }
+
+        this.priceListLoading = true;
         this.priceListService.getPriceList(priceListId).subscribe({
             next: (pl) => {
+                if (requestId !== this.priceListRequestId || this.purchaseForm.get('price_list_id')?.value !== priceListId) return;
                 this.currentPriceList = pl;
-                // Update costs of existing items?
-                // Maybe prompt user? For now just update.
+                this.priceListLoading = false;
+                let missingCosts = 0;
                 this.items.controls.forEach(control => {
                     const pid = control.get('product_id')?.value;
                     if (pid) {
-                        const newCost = this.getCostFromPriceList(pid);
+                        const variantId = control.get('variant_id')?.value;
+                        const newCost = this.getCostFromPriceList(pid, variantId);
                         if (newCost !== null) {
-                            control.patchValue({ unit_cost: newCost });
+                            const variant = this.products.find(product => product.id === pid)?.variants?.find(item => item.id === variantId);
+                            const isVariantSpecificPrice = this.currentPriceList.items?.some(item =>
+                                item.product_id === pid && item.variant_id === variantId && !!variantId);
+                            control.patchValue({ unit_cost: newCost + (!isVariantSpecificPrice ? (variant?.cost_extra || 0) : 0) });
+                        } else {
+                            missingCosts += 1;
                         }
                     }
                 });
-                this.swalToast(`Lista de precios aplicada: ${pl.name}`);
+                this.priceListNotice = missingCosts
+                    ? `Lista “${pl.name}” aplicada. ${missingCosts} línea(s) sin costo configurado conservan su costo manual.`
+                    : `Lista “${pl.name}” aplicada; actualizó los costos de las líneas existentes.`;
+                this.cdr.detectChanges();
             },
-            error: (err) => console.error(err)
+            error: () => {
+                if (requestId !== this.priceListRequestId || this.purchaseForm.get('price_list_id')?.value !== priceListId) return;
+                this.priceListLoading = false;
+                this.currentPriceList = null;
+                this.priceListNotice = 'No se pudo cargar la lista. Los costos actuales se conservaron; reintenta o selecciona costo manual.';
+                this.cdr.detectChanges();
+            }
         });
     }
 
-    getCostFromPriceList(productId: string): number | null {
+    getCostFromPriceList(productId: string, variantId?: string | null): number | null {
         if (!this.currentPriceList || !this.currentPriceList.items) return null;
-        const item = this.currentPriceList.items.find((i: PriceListItem) => i.product_id === productId);
+        const item = variantId
+            ? this.currentPriceList.items.find((i: PriceListItem) => i.product_id === productId && i.variant_id === variantId) ||
+                this.currentPriceList.items.find((i: PriceListItem) => i.product_id === productId && !i.variant_id)
+            : this.currentPriceList.items.find((i: PriceListItem) => i.product_id === productId && !i.variant_id);
         return item ? item.price : null;
     }
 

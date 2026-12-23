@@ -52,7 +52,7 @@
               </header>
               <dl class="company-facts">
                 <div><dt>Estado</dt><dd><span class="badge" [ngClass]="company.is_active ? 'bg-success' : 'bg-danger'">{{ company.is_active ? 'Activa' : 'Suspendida' }}</span></dd></div>
-                <div><dt>Vencimiento</dt><dd>{{ company.valid_until ? (company.valid_until | date:'dd/MM/yyyy') : 'Indefinido' }}</dd></div>
+                <div><dt>Vencimiento</dt><dd>{{ company.valid_until ? (company.valid_until | date:'dd/MM/yyyy':'UTC') : 'Indefinido' }}</dd></div>
                 <div class="company-contact"><dt>Contacto</dt><dd>{{ company.email || 'Sin correo de contacto' }}</dd></div>
               </dl>
               <div class="company-actions" [attr.aria-label]="'Acciones para ' + company.name">
@@ -102,7 +102,7 @@
                         {{ company.is_active ? 'Activo' : 'Suspendido' }}
                       </span>
                     </td>
-                    <td>{{ company.valid_until ? (company.valid_until | date:'dd/MM/yyyy') : 'Indefinido' }}</td>
+                    <td>{{ company.valid_until ? (company.valid_until | date:'dd/MM/yyyy':'UTC') : 'Indefinido' }}</td>
                     <td>{{ company.email || 'Sin correo de contacto' }}</td>
                     <td>
                       <button class="btn btn-icon btn-outline-primary me-2"

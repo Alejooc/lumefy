@@ -22,10 +22,42 @@
         @if (onboardingError) {
           <button type="button" class="btn btn-outline-warning" (click)="loadOnboarding()">Reintentar avance</button>
         } @else if (priorityRoute) {
-          <a class="btn btn-primary" [routerLink]="priorityRoute">{{ priorityAction }}</a>
+          <div class="dashboard-priority-actions d-flex flex-wrap gap-2">
+            <a class="btn btn-primary" [routerLink]="priorityRoute">{{ priorityAction }}</a>
+          </div>
         }
       </div>
     </section>
+    @if (!priorityStep && alerts.length > 0) {
+      <section class="row g-2 mb-3" aria-label="Alertas de operación">
+        @for (alert of alerts; track alert.kind) {
+          <div class="col-12 col-md-6">
+            <a class="dashboard-exception" [routerLink]="alert.route" [queryParams]="alert.kind === 'receivables' ? { type: 'SALE' } : null" [attr.aria-label]="alert.title + ': ' + alert.detail">
+              <span class="dashboard-exception-count">{{ alert.count }}</span>
+              <span class="dashboard-exception-copy"><strong>{{ alert.title }}</strong><small>{{ alert.detail }}</small></span>
+              <span class="dashboard-exception-action">Revisar <span aria-hidden="true">→</span></span>
+            </a>
+          </div>
+        }
+      </section>
+    }
+    @if (!priorityStep && canViewSales) {
+      @if (actionableRecentOrders.length > 0) {
+        <div class="mb-3" id="dashboard-pending-orders">
+          <a class="dashboard-exception" [routerLink]="'/sales'" [queryParams]="priorityPendingQueryParams"
+            [attr.aria-label]="actionableRecentOrders.length + ' pedidos recientes requieren seguimiento. Revisar ventas pendientes.'">
+            <span class="dashboard-exception-count">{{ actionableRecentOrders.length }}</span>
+            <span class="dashboard-exception-copy">
+              <strong>{{ actionableRecentOrders.length === 1 ? 'Pedido por atender' : 'Pedidos por atender' }}</strong>
+              <small>Abre el listado filtrado a pedidos sin completar</small>
+            </span>
+            <span class="dashboard-exception-action">Revisar pedidos <span aria-hidden="true">→</span></span>
+          </a>
+        </div>
+      } @else {
+        <div class="mb-3"><p class="dashboard-clear-state" role="status"><span aria-hidden="true">✓</span> Sin pendientes en los pedidos recientes.</p></div>
+      }
+    }
     <div class="row">
       <!-- Dashboard Filters -->
       @if (!priorityStep) {
@@ -107,39 +139,6 @@
                 }
               </div></div>
             </div>
-          }
-          @if (!priorityStep && alerts.length > 0) {
-            <section class="col-12 mb-3" aria-label="Alertas de operación">
-              <div class="row g-2">
-                @for (alert of alerts; track alert.kind) {
-                  <div class="col-12 col-md-6">
-                    <a class="dashboard-exception" [routerLink]="alert.route" [queryParams]="alert.kind === 'receivables' ? { type: 'SALE' } : null" [attr.aria-label]="alert.title + ': ' + alert.detail">
-                      <span class="dashboard-exception-count">{{ alert.count }}</span>
-                      <span class="dashboard-exception-copy"><strong>{{ alert.title }}</strong><small>{{ alert.detail }}</small></span>
-                      <span class="dashboard-exception-action">Revisar <span aria-hidden="true">→</span></span>
-                    </a>
-                  </div>
-                }
-              </div>
-            </section>
-          }
-          @if (!priorityStep && canViewSales) {
-            @if (actionableRecentOrders.length > 0) {
-              <div class="col-12 mb-3">
-                <a class="dashboard-exception" routerLink="/sales" [attr.aria-label]="actionableRecentOrders.length + ' pedidos recientes requieren seguimiento. Revisar ventas.'">
-                  <span class="dashboard-exception-count">{{ actionableRecentOrders.length }}</span>
-                  <span class="dashboard-exception-copy">
-                    <strong>{{ actionableRecentOrders.length === 1 ? 'Pedido por atender' : 'Pedidos por atender' }}</strong>
-                    <small>Entre los pedidos recientes de tu empresa</small>
-                  </span>
-                  <span class="dashboard-exception-action">Revisar ventas <span aria-hidden="true">→</span></span>
-                </a>
-              </div>
-            } @else {
-              <div class="col-12 mb-3">
-                <p class="dashboard-clear-state" role="status"><span aria-hidden="true">✓</span> Sin pendientes en los pedidos recientes.</p>
-              </div>
-            }
           }
           @if (startupSteps.length > 0 && !priorityStep) {
           <div class="col-12 mb-3">

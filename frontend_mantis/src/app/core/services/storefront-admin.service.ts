@@ -823,7 +823,7 @@ export class StorefrontAdminService {
   }
 
   createThemePreviewSession(storefrontId: string, templateKey = 'home'): Observable<StorefrontThemePreviewSession> {
-    return this.api.post<StorefrontThemePreviewSession>(`/storefront/${storefrontId}/theme/${templateKey}/preview-session`, {});
+    return this.api.post<StorefrontThemePreviewSession>(`/storefront/${storefrontId}/theme/${templateKey}/preview-session`, {}, undefined, true);
   }
 
   getMediaAssets(storefrontId: string): Observable<StorefrontMediaAsset[]> {

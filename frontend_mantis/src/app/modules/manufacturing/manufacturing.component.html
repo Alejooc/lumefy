@@ -10,20 +10,36 @@
           }
           @if (loaded.products && !loading.products) {
             @if (products.length === 0) { <p class="text-muted">Agrega productos antes de configurar una lista de materiales.</p> }
-            <select class="form-select mb-2" aria-label="Producto terminado" [ngModel]="bom.product_id" (ngModelChange)="selectFinishedProduct($event)" [disabled]="products.length === 0"><option value="">Producto terminado</option>@for (p of products; track p.id) { <option [value]="p.id">{{ p.name }}</option> }</select>
+            <label class="form-label" for="bom-finished-product">Producto terminado</label>
+            <select id="bom-finished-product" class="form-select mb-2" aria-label="Producto terminado" [ngModel]="bom.product_id" (ngModelChange)="selectFinishedProduct($event)" [disabled]="products.length === 0">
+              <option value="">Selecciona el producto terminado</option>
+              @for (p of products; track p.id) { <option [value]="p.id">{{ p.name }} · SKU {{ p.sku || 'Sin SKU' }}</option> }
+            </select>
             @if (variants(bom.product_id).length) {
               <select class="form-select mb-2" aria-label="Variante del producto terminado" [(ngModel)]="bom.variant_id">
                 <option value="">Selecciona una variante</option>
                 @for (v of variants(bom.product_id); track v.id) { <option [value]="v.id">{{ v.name }}</option> }
               </select>
             }
-            <input class="form-control mb-2" type="number" min="1" aria-label="Unidades producidas" [(ngModel)]="bom.quantity" placeholder="Unidades producidas por BOM">
+            <label class="form-label" for="bom-yield">Rendimiento de la receta (unidades)</label>
+            <input id="bom-yield" class="form-control mb-3" type="number" min="1" aria-label="Unidades producidas" [(ngModel)]="bom.quantity">
             @for (line of bom.lines; track $index; let i = $index) {
-              <div class="input-group mb-2"><select class="form-select" [attr.aria-label]="'Componente ' + (i + 1)" [ngModel]="line.component_id" (ngModelChange)="selectComponent(i, $event)" [disabled]="products.length === 0"><option value="">Componente</option>@for (p of products; track p.id) { <option [value]="p.id">{{ p.name }}</option> }</select><input class="form-control" style="max-width:110px" type="number" min="0.001" [attr.aria-label]="'Cantidad del componente ' + (i + 1)" [(ngModel)]="line.quantity"><button class="btn btn-outline-danger" [attr.aria-label]="'Quitar componente ' + (i + 1)" (click)="removeLine(i)">×</button></div>
+              <section class="manufacturing-component-line" [attr.aria-label]="'Componente de receta ' + (i + 1)">
+                <div class="manufacturing-component-line__header">
+                  <label class="form-label" [for]="'bom-component-' + i">Componente {{ i + 1 }}</label>
+                  <button type="button" class="btn btn-outline-danger btn-sm" [attr.aria-label]="'Quitar componente ' + (i + 1)" (click)="removeLine(i)" [disabled]="bom.lines.length <= 1">Quitar</button>
+                </div>
+                <select class="form-select" [id]="'bom-component-' + i" [attr.aria-label]="'Componente ' + (i + 1)" [ngModel]="line.component_id" (ngModelChange)="selectComponent(i, $event)" [disabled]="products.length === 0">
+                  <option value="">Selecciona un insumo</option>
+                  @for (p of products; track p.id) { <option [value]="p.id">{{ p.name }} · SKU {{ p.sku || 'Sin SKU' }}</option> }
+                </select>
+                <label class="form-label mt-2" [for]="'bom-component-quantity-' + i">Consumo por lote (unidades)</label>
+                <input class="form-control" [id]="'bom-component-quantity-' + i" type="number" min="0.001" [attr.aria-label]="'Cantidad del componente ' + (i + 1)" [(ngModel)]="line.quantity">
+              </section>
               @if (variants(line.component_id).length) {
                 <select class="form-select mb-2" [attr.aria-label]="'Variante del componente ' + (i + 1)" [(ngModel)]="line.variant_id">
                   <option value="">Selecciona una variante</option>
-                  @for (v of variants(line.component_id); track v.id) { <option [value]="v.id">{{ v.name }}</option> }
+                @for (v of variants(line.component_id); track v.id) { <option [value]="v.id">{{ v.name }} · SKU {{ v.sku || sku(line.component_id) }}</option> }
                 </select>
               }
             }
@@ -42,15 +58,47 @@
           @if (loaded.boms && loaded.branches && !loading.boms && !loading.branches) {
             @if (boms.length === 0) { <p class="text-muted">Crea una lista de materiales antes de generar una orden.</p> }
             @if (branches.length === 0) { <p class="text-muted">Configura una sucursal antes de generar una orden.</p> }
-            <select class="form-select mb-2" aria-label="Lista de materiales" [(ngModel)]="order.bom_id" [disabled]="boms.length === 0"><option value="">Lista de materiales</option>@for (b of boms; track b.id) { <option [value]="b.id">{{ bomName(b) }} · {{ b.quantity }} u.</option> }</select>
-            <select class="form-select mb-2" aria-label="Sucursal" [ngModel]="order.branch_id" (ngModelChange)="selectBranch($event)" [disabled]="branches.length === 0"><option value="">Sucursal</option>@for (b of branches; track b.id) { <option [value]="b.id">{{ b.name }}</option> }</select>
+            <label class="form-label" for="manufacturing-bom">Receta</label>
+            <select id="manufacturing-bom" class="form-select mb-2" aria-label="Lista de materiales" [(ngModel)]="order.bom_id" (ngModelChange)="refreshAvailability()" [disabled]="boms.length === 0"><option value="">Selecciona una receta</option>@for (b of boms; track b.id) { <option [value]="b.id">{{ bomName(b) }} · SKU {{ sku(b.product_id, b.variant_id) }} · rendimiento {{ b.quantity }} u.</option> }</select>
+            <label class="form-label" for="manufacturing-branch">Sucursal</label>
+            <select id="manufacturing-branch" class="form-select mb-2" aria-label="Sucursal" [ngModel]="order.branch_id" (ngModelChange)="selectBranch($event)" [disabled]="branches.length === 0"><option value="">Selecciona una sucursal</option>@for (b of branches; track b.id) { <option [value]="b.id">{{ b.name }}</option> }</select>
             @if (warehousesError) { <app-request-feedback error="No se pudieron cargar las bodegas." (retry)="loadWarehouses()"></app-request-feedback> }
-            <select class="form-select mb-2" aria-label="Bodega de fabricación" [(ngModel)]="order.warehouse_id" [disabled]="!order.branch_id || warehousesLoading || warehousesError">
+            <label class="form-label" for="manufacturing-warehouse">Bodega de fabricación</label>
+            <select id="manufacturing-warehouse" class="form-select mb-2" aria-label="Bodega de fabricación" [(ngModel)]="order.warehouse_id" (ngModelChange)="refreshAvailability()" [disabled]="!order.branch_id || warehousesLoading || warehousesError">
               <option value="">Ubicación única de la sucursal</option>
               @for (w of branchWarehouses; track w.id) { <option [value]="w.id">{{ w.name }}</option> }
             </select>
-            <input class="form-control mb-2" type="number" min="1" aria-label="Cantidad a producir" [(ngModel)]="order.quantity" placeholder="Cantidad a producir">
-            <button class="btn btn-primary" (click)="createOrder()" [disabled]="boms.length === 0 || branches.length === 0 || warehousesLoading || warehousesError || savingOrder || !validOrderQuantity">
+            @if (needsWarehouseSelection) { <p class="small text-warning">Selecciona la bodega para calcular stock y evitar mezclar existencias.</p> }
+            <label class="form-label" for="manufacturing-quantity">Unidades a producir</label>
+            <input id="manufacturing-quantity" class="form-control mb-3" type="number" min="1" aria-label="Cantidad a producir" [(ngModel)]="order.quantity" (ngModelChange)="refreshAvailability()">
+            @if (availabilityLoading) { <div class="text-muted small mb-2" role="status">Calculando consumo y stock disponible…</div> }
+            @if (availabilityError) { <app-request-feedback [error]="availabilityError" (retry)="refreshAvailability()"></app-request-feedback> }
+            @if (availabilityRows.length) {
+              <div class="manufacturing-availability mb-3" aria-live="polite">
+                <h6>Antes de reservar</h6>
+                <p class="small text-muted mb-2">Requerimiento según receta, producción y bodega seleccionadas. El stock disponible descuenta reservas existentes.</p>
+                <div class="manufacturing-availability-cards d-md-none">
+                  @for (item of availabilityRows; track item.key) {
+                    <article class="manufacturing-availability-card">
+                      <h6>{{ item.name }} · SKU {{ item.sku }}</h6>
+                      <dl>
+                        <div><dt>Necesario</dt><dd>{{ item.required | number:'1.0-2' }} u.</dd></div>
+                        <div><dt>Disponible</dt><dd>{{ item.available | number:'1.0-2' }} u.</dd></div>
+                        <div><dt>Faltante</dt><dd>{{ item.missing | number:'1.0-2' }} u.</dd></div>
+                      </dl>
+                    </article>
+                  }
+                </div>
+                <div class="table-responsive d-none d-md-block"><table class="table table-sm mb-2">
+                  <thead><tr><th>Componente / SKU</th><th>Necesario</th><th>Disponible</th><th>Faltante</th></tr></thead>
+                  <tbody>@for (item of availabilityRows; track item.key) {
+                    <tr [class.table-danger]="item.missing > 0"><td>{{ item.name }} · {{ item.sku }}</td><td>{{ item.required | number:'1.0-3' }} u.</td><td>{{ item.available | number:'1.0-3' }} u.</td><td>{{ item.missing | number:'1.0-3' }} u.</td></tr>
+                  }</tbody>
+                </table></div>
+                @if (hasAvailabilityShortage) { <div class="alert alert-warning py-2 mb-0" role="status">Hay insumos faltantes. La orden puede guardarse como borrador, pero no se podrá reservar hasta reponer stock.</div> }
+              </div>
+            }
+            <button class="btn btn-primary" (click)="createOrder()" [disabled]="boms.length === 0 || branches.length === 0 || warehousesLoading || warehousesError || needsWarehouseSelection || savingOrder || !validOrderQuantity">
               @if (savingOrder) { <span class="spinner-border spinner-border-sm me-1" role="status"></span> }
               Crear orden
             </button>

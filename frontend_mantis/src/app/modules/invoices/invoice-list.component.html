@@ -3,13 +3,40 @@
     <div class="card mb-3">
       <div class="card-header"><h5 class="mb-0">Facturación y cartera</h5></div>
       <div class="card-body">
-        <p class="text-muted">Crea el documento desde una venta confirmada o una compra totalmente recibida. La cartera solo se afecta al contabilizarlo.</p>
+        <p class="text-muted">Selecciona una venta confirmada o una compra recibida. La cartera solo se afecta al contabilizar la factura.</p>
         <div class="row g-2 align-items-end">
-          <div class="col-md-2"><label for="invoiceSourceType" class="form-label">Tipo</label><select id="invoiceSourceType" class="form-select" [(ngModel)]="sourceType">@for (kind of invoiceTypes; track kind) {<option [value]="kind">{{ kind === 'SALE' ? 'Factura de venta' : 'Factura de compra' }}</option>}</select></div>
-          <div class="col-md-5"><label for="invoiceSourceId" class="form-label">ID del documento origen</label><input id="invoiceSourceId" class="form-control" [(ngModel)]="sourceId" placeholder="ID de venta u orden de compra"></div>
-          <div class="col-md-3"><label for="invoiceDueDate" class="form-label">Vencimiento</label><input id="invoiceDueDate" type="date" class="form-control" [(ngModel)]="dueDate"></div>
-          <div class="col-md-2"><button class="btn btn-primary w-100" (click)="createFromSource()"><i class="ti ti-file-invoice"></i> Crear factura</button></div>
+          @if (invoiceTypes.length > 1) {
+            <div class="col-12 col-md-3"><label for="invoiceSourceType" class="form-label">Tipo de documento</label>
+              <select id="invoiceSourceType" class="form-select" [ngModel]="sourceType" (ngModelChange)="changeSourceType($event)">
+                @for (kind of invoiceTypes; track kind) {<option [value]="kind">{{ kind === 'SALE' ? 'Venta confirmada' : 'Compra recibida' }}</option>}
+              </select></div>
+          }
+          <div class="col-12 col-md-6"><label for="invoiceSourceId" class="form-label">Buscar por número, cliente, proveedor, sucursal o fecha</label>
+            <input id="invoiceSourceId" class="form-control" [(ngModel)]="sourceSearch" placeholder="Número, nombre o fecha (dd/mm/aaaa)" (keydown.enter)="$event.preventDefault(); loadSourceOptions()"></div>
+          <div class="col-12 col-md-3 d-grid"><button type="button" class="btn btn-outline-primary" [disabled]="sourceLoading" (click)="loadSourceOptions()">{{ sourceLoading ? 'Buscando…' : 'Buscar documentos' }}</button></div>
+          <div class="col-12 col-md-3"><label for="invoiceDueDate" class="form-label">Vencimiento</label><input id="invoiceDueDate" type="date" lang="es-CO" class="form-control" [(ngModel)]="dueDate"></div>
+          <div class="col-12 col-md-9"><button type="button" class="btn btn-primary" [disabled]="!sourceId || loading" (click)="createFromSource()"><i class="ti ti-file-invoice"></i> Crear factura desde selección</button>
+            @if (sourceId) {<span class="ms-2 text-muted">Origen seleccionado: {{ sourceId.slice(0, 8) }}</span>}
+          </div>
         </div>
+        @if (sourceError) {<div class="alert alert-danger mt-3" role="alert">{{ sourceError }} <button class="btn btn-sm btn-outline-danger ms-2" type="button" (click)="loadSourceOptions()">Reintentar</button></div>}
+        @if (sourceLoading) {<div class="text-muted mt-3" role="status">Buscando documentos elegibles…</div>}
+        @else if (!sourceError && sourceOptions.length) {
+          <div class="invoice-source-results mt-3" role="list" aria-label="Documentos de origen elegibles">
+            @for (source of sourceOptions; track source.id) {
+              <button type="button" class="invoice-source-option" role="listitem" [class.selected]="sourceId === source.id"
+                [class.invoiced]="sourceAlreadyInvoiced(source.id, source.type)" [disabled]="sourceAlreadyInvoiced(source.id, source.type)"
+                [attr.aria-pressed]="sourceId === source.id" [attr.data-source-id]="source.id" (click)="selectSource(source)">
+                <strong>{{ source.reference }}</strong><span>{{ source.party }} · {{ source.branch }}</span>
+                <span>{{ source.date | date:'dd/MM/yyyy' }} · {{ source.status === 'CONFIRMED' ? 'Confirmada' : 'Recibida' }}</span>
+                <b>{{ source.total | currency:currencyCode }}</b>
+                @if (sourceAlreadyInvoiced(source.id, source.type)) {<span class="text-danger fw-semibold">Ya tiene factura</span>}
+              </button>
+            }
+          </div>
+        } @else if (!sourceError && !sourceLoading && !sourceOptions.length) {
+          <div class="text-muted mt-3" role="status">No hay ventas confirmadas u órdenes recibidas que coincidan.</div>
+        }
       </div>
     </div>
 

@@ -32,6 +32,9 @@ export class ClientViewComponent implements OnInit {
     private cdr = inject(ChangeDetectorRef);
 
     clientId = '';
+    readonly canManageClients = !!(this.auth.currentUserValue?.role?.permissions?.['manage_clients'] ||
+        this.auth.currentUserValue?.role?.permissions?.['all']);
+    returnQueryParams: Record<string, string | number> = {};
     client: Client | null = null;
     statement: ClientStatement | null = null;
     stats: ClientStats | null = null;
@@ -55,6 +58,11 @@ export class ClientViewComponent implements OnInit {
     activityForm: FormGroup;
 
     currencySymbol = '$';
+
+    statusLabel(status: string): string {
+        const labels: Record<string, string> = { active: 'Activo', inactive: 'Inactivo', prospective: 'Prospecto', at_risk: 'En riesgo' };
+        return labels[status] || 'Sin estado';
+    }
 
     formatCompanyTimestamp(value: string | null | undefined): string {
         return formatCompanyDate(value, this.auth.currentCompanyValue?.timezone || 'America/Bogota');
@@ -85,6 +93,15 @@ export class ClientViewComponent implements OnInit {
             }
         });
 
+        const queryParams = this.route.snapshot.queryParamMap;
+        const returnSearch = queryParams.get('q');
+        const returnStatus = queryParams.get('status');
+        const returnSkip = Number(queryParams.get('skip') || 0);
+        this.returnQueryParams = {
+            ...(returnSearch ? { q: returnSearch } : {}),
+            ...(returnStatus ? { status: returnStatus } : {}),
+            ...(Number.isFinite(returnSkip) && returnSkip > 0 ? { skip: returnSkip } : {})
+        };
         const routeClientId = this.route.snapshot.paramMap.get('id');
         if (routeClientId) {
             this.clientId = routeClientId;
@@ -214,6 +231,7 @@ export class ClientViewComponent implements OnInit {
     }
 
     openPaymentModal(event?: Event) {
+        if (!this.canManageClients) return;
         if (this.isSubmittingPayment) return;
         if (this.hasPendingPayment) { void this.recoverPayment(); return; }
         if (!this.statement || this.isLoadingStatement || this.statementLoadError) return;
@@ -260,6 +278,7 @@ export class ClientViewComponent implements OnInit {
     }
 
     submitPayment() {
+        if (!this.canManageClients) return;
         if (this.isSubmittingPayment) return;
         if (this.hasPendingPayment) { this.closePaymentModal(); void this.recoverPayment(); return; }
         if (this.paymentForm.invalid) {
@@ -299,6 +318,7 @@ export class ClientViewComponent implements OnInit {
     }
 
     submitActivity() {
+        if (!this.canManageClients) return;
         if (this.activityForm.invalid) {
             this.activityForm.markAllAsTouched();
             return;

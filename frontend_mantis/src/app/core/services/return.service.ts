@@ -40,7 +40,7 @@ export interface ReturnItemCreate {
 
 export interface ReturnOrderCreate {
     sale_id: string;
-    reason?: string;
+    reason: string;
     notes?: string;
     items: ReturnItemCreate[];
 }

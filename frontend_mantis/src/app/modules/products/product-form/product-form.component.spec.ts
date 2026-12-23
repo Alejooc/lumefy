@@ -29,7 +29,7 @@ describe('ProductFormComponent recovery', () => {
         { provide: ApiService, useValue: api },
         { provide: CategoryService, useValue: { getCategories: vi.fn(() => of([])) } },
         { provide: Router, useValue: router },
-        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => null } } } }
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => null }, queryParamMap: { get: () => null } } } }
       ]
     }).compileComponents();
   });
@@ -83,9 +83,22 @@ describe('ProductFormComponent recovery', () => {
   it('keeps every product section reachable through labeled tabs', () => {
     const fixture = TestBed.createComponent(ProductFormComponent);
     fixture.detectChanges();
-    const tabs = [...fixture.nativeElement.querySelectorAll('button.nav-link')].map((button: Element) => button.textContent?.trim());
+    const tabs = [...fixture.nativeElement.querySelectorAll('button[role="tab"]')].map((button: Element) => button.textContent?.trim());
     expect(tabs.some((tab) => tab?.includes('General'))).toBe(true);
     expect(tabs.some((tab) => tab?.includes('Inventario y precios'))).toBe(true);
     expect(tabs.some((tab) => tab?.includes('Variantes'))).toBe(true);
+
+    const generalTab = fixture.nativeElement.querySelector('#product-tab-general') as HTMLButtonElement;
+    generalTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+    expect(fixture.componentInstance.activeTab).toBe('inventory');
+    expect(fixture.nativeElement.querySelector('#product-tab-inventory').getAttribute('aria-selected')).toBe('true');
+    expect(fixture.nativeElement.querySelector('#product-tab-inventory').tabIndex).toBe(0);
+
+    fixture.nativeElement.querySelector('#product-tab-inventory')
+      .dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+    expect(fixture.componentInstance.activeTab).toBe('variants');
+    expect(fixture.nativeElement.querySelector('#product-panel-variants')).not.toBeNull();
   });
 });

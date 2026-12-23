@@ -25,8 +25,8 @@ const sale = {
     product: { name: 'Producto', sku: 'SKU-1' } }]
 } as Sale;
 
-async function createForm(getReturns: ReturnService['getReturns']) {
-  const saleApi = { getSale: vi.fn().mockReturnValue(of(sale)) };
+async function createForm(getReturns: ReturnService['getReturns'], getSales = vi.fn().mockReturnValue(of([]))) {
+  const saleApi = { getSale: vi.fn().mockReturnValue(of(sale)), getSales };
   const returnApi = { getReturns: vi.fn(getReturns), createReturn: vi.fn() };
   await TestBed.configureTestingModule({
     imports: [ReturnFormComponent],
@@ -47,6 +47,31 @@ async function createForm(getReturns: ReturnService['getReturns']) {
 }
 
 describe('ReturnFormComponent returnable item loading', () => {
+  it('loads recent eligible delivered and completed sales and searches both statuses by user text', async () => {
+    const getSales = vi.fn((status: string) => of(status === 'DELIVERED'
+      ? [{ ...sale, id: 'sale-delivered-1', status: 'DELIVERED', created_at: '2025-01-01T00:00:00Z' }]
+      : [{ ...sale, id: 'sale-completed-2', created_at: '2026-01-01T00:00:00Z' }]));
+    const { component } = await createForm(vi.fn().mockReturnValue(of([])), getSales);
+    expect(getSales).toHaveBeenNthCalledWith(1, 'DELIVERED', undefined, { search: '' }, 0, 20, true);
+    expect(getSales).toHaveBeenNthCalledWith(2, 'COMPLETED', undefined, { search: '' }, 0, 20, true);
+    expect(component.sourceSales.map(item => item.status)).toEqual(['COMPLETED', 'DELIVERED']);
+
+    component.sourceSearch = 'Ana';
+    component.loadSaleOptions();
+    expect(getSales).toHaveBeenNthCalledWith(3, 'DELIVERED', undefined, { search: 'Ana' }, 0, 20, true);
+    expect(getSales).toHaveBeenNthCalledWith(4, 'COMPLETED', undefined, { search: 'Ana' }, 0, 20, true);
+  });
+
+  it('keeps return selection unavailable for an invalid quantity or missing required reason', async () => {
+    const { component, fixture } = await createForm(vi.fn().mockReturnValue(of([])));
+    component.formItems[0].selected = true;
+    component.formItems[0].quantity = 3;
+    expect(component.hasSelectedItems).toBe(false);
+    component.formItems[0].quantity = 1;
+    expect(component.hasSelectedItems).toBe(true);
+    expect(fixture.nativeElement.querySelector('#return-reason[required]')).not.toBeNull();
+  });
+
   it('presenta estados de venta en español con fallback para valores nuevos', async () => {
     const { component } = await createForm(vi.fn().mockReturnValue(of([])));
     expect(component.saleStatusLabel('COMPLETED')).toBe('Completada');
@@ -58,10 +83,9 @@ describe('ReturnFormComponent returnable item loading', () => {
     const { fixture, component } = await createForm(vi.fn().mockReturnValue(of([])));
     component.sale = null;
     fixture.detectChanges();
-    const label = fixture.nativeElement.querySelector('label[for="return-sale-id"]');
     const input = fixture.nativeElement.querySelector('#return-sale-id');
 
-    expect(label.textContent).toContain('ID de Venta');
+    expect(fixture.nativeElement.querySelector('details summary').textContent).toContain('Buscar por ID completo');
     expect(input).not.toBeNull();
   });
 
@@ -85,7 +109,7 @@ describe('ReturnFormComponent returnable item loading', () => {
   it('retries the original return after an uncertain response', async () => {
     const { component, returnApi } = await createForm(vi.fn().mockReturnValue(of([])));
     const attempts = new StoredRequestAttempts<ReturnOrderCreate>('sales', 'return');
-    const attempt = attempts.start(sale.id, { sale_id: sale.id, items: [{ sale_item_id: 'line-1', quantity: 1 }] });
+    const attempt = attempts.start(sale.id, { sale_id: sale.id, reason: 'Producto defectuoso', items: [{ sale_item_id: 'line-1', quantity: 1 }] });
     returnApi.createReturn.mockReturnValueOnce(throwError(() => ({ status: 0 }))).mockReturnValueOnce(of({ id: 'return' }));
     const alert = vi.spyOn(Swal, 'fire').mockResolvedValue({} as never);
     const navigation = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);

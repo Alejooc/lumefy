@@ -9,7 +9,12 @@ import { Product, ProductService } from '../../core/services/product.service';
 import { CardComponent } from '../../theme/shared/components/card/card.component';
 import { SweetAlertService } from '../../theme/shared/services/sweet-alert.service';
 import { RequestFeedbackComponent } from '../../theme/shared/components/request-feedback/request-feedback.component';
-import { finalize } from 'rxjs';
+import { finalize, forkJoin, Observable } from 'rxjs';
+import { HttpParams } from '@angular/common/http';
+import { InventoryItem } from '../inventory/inventory.service';
+
+type ManufacturingAvailability = { key: string; productId: string; variantId: string | null; name: string;
+  sku: string; required: number; available: number; missing: number; };
 
 @Component({ selector: 'app-manufacturing', standalone: true, imports: [CommonModule, FormsModule, CardComponent, RequestFeedbackComponent], templateUrl: './manufacturing.component.html', styleUrls: ['./manufacturing.component.scss'] })
 export class ManufacturingComponent implements OnInit {
@@ -25,13 +30,19 @@ export class ManufacturingComponent implements OnInit {
   savingBom = false;
   savingOrder = false;
   pendingOrderActions = new Set<string>();
+  availabilityRows: ManufacturingAvailability[] = [];
+  availabilityLoading = false;
+  availabilityError = '';
+  private availabilityRequest = 0;
   bom = { product_id: '', variant_id: '', quantity: 1, lines: [{ component_id: '', variant_id: '', quantity: 1 }] };
   order = { bom_id: '', branch_id: '', warehouse_id: '', quantity: 1 };
   ngOnInit(): void { this.load(); }
   load(): void { this.loadProducts(); this.loadBranches(); this.loadBoms(); this.loadOrders(); this.loadWarehouses(); }
   get branchWarehouses(): InventoryWarehouse[] { return this.warehouses.filter(w => w.branch_id === this.order.branch_id); }
+  get needsWarehouseSelection(): boolean { return this.branchWarehouses.length > 1 && !this.order.warehouse_id; }
   get validOrderQuantity(): boolean { return Number.isFinite(Number(this.order.quantity)) && Number(this.order.quantity) > 0; }
-  selectBranch(id: string): void { this.order.branch_id = id; this.order.warehouse_id = ''; }
+  get hasAvailabilityShortage(): boolean { return this.availabilityRows.some(item => item.missing > 0); }
+  selectBranch(id: string): void { this.order.branch_id = id; this.order.warehouse_id = ''; this.refreshAvailability(); }
   loadWarehouses(): void {
     this.warehousesLoading = true; this.warehousesError = false;
     this.api.get<InventoryWarehouse[]>('/warehouses/').subscribe({
@@ -104,4 +115,58 @@ export class ManufacturingComponent implements OnInit {
     return bom ? this.bomName(bom) : 'BOM no encontrada';
   }
   branchName(branchId: string): string { return this.branches.find(item => item.id === branchId)?.name || 'Sucursal no encontrada'; }
+
+  sku(id: string, variantId?: string | null): string {
+    const product = this.products.find(item => item.id === id);
+    const variant = product?.variants?.find(item => item.id === variantId);
+    return variant?.sku || product?.sku || 'Sin SKU';
+  }
+
+  refreshAvailability(): void {
+    const requestId = ++this.availabilityRequest;
+    this.availabilityRows = [];
+    this.availabilityError = '';
+    const bom = this.boms.find(item => item.id === this.order.bom_id);
+    const outputQuantity = Number(this.order.quantity);
+    if (!bom || !this.order.branch_id || !Number.isFinite(outputQuantity) || outputQuantity <= 0) {
+      this.availabilityLoading = false;
+      return;
+    }
+    const grouped = new Map<string, ManufacturingAvailability>();
+    for (const line of bom.lines) {
+      const key = line.component_id + ':' + (line.variant_id || '');
+      const required = Number(line.quantity) * outputQuantity / Number(bom.quantity);
+      const current = grouped.get(key);
+      if (current) current.required += required;
+      else grouped.set(key, { key, productId: line.component_id, variantId: line.variant_id || null,
+        name: this.productName(line.component_id), sku: this.sku(line.component_id, line.variant_id),
+        required, available: 0, missing: 0 });
+    }
+    const rows = [...grouped.values()];
+    if (!rows.length) { this.availabilityLoading = false; return; }
+    this.availabilityLoading = true;
+    const requests: Observable<InventoryItem[]>[] = rows.map(row => {
+      let params = new HttpParams().set('branch_id', this.order.branch_id).set('product_id', row.productId);
+      if (row.variantId) params = params.set('variant_id', row.variantId);
+      if (this.order.warehouse_id) params = params.set('warehouse_id', this.order.warehouse_id);
+      return this.api.get<InventoryItem[]>('/inventory', params, true);
+    });
+    forkJoin(requests).subscribe({
+      next: results => {
+        if (requestId !== this.availabilityRequest) return;
+        this.availabilityRows = rows.map((row, index) => {
+          const available = results[index].filter(item => row.variantId
+            ? item.variant_id === row.variantId : !item.variant_id)
+            .reduce((sum, item) => sum + Math.max(0, item.quantity - item.reserved_quantity), 0);
+          return { ...row, available, missing: Math.max(0, row.required - available) };
+        });
+        this.availabilityLoading = false;
+      },
+      error: () => {
+        if (requestId !== this.availabilityRequest) return;
+        this.availabilityLoading = false;
+        this.availabilityError = 'No se pudo consultar la disponibilidad. Reintenta antes de confirmar la reserva.';
+      }
+    });
+  }
 }

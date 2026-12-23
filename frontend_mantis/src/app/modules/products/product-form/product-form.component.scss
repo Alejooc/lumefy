@@ -107,3 +107,26 @@
     }
   }
 }
+
+.product-form-tabs .nav-link:focus-visible {
+  outline: 2px solid var(--bs-primary);
+  outline-offset: 2px;
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 575.98px) {
+  .product-form-tabs {
+    scroll-padding-inline: 0.75rem;
+    scroll-snap-type: x proximity;
+
+    .nav-item {
+      flex: 0 0 auto;
+      scroll-snap-align: center;
+    }
+
+    .nav-link {
+      min-height: 2.75rem;
+    }
+  }
+}

@@ -6,7 +6,7 @@
           <h5 class="mb-0">Gestión Global de Usuarios</h5>
           <form class="user-search" role="search" (ngSubmit)="loadUsers()">
             <input type="text" aria-label="Buscar usuario" class="form-control form-control-sm" [(ngModel)]="searchTerm"
-              name="user-search" placeholder="Buscar por nombre o email...">
+              name="user-search" placeholder="Buscar por nombre o correo electrónico...">
               <button type="submit" aria-label="Buscar usuario" class="btn btn-primary btn-sm">
                 <i class="ti ti-search"></i>
               </button>
@@ -22,7 +22,7 @@
               <thead>
                 <tr>
                   <th>Nombre</th>
-                  <th>Email</th>
+                  <th>Correo electrónico</th>
                   <th>Rol</th>
                   <th>Estado</th>
                   <th>Empresa</th>
@@ -33,7 +33,7 @@
                 @for (user of users; track user) {
                   <tr class="user-row">
                     <td data-label="Nombre">{{ user.full_name }}</td>
-                    <td data-label="Email">{{ user.email }}</td>
+                    <td data-label="Correo electrónico">{{ user.email }}</td>
                     <td data-label="Rol">{{ user.role?.name || 'N/A' }}</td>
                     <td data-label="Estado">
                       <span class="badge" [ngClass]="user.is_active ? 'bg-success' : 'bg-danger'">

@@ -1,4 +1,51 @@
-@media (max-width: 575.98px) {
+.manufacturing-component-line {
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.manufacturing-component-line__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.manufacturing-availability {
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.5rem;
+}
+
+.manufacturing-availability-card {
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.5rem;
+  margin-bottom: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.manufacturing-availability-card h6 {
+  margin-bottom: 0.6rem;
+  line-height: 1.4;
+}
+
+.manufacturing-availability-card dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.manufacturing-availability-card dl > div { min-width: 0; }
+.manufacturing-availability-card dt { color: var(--bs-secondary-color); font-size: 0.72rem; }
+.manufacturing-availability-card dd { margin: 0; font-weight: 600; }
+
+@media (max-width: 767.98px) {
   .manufacturing-orders-table,
   .manufacturing-orders-table tbody,
   .manufacturing-orders-table tr,
@@ -7,31 +54,28 @@
     width: 100%;
   }
 
-  .manufacturing-orders-table thead {
-    display: none;
-  }
+  .manufacturing-orders-table thead { display: none; }
 
   .manufacturing-orders-table tbody tr {
+    padding: 0.5rem;
     border: 1px solid var(--bs-border-color);
     border-radius: 0.5rem;
     margin-bottom: 0.75rem;
-    padding: 0.5rem;
   }
 
   .manufacturing-orders-table tbody td {
-    border: 0;
     padding: 0.4rem 0.25rem;
-    text-align: left !important;
+    border: 0;
     overflow-wrap: anywhere;
   }
 
   .manufacturing-orders-table tbody td::before {
-    content: attr(data-label);
     display: block;
     margin-bottom: 0.2rem;
     color: var(--bs-secondary-color);
     font-size: 0.75rem;
     font-weight: 600;
+    content: attr(data-label);
   }
 
   .manufacturing-orders-table .manufacturing-actions {
