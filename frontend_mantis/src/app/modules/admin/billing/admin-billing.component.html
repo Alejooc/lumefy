@@ -3,7 +3,7 @@
     <div>
       <div class="text-uppercase text-muted small fw-semibold">Operación SaaS</div>
       <h3 class="mb-1">Cartera y renovaciones</h3>
-      <p class="text-muted mb-0">Registra pagos manuales, valida comprobantes y renueva empresas con trazabilidad.</p>
+      <p class="text-muted mb-0">Revisa cobros por verificar, suscripciones y su historial; registra pagos manuales cuando corresponda.</p>
     </div>
     <a class="btn btn-outline-primary" routerLink="/admin/companies">Ver empresas</a>
   </div>
@@ -13,96 +13,15 @@
   }
 
   <div class="row g-3">
-    <div class="col-12 col-xl-4">
-      <div class="card">
-        <div class="card-header"><h5 class="mb-0">Registrar cobro manual</h5></div>
-        <div class="card-body">
-          @if (plansLoadFailed) {
-            <div class="alert alert-warning d-flex justify-content-between align-items-center gap-2" role="alert">
-              <span>No se pudieron cargar los planes; puedes consultar la cartera, pero el registro está deshabilitado.</span>
-              <button class="btn btn-outline-warning btn-sm text-nowrap" type="button" (click)="loadPlans()">Reintentar</button>
-            </div>
-          } @else if (!plans.length) {
-            <div class="alert alert-warning" role="status">No hay planes activos configurados para registrar cobros.</div>
-          }
-          <form (ngSubmit)="saveRecord()">
-            <div class="mb-3">
-              <label class="form-label" for="billing-company">Empresa</label>
-              <select id="billing-company" class="form-select" name="company_id" [(ngModel)]="form.company_id">
-                <option value="">Selecciona una empresa</option>
-                @for (company of portfolio; track company.company_id) {
-                  <option [value]="company.company_id">{{ company.company_name }}</option>
-                }
-              </select>
-            </div>
-            <div class="mb-3">
-              <label class="form-label" for="billing-plan">Plan</label>
-              <select id="billing-plan" class="form-select" name="plan_code" [(ngModel)]="form.plan_code" (ngModelChange)="onPlanChange()">
-                @for (plan of plans; track plan.id) {
-                  <option [value]="plan.code">{{ plan.name }} ({{ plan.code }})</option>
-                }
-              </select>
-            </div>
-            <div class="row g-2">
-              <div class="col-8">
-                <label class="form-label" for="billing-amount">Importe</label>
-                <input id="billing-amount" class="form-control" name="amount" type="number" min="0.01" step="0.01"
-                  [attr.aria-describedby]="form.amount <= 0 ? 'billing-amount-help' : null"
-                  [attr.aria-invalid]="form.amount <= 0 ? 'true' : null"
-                  [(ngModel)]="form.amount" />
-                @if (form.amount <= 0) {
-                  <div id="billing-amount-help" class="form-text text-danger" role="status">
-                    Ingresa un importe mayor que cero para registrar un cobro pendiente.
-                  </div>
-                }
-              </div>
-              <div class="col-4">
-                <label class="form-label" for="billing-currency">Moneda</label>
-                <input id="billing-currency" class="form-control" name="currency" maxlength="8" [(ngModel)]="form.currency" />
-              </div>
-            </div>
-            <div class="row g-2 mt-1">
-              <div class="col-12 col-sm-6">
-                <label class="form-label" for="billing-start">Inicio</label>
-                <input id="billing-start" class="form-control" name="period_start" type="datetime-local" [(ngModel)]="form.period_start" />
-              </div>
-              <div class="col-12 col-sm-6">
-                <label class="form-label" for="billing-end">Fin</label>
-                <input id="billing-end" class="form-control" name="period_end" type="datetime-local" [(ngModel)]="form.period_end" />
-              </div>
-            </div>
-            <div class="mb-3 mt-3">
-              <label class="form-label" for="billing-method">Medio</label>
-              <select id="billing-method" class="form-select" name="payment_method" [(ngModel)]="form.payment_method">
-                <option value="MANUAL_TRANSFER">Transferencia</option>
-                <option value="CASH">Efectivo</option>
-                <option value="CARD">Tarjeta</option>
-                <option value="OTHER">Otro</option>
-              </select>
-            </div>
-            <div class="mb-3">
-              <label class="form-label" for="billing-reference">Referencia</label>
-              <input id="billing-reference" class="form-control" name="reference" maxlength="160" [(ngModel)]="form.reference" placeholder="Opcional mientras se valida" />
-            </div>
-            <div class="mb-3">
-              <label class="form-label" for="billing-proof">URL del comprobante</label>
-              <input id="billing-proof" class="form-control" name="proof_url" maxlength="500" [(ngModel)]="form.proof_url" placeholder="https://…" />
-            </div>
-            <div class="mb-3">
-              <label class="form-label" for="billing-notes">Notas</label>
-              <textarea id="billing-notes" class="form-control" name="notes" rows="2" maxlength="4000" [(ngModel)]="form.notes"></textarea>
-            </div>
-            <button class="btn btn-primary w-100" type="submit" [disabled]="saving || plansLoadFailed || !plans.length || form.amount <= 0">{{ saving ? 'Guardando…' : 'Registrar pendiente' }}</button>
-          </form>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-12 col-xl-8">
+    <div class="col-12">
       <div class="card">
         <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
           <h5 class="mb-0">Cartera de empresas</h5>
-          <div class="d-flex align-items-center gap-2">
+          <div class="billing-toolbar d-flex align-items-center gap-2">
+            <label class="visually-hidden" for="billing-company-search">Buscar empresa, plan o suscripción</label>
+            <input id="billing-company-search" class="form-control form-control-sm" type="search"
+              name="billing_company_search" [(ngModel)]="portfolioSearch" (ngModelChange)="applyPortfolioFilter()"
+              placeholder="Buscar empresa o plan" />
             <label class="visually-hidden" for="billing-state-filter">Filtrar cartera por estado</label>
             <select id="billing-state-filter" class="form-select form-select-sm" name="billing_state_filter"
               [(ngModel)]="stateFilter" (ngModelChange)="applyPortfolioFilter($event)">
@@ -134,7 +53,9 @@
               </div>
             }
             @if (!filteredPortfolio.length) {
-              <div class="p-4 text-center text-muted">No hay empresas con estado “{{ stateFilterLabel() }}”.</div>
+              <div class="p-4 text-center text-muted">{{ portfolioSearch.trim()
+                ? 'No hay empresas que coincidan con la búsqueda.'
+                : 'No hay empresas con estado “' + stateFilterLabel() + '”.' }}</div>
             } @else {
             <div class="table-responsive">
               <table class="table align-middle mb-0 portfolio-table">
@@ -142,14 +63,17 @@
                 <tbody>
                   @for (company of filteredPortfolio; track company.company_id) {
                     <tr class="portfolio-row">
-                      <td data-label="Empresa"><strong>{{ company.company_name }}</strong><small class="d-block text-muted">{{ company.subscription_status || 'Sin estado' }}</small></td>
-                      <td data-label="Plan">{{ company.plan || 'Sin plan' }}</td>
-                      <td data-label="Vencimiento">{{ company.valid_until ? (company.valid_until | date:'dd/MM/yyyy') : 'Indefinido' }}</td>
+                      <td data-label="Empresa"><strong>{{ company.company_name }}</strong><small class="d-block text-muted">Suscripción {{ subscriptionStatusLabel(company.subscription_status) }}</small></td>
+                      <td data-label="Plan vigente">{{ company.plan || 'Sin plan' }}</td>
+                      <td data-label="Vencimiento">{{ company.valid_until ? (company.valid_until | date:'dd/MM/yyyy':'UTC') : 'Indefinido' }}</td>
                       <td data-label="Estado"><span class="badge" [ngClass]="stateClass(company.billing_state)">{{ stateLabel(company.billing_state) }}</span></td>
-                      <td data-label="Último cobro">
+                      <td data-label="Último cobro / revisión">
                         @if (company.latest_record) {
-                          <strong>{{ company.latest_record.amount | currency:company.latest_record.currency }}</strong>
-                          <small class="d-block text-muted">{{ company.latest_record.status }} · {{ company.latest_record.period_end | date:'dd/MM/yyyy' }}</small>
+                          <strong>{{ company.latest_record.currency }} {{ company.latest_record.amount | number:'1.2-2' }}</strong>
+                          <small class="d-block text-muted">{{ recordStatusLabel(company.latest_record.status) }} · plan {{ company.latest_record.plan_code }} · hasta {{ company.latest_record.period_end | date:'dd/MM/yyyy' }}</small>
+                          @if (company.latest_record.reference) { <small class="d-block">Ref. {{ company.latest_record.reference }}</small> }
+                          @if (company.latest_record.proof_url) { <a class="d-block" [href]="company.latest_record.proof_url" target="_blank" rel="noopener">Abrir comprobante</a> }
+                          @else { <small class="d-block text-muted">Sin comprobante adjunto</small> }
                         } @else {
                           <span class="text-muted">Sin registro</span>
                         }
@@ -194,7 +118,7 @@
                       <td data-label="Periodo">{{ record.period_start | date:'dd/MM/yyyy' }} – {{ record.period_end | date:'dd/MM/yyyy' }}</td>
                       <td data-label="Plan">{{ record.plan_code }}</td>
                       <td data-label="Importe">{{ record.amount | currency:record.currency }}</td>
-                      <td data-label="Estado"><span class="badge" [ngClass]="record.status === 'PAID' ? 'text-bg-success' : record.status === 'PENDING' ? 'text-bg-warning' : 'text-bg-secondary'">{{ record.status }}</span></td>
+                      <td data-label="Estado"><span class="badge" [ngClass]="record.status === 'PAID' ? 'text-bg-success' : record.status === 'PENDING' ? 'text-bg-warning' : 'text-bg-secondary'">{{ recordStatusLabel(record.status) }}</span></td>
                       <td data-label="Referencia / comprobante">
                         @if (record.reference) { <span>{{ record.reference }}</span> }
                         @if (record.proof_url) { <a class="d-block" [href]="record.proof_url" target="_blank" rel="noopener">Abrir comprobante</a> }
@@ -209,6 +133,87 @@
           }
         </div>
       }
+    </div>
+    <div class="col-12">
+      <details class="billing-manual-create" id="manual-billing-form" [open]="showManualForm"
+        (toggle)="showManualForm = $any($event.target).open">
+        <summary class="billing-manual-summary">Registrar cobro manual</summary>
+        <div class="card mt-2">
+          <div class="card-body">
+            <p class="text-muted">Crea un cobro pendiente para una empresa. La aprobación posterior renovará la suscripción y dejará registro de auditoría.</p>
+            @if (plansLoadFailed) {
+              <div class="alert alert-warning d-flex justify-content-between align-items-center gap-2" role="alert">
+                <span>No se pudieron cargar los planes; puedes consultar la cartera, pero el registro está deshabilitado.</span>
+                <button class="btn btn-outline-warning btn-sm text-nowrap" type="button" (click)="loadPlans()">Reintentar</button>
+              </div>
+            } @else if (!plans.length) {
+              <div class="alert alert-warning" role="status">No hay planes activos configurados para registrar cobros.</div>
+            }
+            <form (ngSubmit)="saveRecord()">
+              <div class="row g-3">
+                <div class="col-12 col-md-6 col-xl-4">
+                  <label class="form-label" for="billing-company">Empresa</label>
+                  <select id="billing-company" class="form-select" name="company_id" [(ngModel)]="form.company_id">
+                    <option value="">Selecciona una empresa</option>
+                    @for (company of portfolio; track company.company_id) {
+                      <option [value]="company.company_id">{{ company.company_name }}</option>
+                    }
+                  </select>
+                </div>
+                <div class="col-12 col-md-6 col-xl-4">
+                  <label class="form-label" for="billing-plan">Plan del cobro</label>
+                  <select id="billing-plan" class="form-select" name="plan_code" [(ngModel)]="form.plan_code" (ngModelChange)="onPlanChange()">
+                    @for (plan of plans; track plan.id) {
+                      <option [value]="plan.code">{{ plan.name }} ({{ plan.code }})</option>
+                    }
+                  </select>
+                </div>
+                <div class="col-8 col-md-4 col-xl-2">
+                  <label class="form-label" for="billing-amount">Importe</label>
+                  <input id="billing-amount" class="form-control" name="amount" type="number" min="0.01" step="0.01"
+                    [attr.aria-describedby]="form.amount <= 0 ? 'billing-amount-help' : null"
+                    [attr.aria-invalid]="form.amount <= 0 ? 'true' : null" [(ngModel)]="form.amount" />
+                  @if (form.amount <= 0) { <div id="billing-amount-help" class="form-text text-danger" role="status">Ingresa un importe mayor que cero.</div> }
+                </div>
+                <div class="col-4 col-md-2 col-xl-2">
+                  <label class="form-label" for="billing-currency">Moneda</label>
+                  <input id="billing-currency" class="form-control" name="currency" maxlength="8" [(ngModel)]="form.currency" />
+                </div>
+                <div class="col-12 col-md-6">
+                  <label class="form-label" for="billing-start">Inicio del periodo</label>
+                  <input id="billing-start" class="form-control" name="period_start" type="datetime-local" [(ngModel)]="form.period_start" />
+                </div>
+                <div class="col-12 col-md-6">
+                  <label class="form-label" for="billing-end">Fin del periodo</label>
+                  <input id="billing-end" class="form-control" name="period_end" type="datetime-local" [(ngModel)]="form.period_end" />
+                </div>
+                <div class="col-12 col-md-4">
+                  <label class="form-label" for="billing-method">Medio</label>
+                  <select id="billing-method" class="form-select" name="payment_method" [(ngModel)]="form.payment_method">
+                    <option value="MANUAL_TRANSFER">Transferencia</option><option value="CASH">Efectivo</option>
+                    <option value="CARD">Tarjeta</option><option value="OTHER">Otro</option>
+                  </select>
+                </div>
+                <div class="col-12 col-md-4">
+                  <label class="form-label" for="billing-reference">Referencia de pago</label>
+                  <input id="billing-reference" class="form-control" name="reference" maxlength="160" [(ngModel)]="form.reference" placeholder="Opcional mientras se valida" />
+                </div>
+                <div class="col-12 col-md-4">
+                  <label class="form-label" for="billing-proof">URL del comprobante</label>
+                  <input id="billing-proof" class="form-control" name="proof_url" maxlength="500" [(ngModel)]="form.proof_url" placeholder="https://…" />
+                </div>
+                <div class="col-12">
+                  <label class="form-label" for="billing-notes">Notas</label>
+                  <textarea id="billing-notes" class="form-control" name="notes" rows="2" maxlength="4000" [(ngModel)]="form.notes"></textarea>
+                </div>
+                <div class="col-12">
+                  <button class="btn btn-primary" type="submit" [disabled]="saving || plansLoadFailed || !plans.length || form.amount <= 0">{{ saving ? 'Guardando…' : 'Registrar cobro pendiente' }}</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </details>
     </div>
   </div>
 </div>

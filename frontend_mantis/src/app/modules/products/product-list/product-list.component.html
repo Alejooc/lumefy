@@ -1,6 +1,7 @@
 <div class="row">
   <div class="col-sm-12">
-    <app-card [cardTitle]="'Productos'" cardClass="product-list-card">
+    <app-card cardClass="product-list-card" [showHeader]="false" aria-label="Catálogo de productos">
+      <h1 class="product-list-heading">Productos</h1>
       <div class="product-action-toolbar" aria-label="Acciones de productos">
         <div class="product-action-row product-action-row-primary">
           @if (canManageInventory) {
@@ -14,6 +15,17 @@
           </div>
           }
 
+          <div class="product-primary-search">
+            <label class="visually-hidden" for="product-search">Buscar productos</label>
+            <div class="input-group">
+              <span class="input-group-text bg-transparent"><i class="ti ti-search"></i></span>
+              <input id="product-search" type="text" class="form-control" [(ngModel)]="searchQuery"
+                placeholder="Buscar por nombre, SKU o código..." (keyup.enter)="onSearch()">
+              <button class="btn btn-outline-secondary" (click)="onSearch()" title="Buscar productos" aria-label="Buscar productos">
+                <i class="ti ti-arrow-right"></i>
+              </button>
+            </div>
+          </div>
           <div class="product-action-group product-action-group-tools">
             <div class="btn-group btn-group-sm" role="group" aria-label="Exportar productos">
               <button class="btn btn-outline-secondary" (click)="exportData('excel')"
@@ -47,6 +59,9 @@
               </span>
             }
             @if (canManageInventory && selectedCount > 0 && !showArchived) {
+              <button class="btn btn-outline-warning btn-sm" (click)="archiveSelected()" [disabled]="isLoading">
+                <i class="ti ti-archive"></i> Archivar seleccionados
+              </button>
               <button class="btn btn-outline-danger btn-sm" (click)="deleteSelected()" [disabled]="isLoading">
                 <i class="ti ti-trash"></i> Eliminar seleccionados
               </button>
@@ -64,28 +79,23 @@
               </button>
             }
             @if (canManageInventory && totalCatalogProducts > 0 && !showArchived) {
-              <button class="btn btn-outline-danger btn-sm" (click)="deleteAllProducts()" [disabled]="isLoading"
-                title="Eliminar físicamente todo el catálogo y sus relaciones">
-                <i class="ti ti-trash-x"></i> Vaciar catálogo
-              </button>
+              <details class="product-destructive-actions">
+                <summary class="btn btn-outline-danger btn-sm"><i class="ti ti-trash-x"></i> Acciones destructivas</summary>
+                <div class="product-destructive-actions-panel">
+                  <span class="small text-muted">Afecta a todo el catálogo activo.</span>
+                  <button class="btn btn-outline-danger btn-sm" (click)="deleteAllProducts()" [disabled]="isLoading"
+                    title="Eliminar físicamente todo el catálogo y sus relaciones">
+                    Vaciar catálogo
+                  </button>
+                </div>
+              </details>
             }
           </div>
         }
       </div>
 
-      <!-- Search Bar -->
+      <!-- Search results summary -->
       <div class="row align-items-center g-3 mb-3 product-search-toolbar">
-        <div class="col-lg-5">
-          <label class="visually-hidden" for="product-search">Buscar productos</label>
-          <div class="input-group">
-            <span class="input-group-text bg-transparent"><i class="ti ti-search"></i></span>
-            <input id="product-search" type="text" class="form-control" [(ngModel)]="searchQuery"
-              placeholder="Buscar por nombre, SKU o código..." (keyup.enter)="onSearch()">
-            <button class="btn btn-outline-secondary" (click)="onSearch()" title="Buscar productos" aria-label="Buscar productos">
-              <i class="ti ti-arrow-right"></i>
-            </button>
-          </div>
-        </div>
         <div class="col-lg-7 text-lg-end text-muted small">
           @if (!isLoading && !loadError) {
             @if (totalProducts > 0) {
@@ -206,13 +216,13 @@
                     <td>{{ currencySymbol }} {{ product.cost | number:'1.2-2' }}</td>
                     <td class="text-center">
                       @if (canManageInventory) {
-                      <a [routerLink]="['/products/edit', product.id]"
-                        class="btn btn-icon btn-outline-primary btn-sm me-1" title="Editar">
+                      <a [routerLink]="['/products/edit', product.id]" [queryParams]="catalogReturnParams"
+                        class="btn btn-icon btn-outline-primary btn-sm me-1" title="Editar producto" aria-label="Editar {{ product.name }}">
                         <i class="ti ti-edit"></i>
                       </a>
                       <button (click)="deleteProduct(product.id)"
                         class="btn btn-icon btn-outline-danger btn-sm" [disabled]="isLoading"
-                        title="Eliminar">
+                        title="Eliminar producto" aria-label="Eliminar {{ product.name }}">
                         <i class="ti ti-trash"></i>
                       </button>
                       }

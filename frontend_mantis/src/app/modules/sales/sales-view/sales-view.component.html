@@ -18,6 +18,11 @@
           <div class="sales-view-actions">
             <button class="btn btn-secondary btn-sm me-2" [routerLink]="['/sales']">Volver</button>
             <!-- Actions based on status -->
+            @if (canManageSales && ['QUOTE', 'DRAFT'].includes(sale.status)) {
+              <button class="btn btn-outline-primary btn-sm me-2" [routerLink]="['/sales/edit', sale.id]">
+                Editar {{ sale.status === 'QUOTE' ? 'cotización' : 'borrador' }}
+              </button>
+            }
             @if (canManageSales && (sale.status === 'QUOTE' || sale.status === 'DRAFT')) {
               <button
                 class="btn btn-success btn-sm me-2" (click)="updateStatus('CONFIRMED')">
@@ -100,7 +105,7 @@
             </div>
             <div class="col-md-4">
               <h6>Detalles</h6>
-              <p class="mb-1"><strong>Fecha:</strong> {{ sale.created_at | date:'medium' }}</p>
+              <p class="mb-1"><strong>Fecha:</strong> {{ formatSaleDate(sale.created_at) }}</p>
               <p class="mb-1"><strong>Sucursal:</strong> {{ sale.branch?.name }}</p>
               @if (sale.valid_until) {
                 <p class="mb-1"><strong>Válido Hasta:</strong> {{ sale.valid_until |
@@ -190,7 +195,7 @@
                     <small class="text-muted ms-auto">
                       La orden puede estar confirmada logísticamente, pero todavía no está pagada.
                       @if (sale.payment_pending_until) {
-                        <span class="d-block">Reserva vigente hasta {{ sale.payment_pending_until | date:'medium' }}.</span>
+                        <span class="d-block">Reserva vigente hasta {{ formatSaleDate(sale.payment_pending_until) }}.</span>
                       }
                     </small>
                   }
@@ -205,7 +210,7 @@
               <div class="alert alert-success d-flex align-items-start">
                 <i class="ti ti-truck me-2 fs-4"></i>
                 <div>
-                  <strong>Entrega Confirmada</strong> — {{ sale.delivered_at | date:'medium' }}
+                  <strong>Entrega Confirmada</strong> — {{ formatSaleDate(sale.delivered_at) }}
                   @if (sale.delivery_notes) {
                     <p class="mb-0 mt-1">{{ sale.delivery_notes }}</p>
                   }
@@ -224,7 +229,7 @@
               <div class="alert alert-primary d-flex align-items-start">
                 <i class="ti ti-circle-check me-2 fs-4"></i>
                 <div>
-                  <strong>Venta Cerrada</strong> — {{ sale.completed_at | date:'medium' }}
+                  <strong>Venta Cerrada</strong> — {{ formatSaleDate(sale.completed_at) }}
                 </div>
               </div>
             </div>
@@ -252,7 +257,7 @@
                   <div class="flex-grow-1 min-width-0">
                     <div class="d-flex flex-wrap justify-content-between gap-2">
                       <strong>{{ getTimelineTitle(event.title) }}</strong>
-                      <small class="text-muted">{{ event.created_at | date:'medium' }}</small>
+                      <small class="text-muted">{{ formatSaleDate(event.created_at) }}</small>
                     </div>
                     @if (event.description) {
                       <div class="text-muted small mt-1">{{ getTimelineDescription(event.description) }}</div>

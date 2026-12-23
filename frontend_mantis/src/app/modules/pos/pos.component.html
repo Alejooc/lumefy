@@ -42,8 +42,11 @@
               <span class="input-group-text bg-light border-0"><i class="ti ti-search"></i></span>
               <input type="text" class="form-control bg-light border-0 ps-0"
                 aria-label="Buscar o escanear producto" placeholder="Buscar o escanear código..." [(ngModel)]="searchQuery"
-                (input)="filterProducts()" #searchInput>
+                (input)="filterProducts()" (keydown.enter)="scanProductCode($event)" #searchInput>
               </div>
+              @if (!productsReady && !productsLoadError) {
+                <small class="w-100 text-muted" role="status">Actualizando catálogo, precios y existencias…</small>
+              }
               <select class="form-select form-select-sm" [(ngModel)]="currentBranchId"
                 (change)="onBranchChange()" style="flex: 0 0 auto; max-width: 200px;">
                 <option value="">Seleccionar Sucursal</option>
@@ -104,7 +107,7 @@
             <div class="row g-2 m-0">
               @for (p of filteredProducts; track p) {
                 <div class="col-6 col-sm-4 col-lg-3 col-xl-2">
-                  <div class="product-card" [class.out-of-stock]="p.stock <= 0" (click)="addToCart(p)">
+                  <div class="product-card" [class.out-of-stock]="!p.variants?.length && p.stock <= 0" (click)="p.variants?.length ? null : addToCart(p)">
                     <!-- Image or placeholder -->
                     @if (p.image_url) {
                       <img [src]="p.image_url" [alt]="p.name" class="product-img"
@@ -117,6 +120,7 @@
                     }
                     <div class="p-2">
                       <div class="text-truncate fw-semibold small" [title]="p.name">{{ p.name }}</div>
+                      @if (p.sku) { <small class="d-block text-muted text-truncate" [title]="p.sku">SKU {{ p.sku }}</small> }
                       <div class="d-flex justify-content-between align-items-center mt-1">
                         <span class="badge"
                           [ngClass]="p.stock > 0 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'"
@@ -125,6 +129,19 @@
                         </span>
                         <strong class="text-primary small">{{ p.price | currency }}</strong>
                       </div>
+                      @if (p.variants?.length) {
+                        <div class="pos-variant-options mt-2" aria-label="Variantes disponibles">
+                          @for (variant of p.variants; track variant.id) {
+                            <button type="button" class="btn btn-sm btn-outline-primary w-100 mt-1 text-start"
+                              [disabled]="variant.stock <= 0 || !currentSession || !productsReady"
+                              [attr.aria-label]="'Agregar ' + p.name + ', variante ' + variant.name + (variant.sku ? ', SKU ' + variant.sku : '') + ', ' + variant.stock + ' disponibles'"
+                              (click)="addVariantToCart(p, variant); $event.stopPropagation()">
+                              <span class="d-block text-truncate">{{ variant.name }}{{ variant.sku ? ' · ' + variant.sku : '' }}</span>
+                              <small>{{ variant.stock | number:'1.0-2' }} disponibles · {{ variant.price | currency }}</small>
+                            </button>
+                          }
+                        </div>
+                      }
                     </div>
                   </div>
                 </div>
@@ -162,7 +179,7 @@
               </select>
               @if (cart.length > 0) {
                 <button class="btn btn-sm btn-light text-danger" style="flex-shrink:0;" (click)="clearCart()"
-                  title="Vaciar carrito">
+                  title="Vaciar carrito" [attr.aria-label]="'Vaciar carrito, ' + cart.length + (cart.length === 1 ? ' línea' : ' líneas')">
                   <i class="ti ti-trash"></i>
                 </button>
               }
@@ -177,10 +194,11 @@
                     <div class="d-flex justify-content-between align-items-start mb-1">
                       <div style="min-width: 0; flex: 1;">
                         <div class="fw-semibold small text-truncate">{{ item._tempProduct?.name }}</div>
+                        @if (item._tempProduct?.sku) { <small class="d-block text-muted">SKU {{ item._tempProduct?.sku }}</small> }
                         <small class="text-muted">{{ item.price | currency }} c/u</small>
                       </div>
-                      <button class="btn btn-sm text-danger p-0 ms-1" style="flex-shrink:0;"
-                        (click)="removeItem(item)">
+                      <button class="btn btn-sm text-danger p-0 ms-1 pos-remove-item"
+                        (click)="removeItem(item)" [attr.aria-label]="'Quitar ' + (item._tempProduct?.name || 'producto') + ' del carrito'" [title]="'Quitar ' + (item._tempProduct?.name || 'producto')">
                         <i class="ti ti-x"></i>
                       </button>
                     </div>

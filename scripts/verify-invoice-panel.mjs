@@ -19,6 +19,7 @@ let auditPurchaseDraftDeleted = false;
 const receiptRequests = [];
 let paymentFixture = false;
 const paymentRequests = [];
+const invoiceListRequests = [];
 const returnRequests = [];
 const receiptPurchase = { id: 'demo-receipt', branch_id: 'branch-1', status: 'CONFIRMED',
   created_at: '2026-01-01T00:00:00Z', total_amount: 20, payment_method: 'CASH',
@@ -150,8 +151,12 @@ const server = createServer(async (req, res) => {
     if (path === '/api/v1/clients/demo-client/stats') return res.end('{"total_sales":0,"order_count":0}');
     if (path === '/api/v1/clients/demo-client/sales') return res.end('{"items":[],"total":0}');
     if (paymentFixture && path === '/api/v1/invoices' && req.method === 'GET') {
-      return res.end(JSON.stringify([{ id: 'invoice-1', number: 'F-1', type: 'SALE',
-        status: 'POSTED', total: 100, amount_paid: 0, issue_date: '2026-01-01T00:00:00Z' }]));
+      const query = new URL(req.url, 'http://localhost').searchParams;
+      const skip = Number(query.get('skip') || 0), limit = Number(query.get('limit') || 100);
+      invoiceListRequests.push({ skip, limit });
+      const invoices = Array.from({ length: 101 }, (_, index) => ({ id: `invoice-${index + 1}`, number: `F-${index + 1}`,
+        type: 'SALE', status: 'POSTED', total: 100, amount_paid: 0, issue_date: '2026-01-01T00:00:00Z' }));
+      return res.end(JSON.stringify(invoices.slice(skip, skip + limit)));
     }
     if (paymentFixture && path === '/api/v1/invoices/invoice-1/payments' && req.method === 'POST') {
       let body = ''; for await (const chunk of req) body += chunk;
@@ -178,9 +183,22 @@ const server = createServer(async (req, res) => {
     }
     if (path === '/api/v1/sales/demo-sale') {
       saleDetailRequests++;
-      res.statusCode = 503;
-      return res.end(JSON.stringify({ detail: 'Error de prueba' }));
+      if (saleDetailRequests === 1) {
+        res.statusCode = 503;
+        return res.end(JSON.stringify({ detail: 'Error de prueba' }));
+      }
+      return res.end(JSON.stringify({ id: 'demo-sale', branch_id: 'audit-branch', user_id: 'audit-user',
+        status: 'COMPLETED', subtotal: 500, tax: 0, discount: 0, shipping_cost: 0, total: 500,
+        created_at: '2026-12-18T02:00:01Z', delivered_at: '2026-12-18T02:00:02+00:00',
+        completed_at: '2026-12-18T02:00:03+00:00', branch: { name: 'Sucursal de prueba' },
+        client: { name: 'Cliente de prueba' }, items: [], payments: [] }));
     }
+    if (path === '/api/v1/sales/demo-sale/timeline') return res.end(JSON.stringify([
+      { id: 'created', event_type: 'ORDER_CREATED', title: 'Venta creada', description: 'Venta creada desde el panel administrativo.', status: 'info', created_at: '2026-12-18T02:00:01Z' },
+      { id: 'delivered', event_type: 'SALE_STATUS_CHANGED', title: 'Orden entregada', status: 'success', metadata: { to: 'DELIVERED' }, created_at: '2026-12-18T02:00:02+00:00' },
+      { id: 'completed', event_type: 'SALE_STATUS_CHANGED', title: 'Venta completada', status: 'success', metadata: { to: 'COMPLETED' }, created_at: '2026-12-18T02:00:03+00:00' }
+    ]));
+    if (path === '/api/v1/logistics/packages/demo-sale') return res.end('[]');
     if (path === '/api/v1/sales/demo-return-sale') return res.end(JSON.stringify({
       id: 'demo-return-sale', status: 'COMPLETED', total: 20,
       items: [{ id: 'sale-line', product_id: 'product-1', quantity: 2, total: 20,
@@ -354,6 +372,7 @@ try {
   };
   const results = [];
   if (process.env.PANEL_DEBUG) console.error('Verificando facturas');
+  if (!process.env.PANEL_B1_ONLY) {
   for (const [permissions, expected] of [
     [{ manage_sales: true }, ['Factura de venta']],
     [{ manage_inventory: true }, ['Factura de compra']],
@@ -401,6 +420,7 @@ try {
       throw new Error(`Piloto incompleto: ${JSON.stringify(checks)}`);
     }
     await checkViewports();
+    await captureState(`facturas-vacio-${expected.length}`);
     results.push({ options, ...checks });
   }
   paymentFixture = true;
@@ -413,6 +433,13 @@ try {
     throw new Error('No se cumplió la condición del pago: ' + expression);
   };
   await waitForPayment(`Array.from(document.querySelectorAll('button')).some(b => b.textContent.includes('Registrar pago'))`);
+  await waitForPayment(`Array.from(document.querySelectorAll('button')).some(b => b.textContent.includes('Cargar más facturas'))`);
+  await evaluate(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Cargar más facturas')).click()`);
+  await waitForPayment(`document.body.innerText.includes('F-101')`);
+  if (!invoiceListRequests.some(request => request.skip === 100 && request.limit === 100))
+    throw new Error('La interfaz no solicitó la siguiente página de facturas');
+  await captureState('facturas-cartera-101');
+  await captureState('facturas-cartera-pendiente');
   await evaluate(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Registrar pago')).click()`);
   await waitForPayment(`!!document.querySelector('#paymentAmount')`);
   await evaluate(`document.querySelector('#paymentAmount').value = '42'; document.querySelector('#paymentReference').value = 'R1'; document.querySelector('.swal2-confirm').click()`);
@@ -429,9 +456,10 @@ try {
       paymentRequests[0].body.amount !== 42) throw new Error('El reintento cambió el pago original');
   paymentFixture = false;
   results.push({ paymentRecovery: 'original payload and key preserved after reload' });
+  }
 
   const salesUser = { id: 'user', company_id: 'company', email: 'demo@example.test', full_name: 'Demo',
-    role: { permissions: { view_sales: true, create_sales: true } }, company: { id: 'company', currency: 'COP' } };
+    role: { permissions: { view_sales: true, create_sales: true } }, company: { id: 'company', currency: 'COP', timezone: 'America/Bogota' } };
   await send('Page.addScriptToEvaluateOnNewDocument', { source: `
     localStorage.setItem('currentUser', ${JSON.stringify(JSON.stringify(salesUser))});
     localStorage.setItem('currentCompany', ${JSON.stringify(JSON.stringify(salesUser.company))});
@@ -465,11 +493,47 @@ try {
     detailError = await evaluate(`!!document.querySelector('app-request-feedback [role=alert] button')`);
   }
   if (!detailError) throw new Error('No apareció el error del detalle');
+  for (let i = 0; i < 20 && !await evaluate(`!!document.querySelector('.swal2-confirm')`); i++) await sleep(100);
+  if (await evaluate(`!!document.querySelector('.swal2-confirm')`)) {
+    await evaluate(`document.querySelector('.swal2-confirm').click()`);
+  }
   const beforeRetry = saleDetailRequests;
   await evaluate(`document.querySelector('app-request-feedback [role=alert] button').click()`);
   for (let i = 0; i < 20 && saleDetailRequests <= beforeRetry; i++) await sleep(250);
   if (saleDetailRequests <= beforeRetry) throw new Error('El detalle no reintentó');
-  results.push({ detailError, detailRetried: true });
+  let bogotaDates;
+  for (let i = 0; i < 30; i++) {
+    bogotaDates = await evaluate(`({ loaded: document.body.innerText.includes('Entrega Confirmada'),
+      localDay: document.body.innerText.includes('17 de dic de 2026'),
+      utcDay: document.body.innerText.includes('18 de dic de 2026'),
+      seconds: document.body.innerText.includes('9:00:01') && document.body.innerText.includes('9:00:02') && document.body.innerText.includes('9:00:03') })`);
+    if (bogotaDates.loaded && bogotaDates.seconds) break;
+    await sleep(250);
+  }
+  if (!bogotaDates.loaded || !bogotaDates.localDay || bogotaDates.utcDay || !bogotaDates.seconds) {
+    throw new Error('La venta no conserva las horas locales de Bogotá: ' + JSON.stringify(bogotaDates));
+  }
+  await captureState('venta-fechas-bogota');
+  const utcCompany = { id: 'company', currency: 'COP', timezone: 'UTC' };
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: `
+    localStorage.setItem('currentCompany', ${JSON.stringify(JSON.stringify(utcCompany))});
+  ` });
+  await evaluate(`localStorage.setItem('currentCompany', ${JSON.stringify(JSON.stringify(utcCompany))})`);
+  await send('Page.navigate', { url: origin + '/sales/view/demo-sale' });
+  let utcDates;
+  for (let i = 0; i < 30; i++) {
+    utcDates = await evaluate(`({ loaded: document.body.innerText.includes('Entrega Confirmada'),
+      utcDay: document.body.innerText.includes('18 de dic de 2026'),
+      seconds: document.body.innerText.includes('2:00:01') && document.body.innerText.includes('2:00:02') && document.body.innerText.includes('2:00:03') })`);
+    if (utcDates.loaded && utcDates.seconds) break;
+    await sleep(250);
+  }
+  if (!utcDates.loaded || !utcDates.utcDay || !utcDates.seconds) {
+    throw new Error('La venta no conserva las horas locales de UTC: ' + JSON.stringify(utcDates));
+  }
+  await captureState('venta-fechas-utc');
+  results.push({ detailError, detailRetried: true, bogotaDates, utcDates });
+  if (!process.env.PANEL_B1_ONLY) {
   await send('Page.navigate', { url: origin + '/inventory' });
   let denied = false;
   for (let i = 0; i < 60 && !denied; i++) {
@@ -789,6 +853,7 @@ try {
   }
   results.push({ purchaseError, transferEmpty, transferLabels, returnEmpty, clientEmpty, clientDetailReady,
     posError, posReady, manufacturingReady, appRoutes });
+  }
   console.log(JSON.stringify(results));
   }
   }

@@ -1,0 +1,854 @@
+# Inventario local de integración
+
+Snapshot del árbol local. No modifica archivos de trabajo ni el índice.
+
+## Resumen
+
+| Grupo | Entradas |
+|---|---:|
+| Backend | 283 |
+| Documentación | 90 |
+| Eliminaciones | 26 |
+| Generados | 635 |
+| Infraestructura y otros | 14 |
+| Migraciones | 12 |
+| Panel | 312 |
+| Tienda | 21 |
+
+Diff sin preparar: 332 files changed, 9221 insertions(+), 10721 deletions(-).
+Diff preparado en el índice: 635 files changed, 0 insertions(+), 0 deletions(-).
+Archivos sin seguimiento: 426.
+
+## Funcionalidad estimada
+
+Clasificación por nombre de archivo para orientar la revisión. Los archivos compartidos requieren revisión manual.
+
+| Área | Entradas |
+|---|---:|
+| Tienda e integraciones | 230 |
+| Revisión general | 148 |
+| Inventario y logística | 84 |
+| Plataforma y acceso | 77 |
+| Ventas y compras | 70 |
+| Panel y experiencia | 47 |
+| Cartera y facturación | 41 |
+| Catálogo | 23 |
+
+## Orden de revisión
+
+1. Revisar migraciones y su cadena antes de integrar modelos y servicios.
+2. Revisar contratos y aislamiento del backend junto con pruebas PostgreSQL.
+3. Integrar panel y tienda con sus pruebas y contratos API.
+4. Revisar infraestructura y documentación; validar instalación limpia.
+5. Revisar eliminaciones y referencias con el propietario. Consultar el índice para las retiradas de generados ya preparadas.
+
+## Archivos por grupo
+
+### Backend
+
+- `M` `backend/.env.example`
+- `M` `backend/app/api/v1/endpoints/accounting.py`
+- `M` `backend/app/api/v1/endpoints/admin.py`
+- `M` `backend/app/api/v1/endpoints/admin_users.py`
+- `M` `backend/app/api/v1/endpoints/apps.py`
+- `M` `backend/app/api/v1/endpoints/categories.py`
+- `M` `backend/app/api/v1/endpoints/clients.py`
+- `M` `backend/app/api/v1/endpoints/companies.py`
+- `M` `backend/app/api/v1/endpoints/dashboard.py`
+- `M` `backend/app/api/v1/endpoints/integrations.py`
+- `M` `backend/app/api/v1/endpoints/inventory.py`
+- `M` `backend/app/api/v1/endpoints/inventory_locations.py`
+- `M` `backend/app/api/v1/endpoints/invoices.py`
+- `M` `backend/app/api/v1/endpoints/manufacturing.py`
+- `M` `backend/app/api/v1/endpoints/opportunities.py`
+- `M` `backend/app/api/v1/endpoints/pos.py`
+- `M` `backend/app/api/v1/endpoints/pricelists.py`
+- `M` `backend/app/api/v1/endpoints/procurement.py`
+- `M` `backend/app/api/v1/endpoints/products.py`
+- `M` `backend/app/api/v1/endpoints/purchases.py`
+- `M` `backend/app/api/v1/endpoints/reports.py`
+- `M` `backend/app/api/v1/endpoints/returns.py`
+- `M` `backend/app/api/v1/endpoints/roles.py`
+- `M` `backend/app/api/v1/endpoints/sales.py`
+- `M` `backend/app/api/v1/endpoints/search.py`
+- `M` `backend/app/api/v1/endpoints/stock_take.py`
+- `M` `backend/app/api/v1/endpoints/storefront.py`
+- `M` `backend/app/api/v1/endpoints/storefront_coupons.py`
+- `M` `backend/app/api/v1/endpoints/storefront_promotions.py`
+- `M` `backend/app/api/v1/endpoints/suppliers.py`
+- `M` `backend/app/api/v1/endpoints/users.py`
+- `M` `backend/app/api/v1/endpoints/warehouses.py`
+- `M` `backend/app/core/app_registry.py`
+- `M` `backend/app/core/auth.py`
+- `M` `backend/app/core/config.py`
+- `M` `backend/app/core/permissions.py`
+- `M` `backend/app/core/plan_limits.py`
+- `M` `backend/app/main.py`
+- `M` `backend/app/models/__init__.py`
+- `M` `backend/app/models/integration.py`
+- `M` `backend/app/models/manufacturing.py`
+- `M` `backend/app/models/saas_billing.py`
+- `M` `backend/app/models/stock_take.py`
+- `M` `backend/app/models/storefront.py`
+- `M` `backend/app/schemas/accounting.py`
+- `M` `backend/app/schemas/inventory.py`
+- `M` `backend/app/schemas/landing.py`
+- `M` `backend/app/schemas/manufacturing.py`
+- `M` `backend/app/schemas/pos.py`
+- `M` `backend/app/schemas/pricelist.py`
+- `M` `backend/app/schemas/procurement.py`
+- `M` `backend/app/schemas/product.py`
+- `M` `backend/app/schemas/purchase.py`
+- `M` `backend/app/schemas/return_order.py`
+- `M` `backend/app/schemas/saas_billing.py`
+- `M` `backend/app/schemas/stock_take.py`
+- `M` `backend/app/schemas/storefront.py`
+- `M` `backend/app/schemas/warehouse.py`
+- `M` `backend/app/services/integration_orders.py`
+- `M` `backend/app/services/integration_service.py`
+- `M` `backend/app/services/pdf_service.py`
+- `M` `backend/app/services/storefront_collections.py`
+- `M` `backend/app/services/storefront_payment_expiry.py`
+- `M` `backend/app/services/storefront_promotions.py`
+- `M` `backend/app/services/storefront_tracking.py`
+- `M` `backend/app/workers/storefront_order_expiry_worker.py`
+- `M` `backend/requirements.txt`
+- `M` `backend/seed_notification_templates.py`
+- `M` `backend/seed_roles.py`
+- `M` `backend/tests/test_admin_stats.py`
+- `M` `backend/tests/test_company_access.py`
+- `M` `backend/tests/test_integration_security.py`
+- `M` `backend/tests/test_integration_sync.py`
+- `M` `backend/tests/test_plan_limits.py`
+- `M` `backend/tests/test_purchase_workflow.py`
+- `M` `backend/tests/test_saas_billing.py`
+- `M` `backend/tests/test_storefront_collections.py`
+- `M` `backend/tests/test_storefront_promotions.py`
+- `M` `backend/tests/test_storefront_validations.py`
+- `??` `backend/app/core/storefront_access.py`
+- `??` `backend/app/core/validation_errors.py`
+- `??` `backend/app/models/inventory_transfer.py`
+- `??` `backend/app/models/payment_request.py`
+- `??` `backend/app/models/pos_checkout_request.py`
+- `??` `backend/app/schemas/inventory_transfer.py`
+- `??` `backend/app/services/catalog_attributes.py`
+- `??` `backend/app/services/integration_asset_repair.py`
+- `??` `backend/app/services/integration_asset_sync.py`
+- `??` `backend/app/services/integration_assets.py`
+- `??` `backend/app/services/integration_attributes.py`
+- `??` `backend/app/services/integration_auth_headers.py`
+- `??` `backend/app/services/integration_catalog_identities.py`
+- `??` `backend/app/services/integration_catalog_product.py`
+- `??` `backend/app/services/integration_catalog_product_link.py`
+- `??` `backend/app/services/integration_catalog_product_values.py`
+- `??` `backend/app/services/integration_catalog_transform.py`
+- `??` `backend/app/services/integration_catalog_variants.py`
+- `??` `backend/app/services/integration_cursor_fetch.py`
+- `??` `backend/app/services/integration_embedded_inventory.py`
+- `??` `backend/app/services/integration_endpoints.py`
+- `??` `backend/app/services/integration_errors.py`
+- `??` `backend/app/services/integration_fetch.py`
+- `??` `backend/app/services/integration_field_map.py`
+- `??` `backend/app/services/integration_http.py`
+- `??` `backend/app/services/integration_inventory_embedded_sync.py`
+- `??` `backend/app/services/integration_inventory_fetch.py`
+- `??` `backend/app/services/integration_inventory_location.py`
+- `??` `backend/app/services/integration_inventory_row_sync.py`
+- `??` `backend/app/services/integration_inventory_rows.py`
+- `??` `backend/app/services/integration_inventory_sync.py`
+- `??` `backend/app/services/integration_inventory_targets.py`
+- `??` `backend/app/services/integration_inventory_writer.py`
+- `??` `backend/app/services/integration_mapping_suggestions.py`
+- `??` `backend/app/services/integration_pagination.py`
+- `??` `backend/app/services/integration_paths.py`
+- `??` `backend/app/services/integration_payloads.py`
+- `??` `backend/app/services/integration_preflight.py`
+- `??` `backend/app/services/integration_preview.py`
+- `??` `backend/app/services/integration_price_import.py`
+- `??` `backend/app/services/integration_prices.py`
+- `??` `backend/app/services/integration_product_attributes.py`
+- `??` `backend/app/services/integration_product_fields.py`
+- `??` `backend/app/services/integration_product_links.py`
+- `??` `backend/app/services/integration_product_records.py`
+- `??` `backend/app/services/integration_product_references.py`
+- `??` `backend/app/services/integration_product_units.py`
+- `??` `backend/app/services/integration_progress.py`
+- `??` `backend/app/services/integration_reference_data.py`
+- `??` `backend/app/services/integration_run_state.py`
+- `??` `backend/app/services/integration_sync_errors.py`
+- `??` `backend/app/services/integration_sync_queue.py`
+- `??` `backend/app/services/integration_url_security.py`
+- `??` `backend/app/services/integration_values.py`
+- `??` `backend/app/services/integration_variant_fields.py`
+- `??` `backend/app/services/integration_variant_records.py`
+- `??` `backend/app/services/integration_webhooks.py`
+- `??` `backend/app/services/inventory_stock.py`
+- `??` `backend/app/services/inventory_transfers.py`
+- `??` `backend/app/services/merchant_onboarding.py`
+- `??` `backend/app/services/payment_requests.py`
+- `??` `backend/app/services/saas_collections.py`
+- `??` `backend/app/services/sale_lifecycle.py`
+- `??` `backend/app/services/storefront_branding.py`
+- `??` `backend/app/services/storefront_catalog.py`
+- `??` `backend/app/services/storefront_catalog_context.py`
+- `??` `backend/app/services/storefront_catalog_facet_response.py`
+- `??` `backend/app/services/storefront_catalog_facets.py`
+- `??` `backend/app/services/storefront_catalog_filters.py`
+- `??` `backend/app/services/storefront_catalog_public_query.py`
+- `??` `backend/app/services/storefront_catalog_query.py`
+- `??` `backend/app/services/storefront_catalog_relations.py`
+- `??` `backend/app/services/storefront_checkout_inventory.py`
+- `??` `backend/app/services/storefront_checkout_orders.py`
+- `??` `backend/app/services/storefront_checkout_products.py`
+- `??` `backend/app/services/storefront_checkout_response.py`
+- `??` `backend/app/services/storefront_checkout_totals.py`
+- `??` `backend/app/services/storefront_checkout_validation.py`
+- `??` `backend/app/services/storefront_domains.py`
+- `??` `backend/app/services/storefront_fulfillment.py`
+- `??` `backend/app/services/storefront_gateway_http.py`
+- `??` `backend/app/services/storefront_gateway_validation.py`
+- `??` `backend/app/services/storefront_identifiers.py`
+- `??` `backend/app/services/storefront_notifications.py`
+- `??` `backend/app/services/storefront_operation_exceptions.py`
+- `??` `backend/app/services/storefront_order_status.py`
+- `??` `backend/app/services/storefront_payment_flows.py`
+- `??` `backend/app/services/storefront_payment_payloads.py`
+- `??` `backend/app/services/storefront_provider_clients.py`
+- `??` `backend/app/services/storefront_public_assets.py`
+- `??` `backend/app/services/storefront_purchase_receipts.py`
+- `??` `backend/app/services/storefront_quote_tokens.py`
+- `??` `backend/app/services/storefront_readiness.py`
+- `??` `backend/app/services/storefront_shipping_import.py`
+- `??` `backend/app/services/storefront_simple_catalog.py`
+- `??` `backend/app/services/storefront_variant_facets.py`
+- `??` `backend/app/services/storefront_webhook_signatures.py`
+- `??` `backend/app/services/storefront_whatsapp.py`
+- `??` `backend/manual_return_smoke.py`
+- `??` `backend/tests/test_app_scopes.py`
+- `??` `backend/tests/test_catalog_attribute_provenance.py`
+- `??` `backend/tests/test_commercial_http_postgres.py`
+- `??` `backend/tests/test_dashboard_filters.py`
+- `??` `backend/tests/test_integration_auth_headers.py`
+- `??` `backend/tests/test_integration_catalog_batch_postgres.py`
+- `??` `backend/tests/test_integration_catalog_identities.py`
+- `??` `backend/tests/test_integration_catalog_product.py`
+- `??` `backend/tests/test_integration_catalog_product_link.py`
+- `??` `backend/tests/test_integration_catalog_product_values.py`
+- `??` `backend/tests/test_integration_catalog_sync.py`
+- `??` `backend/tests/test_integration_catalog_transform.py`
+- `??` `backend/tests/test_integration_catalog_variants.py`
+- `??` `backend/tests/test_integration_embedded_inventory.py`
+- `??` `backend/tests/test_integration_endpoints.py`
+- `??` `backend/tests/test_integration_field_map.py`
+- `??` `backend/tests/test_integration_http.py`
+- `??` `backend/tests/test_integration_inventory_embedded_sync.py`
+- `??` `backend/tests/test_integration_inventory_location.py`
+- `??` `backend/tests/test_integration_inventory_row_sync.py`
+- `??` `backend/tests/test_integration_inventory_rows.py`
+- `??` `backend/tests/test_integration_inventory_sync.py`
+- `??` `backend/tests/test_integration_inventory_targets.py`
+- `??` `backend/tests/test_integration_pagination.py`
+- `??` `backend/tests/test_integration_payloads.py`
+- `??` `backend/tests/test_integration_preview.py`
+- `??` `backend/tests/test_integration_price_import.py`
+- `??` `backend/tests/test_integration_prices.py`
+- `??` `backend/tests/test_integration_product_attributes.py`
+- `??` `backend/tests/test_integration_product_fields.py`
+- `??` `backend/tests/test_integration_product_links.py`
+- `??` `backend/tests/test_integration_product_records.py`
+- `??` `backend/tests/test_integration_product_references.py`
+- `??` `backend/tests/test_integration_product_units.py`
+- `??` `backend/tests/test_integration_progress.py`
+- `??` `backend/tests/test_integration_run_state.py`
+- `??` `backend/tests/test_integration_sync_errors.py`
+- `??` `backend/tests/test_integration_values.py`
+- `??` `backend/tests/test_integration_variant_fields.py`
+- `??` `backend/tests/test_integration_variant_records.py`
+- `??` `backend/tests/test_integration_watermark.py`
+- `??` `backend/tests/test_integration_webhook_postgres.py`
+- `??` `backend/tests/test_inventory_stock_context.py`
+- `??` `backend/tests/test_inventory_transfer_lifecycle.py`
+- `??` `backend/tests/test_inventory_transfer_postgres.py`
+- `??` `backend/tests/test_invoice_account_postgres.py`
+- `??` `backend/tests/test_invoice_http_auth_postgres.py`
+- `??` `backend/tests/test_invoice_ordering_postgres.py`
+- `??` `backend/tests/test_invoice_visibility_postgres.py`
+- `??` `backend/tests/test_landing_contact_defaults.py`
+- `??` `backend/tests/test_manufacturing_postgres.py`
+- `??` `backend/tests/test_merchant_onboarding_postgres.py`
+- `??` `backend/tests/test_pdf_header_defaults.py`
+- `??` `backend/tests/test_plan_quota_postgres.py`
+- `??` `backend/tests/test_plan_usage.py`
+- `??` `backend/tests/test_pos_checkout_close_race_postgres.py`
+- `??` `backend/tests/test_pos_idempotency.py`
+- `??` `backend/tests/test_pos_idempotency_postgres.py`
+- `??` `backend/tests/test_pos_session_totals.py`
+- `??` `backend/tests/test_pos_void_integrity_postgres.py`
+- `??` `backend/tests/test_pos_warehouse.py`
+- `??` `backend/tests/test_pricelist_import_numbers.py`
+- `??` `backend/tests/test_purchase_receipts.py`
+- `??` `backend/tests/test_purchase_tracking_identity.py`
+- `??` `backend/tests/test_returns_integrity.py`
+- `??` `backend/tests/test_returns_postgres.py`
+- `??` `backend/tests/test_role_api_matrix.py`
+- `??` `backend/tests/test_saas_billing_postgres.py`
+- `??` `backend/tests/test_sale_lifecycle_policy.py`
+- `??` `backend/tests/test_storefront_branding.py`
+- `??` `backend/tests/test_storefront_catalog_context.py`
+- `??` `backend/tests/test_storefront_catalog_facet_response.py`
+- `??` `backend/tests/test_storefront_catalog_facets.py`
+- `??` `backend/tests/test_storefront_catalog_filters.py`
+- `??` `backend/tests/test_storefront_catalog_pagination.py`
+- `??` `backend/tests/test_storefront_catalog_projection.py`
+- `??` `backend/tests/test_storefront_catalog_public_query.py`
+- `??` `backend/tests/test_storefront_catalog_query.py`
+- `??` `backend/tests/test_storefront_catalog_relations.py`
+- `??` `backend/tests/test_storefront_checkout_inventory.py`
+- `??` `backend/tests/test_storefront_checkout_orders.py`
+- `??` `backend/tests/test_storefront_checkout_products.py`
+- `??` `backend/tests/test_storefront_checkout_response.py`
+- `??` `backend/tests/test_storefront_checkout_totals.py`
+- `??` `backend/tests/test_storefront_checkout_validation.py`
+- `??` `backend/tests/test_storefront_domains.py`
+- `??` `backend/tests/test_storefront_expiry_worker.py`
+- `??` `backend/tests/test_storefront_fulfillment.py`
+- `??` `backend/tests/test_storefront_gateway_http.py`
+- `??` `backend/tests/test_storefront_identifiers.py`
+- `??` `backend/tests/test_storefront_late_callback_postgres.py`
+- `??` `backend/tests/test_storefront_operation_exceptions.py`
+- `??` `backend/tests/test_storefront_operation_resolution_postgres.py`
+- `??` `backend/tests/test_storefront_payment_flows.py`
+- `??` `backend/tests/test_storefront_payment_notifications.py`
+- `??` `backend/tests/test_storefront_payment_payloads.py`
+- `??` `backend/tests/test_storefront_payment_transitions.py`
+- `??` `backend/tests/test_storefront_provider_clients.py`
+- `??` `backend/tests/test_storefront_readiness.py`
+- `??` `backend/tests/test_storefront_readiness_postgres.py`
+- `??` `backend/tests/test_storefront_reservation_postgres.py`
+- `??` `backend/tests/test_storefront_shipping_import.py`
+- `??` `backend/tests/test_storefront_shipping_quote_postgres.py`
+- `??` `backend/tests/test_supplier_account_postgres.py`
+- `??` `backend/tests/test_wompi_verified_purchase.py`
+
+### Documentación
+
+- `??` `docs/LUMEFY-ODD.md`
+- `??` `docs/api-permission-inventory.csv`
+- `??` `docs/api-role-matrix.csv`
+- `??` `docs/evolucion-lumefy.md`
+- `??` `docs/functional-audit.md`
+- `??` `docs/navigation-policy-audit.csv`
+- `??` `docs/navigation-policy-review.md`
+- `??` `docs/odd-13-local-results.md`
+- `??` `docs/odd-13-qa-staging-runbook.md`
+- `??` `docs/odd-evidence/v1/after/comercio-activo-1440.png`
+- `??` `docs/odd-evidence/v1/after/comercio-activo-360.png`
+- `??` `docs/odd-evidence/v1/after/comercio-activo-768.png`
+- `??` `docs/odd-evidence/v1/after/comercio-nuevo-1440.png`
+- `??` `docs/odd-evidence/v1/after/comercio-nuevo-360.png`
+- `??` `docs/odd-evidence/v1/after/comercio-nuevo-768.png`
+- `??` `docs/odd-evidence/v1/after/saas-1440.png`
+- `??` `docs/odd-evidence/v1/after/saas-360.png`
+- `??` `docs/odd-evidence/v1/after/saas-768.png`
+- `??` `docs/odd-evidence/v1/before/comercio-activo-1440.png`
+- `??` `docs/odd-evidence/v1/before/comercio-activo-360.png`
+- `??` `docs/odd-evidence/v1/before/comercio-nuevo-1440.png`
+- `??` `docs/odd-evidence/v1/before/comercio-nuevo-360.png`
+- `??` `docs/odd-evidence/v1/before/saas-1440.png`
+- `??` `docs/odd-evidence/v1/before/saas-360.png`
+- `??` `docs/odd-evidence/v2/comercio-activo-1440.png`
+- `??` `docs/odd-evidence/v2/comercio-activo-360.png`
+- `??` `docs/odd-evidence/v2/comercio-activo-768.png`
+- `??` `docs/odd-evidence/v2/comercio-nuevo-1440.png`
+- `??` `docs/odd-evidence/v2/comercio-nuevo-360.png`
+- `??` `docs/odd-evidence/v2/comercio-nuevo-768.png`
+- `??` `docs/odd-evidence/v2/v2-comprobante-venta-1440.png`
+- `??` `docs/odd-evidence/v2/v2-comprobante-venta-360.png`
+- `??` `docs/odd-evidence/v2/v2-comprobante-venta-768.png`
+- `??` `docs/odd-evidence/v2/v2-orden-de-venta-1440.png`
+- `??` `docs/odd-evidence/v2/v2-orden-de-venta-360.png`
+- `??` `docs/odd-evidence/v2/v2-orden-de-venta-768.png`
+- `??` `docs/odd-evidence/v2/v2-producto-con-precio-1440.png`
+- `??` `docs/odd-evidence/v2/v2-producto-con-precio-360.png`
+- `??` `docs/odd-evidence/v2/v2-producto-con-precio-768.png`
+- `??` `docs/odd-evidence/v2/v2-producto-vacio-1440.png`
+- `??` `docs/odd-evidence/v2/v2-producto-vacio-360.png`
+- `??` `docs/odd-evidence/v2/v2-producto-vacio-768.png`
+- `??` `docs/odd-evidence/v2/v2-stock-insuficiente-1440.png`
+- `??` `docs/odd-evidence/v3/comercio-activo-1440.png`
+- `??` `docs/odd-evidence/v3/comercio-activo-360.png`
+- `??` `docs/odd-evidence/v3/comercio-activo-768.png`
+- `??` `docs/odd-evidence/v3/comercio-nuevo-1440.png`
+- `??` `docs/odd-evidence/v3/comercio-nuevo-360.png`
+- `??` `docs/odd-evidence/v3/comercio-nuevo-768.png`
+- `??` `docs/odd-evidence/v3/saas-1440.png`
+- `??` `docs/odd-evidence/v3/saas-360.png`
+- `??` `docs/odd-evidence/v3/saas-768.png`
+- `??` `docs/odd-evidence/v3/v3-cartera-1440.png`
+- `??` `docs/odd-evidence/v3/v3-cartera-360.png`
+- `??` `docs/odd-evidence/v3/v3-cartera-768.png`
+- `??` `docs/odd-evidence/v5/comercio-activo-1440.png`
+- `??` `docs/odd-evidence/v5/comercio-activo-360.png`
+- `??` `docs/odd-evidence/v5/comercio-activo-768.png`
+- `??` `docs/odd-evidence/v5/comercio-nuevo-1440.png`
+- `??` `docs/odd-evidence/v5/comercio-nuevo-360.png`
+- `??` `docs/odd-evidence/v5/comercio-nuevo-768.png`
+- `??` `docs/odd-evidence/v5/saas-1440.png`
+- `??` `docs/odd-evidence/v5/saas-360.png`
+- `??` `docs/odd-evidence/v5/saas-768.png`
+- `??` `docs/odd-evidence/v5/v3-cartera-1440.png`
+- `??` `docs/odd-evidence/v5/v3-cartera-360.png`
+- `??` `docs/odd-evidence/v5/v3-cartera-768.png`
+- `??` `docs/odd-evidence/v5/v5-ajustes-globales-1440.png`
+- `??` `docs/odd-evidence/v5/v5-ajustes-globales-360.png`
+- `??` `docs/odd-evidence/v5/v5-ajustes-globales-768.png`
+- `??` `docs/odd-evidence/v5/v5-envío-global-de-notificaciones-1440.png`
+- `??` `docs/odd-evidence/v5/v5-envío-global-de-notificaciones-360.png`
+- `??` `docs/odd-evidence/v5/v5-envío-global-de-notificaciones-768.png`
+- `??` `docs/odd-evidence/v5/v5-planes-globales-1440.png`
+- `??` `docs/odd-evidence/v5/v5-planes-globales-360.png`
+- `??` `docs/odd-evidence/v5/v5-planes-globales-768.png`
+- `??` `docs/odd-evidence/v5/v5-plantillas-globales-1440.png`
+- `??` `docs/odd-evidence/v5/v5-plantillas-globales-360.png`
+- `??` `docs/odd-evidence/v5/v5-plantillas-globales-768.png`
+- `??` `docs/odd-evidence/v5/v5-usuarios-globales-1440.png`
+- `??` `docs/odd-evidence/v5/v5-usuarios-globales-360.png`
+- `??` `docs/odd-evidence/v5/v5-usuarios-globales-768.png`
+- `??` `docs/odd-progress-2026-12-15.md`
+- `??` `docs/panel-interaction-patterns.md`
+- `??` `docs/panel-role-routes.json`
+- `??` `docs/panel-route-smoke.json`
+- `??` `docs/plan-panel-saas-odd-2026-10-06.md`
+- `??` `docs/repository-reference-review.md`
+- `??` `docs/route-inventory.csv`
+- `??` `docs/workspace-inventory.md`
+
+### Eliminaciones
+
+- `D` `backend/test_return.py`
+- `D` `storefront_nextmerce/public/images/blog/blog-01.jpg`
+- `D` `storefront_nextmerce/public/images/blog/blog-02.jpg`
+- `D` `storefront_nextmerce/public/images/blog/blog-03.jpg`
+- `D` `storefront_nextmerce/public/images/blog/blog-04.jpg`
+- `D` `storefront_nextmerce/public/images/blog/blog-05.jpg`
+- `D` `storefront_nextmerce/public/images/blog/blog-06.jpg`
+- `D` `storefront_nextmerce/public/images/blog/blog-07.jpg`
+- `D` `storefront_nextmerce/public/images/blog/blog-08.jpg`
+- `D` `storefront_nextmerce/public/images/blog/blog-09.jpg`
+- `D` `storefront_nextmerce/public/images/blog/blog-details-01.jpg`
+- `D` `storefront_nextmerce/public/images/blog/blog-small-01.jpg`
+- `D` `storefront_nextmerce/public/images/blog/blog-small-02.jpg`
+- `D` `storefront_nextmerce/public/images/blog/blog-small-03.jpg`
+- `D` `storefront_nextmerce/src/components/Blog/BlogItem.tsx`
+- `D` `storefront_nextmerce/src/components/Blog/Categories.tsx`
+- `D` `storefront_nextmerce/src/components/Blog/LatestPosts.tsx`
+- `D` `storefront_nextmerce/src/components/Blog/LatestProducts.tsx`
+- `D` `storefront_nextmerce/src/components/Blog/SearchForm.tsx`
+- `D` `storefront_nextmerce/src/components/BlogDetails/index.tsx`
+- `D` `storefront_nextmerce/src/components/BlogDetailsWithSidebar/index.tsx`
+- `D` `storefront_nextmerce/src/components/BlogGrid/blogData.ts`
+- `D` `storefront_nextmerce/src/components/BlogGrid/index.tsx`
+- `D` `storefront_nextmerce/src/components/BlogGridWithSidebar/index.tsx`
+- `D` `storefront_nextmerce/src/components/Home/Testimonials/testimonialsData.ts`
+- `D` `storefront_nextmerce/src/types/blogItem.ts`
+
+### Generados
+
+635 entradas. Consultar git status --short para el detalle.
+
+### Infraestructura y otros
+
+- `M` `.github/workflows/deploy.yml`
+- `M` `.gitignore`
+- `M` `README.md`
+- `??` `scripts/audit_api_permissions.py`
+- `??` `scripts/audit_modules.py`
+- `??` `scripts/audit_role_api_matrix.py`
+- `??` `scripts/audit_routes.py`
+- `??` `scripts/audit_workspace.py`
+- `??` `scripts/panel-route-audit.mjs`
+- `??` `scripts/verify-integrated-panel.mjs`
+- `??` `scripts/verify-invoice-panel.mjs`
+- `??` `scripts/verify_clean_install.py`
+- `??` `scripts/verify_integrated_panel.ps1`
+- `??` `scripts/verify_postgres_restore.ps1`
+
+### Migraciones
+
+- `??` `backend/alembic/versions/kf2b3c4d5e6f_add_pos_checkout_idempotency.py`
+- `??` `backend/alembic/versions/lg3c4d5e6f7_add_saas_billing_idempotency.py`
+- `??` `backend/alembic/versions/mh4e5f6a7b8c_inventory_transfer_lifecycle.py`
+- `??` `backend/alembic/versions/ni5g6h7i8j9_update_welcome_brand_to_lumefy.py`
+- `??` `backend/alembic/versions/oj6k7l8m9n0_add_storefront_quote_resume_guard.py`
+- `??` `backend/alembic/versions/pk7l8m9n0o1_payment_request_records.py`
+- `??` `backend/alembic/versions/qm8n9o0p1q2_attribute_provenance.py`
+- `??` `backend/alembic/versions/rn9o0p1q2r3_stock_take_warehouse.py`
+- `??` `backend/alembic/versions/so0p1q2r3s4_restore_safe_unaccent.py`
+- `??` `backend/alembic/versions/tp1q2r3s4t5_manufacturing_warehouse.py`
+- `??` `backend/alembic/versions/uq2r3s4t5u6_manufacturing_variants.py`
+- `??` `backend/alembic/versions/vr3w4x5y6z7_add_partial_purchase_status.py`
+
+### Panel
+
+- `M` `frontend_mantis/src/app/app-routing.module.ts`
+- `M` `frontend_mantis/src/app/app.component.ts`
+- `M` `frontend_mantis/src/app/core/app-access.guard.ts`
+- `M` `frontend_mantis/src/app/core/pos-access.guard.ts`
+- `M` `frontend_mantis/src/app/core/services/api.service.ts`
+- `M` `frontend_mantis/src/app/core/services/invoice.service.ts`
+- `M` `frontend_mantis/src/app/core/services/landing.service.ts`
+- `M` `frontend_mantis/src/app/core/services/manufacturing.service.ts`
+- `M` `frontend_mantis/src/app/core/services/permission.service.ts`
+- `M` `frontend_mantis/src/app/core/services/pos.service.ts`
+- `M` `frontend_mantis/src/app/core/services/purchase.service.ts`
+- `M` `frontend_mantis/src/app/core/services/return.service.ts`
+- `M` `frontend_mantis/src/app/core/services/sale.service.ts`
+- `M` `frontend_mantis/src/app/core/services/storefront-admin.service.ts`
+- `M` `frontend_mantis/src/app/core/tenant.guard.ts`
+- `M` `frontend_mantis/src/app/demo/dashboard/default/default.component.html`
+- `M` `frontend_mantis/src/app/demo/dashboard/default/default.component.scss`
+- `M` `frontend_mantis/src/app/demo/dashboard/default/default.component.ts`
+- `M` `frontend_mantis/src/app/demo/pages/authentication/auth-login/auth-login.component.html`
+- `M` `frontend_mantis/src/app/demo/pages/authentication/auth-register/auth-register.component.html`
+- `M` `frontend_mantis/src/app/demo/pages/landing/landing-page/landing-page.html`
+- `M` `frontend_mantis/src/app/demo/pages/landing/landing-page/landing-page.scss`
+- `M` `frontend_mantis/src/app/demo/pages/landing/landing-page/landing-page.ts`
+- `M` `frontend_mantis/src/app/modules/admin/admin.service.ts`
+- `M` `frontend_mantis/src/app/modules/admin/billing/admin-billing.component.html`
+- `M` `frontend_mantis/src/app/modules/admin/billing/admin-billing.component.ts`
+- `M` `frontend_mantis/src/app/modules/admin/company-form/company-form.component.html`
+- `M` `frontend_mantis/src/app/modules/admin/company-form/company-form.component.ts`
+- `M` `frontend_mantis/src/app/modules/admin/company-list/company-list.component.html`
+- `M` `frontend_mantis/src/app/modules/admin/company-list/company-list.component.ts`
+- `M` `frontend_mantis/src/app/modules/admin/dashboard/admin-dashboard.component.html`
+- `M` `frontend_mantis/src/app/modules/admin/dashboard/admin-dashboard.component.scss`
+- `M` `frontend_mantis/src/app/modules/admin/dashboard/admin-dashboard.component.ts`
+- `M` `frontend_mantis/src/app/modules/admin/landing-cms/landing-cms/landing-cms.html`
+- `M` `frontend_mantis/src/app/modules/admin/landing-cms/landing-cms/landing-cms.ts`
+- `M` `frontend_mantis/src/app/modules/admin/notifications/send/send-notification.component.html`
+- `M` `frontend_mantis/src/app/modules/admin/notifications/templates/notification-templates.component.html`
+- `M` `frontend_mantis/src/app/modules/admin/plan-form/plan-form.component.html`
+- `M` `frontend_mantis/src/app/modules/admin/plan-form/plan-form.component.ts`
+- `M` `frontend_mantis/src/app/modules/admin/plan-list/plan-list.component.html`
+- `M` `frontend_mantis/src/app/modules/admin/plan-list/plan-list.component.ts`
+- `M` `frontend_mantis/src/app/modules/admin/plan.service.ts`
+- `M` `frontend_mantis/src/app/modules/admin/settings/admin-settings.component.html`
+- `M` `frontend_mantis/src/app/modules/admin/settings/admin-settings.component.ts`
+- `M` `frontend_mantis/src/app/modules/admin/user-list/admin-user-list.component.html`
+- `M` `frontend_mantis/src/app/modules/admin/user-list/admin-user-list.component.ts`
+- `M` `frontend_mantis/src/app/modules/apps/app-admin-catalog.component.html`
+- `M` `frontend_mantis/src/app/modules/apps/app-installed-detail.component.html`
+- `M` `frontend_mantis/src/app/modules/apps/app-installed-detail.component.ts`
+- `M` `frontend_mantis/src/app/modules/apps/app-store.component.html`
+- `M` `frontend_mantis/src/app/modules/apps/app-store.component.ts`
+- `M` `frontend_mantis/src/app/modules/apps/ecommerce.routes.ts`
+- `M` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-branding.component.html`
+- `M` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-branding.component.ts`
+- `M` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-cart-template-editor.component.html`
+- `M` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-cart-template-editor.component.ts`
+- `M` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-checkout.component.html`
+- `M` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-checkout.component.ts`
+- `M` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-collection-template-editor.component.html`
+- `M` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-collection-template-editor.component.ts`
+- `M` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-collections.component.html`
+- `M` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-collections.component.ts`
+- `M` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-coupons.component.ts`
+- `M` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-editor-page-picker.component.ts`
+- `M` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-home.component.html`
+- `M` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-home.component.ts`
+- `M` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-logistics.component.html`
+- `M` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-logistics.component.ts`
+- `M` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-navigation.component.html`
+- `M` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-navigation.component.ts`
+- `M` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-overview.component.html`
+- `M` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-overview.component.scss`
+- `M` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-overview.component.ts`
+- `M` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-pages-template-editor.component.html`
+- `M` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-pages-template-editor.component.ts`
+- `M` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-payments.component.html`
+- `M` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-payments.component.ts`
+- `M` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-product-template-editor.component.html`
+- `M` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-product-template-editor.component.ts`
+- `M` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-promotions.component.html`
+- `M` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-promotions.component.ts`
+- `M` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-seo.component.html`
+- `M` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-seo.component.ts`
+- `M` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-settings.component.html`
+- `M` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-settings.component.ts`
+- `M` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-visual-editor.component.html`
+- `M` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-visual-editor.component.ts`
+- `M` `frontend_mantis/src/app/modules/audit/audit-list/audit-list.component.html`
+- `M` `frontend_mantis/src/app/modules/audit/audit-list/audit-list.component.ts`
+- `M` `frontend_mantis/src/app/modules/billing/billing-list/billing-list.component.html`
+- `M` `frontend_mantis/src/app/modules/billing/billing-list/billing-list.component.ts`
+- `M` `frontend_mantis/src/app/modules/branches/branch-form/branch-form.component.html`
+- `M` `frontend_mantis/src/app/modules/branches/branch-form/branch-form.component.ts`
+- `M` `frontend_mantis/src/app/modules/branches/branch-list/branch-list.component.html`
+- `M` `frontend_mantis/src/app/modules/branches/branch-list/branch-list.component.ts`
+- `M` `frontend_mantis/src/app/modules/brands/brand-list.component.ts`
+- `M` `frontend_mantis/src/app/modules/categories/categories-routing.module.ts`
+- `M` `frontend_mantis/src/app/modules/categories/category-form/category-form.component.html`
+- `M` `frontend_mantis/src/app/modules/categories/category-form/category-form.component.ts`
+- `M` `frontend_mantis/src/app/modules/categories/category-list/category-list.component.html`
+- `M` `frontend_mantis/src/app/modules/categories/category-list/category-list.component.ts`
+- `M` `frontend_mantis/src/app/modules/clients/client-form/client-form.html`
+- `M` `frontend_mantis/src/app/modules/clients/client-list/client-list.html`
+- `M` `frontend_mantis/src/app/modules/clients/client-list/client-list.ts`
+- `M` `frontend_mantis/src/app/modules/clients/client-view/client-view.component.html`
+- `M` `frontend_mantis/src/app/modules/clients/client-view/client-view.component.ts`
+- `M` `frontend_mantis/src/app/modules/clients/client.service.ts`
+- `M` `frontend_mantis/src/app/modules/clients/clients-module.ts`
+- `M` `frontend_mantis/src/app/modules/company/company-profile.component.html`
+- `M` `frontend_mantis/src/app/modules/crm/crm-pipeline.component.html`
+- `M` `frontend_mantis/src/app/modules/crm/crm-pipeline.component.ts`
+- `M` `frontend_mantis/src/app/modules/integrations/integration-list.component.html`
+- `M` `frontend_mantis/src/app/modules/integrations/integration-list.component.ts`
+- `M` `frontend_mantis/src/app/modules/inventory/inventory-history/inventory-history.component.html`
+- `M` `frontend_mantis/src/app/modules/inventory/inventory-history/inventory-history.component.ts`
+- `M` `frontend_mantis/src/app/modules/inventory/inventory-list/inventory-list.component.html`
+- `M` `frontend_mantis/src/app/modules/inventory/inventory-list/inventory-list.component.scss`
+- `M` `frontend_mantis/src/app/modules/inventory/inventory-list/inventory-list.component.ts`
+- `M` `frontend_mantis/src/app/modules/inventory/inventory-lots/inventory-lots.component.html`
+- `M` `frontend_mantis/src/app/modules/inventory/inventory-lots/inventory-lots.component.ts`
+- `M` `frontend_mantis/src/app/modules/inventory/inventory-movement/inventory-movement.component.html`
+- `M` `frontend_mantis/src/app/modules/inventory/inventory-movement/inventory-movement.component.ts`
+- `M` `frontend_mantis/src/app/modules/inventory/inventory-routing.module.ts`
+- `M` `frontend_mantis/src/app/modules/inventory/inventory-warehouses/inventory-warehouses.component.html`
+- `M` `frontend_mantis/src/app/modules/inventory/inventory-warehouses/inventory-warehouses.component.ts`
+- `M` `frontend_mantis/src/app/modules/inventory/inventory.module.ts`
+- `M` `frontend_mantis/src/app/modules/inventory/inventory.service.ts`
+- `M` `frontend_mantis/src/app/modules/inventory/logistics-board/logistics-board.component.html`
+- `M` `frontend_mantis/src/app/modules/inventory/logistics-board/logistics-board.component.ts`
+- `M` `frontend_mantis/src/app/modules/inventory/picking-print/picking-print.component.html`
+- `M` `frontend_mantis/src/app/modules/inventory/stock-take-form/stock-take-form.component.html`
+- `M` `frontend_mantis/src/app/modules/inventory/stock-take-form/stock-take-form.component.ts`
+- `M` `frontend_mantis/src/app/modules/inventory/stock-take-list/stock-take-list.component.html`
+- `M` `frontend_mantis/src/app/modules/inventory/stock-take-list/stock-take-list.component.ts`
+- `M` `frontend_mantis/src/app/modules/invoices/invoice-list.component.html`
+- `M` `frontend_mantis/src/app/modules/invoices/invoice-list.component.ts`
+- `M` `frontend_mantis/src/app/modules/logistics/logistics-routing.module.ts`
+- `M` `frontend_mantis/src/app/modules/logistics/package-types/package-types.component.html`
+- `M` `frontend_mantis/src/app/modules/logistics/package-types/package-types.component.ts`
+- `M` `frontend_mantis/src/app/modules/logistics/packing/packing.component.html`
+- `M` `frontend_mantis/src/app/modules/logistics/packing/packing.component.ts`
+- `M` `frontend_mantis/src/app/modules/logistics/picking/picking.component.html`
+- `M` `frontend_mantis/src/app/modules/logistics/picking/picking.component.ts`
+- `M` `frontend_mantis/src/app/modules/manufacturing/manufacturing.component.html`
+- `M` `frontend_mantis/src/app/modules/manufacturing/manufacturing.component.ts`
+- `M` `frontend_mantis/src/app/modules/pos/components/receipt-ticket/receipt-ticket.component.html`
+- `M` `frontend_mantis/src/app/modules/pos/components/receipt-ticket/receipt-ticket.component.ts`
+- `M` `frontend_mantis/src/app/modules/pos/pos.component.html`
+- `M` `frontend_mantis/src/app/modules/pos/pos.component.ts`
+- `M` `frontend_mantis/src/app/modules/products/product-form/product-form.component.html`
+- `M` `frontend_mantis/src/app/modules/products/product-list/product-list.component.html`
+- `M` `frontend_mantis/src/app/modules/products/product-list/product-list.component.ts`
+- `M` `frontend_mantis/src/app/modules/products/products-routing.module.ts`
+- `M` `frontend_mantis/src/app/modules/profile/profile-edit/profile-edit.component.html`
+- `M` `frontend_mantis/src/app/modules/profile/profile-view/profile-view.component.html`
+- `M` `frontend_mantis/src/app/modules/purchasing/pricelist-form/pricelist-form.component.html`
+- `M` `frontend_mantis/src/app/modules/purchasing/pricelist-list/pricelist-list.component.html`
+- `M` `frontend_mantis/src/app/modules/purchasing/pricelist-list/pricelist-list.component.ts`
+- `M` `frontend_mantis/src/app/modules/purchasing/purchase-form/purchase-form.component.html`
+- `M` `frontend_mantis/src/app/modules/purchasing/purchase-form/purchase-form.component.ts`
+- `M` `frontend_mantis/src/app/modules/purchasing/purchase-list/purchase-list.component.html`
+- `M` `frontend_mantis/src/app/modules/purchasing/purchase-list/purchase-list.component.ts`
+- `M` `frontend_mantis/src/app/modules/purchasing/purchase-requests/purchase-requests.component.html`
+- `M` `frontend_mantis/src/app/modules/purchasing/purchase-requests/purchase-requests.component.ts`
+- `M` `frontend_mantis/src/app/modules/purchasing/purchase-view/purchase-view.component.html`
+- `M` `frontend_mantis/src/app/modules/purchasing/purchase-view/purchase-view.component.ts`
+- `M` `frontend_mantis/src/app/modules/purchasing/purchasing-routing.module.ts`
+- `M` `frontend_mantis/src/app/modules/purchasing/supplier-form/supplier-form.component.html`
+- `M` `frontend_mantis/src/app/modules/purchasing/supplier-list/supplier-list.component.html`
+- `M` `frontend_mantis/src/app/modules/purchasing/supplier-list/supplier-list.component.ts`
+- `M` `frontend_mantis/src/app/modules/purchasing/supplier-view/supplier-view.component.html`
+- `M` `frontend_mantis/src/app/modules/purchasing/supplier-view/supplier-view.component.ts`
+- `M` `frontend_mantis/src/app/modules/reports/reports.component.html`
+- `M` `frontend_mantis/src/app/modules/reports/reports.component.ts`
+- `M` `frontend_mantis/src/app/modules/returns/return-form/return-form.component.html`
+- `M` `frontend_mantis/src/app/modules/returns/return-form/return-form.component.ts`
+- `M` `frontend_mantis/src/app/modules/returns/return-list/return-list.component.html`
+- `M` `frontend_mantis/src/app/modules/returns/return-list/return-list.component.ts`
+- `M` `frontend_mantis/src/app/modules/returns/return-view/return-view.component.html`
+- `M` `frontend_mantis/src/app/modules/returns/return-view/return-view.component.ts`
+- `M` `frontend_mantis/src/app/modules/sales/sales-form/sales-form.component.html`
+- `M` `frontend_mantis/src/app/modules/sales/sales-form/sales-form.component.ts`
+- `M` `frontend_mantis/src/app/modules/sales/sales-list/sales-list.component.html`
+- `M` `frontend_mantis/src/app/modules/sales/sales-list/sales-list.component.ts`
+- `M` `frontend_mantis/src/app/modules/sales/sales-routing.module.ts`
+- `M` `frontend_mantis/src/app/modules/sales/sales-view/sales-view.component.html`
+- `M` `frontend_mantis/src/app/modules/sales/sales-view/sales-view.component.ts`
+- `M` `frontend_mantis/src/app/modules/settings/system-health.component.html`
+- `M` `frontend_mantis/src/app/modules/units-of-measure/uom-list.component.ts`
+- `M` `frontend_mantis/src/app/modules/users/role-management/role-management.component.html`
+- `M` `frontend_mantis/src/app/modules/users/role-management/role-management.component.ts`
+- `M` `frontend_mantis/src/app/modules/users/user-form/user-form.html`
+- `M` `frontend_mantis/src/app/modules/users/users-routing-module.ts`
+- `M` `frontend_mantis/src/app/theme/layouts/admin-layout/admin-layout.component.html`
+- `M` `frontend_mantis/src/app/theme/layouts/admin-layout/nav-bar/nav-bar.component.ts`
+- `M` `frontend_mantis/src/app/theme/layouts/admin-layout/nav-bar/nav-left/nav-left.component.html`
+- `M` `frontend_mantis/src/app/theme/layouts/admin-layout/nav-bar/nav-right/nav-right.component.html`
+- `M` `frontend_mantis/src/app/theme/layouts/admin-layout/navigation/nav-content/nav-content.component.html`
+- `M` `frontend_mantis/src/app/theme/layouts/admin-layout/navigation/nav-content/nav-content.component.ts`
+- `M` `frontend_mantis/src/app/theme/layouts/admin-layout/navigation/navigation.component.html`
+- `M` `frontend_mantis/src/app/theme/layouts/admin-layout/navigation/navigation.ts`
+- `M` `frontend_mantis/src/app/theme/shared/components/breadcrumb/breadcrumb.component.ts`
+- `M` `frontend_mantis/src/app/theme/shared/components/skeleton/skeleton.component.ts`
+- `M` `frontend_mantis/src/app/theme/shared/shared.module.ts`
+- `M` `frontend_mantis/src/assets/images/favicon.svg`
+- `M` `frontend_mantis/src/assets/images/logo-dark.svg`
+- `M` `frontend_mantis/src/assets/images/logo-icon.svg`
+- `M` `frontend_mantis/src/assets/images/logo-white.svg`
+- `M` `frontend_mantis/src/index.html`
+- `M` `frontend_mantis/src/manifest.webmanifest`
+- `??` `frontend_mantis/scripts/audit-navigation.mjs`
+- `??` `frontend_mantis/src/app/core/access-denied.component.ts`
+- `??` `frontend_mantis/src/app/core/app-access.guard.spec.ts`
+- `??` `frontend_mantis/src/app/core/directives/accessible-dialog.directive.spec.ts`
+- `??` `frontend_mantis/src/app/core/directives/accessible-dialog.directive.ts`
+- `??` `frontend_mantis/src/app/core/permission.guard.spec.ts`
+- `??` `frontend_mantis/src/app/core/permission.guard.ts`
+- `??` `frontend_mantis/src/app/core/pos-access.guard.spec.ts`
+- `??` `frontend_mantis/src/app/core/services/payment-attempts.spec.ts`
+- `??` `frontend_mantis/src/app/core/services/payment-attempts.ts`
+- `??` `frontend_mantis/src/app/core/services/payment-recovery.ts`
+- `??` `frontend_mantis/src/app/core/services/permission.service.spec.ts`
+- `??` `frontend_mantis/src/app/core/services/purchase-receipt-attempts.spec.ts`
+- `??` `frontend_mantis/src/app/core/services/purchase-receipt-attempts.ts`
+- `??` `frontend_mantis/src/app/core/services/sale.service.spec.ts`
+- `??` `frontend_mantis/src/app/core/services/stored-request-attempts.ts`
+- `??` `frontend_mantis/src/app/core/tenant.guard.spec.ts`
+- `??` `frontend_mantis/src/app/demo/dashboard/default/default.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/admin/billing/admin-billing.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/admin/billing/billing-portfolio.utils.spec.ts`
+- `??` `frontend_mantis/src/app/modules/admin/billing/billing-portfolio.utils.ts`
+- `??` `frontend_mantis/src/app/modules/admin/company-form/company-form.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/admin/company-list/company-list.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/admin/dashboard/admin-dashboard.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/admin/landing-cms/landing-cms/landing-cms.spec.ts`
+- `??` `frontend_mantis/src/app/modules/admin/plan-form/plan-form.limits.spec.ts`
+- `??` `frontend_mantis/src/app/modules/admin/plan-list/plan-list.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/admin/settings/admin-settings.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/admin/user-list/admin-user-list.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/apps/app-installed-detail.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/apps/ecommerce.routes.spec.ts`
+- `??` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-collections.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-logistics.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-overview.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-products.component.html`
+- `??` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-products.component.scss`
+- `??` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-products.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-products.component.ts`
+- `??` `frontend_mantis/src/app/modules/apps/ecommerce/ecommerce-settings.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/apps/ecommerce/theme-document-history.spec.ts`
+- `??` `frontend_mantis/src/app/modules/apps/ecommerce/theme-document-history.ts`
+- `??` `frontend_mantis/src/app/modules/apps/ecommerce/theme-editor-media.spec.ts`
+- `??` `frontend_mantis/src/app/modules/apps/ecommerce/theme-editor-media.ts`
+- `??` `frontend_mantis/src/app/modules/apps/ecommerce/theme-editor-settings.spec.ts`
+- `??` `frontend_mantis/src/app/modules/apps/ecommerce/theme-editor-settings.ts`
+- `??` `frontend_mantis/src/app/modules/apps/ecommerce/theme-section-copy.spec.ts`
+- `??` `frontend_mantis/src/app/modules/apps/ecommerce/theme-section-copy.ts`
+- `??` `frontend_mantis/src/app/modules/audit/audit-list/audit-list.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/branches/branch-form/branch-form.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/branches/branch-list/branch-list.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/brands/brand-list.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/categories/category-form/category-form.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/categories/category-list/category-list.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/clients/client-view/client-view.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/crm/crm-pipeline.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/integrations/attribute-selection.spec.ts`
+- `??` `frontend_mantis/src/app/modules/integrations/attribute-selection.ts`
+- `??` `frontend_mantis/src/app/modules/integrations/preflight-labels.spec.ts`
+- `??` `frontend_mantis/src/app/modules/integrations/preflight-labels.ts`
+- `??` `frontend_mantis/src/app/modules/inventory/inventory-history/inventory-history.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/inventory/inventory-list/inventory-list.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/inventory/inventory-list/inventory-stock.utils.ts`
+- `??` `frontend_mantis/src/app/modules/inventory/inventory-lots/inventory-lots.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/inventory/inventory-movement/inventory-movement.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/inventory/inventory-transfers/inventory-transfers.component.html`
+- `??` `frontend_mantis/src/app/modules/inventory/inventory-transfers/inventory-transfers.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/inventory/inventory-transfers/inventory-transfers.component.ts`
+- `??` `frontend_mantis/src/app/modules/inventory/inventory-warehouses/inventory-warehouses.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/inventory/logistics-board/logistics-board.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/inventory/stock-take-form/stock-take-form.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/inventory/stock-take-list/stock-take-list.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/invoices/invoice-list.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/logistics/package-types/package-types.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/logistics/packing/packing.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/logistics/picking/picking.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/manufacturing/manufacturing.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/pos/components/receipt-ticket/receipt-ticket.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/pos/pos.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/products/product-list/product-list.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/purchasing/pricelist-list/pricelist-list.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/purchasing/purchase-form/purchase-form.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/purchasing/purchase-list/purchase-list.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/purchasing/purchase-requests/purchase-requests.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/purchasing/purchase-view/purchase-view.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/purchasing/supplier-list/supplier-list.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/purchasing/supplier-view/supplier-view.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/reports/reports.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/returns/return-form/return-form.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/returns/return-list/return-list.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/returns/return-view/return-view.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/sales/sales-form/sales-form.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/sales/sales-list/sales-list.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/sales/sales-view/sales-view.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/units-of-measure/uom-list.component.spec.ts`
+- `??` `frontend_mantis/src/app/modules/users/role-management/role-management.component.spec.ts`
+- `??` `frontend_mantis/src/app/theme/layouts/admin-layout/navigation/nav-content/nav-content.component.spec.ts`
+- `??` `frontend_mantis/src/app/theme/shared/components/request-feedback/request-feedback.component.spec.ts`
+- `??` `frontend_mantis/src/app/theme/shared/components/request-feedback/request-feedback.component.ts`
+- `??` `frontend_mantis/src/app/theme/shared/components/skeleton/skeleton.component.spec.ts`
+- `??` `frontend_mantis/src/assets/images/lumefy-icon.svg`
+- `??` `frontend_mantis/src/assets/images/lumefy-logo-white.svg`
+- `??` `frontend_mantis/src/assets/images/lumefy-logo.svg`
+
+### Tienda
+
+- `M` `storefront_nextmerce/public/images/logo/logo.svg`
+- `M` `storefront_nextmerce/src/app/(site)/checkout/success/page.tsx`
+- `M` `storefront_nextmerce/src/app/(site)/site-shell.tsx`
+- `M` `storefront_nextmerce/src/components/Checkout/PurchaseTracker.tsx`
+- `M` `storefront_nextmerce/src/components/Checkout/index.tsx`
+- `M` `storefront_nextmerce/src/components/MailSuccess/index.tsx`
+- `M` `storefront_nextmerce/src/components/ShopDetails/index.tsx`
+- `M` `storefront_nextmerce/src/components/ShopWithSidebar/index.tsx`
+- `M` `storefront_nextmerce/src/lib/home-data.ts`
+- `M` `storefront_nextmerce/src/lib/seo.ts`
+- `M` `storefront_nextmerce/src/lib/storefront-api.ts`
+- `M` `storefront_nextmerce/src/lib/storefront-currency.tsx`
+- `M` `storefront_nextmerce/src/lib/storefront-tracking.tsx`
+- `M` `storefront_nextmerce/src/types/storefront.ts`
+- `??` `storefront_nextmerce/scripts/measure-storefront.mjs`
+- `??` `storefront_nextmerce/scripts/test-purchase-verification.mjs`
+- `??` `storefront_nextmerce/scripts/verify-purchase-browser.mjs`
+- `??` `storefront_nextmerce/src/components/Checkout/QuotePaymentResume.tsx`
+- `??` `storefront_nextmerce/src/lib/verified-purchase.ts`
+- `??` `storefront_nextmerce/storefront-perf-results.json`
+- `??` `storefront_nextmerce/storefront-smoke-results.json`
+
+## Cadena de migraciones locales
+
+- `kf2b3c4d5e6f` ← `"je0f1a2b3c4d"` · `backend/alembic/versions/kf2b3c4d5e6f_add_pos_checkout_idempotency.py`
+- `lg3c4d5e6f7` ← `"kf2b3c4d5e6f"` · `backend/alembic/versions/lg3c4d5e6f7_add_saas_billing_idempotency.py`
+- `mh4e5f6a7b8c` ← `"lg3c4d5e6f7"` · `backend/alembic/versions/mh4e5f6a7b8c_inventory_transfer_lifecycle.py`
+- `ni5g6h7i8j9` ← `"mh4e5f6a7b8c"` · `backend/alembic/versions/ni5g6h7i8j9_update_welcome_brand_to_lumefy.py`
+- `oj6k7l8m9n0` ← `"ni5g6h7i8j9"` · `backend/alembic/versions/oj6k7l8m9n0_add_storefront_quote_resume_guard.py`
+- `pk7l8m9n0o1` ← `"oj6k7l8m9n0"` · `backend/alembic/versions/pk7l8m9n0o1_payment_request_records.py`
+- `qm8n9o0p1q2` ← `"pk7l8m9n0o1"` · `backend/alembic/versions/qm8n9o0p1q2_attribute_provenance.py`
+- `rn9o0p1q2r3` ← `"qm8n9o0p1q2"` · `backend/alembic/versions/rn9o0p1q2r3_stock_take_warehouse.py`
+- `so0p1q2r3s4` ← `"rn9o0p1q2r3"` · `backend/alembic/versions/so0p1q2r3s4_restore_safe_unaccent.py`
+- `tp1q2r3s4t5` ← `"so0p1q2r3s4"` · `backend/alembic/versions/tp1q2r3s4t5_manufacturing_warehouse.py`
+- `uq2r3s4t5u6` ← `"tp1q2r3s4t5"` · `backend/alembic/versions/uq2r3s4t5u6_manufacturing_variants.py`
+
+La cadena local es lineal: `je0f1a2b3c4d` hasta `uq2r3s4t5u6`. Integrar todas las revisiones en orden y junto con el código que consume sus tablas/campos; no seleccionar revisiones sueltas.
+
+## Secuencia de integración recomendada
+
+1. Confirmar migraciones y modelos/esquemas correspondientes; conservar dependencias de ramas ya fusionadas y verificar una base vacía con PostgreSQL.
+2. Integrar servicios, endpoints, permisos y pruebas backend en el mismo conjunto funcional; verificar aislamiento y recorridos con PostgreSQL desechable.
+3. Integrar panel Angular contra los contratos API, seguido por la tienda Next.js; ejecutar pruebas, lint, build y smoke de cada cliente.
+4. Integrar workers, configuración e infraestructura; comprobar instalación limpia, migración y restauración en entorno desechable.
+5. Revisar eliminaciones y recursos externos al final, con referencias de tráfico/despliegue y aprobación del propietario. Las entradas pyc preparadas se mantienen separadas de los cambios funcionales.
+
+Este orden documenta dependencias locales; no autoriza commit, publicación ni despliegue.

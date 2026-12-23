@@ -6,10 +6,10 @@ import { RoleManagementComponent } from './role-management/role-management.compo
 import { PermissionGuard } from '../../core/permission.guard';
 
 const routes: Routes = [
-  { path: '', component: UserListComponent },
-  { path: 'roles', component: RoleManagementComponent, canActivate: [PermissionGuard], data: { requiredPermission: 'manage_company' } },
-  { path: 'new', component: UserFormComponent },
-  { path: 'edit/:id', component: UserFormComponent }
+  { path: '', component: UserListComponent, canActivate: [PermissionGuard], data: { requiredPermission: 'manage_users' } },
+  { path: 'roles', component: RoleManagementComponent, canActivate: [PermissionGuard], data: { requiredPermissions: ['manage_users', 'manage_company'] } },
+  { path: 'new', component: UserFormComponent, canActivate: [PermissionGuard], data: { requiredPermission: 'manage_users' } },
+  { path: 'edit/:id', component: UserFormComponent, canActivate: [PermissionGuard], data: { requiredPermission: 'manage_users' } }
 ];
 
 @NgModule({

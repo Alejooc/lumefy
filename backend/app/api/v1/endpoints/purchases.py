@@ -1,7 +1,7 @@
-from typing import Annotated, Any, List
+from typing import Annotated, Any, List, Optional
 from uuid import UUID
-from fastapi import APIRouter, Depends, Header, HTTPException
-from sqlalchemy import select
+from fastapi import APIRouter, Depends, Header, HTTPException, Query
+from sqlalchemy import cast, func, or_, select, String
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.core import auth
@@ -92,8 +92,10 @@ async def _validate_purchase_relations(
 @router.get("/", response_model=List[schemas.PurchaseOrderSummary])
 async def read_purchases(
     db: AsyncSession = Depends(get_db),
-    skip: int = 0,
-    limit: int = 100,
+    skip: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=1, le=500)] = 100,
+    status: Optional[str] = None,
+    search: Optional[str] = Query(default=None, max_length=120),
     current_user: User = Depends(PermissionChecker("view_inventory")), 
 ) -> Any:
     """
@@ -105,6 +107,24 @@ async def read_purchases(
         selectinload(PurchaseOrder.supplier),
         selectinload(PurchaseOrder.branch)
     ).order_by(PurchaseOrder.created_at.desc()).offset(skip).limit(limit)
+
+    if status:
+        try:
+            query = query.where(PurchaseOrder.status == PurchaseStatus(status.upper()))
+        except ValueError:
+            raise HTTPException(status_code=400, detail="Estado de compra inválido")
+
+    search_term = (search or "").strip()
+    if search_term:
+        pattern = f"%{search_term}%"
+        query = query.where(or_(
+            cast(PurchaseOrder.id, String).ilike(f"{search_term}%"),
+            cast(PurchaseOrder.created_at, String).ilike(pattern),
+            func.to_char(PurchaseOrder.created_at, "DD/MM/YYYY").ilike(pattern),
+            PurchaseOrder.reference_number.ilike(pattern),
+            PurchaseOrder.supplier.has(Supplier.name.ilike(pattern)),
+            PurchaseOrder.branch.has(Branch.name.ilike(pattern)),
+        ))
     
     result = await db.execute(query)
     return result.scalars().all()

@@ -4,6 +4,7 @@ import { ClientListComponent } from './client-list/client-list';
 import { ClientFormComponent } from './client-form/client-form';
 
 import { ClientViewComponent } from './client-view/client-view.component';
+import { PermissionGuard } from '../../core/permission.guard';
 
 const routes: Routes = [
   {
@@ -12,10 +13,14 @@ const routes: Routes = [
   },
   {
     path: 'new',
+    canActivate: [PermissionGuard],
+    data: { requiredPermission: 'manage_clients' },
     component: ClientFormComponent
   },
   {
     path: 'edit/:id',
+    canActivate: [PermissionGuard],
+    data: { requiredPermission: 'manage_clients' },
     component: ClientFormComponent
   },
   {

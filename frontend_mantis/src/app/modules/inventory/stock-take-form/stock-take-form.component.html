@@ -2,7 +2,7 @@
   <div class="row">
     <!-- Header -->
     <div class="col-12 mb-3">
-      <div class="d-flex justify-content-between align-items-center">
+      <div class="d-flex justify-content-between align-items-center stock-take-header">
         <div>
           <button class="btn btn-link p-0 me-2" (click)="goBack()">
             <i class="ti ti-arrow-left"></i>
@@ -18,7 +18,7 @@
           </span>
         </div>
         @if (isInProgress && canManageInventory) {
-          <div>
+          <div class="stock-take-actions">
             <button class="btn btn-outline-danger me-2" (click)="cancelTake()" [disabled]="isSaving">
               <i class="ti ti-x me-1"></i>Cancelar
             </button>
@@ -82,7 +82,7 @@
       <div class="col-12">
         <app-card>
           <div class="table-responsive">
-            <table class="table table-hover align-middle">
+            <table class="table table-hover align-middle stock-take-table">
               <thead>
                 <tr>
                   <th>Producto</th>
@@ -99,13 +99,13 @@
                             'table-danger': item.difference < 0 && item.counted_qty !== null,
                             'table-success': item.difference > 0 && item.counted_qty !== null
                         }">
-                    <td>
+                    <td data-label="Producto">
                       <strong>{{item.product?.name || 'Producto'}}</strong>
                     </td>
-                    <td>{{ item.variant?.name || 'Producto base' }}</td>
-                    <td class="text-muted">{{item.product?.sku || '-'}}</td>
-                    <td class="text-end">{{item.system_qty | number:'1.0-2'}}</td>
-                    <td class="text-center">
+                    <td data-label="Variante">{{ item.variant?.name || 'Producto base' }}</td>
+                    <td class="text-muted" data-label="SKU">{{item.product?.sku || '-'}}</td>
+                    <td class="text-end" data-label="Stock sistema">{{item.system_qty | number:'1.0-2'}}</td>
+                    <td class="text-center" data-label="Cantidad contada">
                       @if (isInProgress && canManageInventory) {
                         <input type="number"
                           class="form-control form-control-sm text-center" [(ngModel)]="item.counted_qty"
@@ -118,7 +118,7 @@
                         </span>
                       }
                     </td>
-                    <td class="text-end">
+                    <td class="text-end" data-label="Diferencia">
                       @if (item.counted_qty !== null && item.counted_qty !== undefined) {
 <span [ngClass]="{
                                           'text-danger fw-bold': item.difference < 0,

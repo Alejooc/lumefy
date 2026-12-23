@@ -56,10 +56,11 @@ export class ApiService {
         });
     }
 
-    post<T>(path: string, body: unknown = {}, idempotencyKey?: string): Observable<T> {
+    post<T>(path: string, body: unknown = {}, idempotencyKey?: string, suppressError: boolean = false): Observable<T> {
         const isFormData = body instanceof FormData;
         let headers = this.getHeaders(isFormData);
         if (idempotencyKey) headers = headers.set('Idempotency-Key', idempotencyKey);
+        if (suppressError) headers = headers.set('X-Suppress-Error', 'true');
         return this.http.post<T>(`${environment.apiUrl}${path}`, body, { headers });
     }
 

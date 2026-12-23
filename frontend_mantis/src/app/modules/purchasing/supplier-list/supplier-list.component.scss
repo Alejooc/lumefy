@@ -1,1 +1,56 @@
-// Empty
+@media (max-width: 575.98px) {
+  .card-header {
+    align-items: flex-start !important;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .supplier-table,
+  .supplier-table tbody,
+  .supplier-table tr,
+  .supplier-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .supplier-table thead {
+    display: none;
+  }
+
+  .supplier-table tbody tr {
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.5rem;
+    margin-bottom: 0.75rem;
+    padding: 0.5rem;
+  }
+
+  .supplier-table tbody td {
+    border: 0;
+    padding: 0.4rem 0.25rem;
+    text-align: left !important;
+    overflow-wrap: anywhere;
+  }
+
+  .supplier-table tbody td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.2rem;
+    color: var(--bs-secondary-color);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .supplier-table .supplier-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .supplier-table .supplier-actions::before {
+    margin-right: auto;
+  }
+
+  .supplier-table .supplier-actions .btn {
+    margin: 0 !important;
+  }
+}

@@ -6,7 +6,7 @@
           <h5 class="mb-1">{{ isEditMode ? 'Editar producto' : 'Nuevo producto' }}</h5>
           <small class="text-muted">Completa los datos esenciales y guarda cuando termines.</small>
         </div>
-        <button type="button" class="btn btn-outline-secondary btn-sm" routerLink="/products">
+        <button type="button" class="btn btn-outline-secondary btn-sm" routerLink="/products" [queryParams]="returnQueryParams">
           <i class="ti ti-arrow-left"></i> Volver al catálogo
         </button>
       </div>
@@ -14,17 +14,26 @@
         <form [formGroup]="form" (ngSubmit)="onSubmit()">
           <ul class="nav nav-tabs mb-4 product-form-tabs" role="tablist">
             <li class="nav-item">
-              <button type="button" class="nav-link" [class.active]="activeTab === 'general'" (click)="setTab('general')">
+              <button type="button" id="product-tab-general" role="tab" class="nav-link"
+                [class.active]="activeTab === 'general'" [attr.aria-selected]="activeTab === 'general'"
+                [attr.tabindex]="activeTab === 'general' ? 0 : -1" aria-controls="product-panel-general"
+                (click)="setTab('general')" (keydown)="onTabKeydown($event)">
                 <i class="ti ti-box"></i> General
               </button>
             </li>
             <li class="nav-item">
-              <button type="button" class="nav-link" [class.active]="activeTab === 'inventory'" (click)="setTab('inventory')">
+              <button type="button" id="product-tab-inventory" role="tab" class="nav-link"
+                [class.active]="activeTab === 'inventory'" [attr.aria-selected]="activeTab === 'inventory'"
+                [attr.tabindex]="activeTab === 'inventory' ? 0 : -1" aria-controls="product-panel-inventory"
+                (click)="setTab('inventory')" (keydown)="onTabKeydown($event)">
                 <i class="ti ti-database"></i> Inventario y precios
               </button>
             </li>
             <li class="nav-item">
-              <button type="button" class="nav-link" [class.active]="activeTab === 'variants'" (click)="setTab('variants')">
+              <button type="button" id="product-tab-variants" role="tab" class="nav-link"
+                [class.active]="activeTab === 'variants'" [attr.aria-selected]="activeTab === 'variants'"
+                [attr.tabindex]="activeTab === 'variants' ? 0 : -1" aria-controls="product-panel-variants"
+                (click)="setTab('variants')" (keydown)="onTabKeydown($event)">
                 <i class="ti ti-layers-linked"></i> Variantes
                 @if (variants.length > 0) {
                   <span class="badge bg-primary ms-1">{{ variants.length }}</span>
@@ -34,13 +43,13 @@
           </ul>
 
           @if (activeTab === 'general') {
-            <div>
+            <div id="product-panel-general" role="tabpanel" aria-labelledby="product-tab-general" tabindex="0">
               <div class="row">
                 <div class="col-md-8">
                   <div class="row mb-3">
                     <div class="col-md-8">
-                      <label class="form-label">Nombre <span class="text-danger">*</span></label>
-                      <input type="text" class="form-control" formControlName="name" placeholder="Nombre del producto">
+                      <label class="form-label" for="product-name">Nombre <span class="text-danger">*</span></label>
+                      <input id="product-name" type="text" class="form-control" formControlName="name" placeholder="Nombre del producto">
                       @if (form.get('name')?.invalid && form.get('name')?.touched) {
                         <div class="text-danger small mt-1">El nombre es requerido</div>
                       }
@@ -72,11 +81,12 @@
 
                   <div class="row mb-3">
                     <div class="col-md-6">
-                      <label class="form-label">Categoria</label>
+                      <label class="form-label" for="product-category">Categoría</label>
                       <ng-select
                         [items]="categories"
                         bindLabel="name"
                         bindValue="id"
+                        labelForId="product-category"
                         formControlName="category_id"
                         placeholder="Seleccionar categoria"
                         [clearable]="true"
@@ -85,11 +95,12 @@
                       </ng-select>
                     </div>
                     <div class="col-md-6">
-                      <label class="form-label">Marca</label>
+                      <label class="form-label" for="product-brand">Marca</label>
                       <ng-select
                         [items]="brands"
                         bindLabel="name"
                         bindValue="id"
+                        labelForId="product-brand"
                         formControlName="brand_id"
                         placeholder="Seleccionar marca"
                         [clearable]="true"
@@ -186,7 +197,7 @@
           }
 
           @if (activeTab === 'inventory') {
-            <div>
+            <div id="product-panel-inventory" role="tabpanel" aria-labelledby="product-tab-inventory" tabindex="0">
               <h6 class="mb-3">Precios</h6>
               <div class="row mb-4">
                 <div class="col-md-3">
@@ -289,7 +300,12 @@
           }
 
           @if (activeTab === 'variants') {
-            <div>
+            <div id="product-panel-variants" role="tabpanel" aria-labelledby="product-tab-variants" tabindex="0">
+              @if (variantSaveError) {
+                <div class="alert alert-warning" role="alert" aria-live="assertive">
+                  <strong>Guardado parcial.</strong> {{ variantSaveError }}
+                </div>
+              }
               <div class="d-flex justify-content-between align-items-center mb-3">
                 <div>
                   <h6 class="mb-0">Variantes del Producto</h6>
@@ -318,35 +334,35 @@
                     <tbody formArrayName="variants">
                       @for (v of variants.controls; track v; let i = $index) {
                         <tr [formGroupName]="i">
-                          <td>
+                          <td data-label="Nombre">
                             <input type="text" class="form-control form-control-sm" formControlName="name" placeholder="Ej: Rojo / XL">
                           </td>
-                          <td>
+                          <td data-label="Color">
                             <input type="text" class="form-control form-control-sm" formControlName="color" placeholder="Rojo">
                           </td>
-                          <td>
+                          <td data-label="Talla / medida">
                             <input type="text" class="form-control form-control-sm" formControlName="size" placeholder="M / 500 ml">
                           </td>
-                          <td>
+                          <td data-label="SKU y código de barras">
                             <input type="text" class="form-control form-control-sm" formControlName="sku" placeholder="SKU variante">
                             <input type="text" class="form-control form-control-sm mt-1" formControlName="barcode" placeholder="Código de barras">
                           </td>
-                          <td>
+                          <td data-label="Precio variante">
                             <div class="input-group input-group-sm">
                               <span class="input-group-text">$</span>
                               <input type="number" class="form-control" formControlName="price" step="0.01" placeholder="Base + extra">
                             </div>
                           </td>
-                          <td>
+                          <td data-label="Precio extra">
                             <div class="input-group input-group-sm">
                               <span class="input-group-text">+$</span>
                               <input type="number" class="form-control" formControlName="price_extra" step="0.01">
                             </div>
                           </td>
-                          <td>
+                          <td data-label="Stock">
                             <span class="text-muted small">Se ajusta en Inventario</span>
                           </td>
-                          <td class="text-center">
+                          <td class="text-center" data-label="Acción">
                             <button type="button" class="btn btn-icon btn-outline-danger btn-sm" (click)="removeVariant(i)" title="Eliminar variante" aria-label="Eliminar variante">
                               <i class="ti ti-trash"></i>
                             </button>

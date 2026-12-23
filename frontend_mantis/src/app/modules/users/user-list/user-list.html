@@ -8,9 +8,11 @@
               <i class="ti ti-shield"></i> Roles y Permisos
             </button>
           }
-          <button class="btn btn-primary" [routerLink]="['/users/new']">
-            <i class="ti ti-plus"></i> Nuevo Usuario
-          </button>
+          @if (canManageUsers) {
+            <button class="btn btn-primary" [routerLink]="['/users/new']">
+              <i class="ti ti-plus"></i> Nuevo Usuario
+            </button>
+          }
         </div>
       </div>
 
@@ -19,7 +21,7 @@
           <thead>
             <tr>
               <th>Nombre</th>
-              <th>Email</th>
+              <th>Correo electrónico</th>
               <th>Rol</th>
               <th>Estado</th>
               <th class="text-end">Acciones</th>
@@ -42,13 +44,15 @@
                   </span>
                 </td>
                 <td class="text-end">
-                  <button [routerLink]="['/users/edit', user.id]"
-                    class="btn btn-icon btn-outline-primary btn-sm me-1">
-                    <i class="ti ti-edit"></i>
-                  </button>
-                  <button (click)="deleteUser(user.id)" class="btn btn-icon btn-outline-danger btn-sm">
-                    <i class="ti ti-trash"></i>
-                  </button>
+                  @if (canManageUsers) {
+                    <button [routerLink]="['/users/edit', user.id]" aria-label="Editar usuario"
+                      class="btn btn-icon btn-outline-primary btn-sm me-1">
+                      <i class="ti ti-edit"></i>
+                    </button>
+                    <button (click)="deleteUser(user.id)" aria-label="Eliminar usuario" class="btn btn-icon btn-outline-danger btn-sm">
+                      <i class="ti ti-trash"></i>
+                    </button>
+                  }
                 </td>
               </tr>
             }

@@ -43,6 +43,15 @@ export interface DashboardStats {
     transactions: TransactionHistory[];
     monthly_sales: ChartData;
     income_overview: ChartData;
+    alerts: DashboardAlert[];
+}
+
+export interface DashboardAlert {
+    kind: 'stock' | 'receivables';
+    title: string;
+    detail: string;
+    count: number;
+    route: string;
 }
 
 export interface DashboardHealth {

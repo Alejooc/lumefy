@@ -47,6 +47,7 @@ export interface Product {
     track_inventory: boolean;
     tracking_type?: 'NONE' | 'LOT' | 'SERIAL';
     purchase_ok?: boolean;
+    sale_ok?: boolean;
     min_stock: number;
     category_id?: string;
     brand_id?: string;
@@ -81,8 +82,8 @@ export class ProductService {
 
     private apiUrl = `${environment.apiUrl}/products`;
 
-    getProducts(): Observable<Product[]> {
-        return this.http.get<Product[]>(this.apiUrl);
+    getProducts(search = '', skip = 0, limit = 100): Observable<Product[]> {
+        return this.http.get<Product[]>(this.apiUrl, { params: { search, skip, limit } });
     }
 
     getProductsForPriceList(): Observable<Product[]> {

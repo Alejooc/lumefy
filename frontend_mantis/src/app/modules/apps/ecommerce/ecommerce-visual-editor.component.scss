@@ -242,6 +242,12 @@
 .visual-editor-repeat-remove { padding: 0; border: 0; background: transparent; color: var(--bs-danger, #dc3545); font-size: 9px; }
 
 @media (max-width: 991.98px) {
+  .visual-editor-workspace { grid-template-columns: minmax(0, 1fr); }
+  .visual-editor-structure-panel,
+  .visual-editor-inspector-panel { grid-column: 1; grid-row: 1; border-right: 0; }
+  .visual-editor-canvas-panel { grid-column: 1; grid-row: 1; }
+  .visual-editor-shell:not(.visual-editor-shell--sidebar-collapsed) .visual-editor-canvas-panel { display: none; }
+
   .visual-editor-shell button {
     min-width: 44px;
     min-height: 44px;

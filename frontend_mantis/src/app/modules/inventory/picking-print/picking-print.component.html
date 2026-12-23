@@ -19,8 +19,8 @@
       </div>
       <div class="meta-box text-end">
         <strong>Orden #:</strong> {{ sale.id | slice:0:8 | uppercase }}<br>
-        <strong>Fecha Orden:</strong> {{ sale.created_at | date:'medium' }}<br>
-        <strong>Fecha Impresión:</strong> {{ currentDate | date:'medium' }}<br>
+        <strong>Fecha Orden:</strong> {{ formatCompanyTimestamp(sale.created_at) }}<br>
+        <strong>Fecha Impresión:</strong> {{ formatCompanyTimestamp(currentDate) }}<br>
         <strong>Sucursal:</strong> {{ sale.branch?.name }}
       </div>
     </div>

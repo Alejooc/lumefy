@@ -103,6 +103,87 @@ describe('DefaultComponent role-aware dashboard', () => {
     expect(fixture.componentInstance.priorityRoute).toBe('/sales');
     expect(fixture.nativeElement.querySelector('#dashboard-filters')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('#dashboard-charts')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('[aria-label="Período del resumen"]')).not.toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Mostrar 5 pasos completados');
+    expect(fixture.nativeElement.textContent).not.toContain('Crear sucursal');
+    fixture.nativeElement.querySelector('button[aria-expanded="false"]')?.click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Crear sucursal');
+  });
+
+  it('opens pending orders with the actionable filter and keeps the POS action independent', async () => {
+    const { dashboard, fixture } = await renderWithPermissions([
+      'view_dashboard', 'view_sales', 'create_sales', 'pos_access'
+    ]);
+    dashboard.getStats.mockReturnValue(of({
+      cards: [], recent_orders: [{ id: 'sale-pending', status_type: 'text-warning' }], transactions: [],
+      monthly_sales: { categories: [], series: [] }, income_overview: { categories: [], series: [] }, alerts: []
+    }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.priorityRoute).toBe('/pos');
+    expect(fixture.componentInstance.priorityAction).toBe('Abrir punto de venta');
+    expect(fixture.nativeElement.querySelector('.dashboard-priority a.btn-primary')?.getAttribute('href')).toBe('/pos');
+    expect(fixture.nativeElement.querySelector('#dashboard-pending-orders a')?.getAttribute('href')).toBe('/sales?pending=1');
+    expect(fixture.nativeElement.querySelector('#dashboard-pending-orders')).not.toBeNull();
+  });
+
+  it('puts operational alerts and pending orders before dashboard filters and setup', async () => {
+    const { dashboard, fixture } = await renderWithPermissions(['view_dashboard', 'view_sales', 'view_inventory']);
+    dashboard.getStats.mockReturnValue(of({
+      cards: [], recent_orders: [{ id: 'sale-pending', status_type: 'text-warning' }], transactions: [],
+      monthly_sales: { categories: [], series: [] }, income_overview: { categories: [], series: [] },
+      alerts: [{ kind: 'stock', title: 'Existencias por reponer', detail: '1 producto.', count: 1, route: '/inventory/replenishment' }]
+    }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const alertPosition = fixture.nativeElement.querySelector('[aria-label="Alertas de operación"]').compareDocumentPosition(
+      fixture.nativeElement.querySelector('#dashboard-filters'));
+    expect(alertPosition & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const pendingPosition = fixture.nativeElement.querySelector('#dashboard-pending-orders').compareDocumentPosition(
+      fixture.nativeElement.querySelector('#dashboard-filters'));
+    expect(pendingPosition & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('sets week and custom date filter modes without losing the selected period', async () => {
+    const { fixture } = await renderWithPermissions(['view_dashboard', 'view_sales']);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    fixture.nativeElement.querySelector('[aria-label="Período del resumen"] button:nth-child(2)')?.click();
+    fixture.detectChanges();
+    expect(component.period).toBe('week');
+    expect(component.dateFrom).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(component.dateTo).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(fixture.nativeElement.querySelector('input[aria-label="Fecha desde"]')).toBeNull();
+    fixture.nativeElement.querySelector('[aria-label="Período del resumen"] button:nth-child(3)')?.click();
+    fixture.detectChanges();
+    expect(component.period).toBe('custom');
+    expect(component.dateFrom).not.toBe('');
+    expect(fixture.nativeElement.querySelector('input[aria-label="Fecha desde"]')).not.toBeNull();
+  });
+
+  it('shows tenant alerts with links to the permitted inventory and receivables worklists', async () => {
+    const { dashboard, fixture } = await renderWithPermissions(['view_dashboard', 'view_inventory', 'manage_sales']);
+    dashboard.getStats.mockReturnValue(of({
+      cards: [], recent_orders: [], transactions: [], monthly_sales: { categories: [], series: [] },
+      income_overview: { categories: [], series: [] },
+      alerts: [
+        { kind: 'stock', title: 'Existencias por reponer', detail: '2 productos.', count: 2, route: '/inventory/replenishment' },
+        { kind: 'receivables', title: 'Cartera pendiente', detail: '1 factura · $125.00 por cobrar.', count: 1, route: '/invoices' }
+      ]
+    }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const alertLinks = [...fixture.nativeElement.querySelectorAll('[aria-label="Alertas de operación"] a')];
+    expect(alertLinks).toHaveLength(2);
+    expect(alertLinks.map((link) => link.getAttribute('href'))).toEqual(['/inventory/replenishment', '/invoices?type=SALE']);
+    expect(fixture.nativeElement.textContent).toContain('Cartera pendiente');
   });
 
   it('offers inventory to a limited employee without sending them to POS or restricted sales', async () => {

@@ -3,6 +3,8 @@ import { ClientListParams, ClientService } from '../client.service';
 import { Client } from '../client.model';
 import { SweetAlertService } from '../../../theme/shared/services/sweet-alert.service';
 import { ExportService } from '../../../core/services/export.service';
+import { AuthService } from '../../../core/services/auth.service';
+import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   selector: 'app-client-list',
@@ -15,6 +17,9 @@ export class ClientListComponent implements OnInit {
   private swal = inject(SweetAlertService);
   private cdr = inject(ChangeDetectorRef);
   private exportService = inject(ExportService);
+  private auth = inject(AuthService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
 
   clients: Client[] = [];
   isLoading = false;
@@ -22,12 +27,30 @@ export class ClientListComponent implements OnInit {
   private requestId = 0;
   searchQuery = '';
   selectedStatus = '';
+  pageSkip = 0;
+  readonly pageSize = 100;
+  canLoadMore = false;
+  readonly canManageClients = !!(this.auth.currentUserValue?.role?.permissions?.['manage_clients'] ||
+    this.auth.currentUserValue?.role?.permissions?.['all']);
+  copiedEmail = '';
 
-  ngOnInit(): void {
-    this.loadClients();
+  get listQueryParams(): Record<string, string | number | null> {
+    return { q: this.searchQuery.trim() || null, status: this.selectedStatus || null, skip: this.pageSkip || null };
   }
 
-  loadClients() {
+  ngOnInit(): void {
+    const query = this.route.snapshot.queryParamMap;
+    this.searchQuery = query.get('q') || '';
+    this.selectedStatus = query.get('status') || '';
+    const requestedSkip = Number(query.get('skip') || 0);
+    this.pageSkip = Number.isFinite(requestedSkip) && requestedSkip >= 0
+      ? Math.floor(requestedSkip / this.pageSize) * this.pageSize : 0;
+    this.loadClients(false);
+  }
+
+  loadClients(resetPage = true) {
+    if (resetPage) this.pageSkip = 0;
+    this.syncUrl();
     const requestId = ++this.requestId;
     this.isLoading = true;
     this.loadError = '';
@@ -38,11 +61,14 @@ export class ClientListComponent implements OnInit {
     if (this.selectedStatus) {
       params.status = this.selectedStatus;
     }
+    params.skip = this.pageSkip;
+    params.limit = this.pageSize;
 
     this.clientService.getClients(params).subscribe({
       next: (data) => {
         if (requestId !== this.requestId) return;
         this.clients = data;
+        this.canLoadMore = data.length === this.pageSize;
         this.isLoading = false;
         this.cdr.detectChanges();
       },
@@ -53,6 +79,56 @@ export class ClientListComponent implements OnInit {
         this.cdr.detectChanges();
       }
     });
+  }
+
+  private syncUrl(): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: this.listQueryParams,
+      queryParamsHandling: 'merge',
+      replaceUrl: true
+    });
+  }
+
+  statusLabel(status: string): string {
+    const labels: Record<string, string> = { active: 'Activo', inactive: 'Inactivo', prospective: 'Prospecto', at_risk: 'En riesgo' };
+    return labels[status] || 'Sin estado';
+  }
+
+  async copyEmail(email: string): Promise<void> {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(email);
+      } else {
+        const input = document.createElement('textarea');
+        input.value = email;
+        input.setAttribute('readonly', '');
+        input.style.position = 'fixed';
+        input.style.opacity = '0';
+        document.body.appendChild(input);
+        input.select();
+        const copied = document.execCommand('copy');
+        input.remove();
+        if (!copied) throw new Error('No se pudo copiar');
+      }
+      this.copiedEmail = email;
+      setTimeout(() => { if (this.copiedEmail === email) this.copiedEmail = ''; }, 1800);
+      this.cdr.detectChanges();
+    } catch {
+      this.swal.error('No se pudo copiar el correo. Selecciónalo y cópialo manualmente.');
+    }
+  }
+
+  previousPage() {
+    if (this.pageSkip === 0) return;
+    this.pageSkip = Math.max(0, this.pageSkip - this.pageSize);
+    this.loadClients(false);
+  }
+
+  nextPage() {
+    if (!this.canLoadMore || this.isLoading) return;
+    this.pageSkip += this.pageSize;
+    this.loadClients(false);
   }
 
   deleteClient(id: string) {

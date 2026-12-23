@@ -1,10 +1,10 @@
 <div class="row">
   <div class="col-sm-12">
     <div class="card">
-      <div class="card-header d-flex justify-content-between align-items-center">
-        <h5>Picking (Preparación de Pedido) #{{ sale?.id | slice:0:8 }}</h5>
-        <button class="btn btn-primary" (click)="finishPicking()" [disabled]="!sale || loading">
-          <i class="ti ti-circle-check"></i> Finalizar Picking
+      <div class="card-header d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2">
+        <h5 class="mb-0 text-break">Preparación del pedido #{{ sale?.id | slice:0:8 }}</h5>
+        <button class="btn btn-primary" (click)="finishPicking()" [disabled]="!canFinishPicking || loading">
+          <i class="ti ti-circle-check"></i> Finalizar preparación
         </button>
       </div>
       <div class="card-body">
@@ -17,13 +17,36 @@
         @if (loadError) { <div class="alert alert-danger" role="alert">{{ loadError }} <button class="btn btn-link p-0" (click)="loadSale()">Reintentar</button></div> }
 
         @if (!loading && sale) {
+          <section class="alert mb-3" [ngClass]="missingUnits ? 'alert-warning' : 'alert-success'" role="status" aria-live="polite">
+            <div class="d-flex flex-wrap justify-content-between gap-2">
+              <strong>Progreso de preparación</strong>
+              <span>{{ preparedUnits }} de {{ requestedUnits }} unidades preparadas</span>
+            </div>
+            @if (missingUnits) { <p class="mb-0 mt-1">Faltan {{ missingUnits }} unidades. Registra todas las cantidades solicitadas para habilitar el cierre.</p> }
+            @else { <p class="mb-0 mt-1">Todas las unidades están listas para empaque.</p> }
+          </section>
+          <div class="d-sm-none d-grid gap-2">
+            @for (item of sale.items; track item) {
+              <article class="border rounded p-3">
+                <div class="fw-semibold text-break">{{ item.product?.name }}</div>
+                <small class="text-muted">{{ item.product?.sku }}</small>
+                <div class="d-flex justify-content-between mt-2"><span>Solicitado</span><strong>{{ item.quantity }}</strong></div>
+                <label class="form-label mt-2" [for]="'picked-' + item.id">Cantidad preparada</label>
+                <input [id]="'picked-' + item.id" type="number" class="form-control" [ngModel]="item.quantity_picked"
+                  (ngModelChange)="updatePickedQuantity(item, $event)" min="0" [max]="item.quantity">
+                <span class="badge mt-2" [ngClass]="{'bg-success': item.quantity_picked >= item.quantity, 'bg-warning': item.quantity_picked < item.quantity}">
+                  {{ item.quantity_picked >= item.quantity ? 'Completo' : 'Pendiente' }}
+                </span>
+              </article>
+            }
+          </div>
           <div class="table-responsive">
-            <table class="table table-hover">
+            <table class="table table-hover d-none d-sm-table">
               <thead>
                 <tr>
                   <th>Producto</th>
                   <th>Solicitado</th>
-                  <th>Pickeado</th>
+                  <th>Preparado</th>
                   <th>Estado</th>
                 </tr>
               </thead>

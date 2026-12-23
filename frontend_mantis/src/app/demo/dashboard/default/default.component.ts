@@ -8,6 +8,7 @@ import { Branch } from 'src/app/core/services/branch.service';
 import {
   ChartData,
   DashboardCard,
+  DashboardAlert,
   DashboardService,
   RecentOrder,
   TransactionHistory
@@ -50,6 +51,7 @@ export class DefaultComponent implements OnInit {
   onboarding: OnboardingStep[] = [];
   onboardingError = false;
   onboardingLoading = false;
+  showCompletedSetup = false;
   private readonly onboardingLinks: Record<string, { title: string; route: string }> = {
     branch: { title: 'Crear sucursal', route: '/branches' },
     warehouse: { title: 'Crear bodega', route: '/inventory/warehouses' },
@@ -71,6 +73,9 @@ export class DefaultComponent implements OnInit {
     return this.onboardingSteps.filter(step => ['branch', 'warehouse', 'product', 'price', 'first_sale'].includes(step.id));
   }
 
+  get pendingOnboardingSteps() { return this.onboardingSteps.filter((step) => !step.done); }
+  get completedOnboardingSteps() { return this.onboardingSteps.filter((step) => step.done); }
+
   get priorityStep() {
     return this.coreOnboardingSteps.find(step => !step.done) ?? null;
   }
@@ -86,6 +91,10 @@ export class DefaultComponent implements OnInit {
     if (this.permissions.hasAnyPermission(['view_storefront', 'manage_storefront']) && this.storeEnabled) return '/apps/ecommerce';
     if (this.canManageCompany) return '/company/profile';
     return null;
+  }
+
+  get priorityPendingQueryParams(): { pending: string; branch_id: string | null } {
+    return { pending: '1', branch_id: this.selectedBranchId || null };
   }
 
   get priorityTitle(): string {
@@ -148,12 +157,14 @@ export class DefaultComponent implements OnInit {
   AnalyticEcommerce: DashboardCard[] = [];
   recentOrder: RecentOrder[] = [];
   transaction: TransactionHistory[] = [];
+  alerts: DashboardAlert[] = [];
   monthlySalesData: ChartData | null = null;
   incomeOverviewData: ChartData | null = null;
   isLoading = true;
   errorMessage = '';
   dateFrom = '';
   dateTo = '';
+  period: 'today' | 'week' | 'custom' = 'today';
   selectedBranchId = '';
   branches: Branch[] = [];
 
@@ -184,6 +195,7 @@ export class DefaultComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.setPeriod('today', false);
     if (this.permissions.hasAnyPermission(['manage_settings', 'manage_inventory', 'manage_sales', 'manage_storefront'])) {
       this.loadOnboarding();
     }
@@ -223,6 +235,7 @@ export class DefaultComponent implements OnInit {
         this.AnalyticEcommerce = stats.cards;
         this.recentOrder = stats.recent_orders;
         this.transaction = stats.transactions;
+        this.alerts = stats.alerts || [];
         this.monthlySalesData = stats.monthly_sales;
         this.incomeOverviewData = stats.income_overview;
         this.isLoading = false;
@@ -241,9 +254,22 @@ export class DefaultComponent implements OnInit {
     this.loadDashboard();
   }
 
+  setPeriod(period: 'today' | 'week' | 'custom', reload = true): void {
+    this.period = period;
+    if (period === 'custom') return;
+    const timezone = this.authService.currentCompanyValue?.timezone || 'America/Bogota';
+    const todayParts = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    const today = new Date(`${todayParts}T12:00:00Z`);
+    const start = new Date(today);
+    if (period === 'week') start.setUTCDate(today.getUTCDate() - ((today.getUTCDay() + 6) % 7));
+    const localDay = (date: Date) => `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}-${String(date.getUTCDate()).padStart(2, '0')}`;
+    this.dateFrom = localDay(start);
+    this.dateTo = localDay(today);
+    if (reload) this.loadDashboard();
+  }
+
   clearFilters(): void {
-    this.dateFrom = '';
-    this.dateTo = '';
+    this.setPeriod('today', false);
     this.selectedBranchId = '';
     this.loadDashboard();
   }

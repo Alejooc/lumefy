@@ -99,6 +99,24 @@ class CompanyAccessTests(unittest.TestCase):
             with self.subTest(permission=permission):
                 self.assertIs(PermissionChecker(permission)(legacy_manager), legacy_manager)
 
+    def test_client_read_permission_is_read_only_and_legacy_managers_keep_access(self):
+        reader = SimpleNamespace(
+            is_superuser=False,
+            company_id=uuid4(),
+            role=SimpleNamespace(permissions={"view_clients": True}),
+        )
+        self.assertIs(PermissionChecker("view_clients")(reader), reader)
+        with self.assertRaises(HTTPException) as context:
+            PermissionChecker("manage_clients")(reader)
+        self.assertEqual(context.exception.status_code, 403)
+
+        legacy_manager = SimpleNamespace(
+            is_superuser=False,
+            company_id=uuid4(),
+            role=SimpleNamespace(permissions={"manage_clients": True}),
+        )
+        self.assertIs(PermissionChecker("view_clients")(legacy_manager), legacy_manager)
+
     def test_tenant_all_shortcut_does_not_grant_global_saas_access(self):
         checker = PermissionChecker("manage_saas")
         tenant_admin = SimpleNamespace(

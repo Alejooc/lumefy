@@ -1,6 +1,7 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
 import Swal from 'sweetalert2';
@@ -11,6 +12,9 @@ import { IntegrationService, IntegrationSource } from '../../../core/services/in
 import { StorefrontAdminService, Storefront } from '../../../core/services/storefront-admin.service';
 import { SkeletonComponent } from '../../../theme/shared/components/skeleton/skeleton.component';
 import { RequestFeedbackComponent } from '../../../theme/shared/components/request-feedback/request-feedback.component';
+import { AuthService } from '../../../core/services/auth.service';
+import { AppMarketplaceService } from '../../../core/services/app-marketplace.service';
+import { formatCompanyDate } from '../../../core/utils/company-date';
 
 @Component({
     selector: 'app-sales-list',
@@ -24,6 +28,29 @@ import { RequestFeedbackComponent } from '../../../theme/shared/components/reque
         .bg-dispatched { background-color: #17a2b8; color: white; }
         .bg-delivered { background-color: #28a745; color: white; }
         .bg-cancelled { background-color: #dc3545; color: white; }
+        .sales-filters-summary { cursor: pointer; font-weight: 600; }
+        .sales-mobile-cards { display: none; }
+        .sales-export-menu { display: inline-block; }
+        @media (min-width: 768px) {
+            .sales-filters > .sales-filters-body { display: block; }
+            .sales-filters-summary { display: none; }
+        }
+        @media (max-width: 767.98px) {
+            .sales-list-table { display: none; }
+            .sales-mobile-cards { display: block; }
+            .sales-list-header { align-items: stretch !important; flex-direction: column; gap: .75rem; }
+            .sales-header-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+            .sales-header-actions > * { width: 100%; margin: 0 !important; }
+            .sales-export-menu { grid-column: 1 / -1; }
+            .sales-export-menu > button { width: 100%; }
+            .sales-card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem .75rem; }
+            .sales-card-grid > div { min-width: 0; }
+            .sales-card-actions { display: flex; gap: .5rem; }
+            .sales-card-actions > * { flex: 1; min-width: 0; }
+            .sales-pagination { display: grid !important; grid-template-columns: 1fr 1fr; gap: .5rem; }
+            .sales-pagination > span { grid-column: 1 / -1; grid-row: 1; text-align: center; }
+            .sales-pagination > button { grid-row: 2; }
+        }
     `]
 })
 export class SalesListComponent implements OnInit {
@@ -34,6 +61,9 @@ export class SalesListComponent implements OnInit {
     filterStorefrontId = '';
     filterPaymentStatus = '';
     filterPaymentProvider = '';
+    searchQuery = '';
+    pendingOnly = false;
+    filterBranchId = '';
     onlineOnly = false;
     storefronts: Storefront[] = [];
     storefrontsLoadError = '';
@@ -55,22 +85,75 @@ export class SalesListComponent implements OnInit {
     private exportService = inject(ExportService);
     private integrationService = inject(IntegrationService);
     private storefrontAdminService = inject(StorefrontAdminService);
+    private auth = inject(AuthService);
+    private appMarketplace = inject(AppMarketplaceService);
+    private route = inject(ActivatedRoute, { optional: true });
+    private router = inject(Router, { optional: true });
+    private destroyRef = inject(DestroyRef);
+
+    get activeFilterCount(): number {
+        return [this.filterStatus, this.filterPaymentStatus, this.filterPaymentProvider,
+            this.filterStorefrontId, this.onlineOnly, this.pendingOnly, this.filterBranchId].filter(Boolean).length;
+    }
+
+    submitSearch(): void {
+        this.loadSales();
+    }
+
+    clearSearch(): void {
+        this.searchQuery = '';
+        this.loadSales();
+    }
+
+    clearPendingFilter(): void {
+        this.pendingOnly = false;
+        this.filterBranchId = '';
+        this.router?.navigate([], { relativeTo: this.route ?? undefined,
+            queryParams: { pending: null, branch_id: null }, queryParamsHandling: 'merge', replaceUrl: true });
+        this.loadSales();
+    }
+
+    formatSaleDate(value: string | null | undefined): string {
+        return formatCompanyDate(value, this.auth.currentCompanyValue?.timezone || 'America/Bogota');
+    }
 
     ngOnInit() {
         this.canCreateSales = this.permissionService.hasPermission('create_sales');
         this.canManageSales = this.permissionService.hasPermission('manage_sales');
         this.canManageInventory = this.permissionService.hasPermission('manage_inventory');
         this.canManageCompany = this.permissionService.hasPermission('manage_company');
+        if (this.route) {
+            this.pendingOnly = this.route.snapshot.queryParamMap.get('pending') === '1';
+            this.filterBranchId = this.route.snapshot.queryParamMap.get('branch_id') || '';
+            this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
+                const pendingOnly = params.get('pending') === '1';
+                const branchId = params.get('branch_id') || '';
+                if (pendingOnly !== this.pendingOnly || branchId !== this.filterBranchId) {
+                    this.pendingOnly = pendingOnly;
+                    this.filterBranchId = branchId;
+                    this.loadSales();
+                }
+            });
+        }
         this.loadSales();
         if (this.canManageCompany) {
             this.loadElegantHomeSources();
-            this.loadStorefronts();
+        }
+        if (this.permissionService.hasPermission('view_storefront')) {
+            this.appMarketplace.getAvailability().subscribe({
+                next: (apps) => {
+                    if (apps.some((app) => app.slug === 'ecommerce' && app.is_enabled)) this.loadStorefronts();
+                },
+                error: () => {
+                    // Storefront filtering is optional; don't trigger a global access error in Sales.
+                }
+            });
         }
     }
 
     loadStorefronts() {
         this.storefrontsLoadError = '';
-        this.storefrontAdminService.getStorefronts().subscribe({
+        this.storefrontAdminService.getStorefronts(true).subscribe({
             next: (storefronts) => {
                 this.storefronts = storefronts;
                 this.cdr.detectChanges();
@@ -152,7 +235,10 @@ export class SalesListComponent implements OnInit {
             storefrontId: this.filterStorefrontId || undefined,
             onlineOnly: this.onlineOnly,
             paymentStatus: this.filterPaymentStatus || undefined,
-            paymentProvider: this.filterPaymentProvider || undefined
+            paymentProvider: this.filterPaymentProvider || undefined,
+            search: this.searchQuery.trim() || undefined,
+            actionableOnly: this.pendingOnly,
+            branchId: this.filterBranchId || undefined
         }, this.pageIndex * this.pageSize, this.pageSize + 1, true).subscribe({
             next: (data) => {
                 if (requestId !== this.salesRequestId) return;

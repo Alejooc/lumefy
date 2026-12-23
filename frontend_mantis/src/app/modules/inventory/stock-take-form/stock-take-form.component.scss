@@ -2,3 +2,65 @@ input[type="number"].form-control-sm {
     max-width: 120px;
     margin: 0 auto;
 }
+
+.stock-take-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+@media (max-width: 575.98px) {
+    .stock-take-header {
+        align-items: flex-start !important;
+        flex-direction: column;
+    }
+
+    .stock-take-actions {
+        width: 100%;
+
+        .btn {
+            flex: 1 1 7rem;
+            margin: 0 !important;
+        }
+    }
+
+    .stock-take-table,
+    .stock-take-table tbody,
+    .stock-take-table tr,
+    .stock-take-table td {
+        display: block;
+        width: 100%;
+    }
+
+    .stock-take-table thead {
+        display: none;
+    }
+
+    .stock-take-table tbody tr {
+        border: 1px solid var(--bs-border-color);
+        border-radius: 0.5rem;
+        margin-bottom: 0.75rem;
+        padding: 0.5rem;
+    }
+
+    .stock-take-table tbody td {
+        border: 0;
+        padding: 0.4rem 0.25rem;
+        text-align: left !important;
+    }
+
+    .stock-take-table tbody td::before {
+        content: attr(data-label);
+        display: block;
+        color: var(--bs-secondary-color);
+        font-size: 0.75rem;
+        font-weight: 600;
+        margin-bottom: 0.2rem;
+    }
+
+    .stock-take-table input[type="number"].form-control-sm {
+        margin: 0;
+        max-width: none;
+        width: 100%;
+    }
+}

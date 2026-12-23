@@ -1,0 +1,1545 @@
+{
+  "scope": "Plantillas del backend y roles personalizados; navegación directa en Chrome con API ficticia.",
+  "results": [
+    {
+      "role": "ADMINISTRADOR",
+      "path": "/products",
+      "allowed": true,
+      "actual": "/products",
+      "pass": true
+    },
+    {
+      "role": "ADMINISTRADOR",
+      "path": "/inventory",
+      "allowed": true,
+      "actual": "/inventory",
+      "pass": true
+    },
+    {
+      "role": "ADMINISTRADOR",
+      "path": "/sales",
+      "allowed": true,
+      "actual": "/sales",
+      "pass": true
+    },
+    {
+      "role": "ADMINISTRADOR",
+      "path": "/clients",
+      "allowed": true,
+      "actual": "/clients",
+      "pass": true
+    },
+    {
+      "role": "ADMINISTRADOR",
+      "path": "/reports",
+      "allowed": true,
+      "actual": "/reports",
+      "pass": true
+    },
+    {
+      "role": "ADMINISTRADOR",
+      "path": "/manufacturing",
+      "allowed": true,
+      "actual": "/manufacturing",
+      "pass": true
+    },
+    {
+      "role": "ADMINISTRADOR",
+      "path": "/users",
+      "allowed": true,
+      "actual": "/users",
+      "pass": true
+    },
+    {
+      "role": "ADMINISTRADOR",
+      "path": "/users/roles",
+      "allowed": true,
+      "actual": "/users/roles",
+      "pass": true
+    },
+    {
+      "role": "ADMINISTRADOR",
+      "path": "/invoices",
+      "allowed": true,
+      "actual": "/invoices",
+      "pass": true
+    },
+    {
+      "role": "ADMINISTRADOR",
+      "path": "/products/edit/audit-id",
+      "allowed": true,
+      "actual": "/products/edit/audit-id",
+      "pass": true
+    },
+    {
+      "role": "ADMINISTRADOR",
+      "path": "/clients/view/audit-id",
+      "allowed": true,
+      "actual": "/clients/view/audit-id",
+      "pass": true
+    },
+    {
+      "role": "ADMINISTRADOR",
+      "path": "/clients/edit/audit-id",
+      "allowed": true,
+      "actual": "/clients/edit/audit-id",
+      "pass": true
+    },
+    {
+      "role": "ADMINISTRADOR",
+      "path": "/users/edit/audit-id",
+      "allowed": true,
+      "actual": "/users/edit/audit-id",
+      "pass": true
+    },
+    {
+      "role": "ADMINISTRADOR",
+      "path": "/sales/view/audit-id",
+      "allowed": true,
+      "actual": "/sales/view/audit-id",
+      "pass": true
+    },
+    {
+      "role": "ADMINISTRADOR",
+      "path": "/sales/edit/audit-id",
+      "allowed": true,
+      "actual": "/sales/edit/audit-id",
+      "pass": true
+    },
+    {
+      "role": "ADMINISTRADOR",
+      "path": "/purchasing/suppliers/view/audit-id",
+      "allowed": true,
+      "actual": "/purchasing/suppliers/view/audit-id",
+      "pass": true
+    },
+    {
+      "role": "ADMINISTRADOR",
+      "path": "/purchasing/suppliers/edit/audit-id",
+      "allowed": true,
+      "actual": "/purchasing/suppliers/edit/audit-id",
+      "pass": true
+    },
+    {
+      "role": "ADMINISTRADOR",
+      "path": "/purchasing/orders/view/audit-id",
+      "allowed": true,
+      "actual": "/purchasing/orders/view/audit-id",
+      "pass": true
+    },
+    {
+      "role": "ADMINISTRADOR",
+      "path": "/purchasing/pricelists/edit/audit-id",
+      "allowed": true,
+      "actual": "/purchasing/pricelists/edit/audit-id",
+      "pass": true
+    },
+    {
+      "role": "ADMINISTRADOR",
+      "path": "/branches/edit/audit-id",
+      "allowed": true,
+      "actual": "/branches/edit/audit-id",
+      "pass": true
+    },
+    {
+      "role": "GERENCIA",
+      "path": "/products",
+      "allowed": true,
+      "actual": "/products",
+      "pass": true
+    },
+    {
+      "role": "GERENCIA",
+      "path": "/inventory",
+      "allowed": true,
+      "actual": "/inventory",
+      "pass": true
+    },
+    {
+      "role": "GERENCIA",
+      "path": "/sales",
+      "allowed": true,
+      "actual": "/sales",
+      "pass": true
+    },
+    {
+      "role": "GERENCIA",
+      "path": "/clients",
+      "allowed": true,
+      "actual": "/clients",
+      "pass": true
+    },
+    {
+      "role": "GERENCIA",
+      "path": "/reports",
+      "allowed": true,
+      "actual": "/reports",
+      "pass": true
+    },
+    {
+      "role": "GERENCIA",
+      "path": "/manufacturing",
+      "allowed": true,
+      "actual": "/manufacturing",
+      "pass": true
+    },
+    {
+      "role": "GERENCIA",
+      "path": "/users",
+      "allowed": true,
+      "actual": "/users",
+      "pass": true
+    },
+    {
+      "role": "GERENCIA",
+      "path": "/users/roles",
+      "allowed": true,
+      "actual": "/users/roles",
+      "pass": true
+    },
+    {
+      "role": "GERENCIA",
+      "path": "/invoices",
+      "allowed": true,
+      "actual": "/invoices",
+      "pass": true
+    },
+    {
+      "role": "GERENCIA",
+      "path": "/products/edit/audit-id",
+      "allowed": true,
+      "actual": "/products/edit/audit-id",
+      "pass": true
+    },
+    {
+      "role": "GERENCIA",
+      "path": "/clients/view/audit-id",
+      "allowed": true,
+      "actual": "/clients/view/audit-id",
+      "pass": true
+    },
+    {
+      "role": "GERENCIA",
+      "path": "/clients/edit/audit-id",
+      "allowed": true,
+      "actual": "/clients/edit/audit-id",
+      "pass": true
+    },
+    {
+      "role": "GERENCIA",
+      "path": "/users/edit/audit-id",
+      "allowed": true,
+      "actual": "/users/edit/audit-id",
+      "pass": true
+    },
+    {
+      "role": "GERENCIA",
+      "path": "/sales/view/audit-id",
+      "allowed": true,
+      "actual": "/sales/view/audit-id",
+      "pass": true
+    },
+    {
+      "role": "GERENCIA",
+      "path": "/sales/edit/audit-id",
+      "allowed": true,
+      "actual": "/sales/edit/audit-id",
+      "pass": true
+    },
+    {
+      "role": "GERENCIA",
+      "path": "/purchasing/suppliers/view/audit-id",
+      "allowed": true,
+      "actual": "/purchasing/suppliers/view/audit-id",
+      "pass": true
+    },
+    {
+      "role": "GERENCIA",
+      "path": "/purchasing/suppliers/edit/audit-id",
+      "allowed": true,
+      "actual": "/purchasing/suppliers/edit/audit-id",
+      "pass": true
+    },
+    {
+      "role": "GERENCIA",
+      "path": "/purchasing/orders/view/audit-id",
+      "allowed": true,
+      "actual": "/purchasing/orders/view/audit-id",
+      "pass": true
+    },
+    {
+      "role": "GERENCIA",
+      "path": "/purchasing/pricelists/edit/audit-id",
+      "allowed": true,
+      "actual": "/purchasing/pricelists/edit/audit-id",
+      "pass": true
+    },
+    {
+      "role": "GERENCIA",
+      "path": "/branches/edit/audit-id",
+      "allowed": true,
+      "actual": "/branches/edit/audit-id",
+      "pass": true
+    },
+    {
+      "role": "CAJA",
+      "path": "/products",
+      "allowed": true,
+      "actual": "/products",
+      "pass": true
+    },
+    {
+      "role": "CAJA",
+      "path": "/inventory",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "CAJA",
+      "path": "/sales",
+      "allowed": true,
+      "actual": "/sales",
+      "pass": true
+    },
+    {
+      "role": "CAJA",
+      "path": "/clients",
+      "allowed": true,
+      "actual": "/clients",
+      "pass": true
+    },
+    {
+      "role": "CAJA",
+      "path": "/reports",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "CAJA",
+      "path": "/manufacturing",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "CAJA",
+      "path": "/users",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "CAJA",
+      "path": "/users/roles",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "CAJA",
+      "path": "/invoices",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "CAJA",
+      "path": "/products/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "CAJA",
+      "path": "/clients/view/audit-id",
+      "allowed": true,
+      "actual": "/clients/view/audit-id",
+      "pass": true
+    },
+    {
+      "role": "CAJA",
+      "path": "/clients/edit/audit-id",
+      "allowed": true,
+      "actual": "/clients/edit/audit-id",
+      "pass": true
+    },
+    {
+      "role": "CAJA",
+      "path": "/users/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "CAJA",
+      "path": "/sales/view/audit-id",
+      "allowed": true,
+      "actual": "/sales/view/audit-id",
+      "pass": true
+    },
+    {
+      "role": "CAJA",
+      "path": "/sales/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "CAJA",
+      "path": "/purchasing/suppliers/view/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "CAJA",
+      "path": "/purchasing/suppliers/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "CAJA",
+      "path": "/purchasing/orders/view/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "CAJA",
+      "path": "/purchasing/pricelists/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "CAJA",
+      "path": "/branches/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "SUPERVISOR",
+      "path": "/products",
+      "allowed": true,
+      "actual": "/products",
+      "pass": true
+    },
+    {
+      "role": "SUPERVISOR",
+      "path": "/inventory",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "SUPERVISOR",
+      "path": "/sales",
+      "allowed": true,
+      "actual": "/sales",
+      "pass": true
+    },
+    {
+      "role": "SUPERVISOR",
+      "path": "/clients",
+      "allowed": true,
+      "actual": "/clients",
+      "pass": true
+    },
+    {
+      "role": "SUPERVISOR",
+      "path": "/reports",
+      "allowed": true,
+      "actual": "/reports",
+      "pass": true
+    },
+    {
+      "role": "SUPERVISOR",
+      "path": "/manufacturing",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "SUPERVISOR",
+      "path": "/users",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "SUPERVISOR",
+      "path": "/users/roles",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "SUPERVISOR",
+      "path": "/invoices",
+      "allowed": true,
+      "actual": "/invoices",
+      "pass": true
+    },
+    {
+      "role": "SUPERVISOR",
+      "path": "/products/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "SUPERVISOR",
+      "path": "/clients/view/audit-id",
+      "allowed": true,
+      "actual": "/clients/view/audit-id",
+      "pass": true
+    },
+    {
+      "role": "SUPERVISOR",
+      "path": "/clients/edit/audit-id",
+      "allowed": true,
+      "actual": "/clients/edit/audit-id",
+      "pass": true
+    },
+    {
+      "role": "SUPERVISOR",
+      "path": "/users/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "SUPERVISOR",
+      "path": "/sales/view/audit-id",
+      "allowed": true,
+      "actual": "/sales/view/audit-id",
+      "pass": true
+    },
+    {
+      "role": "SUPERVISOR",
+      "path": "/sales/edit/audit-id",
+      "allowed": true,
+      "actual": "/sales/edit/audit-id",
+      "pass": true
+    },
+    {
+      "role": "SUPERVISOR",
+      "path": "/purchasing/suppliers/view/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "SUPERVISOR",
+      "path": "/purchasing/suppliers/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "SUPERVISOR",
+      "path": "/purchasing/orders/view/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "SUPERVISOR",
+      "path": "/purchasing/pricelists/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "SUPERVISOR",
+      "path": "/branches/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "LOGISTICA",
+      "path": "/products",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "LOGISTICA",
+      "path": "/inventory",
+      "allowed": true,
+      "actual": "/inventory",
+      "pass": true
+    },
+    {
+      "role": "LOGISTICA",
+      "path": "/sales",
+      "allowed": true,
+      "actual": "/sales",
+      "pass": true
+    },
+    {
+      "role": "LOGISTICA",
+      "path": "/clients",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "LOGISTICA",
+      "path": "/reports",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "LOGISTICA",
+      "path": "/manufacturing",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "LOGISTICA",
+      "path": "/users",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "LOGISTICA",
+      "path": "/users/roles",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "LOGISTICA",
+      "path": "/invoices",
+      "allowed": true,
+      "actual": "/invoices",
+      "pass": true
+    },
+    {
+      "role": "LOGISTICA",
+      "path": "/products/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "LOGISTICA",
+      "path": "/clients/view/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "LOGISTICA",
+      "path": "/clients/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "LOGISTICA",
+      "path": "/users/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "LOGISTICA",
+      "path": "/sales/view/audit-id",
+      "allowed": true,
+      "actual": "/sales/view/audit-id",
+      "pass": true
+    },
+    {
+      "role": "LOGISTICA",
+      "path": "/sales/edit/audit-id",
+      "allowed": true,
+      "actual": "/sales/edit/audit-id",
+      "pass": true
+    },
+    {
+      "role": "LOGISTICA",
+      "path": "/purchasing/suppliers/view/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "LOGISTICA",
+      "path": "/purchasing/suppliers/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "LOGISTICA",
+      "path": "/purchasing/orders/view/audit-id",
+      "allowed": true,
+      "actual": "/purchasing/orders/view/audit-id",
+      "pass": true
+    },
+    {
+      "role": "LOGISTICA",
+      "path": "/purchasing/pricelists/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "LOGISTICA",
+      "path": "/branches/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "path": "/products",
+      "allowed": true,
+      "actual": "/products",
+      "pass": true
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "path": "/inventory",
+      "allowed": true,
+      "actual": "/inventory",
+      "pass": true
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "path": "/sales",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "path": "/clients",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "path": "/reports",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "path": "/manufacturing",
+      "allowed": true,
+      "actual": "/manufacturing",
+      "pass": true
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "path": "/users",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "path": "/users/roles",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "path": "/invoices",
+      "allowed": true,
+      "actual": "/invoices",
+      "pass": true
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "path": "/products/edit/audit-id",
+      "allowed": true,
+      "actual": "/products/edit/audit-id",
+      "pass": true
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "path": "/clients/view/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "path": "/clients/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "path": "/users/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "path": "/sales/view/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "path": "/sales/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "path": "/purchasing/suppliers/view/audit-id",
+      "allowed": true,
+      "actual": "/purchasing/suppliers/view/audit-id",
+      "pass": true
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "path": "/purchasing/suppliers/edit/audit-id",
+      "allowed": true,
+      "actual": "/purchasing/suppliers/edit/audit-id",
+      "pass": true
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "path": "/purchasing/orders/view/audit-id",
+      "allowed": true,
+      "actual": "/purchasing/orders/view/audit-id",
+      "pass": true
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "path": "/purchasing/pricelists/edit/audit-id",
+      "allowed": true,
+      "actual": "/purchasing/pricelists/edit/audit-id",
+      "pass": true
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "path": "/branches/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "REPORTES",
+      "path": "/products",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "REPORTES",
+      "path": "/inventory",
+      "allowed": true,
+      "actual": "/inventory",
+      "pass": true
+    },
+    {
+      "role": "REPORTES",
+      "path": "/sales",
+      "allowed": true,
+      "actual": "/sales",
+      "pass": true
+    },
+    {
+      "role": "REPORTES",
+      "path": "/clients",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "REPORTES",
+      "path": "/reports",
+      "allowed": true,
+      "actual": "/reports",
+      "pass": true
+    },
+    {
+      "role": "REPORTES",
+      "path": "/manufacturing",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "REPORTES",
+      "path": "/users",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "REPORTES",
+      "path": "/users/roles",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "REPORTES",
+      "path": "/invoices",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "REPORTES",
+      "path": "/products/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "REPORTES",
+      "path": "/clients/view/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "REPORTES",
+      "path": "/clients/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "REPORTES",
+      "path": "/users/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "REPORTES",
+      "path": "/sales/view/audit-id",
+      "allowed": true,
+      "actual": "/sales/view/audit-id",
+      "pass": true
+    },
+    {
+      "role": "REPORTES",
+      "path": "/sales/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "REPORTES",
+      "path": "/purchasing/suppliers/view/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "REPORTES",
+      "path": "/purchasing/suppliers/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "REPORTES",
+      "path": "/purchasing/orders/view/audit-id",
+      "allowed": true,
+      "actual": "/purchasing/orders/view/audit-id",
+      "pass": true
+    },
+    {
+      "role": "REPORTES",
+      "path": "/purchasing/pricelists/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "REPORTES",
+      "path": "/branches/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "SIN_PERMISOS",
+      "path": "/products",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "SIN_PERMISOS",
+      "path": "/inventory",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "SIN_PERMISOS",
+      "path": "/sales",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "SIN_PERMISOS",
+      "path": "/clients",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "SIN_PERMISOS",
+      "path": "/reports",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "SIN_PERMISOS",
+      "path": "/manufacturing",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "SIN_PERMISOS",
+      "path": "/users",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "SIN_PERMISOS",
+      "path": "/users/roles",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "SIN_PERMISOS",
+      "path": "/invoices",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "SIN_PERMISOS",
+      "path": "/products/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "SIN_PERMISOS",
+      "path": "/clients/view/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "SIN_PERMISOS",
+      "path": "/clients/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "SIN_PERMISOS",
+      "path": "/users/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "SIN_PERMISOS",
+      "path": "/sales/view/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "SIN_PERMISOS",
+      "path": "/sales/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "SIN_PERMISOS",
+      "path": "/purchasing/suppliers/view/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "SIN_PERMISOS",
+      "path": "/purchasing/suppliers/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "SIN_PERMISOS",
+      "path": "/purchasing/orders/view/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "SIN_PERMISOS",
+      "path": "/purchasing/pricelists/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "SIN_PERMISOS",
+      "path": "/branches/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "USUARIOS",
+      "path": "/products",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "USUARIOS",
+      "path": "/inventory",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "USUARIOS",
+      "path": "/sales",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "USUARIOS",
+      "path": "/clients",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "USUARIOS",
+      "path": "/reports",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "USUARIOS",
+      "path": "/manufacturing",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "USUARIOS",
+      "path": "/users",
+      "allowed": true,
+      "actual": "/users",
+      "pass": true
+    },
+    {
+      "role": "USUARIOS",
+      "path": "/users/roles",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "USUARIOS",
+      "path": "/invoices",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "USUARIOS",
+      "path": "/products/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "USUARIOS",
+      "path": "/clients/view/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "USUARIOS",
+      "path": "/clients/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "USUARIOS",
+      "path": "/users/edit/audit-id",
+      "allowed": true,
+      "actual": "/users/edit/audit-id",
+      "pass": true
+    },
+    {
+      "role": "USUARIOS",
+      "path": "/sales/view/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "USUARIOS",
+      "path": "/sales/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "USUARIOS",
+      "path": "/purchasing/suppliers/view/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "USUARIOS",
+      "path": "/purchasing/suppliers/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "USUARIOS",
+      "path": "/purchasing/orders/view/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "USUARIOS",
+      "path": "/purchasing/pricelists/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "USUARIOS",
+      "path": "/branches/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "TIENDA_CONTENIDO",
+      "path": "/products",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "TIENDA_CONTENIDO",
+      "path": "/inventory",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "TIENDA_CONTENIDO",
+      "path": "/sales",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "TIENDA_CONTENIDO",
+      "path": "/clients",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "TIENDA_CONTENIDO",
+      "path": "/reports",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "TIENDA_CONTENIDO",
+      "path": "/manufacturing",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "TIENDA_CONTENIDO",
+      "path": "/users",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "TIENDA_CONTENIDO",
+      "path": "/users/roles",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "TIENDA_CONTENIDO",
+      "path": "/invoices",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "TIENDA_CONTENIDO",
+      "path": "/products/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "TIENDA_CONTENIDO",
+      "path": "/clients/view/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "TIENDA_CONTENIDO",
+      "path": "/clients/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "TIENDA_CONTENIDO",
+      "path": "/users/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "TIENDA_CONTENIDO",
+      "path": "/sales/view/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "TIENDA_CONTENIDO",
+      "path": "/sales/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "TIENDA_CONTENIDO",
+      "path": "/purchasing/suppliers/view/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "TIENDA_CONTENIDO",
+      "path": "/purchasing/suppliers/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "TIENDA_CONTENIDO",
+      "path": "/purchasing/orders/view/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "TIENDA_CONTENIDO",
+      "path": "/purchasing/pricelists/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "TIENDA_CONTENIDO",
+      "path": "/branches/edit/audit-id",
+      "allowed": false,
+      "actual": "/access-denied",
+      "pass": true
+    },
+    {
+      "role": "SAAS_NO_DELEGADO",
+      "path": "/products",
+      "allowed": true,
+      "actual": "/products",
+      "pass": true
+    },
+    {
+      "role": "SAAS_NO_DELEGADO",
+      "path": "/inventory",
+      "allowed": true,
+      "actual": "/inventory",
+      "pass": true
+    },
+    {
+      "role": "SAAS_NO_DELEGADO",
+      "path": "/sales",
+      "allowed": true,
+      "actual": "/sales",
+      "pass": true
+    },
+    {
+      "role": "SAAS_NO_DELEGADO",
+      "path": "/clients",
+      "allowed": true,
+      "actual": "/clients",
+      "pass": true
+    },
+    {
+      "role": "SAAS_NO_DELEGADO",
+      "path": "/reports",
+      "allowed": true,
+      "actual": "/reports",
+      "pass": true
+    },
+    {
+      "role": "SAAS_NO_DELEGADO",
+      "path": "/manufacturing",
+      "allowed": true,
+      "actual": "/manufacturing",
+      "pass": true
+    },
+    {
+      "role": "SAAS_NO_DELEGADO",
+      "path": "/users",
+      "allowed": true,
+      "actual": "/users",
+      "pass": true
+    },
+    {
+      "role": "SAAS_NO_DELEGADO",
+      "path": "/users/roles",
+      "allowed": true,
+      "actual": "/users/roles",
+      "pass": true
+    },
+    {
+      "role": "SAAS_NO_DELEGADO",
+      "path": "/invoices",
+      "allowed": true,
+      "actual": "/invoices",
+      "pass": true
+    },
+    {
+      "role": "SAAS_NO_DELEGADO",
+      "path": "/products/edit/audit-id",
+      "allowed": true,
+      "actual": "/products/edit/audit-id",
+      "pass": true
+    },
+    {
+      "role": "SAAS_NO_DELEGADO",
+      "path": "/clients/view/audit-id",
+      "allowed": true,
+      "actual": "/clients/view/audit-id",
+      "pass": true
+    },
+    {
+      "role": "SAAS_NO_DELEGADO",
+      "path": "/clients/edit/audit-id",
+      "allowed": true,
+      "actual": "/clients/edit/audit-id",
+      "pass": true
+    },
+    {
+      "role": "SAAS_NO_DELEGADO",
+      "path": "/users/edit/audit-id",
+      "allowed": true,
+      "actual": "/users/edit/audit-id",
+      "pass": true
+    },
+    {
+      "role": "SAAS_NO_DELEGADO",
+      "path": "/sales/view/audit-id",
+      "allowed": true,
+      "actual": "/sales/view/audit-id",
+      "pass": true
+    },
+    {
+      "role": "SAAS_NO_DELEGADO",
+      "path": "/sales/edit/audit-id",
+      "allowed": true,
+      "actual": "/sales/edit/audit-id",
+      "pass": true
+    },
+    {
+      "role": "SAAS_NO_DELEGADO",
+      "path": "/purchasing/suppliers/view/audit-id",
+      "allowed": true,
+      "actual": "/purchasing/suppliers/view/audit-id",
+      "pass": true
+    },
+    {
+      "role": "SAAS_NO_DELEGADO",
+      "path": "/purchasing/suppliers/edit/audit-id",
+      "allowed": true,
+      "actual": "/purchasing/suppliers/edit/audit-id",
+      "pass": true
+    },
+    {
+      "role": "SAAS_NO_DELEGADO",
+      "path": "/purchasing/orders/view/audit-id",
+      "allowed": true,
+      "actual": "/purchasing/orders/view/audit-id",
+      "pass": true
+    },
+    {
+      "role": "SAAS_NO_DELEGADO",
+      "path": "/purchasing/pricelists/edit/audit-id",
+      "allowed": true,
+      "actual": "/purchasing/pricelists/edit/audit-id",
+      "pass": true
+    },
+    {
+      "role": "SAAS_NO_DELEGADO",
+      "path": "/branches/edit/audit-id",
+      "allowed": true,
+      "actual": "/branches/edit/audit-id",
+      "pass": true
+    }
+  ]
+}

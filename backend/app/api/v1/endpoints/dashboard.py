@@ -4,7 +4,8 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import func, or_, select, text
 from sqlalchemy.orm import load_only, selectinload
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import uuid
 from fastapi import HTTPException
 from alembic.config import Config
@@ -17,6 +18,9 @@ from app.models.user import User
 from app.models.product import Product
 from app.models.company import Company
 from app.models.sale import Sale, SaleStatus, SaleItem
+from app.models.inventory import Inventory
+from app.models.invoice import Invoice, InvoiceStatus, InvoiceType
+from app.models.branch import Branch
 from app.core.permissions import PermissionChecker
 from app.schemas import dashboard as schemas
 
@@ -46,8 +50,17 @@ async def get_dashboard_stats(
     
     if date_from and date_to and date_from > date_to:
         raise HTTPException(status_code=422, detail="La fecha inicial no puede ser posterior a la fecha final")
-    parsed_date_from = datetime.combine(date_from, datetime.min.time()) if date_from else None
-    parsed_date_to = datetime.combine(date_to + timedelta(days=1), datetime.min.time()) if date_to else None
+    company = await db.get(Company, current_user.company_id) if (date_from or date_to) and current_user.company_id else None
+    try:
+        company_zone = ZoneInfo(getattr(company, "timezone", None) or "America/Bogota")
+    except ZoneInfoNotFoundError:
+        company_zone = ZoneInfo("UTC")
+
+    def local_day_start_utc(day: date) -> datetime:
+        return datetime.combine(day, datetime.min.time(), tzinfo=company_zone).astimezone(timezone.utc).replace(tzinfo=None)
+
+    parsed_date_from = local_day_start_utc(date_from) if date_from else None
+    parsed_date_to = local_day_start_utc(date_to + timedelta(days=1)) if date_to else None
 
     role_permissions = getattr(getattr(current_user, "role", None), "permissions", None) or {}
     has_all_company_permissions = bool(role_permissions.get("all"))
@@ -61,6 +74,8 @@ async def get_dashboard_stats(
     can_view_sales = has_permission("view_sales") or has_permission("manage_sales")
     can_view_reports = has_permission("view_reports")
     can_view_sales_aggregates = can_view_sales or can_view_reports
+    can_view_inventory_alerts = has_permission("view_inventory") or has_permission("manage_inventory")
+    can_view_receivables = has_permission("manage_sales") or has_permission("manage_company")
     
     # Helper to apply common sale filters
     def apply_sale_filters(query):
@@ -104,6 +119,8 @@ async def get_dashboard_stats(
     # Total Revenue - filtered
     total_revenue = 0.0
     currency_symbol = "$"
+    prior_orders_count: int | None = None
+    prior_revenue: float | None = None
     if can_view_sales_aggregates:
         q_revenue = select(func.sum(Sale.total)).where(
             Sale.company_id == current_user.company_id,
@@ -113,7 +130,25 @@ async def get_dashboard_stats(
         res_revenue = await db.execute(q_revenue)
         total_revenue = res_revenue.scalar() or 0.0
 
-        company = await db.get(Company, current_user.company_id)
+        if date_from and date_to:
+            period_days = (date_to - date_from).days + 1
+            previous_start = date_from - timedelta(days=period_days)
+            q_previous = select(
+                func.count(Sale.id), func.coalesce(func.sum(Sale.total), 0.0)
+            ).where(
+                Sale.company_id == current_user.company_id,
+                Sale.status.notin_([SaleStatus.DRAFT, SaleStatus.QUOTE, SaleStatus.CANCELLED]),
+                Sale.created_at >= local_day_start_utc(previous_start),
+                Sale.created_at < local_day_start_utc(date_from),
+            )
+            if branch_id:
+                q_previous = q_previous.where(Sale.branch_id == branch_id)
+            prior_orders_count, prior_revenue = (await db.execute(q_previous)).one()
+            prior_orders_count = int(prior_orders_count or 0)
+            prior_revenue = float(prior_revenue or 0)
+
+        if company is None:
+            company = await db.get(Company, current_user.company_id)
         currency_symbol = company.currency_symbol if company and company.currency_symbol else "$"
     sale_status_labels = {
         SaleStatus.QUOTE: "Cotización",
@@ -152,24 +187,37 @@ async def get_dashboard_stats(
             "number": "Productos en catálogo"
         })
     if can_view_sales_aggregates:
+        def compare(current: float, previous: float | None) -> str:
+            if previous is None:
+                return ""
+            if previous == 0:
+                return "Nuevo" if current > 0 else "0%"
+            change = ((current - previous) / previous) * 100
+            return "0%" if abs(change) < 0.5 else f"{change:+.0f}%"
+
+        comparison_text = "vs. período anterior" if prior_orders_count is not None else (
+            "Pedidos activos del período" if (parsed_date_from or parsed_date_to) else "Pedidos activos"
+        )
         cards.extend([{
             "title": "Pedidos",
             "amount": str(total_orders_count),
             "background": "bg-light-warning",
             "border": "border-warning",
             "icon": "rise",
-            "percentage": "",
+            "percentage": compare(total_orders_count, prior_orders_count),
             "color": "text-warning",
-            "number": "Pedidos activos del período" if (parsed_date_from or parsed_date_to) else "Pedidos activos"
+            "number": comparison_text
         }, {
             "title": "Ingresos",
             "amount": f"{currency_symbol}{total_revenue:,.2f}",
             "background": "bg-light-success",
             "border": "border-success",
             "icon": "rise",
-            "percentage": "",
+            "percentage": compare(total_revenue, prior_revenue),
             "color": "text-success",
-            "number": "Ingresos del período" if (parsed_date_from or parsed_date_to) else "Ingresos confirmados"
+            "number": "vs. período anterior" if prior_revenue is not None else (
+                "Ingresos del período" if (parsed_date_from or parsed_date_to) else "Ingresos confirmados"
+            )
         }])
 
     # 2. Recent Orders (Sales) - filtered
@@ -210,6 +258,48 @@ async def get_dashboard_stats(
             "quantity": sum(i.quantity for i in sale.items) if sale.items else 0,
             "amount": f"{currency_symbol}{sale.total:,.2f}"
         })
+
+    alerts = []
+    if can_view_inventory_alerts:
+        low_stock_rows = (
+            select(Product.id, Branch.id.label("branch_id"))
+            .join(Branch, Branch.company_id == Product.company_id)
+            .outerjoin(Inventory, (Inventory.product_id == Product.id) & (Inventory.branch_id == Branch.id) &
+                       (Inventory.company_id == current_user.company_id))
+            .where(Product.company_id == current_user.company_id, Product.track_inventory.is_(True), Product.min_stock > 0)
+            .group_by(Product.id, Branch.id, Product.min_stock)
+            .having(func.coalesce(func.sum(Inventory.quantity - Inventory.reserved_quantity), 0.0) <= Product.min_stock)
+            .subquery()
+        )
+        low_stock_query = select(func.count()).select_from(low_stock_rows)
+        if branch_id:
+            low_stock_query = low_stock_query.where(low_stock_rows.c.branch_id == branch_id)
+        low_stock_count = int((await db.scalar(low_stock_query)) or 0)
+        if low_stock_count:
+            alerts.append({
+                "kind": "stock", "title": "Existencias por reponer",
+                "detail": f"{low_stock_count} producto(s) están en su mínimo o por debajo.",
+                "count": low_stock_count, "route": "/inventory/replenishment",
+            })
+
+    if can_view_receivables:
+        receivable_query = select(
+            func.count(Invoice.id), func.coalesce(func.sum(Invoice.total - Invoice.amount_paid), 0.0)
+        ).where(
+            Invoice.company_id == current_user.company_id,
+            Invoice.type == InvoiceType.SALE,
+            Invoice.status.in_([InvoiceStatus.POSTED, InvoiceStatus.PARTIALLY_PAID]),
+            Invoice.total > Invoice.amount_paid,
+        )
+        if branch_id:
+            receivable_query = receivable_query.where(Invoice.branch_id == branch_id)
+        receivable_count, receivable_total = (await db.execute(receivable_query)).one()
+        if int(receivable_count or 0):
+            alerts.append({
+                "kind": "receivables", "title": "Cartera pendiente",
+                "detail": f"{int(receivable_count)} factura(s) · {currency_symbol}{float(receivable_total or 0):,.2f} por cobrar.",
+                "count": int(receivable_count), "route": "/invoices",
+            })
         
     # 3. Transactions
     transactions_data = []
@@ -292,8 +382,8 @@ async def get_dashboard_stats(
             func.coalesce(func.sum(Sale.total), 0).label("month_total"),
         ).where(
             Sale.company_id == current_user.company_id,
-            Sale.created_at >= datetime.combine(monthly_start, datetime.min.time()),
-            Sale.created_at < datetime.combine(monthly_end + timedelta(days=1), datetime.min.time()),
+            Sale.created_at >= local_day_start_utc(monthly_start),
+            Sale.created_at < local_day_start_utc(monthly_end + timedelta(days=1)),
             Sale.status.notin_([SaleStatus.DRAFT, SaleStatus.QUOTE, SaleStatus.CANCELLED])
         ).group_by(sale_year, sale_month)
         if branch_id:
@@ -324,7 +414,8 @@ async def get_dashboard_stats(
         "recent_orders": recent_orders_data,
         "transactions": transactions_data,
         "monthly_sales": monthly_sales_chart,
-        "income_overview": income_overview_data
+        "income_overview": income_overview_data,
+        "alerts": alerts,
     }
 
 

@@ -4,6 +4,7 @@ import { ProductListComponent } from './product-list/product-list.component';
 import { ProductImportComponent } from './product-import/product-import.component';
 import { ProductFormComponent } from './product-form/product-form.component';
 import { PermissionGuard } from 'src/app/core/permission.guard';
+import { productFormCanDeactivate } from './product-form/product-form.guard';
 
 const routes: Routes = [
     {
@@ -13,12 +14,14 @@ const routes: Routes = [
     {
         path: 'create',
         canActivate: [PermissionGuard],
+        canDeactivate: [productFormCanDeactivate],
         data: { requiredPermission: 'manage_inventory' },
         component: ProductFormComponent
     },
     {
         path: 'edit/:id',
         canActivate: [PermissionGuard],
+        canDeactivate: [productFormCanDeactivate],
         data: { requiredPermission: 'manage_inventory' },
         component: ProductFormComponent
     },

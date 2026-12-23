@@ -17,7 +17,7 @@ describe('ClientViewComponent statement safety', () => {
       { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'client-1' } } } },
       { provide: Router, useValue: { navigate: vi.fn() } },
       { provide: ClientService, useValue: {} },
-      { provide: AuthService, useValue: { currentCompany: of(null) } },
+      { provide: AuthService, useValue: { currentCompany: of(null), currentUserValue: { role: { permissions: { manage_clients: true } } } } },
       { provide: SweetAlertService, useValue: { error: vi.fn(), success: vi.fn() } },
       { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } }
     ] }).compileComponents();
@@ -52,7 +52,7 @@ describe('ClientViewComponent statement safety', () => {
       { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'client-1' } } } },
       { provide: Router, useValue: { navigate: vi.fn() } },
       { provide: ClientService, useValue: service },
-      { provide: AuthService, useValue: { currentCompany: of(null) } },
+      { provide: AuthService, useValue: { currentCompany: of(null), currentUserValue: { role: { permissions: { manage_clients: true } } } } },
       { provide: SweetAlertService, useValue: { error: vi.fn(), success: vi.fn() } },
       { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } }
     ] }).compileComponents();
@@ -73,6 +73,30 @@ describe('ClientViewComponent statement safety', () => {
 });
 
 describe('Client payment recovery', () => {
+  it('blocks account changes for a view-only client role', async () => {
+    const service = { registerPayment: vi.fn(), createActivity: vi.fn() };
+    await TestBed.configureTestingModule({ providers: [
+      { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'client-1' } } } },
+      { provide: Router, useValue: { navigate: vi.fn() } },
+      { provide: ClientService, useValue: service },
+      { provide: AuthService, useValue: { currentUserValue: { id: 'reader', company_id: 'company', role: { permissions: { view_clients: true } } } } },
+      { provide: SweetAlertService, useValue: { error: vi.fn(), success: vi.fn() } },
+      { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } }
+    ] }).compileComponents();
+
+    const component = TestBed.runInInjectionContext(() => new ClientViewComponent());
+    component.clientId = 'client-1';
+    component.statement = { current_balance: 42, entries: [] } as never;
+    component.activityForm.setValue({ type: 'NOTE', content: 'No debe escribir' });
+    component.openPaymentModal();
+    component.submitPayment();
+    component.submitActivity();
+    expect(component.canManageClients).toBe(false);
+    expect(component.showPaymentModal).toBe(false);
+    expect(service.registerPayment).not.toHaveBeenCalled();
+    expect(service.createActivity).not.toHaveBeenCalled();
+  });
+
   it('retries the exact payment after a lost response and reload', async () => {
     const service = {
       registerPayment: vi.fn().mockReturnValueOnce(throwError(() => new Error('offline'))).mockReturnValueOnce(of({}))
@@ -81,7 +105,7 @@ describe('Client payment recovery', () => {
       { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'client-1' } } } },
       { provide: Router, useValue: { navigate: vi.fn() } },
       { provide: ClientService, useValue: service },
-      { provide: AuthService, useValue: { currentUserValue: { id: 'user', company_id: 'company' } } },
+      { provide: AuthService, useValue: { currentUserValue: { id: 'user', company_id: 'company', role: { permissions: { manage_clients: true } } } } },
       { provide: SweetAlertService, useValue: { error: vi.fn(), success: vi.fn() } },
       { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } }
     ] }).compileComponents();

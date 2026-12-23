@@ -48,7 +48,8 @@ async def _run_postgres_saas_billing_create_and_approval_are_concurrency_safe():
                     company_id uuid, name varchar, tax_id varchar, address varchar,
                     phone varchar, email varchar, website varchar, currency varchar,
                     currency_symbol varchar, logo_url varchar, plan varchar,
-                    valid_until varchar, subscription_status varchar
+                    valid_until varchar, subscription_status varchar,
+                    timezone varchar NOT NULL DEFAULT 'America/Bogota'
                 )
             """))
             await conn.execute(text("CREATE TABLE users (id uuid PRIMARY KEY)"))

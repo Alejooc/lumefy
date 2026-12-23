@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, FormArray, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -35,7 +35,6 @@ interface ProductDetailResponse {
 interface ProductSaveResponse {
     id: string;
 }
-
 @Component({
     selector: 'app-product-form',
     standalone: true,
@@ -43,7 +42,7 @@ interface ProductSaveResponse {
     templateUrl: './product-form.component.html',
     styleUrls: ['./product-form.component.scss']
 })
-export class ProductFormComponent implements OnInit {
+export class ProductFormComponent implements OnInit, OnDestroy {
     form: FormGroup;
     isEditMode = false;
     productId: string | null = null;
@@ -51,6 +50,7 @@ export class ProductFormComponent implements OnInit {
     activeTab = 'general';
     images: ProductImageInput[] = [];
     isUploading = false;
+    variantSaveError = '';
 
     categories: Category[] = [];
     brands: Brand[] = [];
@@ -68,6 +68,11 @@ export class ProductFormComponent implements OnInit {
     private router = inject(Router);
     private route = inject(ActivatedRoute);
     private cdr = inject(ChangeDetectorRef);
+    private readonly beforeUnloadHandler = (event: BeforeUnloadEvent) => {
+        if (!this.form.dirty || this.isLoading) return;
+        event.preventDefault();
+        event.returnValue = '';
+    };
 
     displayImageUrl(value: string | null | undefined): string {
         return productImageUrl(value);
@@ -117,6 +122,7 @@ export class ProductFormComponent implements OnInit {
     }
 
     ngOnInit(): void {
+        window.addEventListener('beforeunload', this.beforeUnloadHandler);
         this.loadCategories();
         this.loadBrands();
         this.loadUnits();
@@ -126,6 +132,24 @@ export class ProductFormComponent implements OnInit {
             this.isEditMode = true;
             this.loadProduct(this.productId);
         }
+    }
+
+    ngOnDestroy(): void {
+        window.removeEventListener('beforeunload', this.beforeUnloadHandler);
+    }
+
+    async canDeactivate(): Promise<boolean> {
+        if (!this.form.dirty || this.isLoading) return true;
+        const result = await Swal.fire({
+            title: 'Hay cambios sin guardar',
+            text: 'Si sales ahora, perderás los cambios del producto.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Descartar cambios',
+            cancelButtonText: 'Seguir editando',
+            reverseButtons: true
+        });
+        return result.isConfirmed;
     }
 
     loadCategories() {
@@ -190,7 +214,7 @@ export class ProductFormComponent implements OnInit {
                 console.error(err);
                 this.isLoading = false;
                 Swal.fire('Error', 'No se pudo cargar el producto', 'error');
-                this.router.navigate(['/products']);
+                this.returnToCatalog();
             }
         });
     }
@@ -232,6 +256,45 @@ export class ProductFormComponent implements OnInit {
         this.activeTab = tab;
     }
 
+    get returnQueryParams(): Record<string, string | number> {
+        const query = this.route.snapshot.queryParamMap;
+        return {
+            ...(query.get('search') ? { search: query.get('search')! } : {}),
+            ...(query.get('page') ? { page: Number(query.get('page')) } : {}),
+            ...(query.get('page_size') ? { page_size: Number(query.get('page_size')) } : {}),
+            ...(query.get('archived') === 'true' ? { archived: 'true' } : {})
+        };
+    }
+
+    private returnToCatalog(): void {
+        const queryParams = this.returnQueryParams;
+        if (Object.keys(queryParams).length) {
+            void this.router.navigate(['/products'], { queryParams });
+        } else {
+            void this.router.navigate(['/products']);
+        }
+    }
+
+    onTabKeydown(event: KeyboardEvent): void {
+        const tablist = (event.currentTarget as HTMLElement | null)?.closest('[role="tablist"]');
+        const tabs = Array.from(tablist?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? []);
+        if (!tabs.length) return;
+
+        const currentIndex = tabs.indexOf(event.currentTarget as HTMLButtonElement);
+        let nextIndex = currentIndex;
+        if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') nextIndex = 0;
+        else if (event.key === 'End') nextIndex = tabs.length - 1;
+        else return;
+
+        event.preventDefault();
+        const nextTab = tabs[nextIndex];
+        nextTab.focus();
+        nextTab.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+        nextTab.click();
+    }
+
     onSubmit() {
         if (this.form.invalid) {
             this.form.markAllAsTouched();
@@ -239,6 +302,7 @@ export class ProductFormComponent implements OnInit {
         }
 
         this.isLoading = true;
+        this.variantSaveError = '';
         const formData = {
             ...(this.form.getRawValue() as Record<string, unknown> & { variants?: ProductVariantInput[] }),
             images: this.images
@@ -261,6 +325,7 @@ export class ProductFormComponent implements OnInit {
         request.subscribe({
             next: (product: ProductSaveResponse) => {
                 const productId = product.id || this.productId;
+                this.form.markAsPristine();
 
                 // Save new variants (only for edit mode or after create)
                 if (this.isEditMode && variantsToSave.length > 0) {
@@ -273,7 +338,7 @@ export class ProductFormComponent implements OnInit {
                         this.saveVariantsAfterCreate(productId, variantsToSave);
                     } else {
                         Swal.fire('Exito', this.isEditMode ? 'Producto actualizado' : 'Producto creado', 'success');
-                        this.router.navigate(['/products']);
+                        this.returnToCatalog();
                     }
                 }
             },
@@ -289,23 +354,28 @@ export class ProductFormComponent implements OnInit {
         const newVariants = variants.filter((v: ProductVariantInput) => !v.id);
         if (newVariants.length === 0) {
             Swal.fire('Exito', 'Producto creado', 'success');
-            this.router.navigate(['/products']);
+            this.returnToCatalog();
             return;
         }
 
         let completed = 0;
+        let failures = 0;
         newVariants.forEach((v: ProductVariantInput) => {
             const variantData = this.toVariantPayload(v);
             this.api.post(`/products/${productId}/variants`, variantData).subscribe({
-                next: () => {
+                next: (saved: ProductVariantInput) => {
+                    v.id = saved.id;
+                    this.variants.at(variants.indexOf(v))?.patchValue({ id: saved.id });
                     completed++;
                     if (completed === newVariants.length) {
-                        this.isLoading = false;
-                        Swal.fire('Exito', 'Producto creado con variantes', 'success');
-                        this.router.navigate(['/products']);
+                        this.finishVariantSave(productId, failures, 'Producto creado con variantes');
                     }
                 },
-                error: () => { completed++; }
+                error: () => {
+                    failures++;
+                    completed++;
+                    if (completed === newVariants.length) this.finishVariantSave(productId, failures, 'Producto creado con variantes');
+                }
             });
         });
     }
@@ -316,29 +386,31 @@ export class ProductFormComponent implements OnInit {
 
         const total = newVariants.length + existingVariants.length;
         let completed = 0;
+        let failures = 0;
 
         if (total === 0) {
             this.isLoading = false;
             Swal.fire('Exito', 'Producto actualizado', 'success');
-            this.router.navigate(['/products']);
+            this.returnToCatalog();
             return;
         }
 
-        const checkDone = () => {
+        // Create new
+        const finish = (failed: boolean) => {
+            if (failed) failures++;
             completed++;
-            if (completed === total) {
-                this.isLoading = false;
-                Swal.fire('Exito', 'Producto actualizado', 'success');
-                this.router.navigate(['/products']);
-            }
+            if (completed === total) this.finishVariantSave(productId, failures, 'Producto actualizado');
         };
 
-        // Create new
         newVariants.forEach((v: ProductVariantInput) => {
             const variantData = this.toVariantPayload(v);
             this.api.post(`/products/${productId}/variants`, variantData).subscribe({
-                next: checkDone,
-                error: checkDone
+                next: (saved: ProductVariantInput) => {
+                    v.id = saved.id;
+                    this.variants.at(variants.indexOf(v))?.patchValue({ id: saved.id });
+                    finish(false);
+                },
+                error: () => finish(true)
             });
         });
 
@@ -347,10 +419,27 @@ export class ProductFormComponent implements OnInit {
             const { id, ...rawVariantData } = v;
             const variantData = this.toVariantPayload(rawVariantData);
             this.api.put(`/products/${productId}/variants/${id}`, variantData).subscribe({
-                next: checkDone,
-                error: checkDone
+                next: () => finish(false),
+                error: () => finish(true)
             });
         });
+    }
+
+    private finishVariantSave(productId: string, failures: number, successMessage: string) {
+        this.isLoading = false;
+        if (failures > 0) {
+            this.productId = productId;
+            this.isEditMode = true;
+            this.variantSaveError = `${failures} variante(s) no se pudieron guardar. Revisa la pestaña Variantes y vuelve a guardar; las variantes que sí se guardaron se conservaron.`;
+            this.activeTab = 'variants';
+            this.form.markAsDirty();
+            Swal.fire('Guardado parcial', `El producto se guardó, pero ${failures} variante(s) fallaron. Corrige el problema y vuelve a guardar; las variantes ya creadas se conservaron.`, 'warning');
+            return;
+        }
+        this.variantSaveError = '';
+        this.form.markAsPristine();
+        Swal.fire('Éxito', successMessage, 'success');
+        this.returnToCatalog();
     }
 
     private toVariantPayload(variant: ProductVariantInput): Record<string, unknown> {

@@ -4,6 +4,8 @@ import { ActivatedRoute } from '@angular/router';
 import { SaleService, Sale, SaleItem } from '../../../core/services/sale.service';
 import { InventoryService } from '../inventory.service';
 import { switchMap, forkJoin, map, of } from 'rxjs';
+import { AuthService } from '../../../core/services/auth.service';
+import { formatCompanyDate } from '../../../core/utils/company-date';
 
 @Component({
     selector: 'app-picking-print',
@@ -43,6 +45,11 @@ export class PickingPrintComponent implements OnInit {
     private route = inject(ActivatedRoute);
     private saleService = inject(SaleService);
     private inventoryService = inject(InventoryService);
+    private auth = inject(AuthService);
+
+    formatCompanyTimestamp(value: string | Date | null | undefined): string {
+        return formatCompanyDate(value, this.auth.currentCompanyValue?.timezone || 'America/Bogota');
+    }
 
     ngOnInit() {
         this.route.paramMap.subscribe(params => {

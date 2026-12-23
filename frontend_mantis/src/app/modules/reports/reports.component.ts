@@ -192,6 +192,7 @@ export class ReportsComponent implements OnInit {
     reportLoadErrors: string[] = [];
     private loadGeneration = 0;
     currencySymbol = '$';
+    companyTimezone = 'America/Bogota';
 
     constructor() {
         this.salesChartOptions = {};
@@ -200,12 +201,25 @@ export class ReportsComponent implements OnInit {
         this.initCharts();
     }
 
+    get filterSummary(): string {
+        const periods: Record<string, string> = {
+            '7': 'Últimos 7 días', '30': 'Últimos 30 días', '90': 'Últimos 3 meses',
+            '365': 'Último año', custom: `Personalizado: ${this.filterStartDate || 'inicio'} – ${this.filterEndDate || 'hoy'}`
+        };
+        const branch = this.branches.find(item => item.id === this.filterBranchId)?.name || 'Todas las sucursales';
+        return `${periods[this.filterDays] || periods['30']} · ${branch}`;
+    }
+
     ngOnInit(): void {
         this.auth.currentCompany.subscribe((company) => {
+            const nextTimezone = company?.timezone || 'America/Bogota';
+            const timezoneChanged = nextTimezone !== this.companyTimezone;
+            this.companyTimezone = nextTimezone;
             if (company?.currency_symbol) {
                 this.currencySymbol = company.currency_symbol;
             }
             this.cdr.detectChanges();
+            if (timezoneChanged) this.loadData();
         });
 
         this.loadBranches();
@@ -274,8 +288,8 @@ export class ReportsComponent implements OnInit {
     getQueryParams(): string {
         let params = `?days=${this.filterDays !== 'custom' ? this.filterDays : 30}`;
         if (this.filterDays === 'custom') {
-            if (this.filterStartDate) params += `&start_date=${this.filterStartDate}T00:00:00Z`;
-            if (this.filterEndDate) params += `&end_date=${this.filterEndDate}T23:59:59Z`;
+            if (this.filterStartDate) params += `&start_date=${this.filterStartDate}T00:00:00`;
+            if (this.filterEndDate) params += `&end_date=${this.filterEndDate}T23:59:59.999999`;
         }
         if (this.filterBranchId) {
             params += `&branch_id=${this.filterBranchId}`;
@@ -284,7 +298,7 @@ export class ReportsComponent implements OnInit {
     }
 
     getDailyCloseParams(): string {
-        const today = new Date().toISOString().split('T')[0];
+        const today = this.getCompanyToday();
         const target = this.filterDays === 'custom' && this.filterEndDate ? this.filterEndDate : today;
         let params = `?target_date=${target}`;
         if (this.filterBranchId) {
@@ -294,13 +308,27 @@ export class ReportsComponent implements OnInit {
     }
 
     getPosOperationsParams(): string {
-        const today = new Date().toISOString().split('T')[0];
+        const today = this.getCompanyToday();
         const target = this.filterDays === 'custom' && this.filterEndDate ? this.filterEndDate : today;
         let params = `?target_date=${target}`;
         if (this.filterBranchId) {
             params += `&branch_id=${this.filterBranchId}`;
         }
         return params;
+    }
+
+    private getCompanyToday(): string {
+        try {
+            return new Intl.DateTimeFormat('en-CA', {
+                timeZone: this.companyTimezone,
+                year: 'numeric', month: '2-digit', day: '2-digit'
+            }).format(new Date());
+        } catch {
+            return new Intl.DateTimeFormat('en-CA', {
+                timeZone: 'America/Bogota',
+                year: 'numeric', month: '2-digit', day: '2-digit'
+            }).format(new Date());
+        }
     }
 
     loadData() {
@@ -434,7 +462,7 @@ export class ReportsComponent implements OnInit {
         let filename = '';
 
         if (type === 'top-products') {
-            columns = ['Producto', 'Cantidad Vendida', 'Ingresos'];
+            columns = ['Producto', 'Cantidad Vendida', `Ingresos (${this.currencySymbol})`];
             rows = this.topProducts.map((item) => [item.name, item.quantity, item.revenue]);
             filename = 'top_productos';
         } else if (type === 'inventory-turnover') {
@@ -442,11 +470,11 @@ export class ReportsComponent implements OnInit {
             rows = this.inventoryTurnover.map((item) => [item.product_name, item.stock, item.sold_quantity, item.turnover_rate.toFixed(2)]);
             filename = 'rotacion_inventario';
         } else if (type === 'sales-by-category') {
-            columns = ['Categoria', 'Ingresos'];
+            columns = ['Categoria', `Ingresos (${this.currencySymbol})`];
             rows = this.salesByCategory.map((item) => [item.category_name, item.revenue]);
             filename = 'ventas_categorias';
         } else if (type === 'daily-close') {
-            columns = ['Fecha', 'Sucursal', 'Ventas', 'Bruto', 'Efectivo', 'Tarjeta', 'Credito', 'Devoluciones', 'Total Devoluciones', 'Neto', 'Cajas Abiertas', 'Cajas Cerradas', 'Apertura Caja', 'Esperado', 'Contado', 'Diferencia', 'Cajas Abiertas Ahora'];
+            columns = ['Fecha', 'Sucursal', 'Ventas', `Bruto (${this.currencySymbol})`, `Efectivo (${this.currencySymbol})`, `Tarjeta (${this.currencySymbol})`, `Credito (${this.currencySymbol})`, 'Devoluciones', `Total Devoluciones (${this.currencySymbol})`, `Neto (${this.currencySymbol})`, 'Cajas Abiertas', 'Cajas Cerradas', `Apertura Caja (${this.currencySymbol})`, `Esperado (${this.currencySymbol})`, `Contado (${this.currencySymbol})`, `Diferencia (${this.currencySymbol})`, 'Cajas Abiertas Ahora'];
             rows = [[
                 this.dailyClose.date,
                 this.dailyClose.branch_id || 'todas',
@@ -468,7 +496,7 @@ export class ReportsComponent implements OnInit {
             ]];
             filename = 'cierre_diario';
         } else if (type === 'pos-operations') {
-            columns = ['Fecha', 'Sucursal', 'Cajas Abiertas', 'Cajas Cerradas', 'Cajas Reabiertas', 'Abiertas Ahora', 'Esperado', 'Contado', 'Diferencia', 'Umbral Alerta', 'Cajas en Alerta', 'Cobro Efectivo', 'Cobro Tarjeta', 'Cobro Credito'];
+            columns = ['Fecha', 'Sucursal', 'Cajas Abiertas', 'Cajas Cerradas', 'Cajas Reabiertas', 'Abiertas Ahora', `Esperado (${this.currencySymbol})`, `Contado (${this.currencySymbol})`, `Diferencia (${this.currencySymbol})`, `Umbral Alerta (${this.currencySymbol})`, 'Cajas en Alerta', `Cobro Efectivo (${this.currencySymbol})`, `Cobro Tarjeta (${this.currencySymbol})`, `Cobro Credito (${this.currencySymbol})`];
             rows = [[
                 this.posOperations.date,
                 this.posOperations.branch_id || 'todas',
@@ -490,18 +518,19 @@ export class ReportsComponent implements OnInit {
 
         if (columns.length === 0) return;
 
-        let csvContent = 'data:text/csv;charset=utf-8,';
-        csvContent += columns.join(',') + '\n';
-        rows.forEach((row) => {
-            csvContent += row.join(',') + '\n';
-        });
-
-        const encodedUri = encodeURI(csvContent);
+        const csvCell = (value: string | number): string => {
+            let normalized = String(value ?? '');
+            if (typeof value === 'string' && /^[=+\-@\t\r\n]/.test(normalized)) normalized = `'${normalized}`;
+            return `"${normalized.replace(/"/g, '""')}"`;
+        };
+        const csvContent = '\uFEFF' + [columns, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n') + '\r\n';
+        const encodedUri = URL.createObjectURL(new Blob([csvContent], { type: 'text/csv;charset=utf-8' }));
         const link = document.createElement('a');
-        link.setAttribute('href', encodedUri);
-        link.setAttribute('download', `${filename}_${new Date().toISOString().split('T')[0]}.csv`);
+        link.href = encodedUri;
+        link.download = `${filename}_${this.getCompanyToday()}.csv`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(encodedUri), 1000);
     }
 }

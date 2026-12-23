@@ -291,7 +291,7 @@ export const NavigationItems: NavigationItem[] = [
     icon: 'icon-navigation',
     // A sales representative may manage orders without operating the POS.
     // Groups use "any" permission, so include every capability exposed below.
-    permissions: ['pos_access', 'view_sales', 'manage_sales', 'manage_inventory'],
+    permissions: ['pos_access', 'view_sales', 'manage_sales', 'manage_inventory', 'manage_company'],
     children: [
       {
         id: 'pos',
@@ -328,7 +328,7 @@ export const NavigationItems: NavigationItem[] = [
         classes: 'nav-item',
         url: '/invoices',
         icon: 'file-done',
-        permissions: ['manage_sales', 'manage_inventory']
+        permissions: ['manage_sales', 'manage_inventory', 'manage_company']
       },
       {
         id: 'logistics',
@@ -454,7 +454,7 @@ export const NavigationItems: NavigationItem[] = [
         url: '/clients',
         icon: 'user',
         breadcrumbs: false,
-        permissions: ['manage_clients']
+        permissions: ['view_clients', 'manage_clients']
       },
       {
         id: 'crm',

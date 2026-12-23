@@ -34,7 +34,7 @@ async def read_clients(
     limit: int = 100,
     q: str = Query(None, min_length=1),
     status: str = Query(None),
-    current_user: User = Depends(PermissionChecker("manage_clients")),
+    current_user: User = Depends(PermissionChecker("view_clients")),
 ) -> Any:
     """
     Retrieve clients.
@@ -53,7 +53,7 @@ async def read_clients(
     if status:
         query = query.where(Client.status == status)
         
-    query = query.offset(skip).limit(limit)
+    query = query.order_by(Client.name.asc(), Client.id.asc()).offset(skip).limit(limit)
     result = await db.execute(query)
     return result.scalars().all()
 
@@ -123,7 +123,7 @@ async def read_client(
     *,
     db: AsyncSession = Depends(get_db),
     client_id: UUID,
-    current_user: User = Depends(PermissionChecker("manage_clients")),
+    current_user: User = Depends(PermissionChecker("view_clients")),
 ) -> Any:
     """
     Get client by ID.
@@ -205,7 +205,7 @@ async def get_client_statement(
     *,
     db: AsyncSession = Depends(get_db),
     client_id: UUID,
-    current_user: User = Depends(PermissionChecker("manage_clients")),
+    current_user: User = Depends(PermissionChecker("view_clients")),
 ) -> Any:
     """Get the financial statement and ledger entries for a client."""
     from app.models.account_ledger import AccountLedger, PartnerType
@@ -302,7 +302,7 @@ async def get_client_activities(
     *,
     db: AsyncSession = Depends(get_db),
     client_id: UUID,
-    current_user: User = Depends(PermissionChecker("manage_clients")),
+    current_user: User = Depends(PermissionChecker("view_clients")),
 ) -> Any:
     """Get all activity logs for a client."""
     await get_company_owned(
@@ -383,7 +383,7 @@ async def get_client_stats(
     *,
     db: AsyncSession = Depends(get_db),
     client_id: UUID,
-    current_user: User = Depends(PermissionChecker("manage_clients")),
+    current_user: User = Depends(PermissionChecker("view_clients")),
 ) -> Any:
     """Get CRM statistics for a client (LTV, AOV, etc)."""
     # Total sales and count
@@ -417,7 +417,7 @@ async def get_client_timeline(
     *,
     db: AsyncSession = Depends(get_db),
     client_id: UUID,
-    current_user: User = Depends(PermissionChecker("manage_clients")),
+    current_user: User = Depends(PermissionChecker("view_clients")),
 ) -> Any:
     """Get a unified timeline of activities and ledger movements."""
     await get_company_owned(
@@ -473,7 +473,7 @@ async def get_client_sales(
     client_id: UUID,
     skip: int = Query(0, ge=0),
     limit: int = Query(20, ge=1),
-    current_user: User = Depends(PermissionChecker("manage_clients")),
+    current_user: User = Depends(PermissionChecker("view_clients")),
 ) -> Any:
     """Get sales history for a specific client."""
     query = select(Sale).where(

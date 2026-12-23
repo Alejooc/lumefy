@@ -1,9 +1,10 @@
 <ul class="list-unstyled">
   @if (currentUser$ | async; as user) {
-    <li class="pc-h-item scope-indicator" [attr.aria-label]="user.is_superuser ? 'Espacio de trabajo: administración global' : 'Espacio de trabajo de ' + ((currentCompany$ | async)?.name || 'tu empresa') + (user.role?.name ? ', rol ' + user.role?.name : '')">
+    @let activeCompany = (currentCompany$ | async) || user.company;
+    <li class="pc-h-item scope-indicator" [attr.aria-label]="user.is_superuser ? 'Espacio de trabajo: administración global' : 'Espacio de trabajo de ' + (activeCompany?.name || 'tu empresa') + (user.role?.name ? ', rol ' + user.role?.name : '')">
       @if (user.is_superuser) {
         <span class="scope-chip scope-global" title="Administración global"><i class="ti ti-world" aria-hidden="true"></i><span>Administración global</span></span>
-      } @else if (currentCompany$ | async; as company) {
+      } @else if (activeCompany; as company) {
         <span class="scope-chip" [title]="company.name + (user.role?.name ? ' · ' + user.role?.name : '')">
           <i class="ti ti-building-store" aria-hidden="true"></i>
           <span class="scope-company-name">{{ company.name }}</span>

@@ -33,7 +33,7 @@ def validated_image_metadata(content: bytes) -> tuple[str, str, int, int]:
         raise HTTPException(status_code=413, detail="La imagen supera el límite de 10 MB.")
 
     try:
-        with Image.open(BytesIO(content)) as image:
+        with Image.open(BytesIO(content), formats=tuple(IMAGE_EXTENSIONS)) as image:
             width, height = image.size
             image_format = image.format or ""
             if width <= 0 or height <= 0 or width * height > MAX_IMAGE_PIXELS:

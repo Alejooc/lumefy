@@ -1,0 +1,567 @@
+surface,method,path,module,permission_hint,source,line,handler
+API,GET,/accounting/accounts,accounting,manage_company,backend\app\api\v1\endpoints\accounting.py,20,accounts
+API,POST,/accounting/accounts,accounting,manage_company,backend\app\api\v1\endpoints\accounting.py,27,create_account
+API,GET,/accounting/journals,accounting,manage_company,backend\app\api\v1\endpoints\accounting.py,43,journals
+API,POST,/accounting/journals,accounting,manage_company,backend\app\api\v1\endpoints\accounting.py,50,create_journal
+API,GET,/accounting/trial-balance,accounting,manage_company,backend\app\api\v1\endpoints\accounting.py,77,trial_balance
+API,GET,/admin/billing,admin,manage_saas,backend\app\api\v1\endpoints\admin.py,275,read_billing_portfolio
+API,POST,/admin/billing/{record_id}/verify,admin,manage_saas,backend\app\api\v1\endpoints\admin.py,428,verify_billing_record
+API,GET,/admin/companies,admin,manage_saas,backend\app\api\v1\endpoints\admin.py,561,read_companies
+API,POST,/admin/companies,admin,manage_saas,backend\app\api\v1\endpoints\admin.py,575,create_company
+API,GET,/admin/companies/{company_id}/billing,admin,manage_saas,backend\app\api\v1\endpoints\admin.py,321,read_company_billing_records
+API,POST,/admin/companies/{company_id}/billing,admin,manage_saas,backend\app\api\v1\endpoints\admin.py,344,create_company_billing_record
+API,PUT,/admin/companies/{id},admin,manage_saas,backend\app\api\v1\endpoints\admin.py,668,update_company
+API,POST,/admin/notifications/send,notification_admin,current_user,backend\app\api\v1\endpoints\notification_admin.py,85,send_manual_notification
+API,GET,/admin/notifications/templates,notification_admin,current_user,backend\app\api\v1\endpoints\notification_admin.py,18,read_templates
+API,POST,/admin/notifications/templates,notification_admin,current_user,backend\app\api\v1\endpoints\notification_admin.py,32,create_template
+API,PUT,/admin/notifications/templates/{id},notification_admin,current_user,backend\app\api\v1\endpoints\notification_admin.py,56,update_template
+API,GET,/admin/settings,admin,manage_saas,backend\app\api\v1\endpoints\admin.py,128,read_settings
+API,PUT,/admin/settings/bulk,admin,manage_saas,backend\app\api\v1\endpoints\admin.py,139,update_settings_bulk
+API,GET,/admin/settings/public,admin,revisar,backend\app\api\v1\endpoints\admin.py,175,read_public_settings
+API,GET,/admin/stats,admin,manage_saas,backend\app\api\v1\endpoints\admin.py,194,read_admin_stats
+API,GET,/admin/users,admin_users,current_user,backend\app\api\v1\endpoints\admin_users.py,69,read_users
+API,POST,/admin/users/impersonate-company/{company_id},admin_users,current_user,backend\app\api\v1\endpoints\admin_users.py,166,impersonate_company
+API,POST,/admin/users/impersonation/end,admin_users,current_user,backend\app\api\v1\endpoints\admin_users.py,134,end_impersonation
+API,POST,/admin/users/{user_id}/impersonate,admin_users,current_user,backend\app\api\v1\endpoints\admin_users.py,96,impersonate_user
+API,GET,/apps/admin/catalog,apps,current_user,backend\app\api\v1\endpoints\apps.py,348,admin_list_catalog
+API,POST,/apps/admin/catalog,apps,current_user,backend\app\api\v1\endpoints\apps.py,386,admin_create_app
+API,PUT,/apps/admin/catalog/{slug},apps,current_user,backend\app\api\v1\endpoints\apps.py,423,admin_update_app
+API,GET,/apps/availability,apps,current_user,backend\app\api\v1\endpoints\apps.py,467,read_app_availability
+API,GET,/apps/catalog,apps,manage_company,backend\app\api\v1\endpoints\apps.py,300,list_catalog
+API,PUT,/apps/config/{slug},apps,manage_company,backend\app\api\v1\endpoints\apps.py,1005,update_app_config
+API,POST,/apps/install/{slug},apps,manage_company,backend\app\api\v1\endpoints\apps.py,837,install_app
+API,GET,/apps/installed,apps,manage_company,backend\app\api\v1\endpoints\apps.py,445,list_installed
+API,GET,/apps/installed/{slug},apps,manage_company,backend\app\api\v1\endpoints\apps.py,486,get_installed_detail
+API,GET,/apps/installed/{slug}/billing,apps,manage_company,backend\app\api\v1\endpoints\apps.py,619,get_billing_summary
+API,GET,/apps/installed/{slug}/events,apps,manage_company,backend\app\api\v1\endpoints\apps.py,518,get_installed_events
+API,POST,/apps/installed/{slug}/rotate-api-key,apps,manage_company,backend\app\api\v1\endpoints\apps.py,640,rotate_api_key
+API,POST,/apps/installed/{slug}/rotate-client-secret,apps,manage_company,backend\app\api\v1\endpoints\apps.py,694,rotate_client_secret
+API,POST,/apps/installed/{slug}/rotate-webhook-secret,apps,manage_company,backend\app\api\v1\endpoints\apps.py,670,rotate_webhook_secret
+API,GET,/apps/installed/{slug}/tracking/deliveries,apps,manage_company,backend\app\api\v1\endpoints\apps.py,552,get_tracking_deliveries
+API,GET,/apps/installed/{slug}/webhooks/deliveries,apps,manage_company,backend\app\api\v1\endpoints\apps.py,724,get_webhook_deliveries
+API,POST,/apps/installed/{slug}/webhooks/deliveries/{delivery_id}/retry,apps,manage_company,backend\app\api\v1\endpoints\apps.py,757,retry_webhook_delivery
+API,POST,/apps/installed/{slug}/webhooks/test,apps,manage_company,backend\app\api\v1\endpoints\apps.py,806,send_test_webhook
+API,POST,/apps/uninstall/{slug},apps,manage_company,backend\app\api\v1\endpoints\apps.py,962,uninstall_app
+API,GET,/audit/,audit,view_reports,backend\app\api\v1\endpoints\audit.py,18,read_audit_logs
+API,GET,/branches/,branches,current_user,backend\app\api\v1\endpoints\branches.py,17,read_branches
+API,POST,/branches/,branches,manage_settings,backend\app\api\v1\endpoints\branches.py,37,create_branch
+API,DELETE,/branches/{id},branches,manage_settings,backend\app\api\v1\endpoints\branches.py,94,delete_branch
+API,PUT,/branches/{id},branches,manage_settings,backend\app\api\v1\endpoints\branches.py,68,update_branch
+API,GET,/brands/,brands,view_products,backend\app\api\v1\endpoints\brands.py,17,list_brands
+API,POST,/brands/,brands,manage_inventory,backend\app\api\v1\endpoints\brands.py,29,create_brand
+API,DELETE,/brands/{brand_id},brands,manage_inventory,backend\app\api\v1\endpoints\brands.py,76,delete_brand
+API,PUT,/brands/{brand_id},brands,manage_inventory,backend\app\api\v1\endpoints\brands.py,46,update_brand
+API,GET,/categories/,categories,view_products,backend\app\api\v1\endpoints\categories.py,34,read_categories
+API,POST,/categories/,categories,manage_inventory,backend\app\api\v1\endpoints\categories.py,52,create_category
+API,DELETE,/categories/{category_id},categories,manage_inventory,backend\app\api\v1\endpoints\categories.py,129,delete_category
+API,GET,/categories/{category_id},categories,view_products,backend\app\api\v1\endpoints\categories.py,110,read_category
+API,PUT,/categories/{category_id},categories,manage_inventory,backend\app\api\v1\endpoints\categories.py,77,update_category
+API,GET,/clients/,clients,manage_clients,backend\app\api\v1\endpoints\clients.py,31,read_clients
+API,POST,/clients/,clients,manage_clients,backend\app\api\v1\endpoints\clients.py,100,create_client
+API,GET,/clients/export,clients,manage_clients,backend\app\api\v1\endpoints\clients.py,61,export_clients
+API,DELETE,/clients/{client_id},clients,manage_clients,backend\app\api\v1\endpoints\clients.py,177,delete_client
+API,GET,/clients/{client_id},clients,manage_clients,backend\app\api\v1\endpoints\clients.py,122,read_client
+API,PUT,/clients/{client_id},clients,manage_clients,backend\app\api\v1\endpoints\clients.py,144,update_client
+API,GET,/clients/{client_id}/activities,clients,manage_clients,backend\app\api\v1\endpoints\clients.py,301,get_client_activities
+API,POST,/clients/{client_id}/activities,clients,manage_clients,backend\app\api\v1\endpoints\clients.py,345,create_client_activity
+API,POST,/clients/{client_id}/payments,clients,manage_clients,backend\app\api\v1\endpoints\clients.py,236,register_client_payment
+API,GET,/clients/{client_id}/sales,clients,manage_clients,backend\app\api\v1\endpoints\clients.py,470,get_client_sales
+API,GET,/clients/{client_id}/statement,clients,manage_clients,backend\app\api\v1\endpoints\clients.py,204,get_client_statement
+API,GET,/clients/{client_id}/stats,clients,manage_clients,backend\app\api\v1\endpoints\clients.py,382,get_client_stats
+API,GET,/clients/{client_id}/timeline,clients,manage_clients,backend\app\api\v1\endpoints\clients.py,416,get_client_timeline
+API,GET,/companies/me,companies,current_user,backend\app\api\v1\endpoints\companies.py,25,read_current_company
+API,PUT,/companies/me,companies,manage_company,backend\app\api\v1\endpoints\companies.py,113,update_current_company
+API,GET,/companies/me/billing,companies,current_user,backend\app\api\v1\endpoints\companies.py,49,read_current_company_billing
+API,GET,/companies/me/plan-usage,companies,current_user,backend\app\api\v1\endpoints\companies.py,70,read_current_company_plan_usage
+API,GET,/crm/opportunities/,opportunities,manage_clients,backend\app\api\v1\endpoints\opportunities.py,53,read_opportunities
+API,POST,/crm/opportunities/,opportunities,manage_clients,backend\app\api\v1\endpoints\opportunities.py,68,create_opportunity
+API,PUT,/crm/opportunities/{opportunity_id},opportunities,manage_clients,backend\app\api\v1\endpoints\opportunities.py,89,update_opportunity
+API,GET,/dashboard/,dashboard,view_dashboard,backend\app\api\v1\endpoints\dashboard.py,35,get_dashboard_stats
+API,GET,/dashboard/health,dashboard,manage_company,backend\app\api\v1\endpoints\dashboard.py,332,get_dashboard_health
+API,GET,/dashboard/onboarding,dashboard,current_user,backend\app\api\v1\endpoints\dashboard.py,26,get_merchant_onboarding
+API,GET,/integrations/assets,integrations,revisar,backend\app\api\v1\endpoints\integrations.py,97,proxy_asset
+API,GET,/integrations/sources,integrations,manage_company,backend\app\api\v1\endpoints\integrations.py,190,list_sources
+API,POST,/integrations/sources,integrations,manage_company,backend\app\api\v1\endpoints\integrations.py,199,create_source
+API,DELETE,/integrations/sources/{source_id},integrations,manage_company,backend\app\api\v1\endpoints\integrations.py,287,disable_source
+API,GET,/integrations/sources/{source_id},integrations,manage_company,backend\app\api\v1\endpoints\integrations.py,231,get_source
+API,PUT,/integrations/sources/{source_id},integrations,manage_company,backend\app\api\v1\endpoints\integrations.py,240,update_source
+API,PUT,/integrations/sources/{source_id}/inventory-schedule,integrations,manage_company,backend\app\api\v1\endpoints\integrations.py,453,update_inventory_schedule
+API,POST,/integrations/sources/{source_id}/mapping-confirm,integrations,manage_company,backend\app\api\v1\endpoints\integrations.py,361,confirm_mapping
+API,POST,/integrations/sources/{source_id}/mapping-suggestion,integrations,manage_company,backend\app\api\v1\endpoints\integrations.py,348,mapping_suggestion
+API,GET,/integrations/sources/{source_id}/orders,integrations,manage_company,backend\app\api\v1\endpoints\integrations.py,518,list_external_orders
+API,POST,/integrations/sources/{source_id}/orders/export/{sale_id},integrations,manage_company,backend\app\api\v1\endpoints\integrations.py,538,export_external_order
+API,POST,/integrations/sources/{source_id}/preflight,integrations,manage_company,backend\app\api\v1\endpoints\integrations.py,337,preflight_connection
+API,POST,/integrations/sources/{source_id}/preview,integrations,manage_company,backend\app\api\v1\endpoints\integrations.py,324,preview_connection
+API,GET,/integrations/sources/{source_id}/runs,integrations,manage_company,backend\app\api\v1\endpoints\integrations.py,693,list_runs
+API,POST,/integrations/sources/{source_id}/sync,integrations,manage_company,backend\app\api\v1\endpoints\integrations.py,573,run_sync
+API,POST,/integrations/sources/{source_id}/sync/catalog,integrations,manage_company,backend\app\api\v1\endpoints\integrations.py,480,run_catalog_sync
+API,POST,/integrations/sources/{source_id}/sync/inventory,integrations,manage_company,backend\app\api\v1\endpoints\integrations.py,494,run_inventory_sync
+API,POST,/integrations/sources/{source_id}/sync/orders,integrations,manage_company,backend\app\api\v1\endpoints\integrations.py,508,run_orders_sync
+API,POST,/integrations/sources/{source_id}/test,integrations,manage_company,backend\app\api\v1\endpoints\integrations.py,302,test_connection
+API,POST,/integrations/sources/{source_id}/webhook,integrations,revisar,backend\app\api\v1\endpoints\integrations.py,588,receive_source_webhook
+API,GET,/inventory/,inventory,view_inventory,backend\app\api\v1\endpoints\inventory.py,325,read_inventory
+API,GET,/inventory/export,inventory,view_inventory,backend\app\api\v1\endpoints\inventory.py,362,export_inventory
+API,GET,/inventory/locations/,inventory_locations,view_inventory,backend\app\api\v1\endpoints\inventory_locations.py,20,list_locations
+API,POST,/inventory/locations/,inventory_locations,manage_inventory,backend\app\api\v1\endpoints\inventory_locations.py,39,create_location
+API,GET,/inventory/lots,inventory,view_inventory,backend\app\api\v1\endpoints\inventory.py,510,read_inventory_lots
+API,POST,/inventory/movement,inventory,manage_inventory,backend\app\api\v1\endpoints\inventory.py,547,create_movement
+API,GET,/inventory/movements,inventory,view_inventory,backend\app\api\v1\endpoints\inventory.py,632,read_movements
+API,GET,/inventory/replenishment,inventory,view_inventory,backend\app\api\v1\endpoints\inventory.py,412,get_replenishment_suggestions
+API,GET,/inventory/transfers,inventory,view_inventory,backend\app\api\v1\endpoints\inventory.py,131,list_inventory_transfers
+API,POST,/inventory/transfers,inventory,manage_inventory,backend\app\api\v1\endpoints\inventory.py,92,create_inventory_transfer
+API,POST,/inventory/transfers/{transfer_id}/cancel,inventory,manage_inventory,backend\app\api\v1\endpoints\inventory.py,305,cancel_inventory_transfer
+API,POST,/inventory/transfers/{transfer_id}/dispatch,inventory,manage_inventory,backend\app\api\v1\endpoints\inventory.py,184,dispatch_inventory_transfer
+API,POST,/inventory/transfers/{transfer_id}/receive,inventory,manage_inventory,backend\app\api\v1\endpoints\inventory.py,250,receive_inventory_transfer
+API,GET,/inventory/valuation,inventory,view_inventory,backend\app\api\v1\endpoints\inventory.py,468,get_inventory_valuation
+API,GET,/invoices/,invoices,current_user,backend\app\api\v1\endpoints\invoices.py,109,list_invoices
+API,POST,/invoices/from-source,invoices,current_user,backend\app\api\v1\endpoints\invoices.py,149,create_invoice_from_source
+API,GET,/invoices/{invoice_id},invoices,current_user,backend\app\api\v1\endpoints\invoices.py,137,get_invoice
+API,POST,/invoices/{invoice_id}/cancel,invoices,current_user,backend\app\api\v1\endpoints\invoices.py,361,cancel_draft_invoice
+API,POST,/invoices/{invoice_id}/payments,invoices,current_user,backend\app\api\v1\endpoints\invoices.py,301,register_invoice_payment
+API,POST,/invoices/{invoice_id}/post,invoices,current_user,backend\app\api\v1\endpoints\invoices.py,265,post_invoice
+API,POST,/login/access-token,login,revisar,backend\app\api\v1\endpoints\login.py,70,login_access_token
+API,POST,/login/mfa/disable,login,current_user,backend\app\api\v1\endpoints\login.py,257,disable_mfa
+API,POST,/login/mfa/enable,login,current_user,backend\app\api\v1\endpoints\login.py,222,enable_mfa
+API,POST,/login/mfa/setup,login,current_user,backend\app\api\v1\endpoints\login.py,190,setup_mfa
+API,GET,/login/mfa/status,login,current_user,backend\app\api\v1\endpoints\login.py,178,mfa_status
+API,POST,/login/mfa/verify,login,revisar,backend\app\api\v1\endpoints\login.py,115,verify_mfa_login
+API,POST,/login/sessions/revoke,login,current_user,backend\app\api\v1\endpoints\login.py,293,revoke_sessions
+API,GET,/logistics/board,logistics,view_sales,backend\app\api\v1\endpoints\logistics.py,365,get_logistics_board
+API,POST,/logistics/board/move,logistics,manage_sales,backend\app\api\v1\endpoints\logistics.py,421,move_sale_stage
+API,GET,/logistics/fulfillment-tasks,logistics,view_sales,backend\app\api\v1\endpoints\logistics.py,109,read_fulfillment_tasks
+API,POST,/logistics/fulfillment-tasks/{task_id}/complete,logistics,manage_sales,backend\app\api\v1\endpoints\logistics.py,151,complete_fulfillment_task
+API,POST,/logistics/fulfillment-tasks/{task_id}/start,logistics,manage_sales,backend\app\api\v1\endpoints\logistics.py,129,start_fulfillment_task
+API,GET,/logistics/metrics,logistics,view_sales,backend\app\api\v1\endpoints\logistics.py,324,get_logistics_metrics
+API,GET,/logistics/package-types,logistics,view_sales,backend\app\api\v1\endpoints\logistics.py,28,read_package_types
+API,POST,/logistics/package-types,logistics,manage_sales,backend\app\api\v1\endpoints\logistics.py,41,create_package_type
+API,DELETE,/logistics/package-types/{id},logistics,manage_sales,backend\app\api\v1\endpoints\logistics.py,75,delete_package_type
+API,PUT,/logistics/package-types/{id},logistics,manage_sales,backend\app\api\v1\endpoints\logistics.py,54,update_package_type
+API,POST,/logistics/packages,logistics,manage_sales,backend\app\api\v1\endpoints\logistics.py,224,create_package
+API,GET,/logistics/packages/{sale_id},logistics,view_sales,backend\app\api\v1\endpoints\logistics.py,207,read_sale_packages
+API,POST,/logistics/picking/update-item,logistics,manage_sales,backend\app\api\v1\endpoints\logistics.py,173,update_picking_item
+API,GET,/manufacturing/boms,manufacturing,manage_inventory,backend\app\api\v1\endpoints\manufacturing.py,23,list_boms
+API,POST,/manufacturing/boms,manufacturing,manage_inventory,backend\app\api\v1\endpoints\manufacturing.py,28,create_bom
+API,GET,/manufacturing/orders,manufacturing,manage_inventory,backend\app\api\v1\endpoints\manufacturing.py,51,list_orders
+API,POST,/manufacturing/orders,manufacturing,manage_inventory,backend\app\api\v1\endpoints\manufacturing.py,55,create_order
+API,POST,/manufacturing/orders/{order_id}/cancel,manufacturing,manage_inventory,backend\app\api\v1\endpoints\manufacturing.py,139,cancel_order
+API,POST,/manufacturing/orders/{order_id}/complete,manufacturing,manage_inventory,backend\app\api\v1\endpoints\manufacturing.py,117,complete_order
+API,POST,/manufacturing/orders/{order_id}/confirm,manufacturing,manage_inventory,backend\app\api\v1\endpoints\manufacturing.py,104,confirm_order
+API,GET,/notifications/,notifications,current_user,backend\app\api\v1\endpoints\notifications.py,32,read_notifications
+API,PUT,/notifications/read-all,notifications,current_user,backend\app\api\v1\endpoints\notifications.py,74,mark_all_notifications_read
+API,GET,/notifications/unread,notifications,current_user,backend\app\api\v1\endpoints\notifications.py,16,read_unread_notifications
+API,PUT,/notifications/{id}/read,notifications,current_user,backend\app\api\v1\endpoints\notifications.py,51,mark_notification_read
+API,POST,/password-recovery/{email},login,revisar,backend\app\api\v1\endpoints\login.py,329,recover_password
+API,GET,/plans/,plans,revisar,backend\app\api\v1\endpoints\plans.py,16,read_plans
+API,POST,/plans/,plans,manage_saas,backend\app\api\v1\endpoints\plans.py,43,create_plan
+API,GET,/plans/all,plans,manage_saas,backend\app\api\v1\endpoints\plans.py,29,read_all_plans
+API,PUT,/plans/{id},plans,manage_saas,backend\app\api\v1\endpoints\plans.py,68,update_plan
+API,POST,/pos/checkout,pos,revisar,backend\app\api\v1\endpoints\pos.py,799,pos_checkout
+API,GET,/pos/config,pos,revisar,backend\app\api\v1\endpoints\pos.py,258,get_pos_config
+API,GET,/pos/products,pos,revisar,backend\app\api\v1\endpoints\pos.py,278,get_pos_products
+API,POST,/pos/sales/{sale_id}/void,pos,revisar,backend\app\api\v1\endpoints\pos.py,690,void_pos_sale
+API,GET,/pos/sessions,pos,revisar,backend\app\api\v1\endpoints\pos.py,383,list_pos_sessions
+API,GET,/pos/sessions/current,pos,revisar,backend\app\api\v1\endpoints\pos.py,359,get_current_pos_session
+API,POST,/pos/sessions/open,pos,revisar,backend\app\api\v1\endpoints\pos.py,521,open_pos_session
+API,POST,/pos/sessions/{session_id}/close,pos,revisar,backend\app\api\v1\endpoints\pos.py,585,close_pos_session
+API,POST,/pos/sessions/{session_id}/reopen,pos,revisar,backend\app\api\v1\endpoints\pos.py,638,reopen_pos_session
+API,GET,/pos/sessions/{session_id}/stats,pos,revisar,backend\app\api\v1\endpoints\pos.py,461,get_pos_session_stats
+API,GET,/pricelists/,pricelists,manage_inventory,backend\app\api\v1\endpoints\pricelists.py,98,read_pricelists
+API,POST,/pricelists/,pricelists,manage_inventory,backend\app\api\v1\endpoints\pricelists.py,121,create_pricelist
+API,DELETE,/pricelists/{id},pricelists,manage_inventory,backend\app\api\v1\endpoints\pricelists.py,688,delete_pricelist
+API,GET,/pricelists/{id},pricelists,manage_inventory,backend\app\api\v1\endpoints\pricelists.py,186,read_pricelist
+API,PUT,/pricelists/{id},pricelists,manage_inventory,backend\app\api\v1\endpoints\pricelists.py,301,update_pricelist
+API,GET,/pricelists/{id}/export.xlsx,pricelists,manage_inventory,backend\app\api\v1\endpoints\pricelists.py,502,export_pricelist_excel
+API,POST,/pricelists/{id}/global-adjustment,pricelists,manage_inventory,backend\app\api\v1\endpoints\pricelists.py,431,apply_global_adjustment
+API,POST,/pricelists/{id}/import.xlsx,pricelists,manage_inventory,backend\app\api\v1\endpoints\pricelists.py,579,import_pricelist_excel
+API,POST,/pricelists/{id}/items,pricelists,manage_inventory,backend\app\api\v1\endpoints\pricelists.py,349,add_pricelist_item
+API,DELETE,/pricelists/{id}/items/{item_id},pricelists,manage_inventory,backend\app\api\v1\endpoints\pricelists.py,410,delete_pricelist_item
+API,PUT,/pricelists/{id}/items/{item_id},pricelists,manage_inventory,backend\app\api\v1\endpoints\pricelists.py,385,update_pricelist_item
+API,POST,/pricelists/{id}/source-rules,pricelists,manage_inventory,backend\app\api\v1\endpoints\pricelists.py,206,upsert_pricelist_source_rule
+API,DELETE,/pricelists/{id}/source-rules/{rule_id},pricelists,manage_inventory,backend\app\api\v1\endpoints\pricelists.py,281,delete_pricelist_source_rule
+API,PUT,/pricelists/{id}/source-rules/{rule_id},pricelists,manage_inventory,backend\app\api\v1\endpoints\pricelists.py,240,update_pricelist_source_rule
+API,POST,/procurement/quotes/{quote_id}/accept,procurement,manage_inventory,backend\app\api\v1\endpoints\procurement.py,199,accept_supplier_quote
+API,GET,/procurement/requests,procurement,manage_inventory,backend\app\api\v1\endpoints\procurement.py,66,list_purchase_requests
+API,POST,/procurement/requests,procurement,manage_inventory,backend\app\api\v1\endpoints\procurement.py,79,create_purchase_request
+API,POST,/procurement/requests/{request_id}/quotes,procurement,manage_inventory,backend\app\api\v1\endpoints\procurement.py,137,create_supplier_quote
+API,PUT,/procurement/requests/{request_id}/status,procurement,manage_inventory,backend\app\api\v1\endpoints\procurement.py,111,update_purchase_request_status
+API,GET,/products/,products,view_products,backend\app\api\v1\endpoints\products.py,720,read_products
+API,POST,/products/,products,manage_inventory,backend\app\api\v1\endpoints\products.py,1603,create_product
+API,POST,/products/bulk-complete-image-urls,products,manage_inventory,backend\app\api\v1\endpoints\products.py,1022,bulk_complete_image_urls
+API,POST,/products/bulk-delete,products,manage_inventory,backend\app\api\v1\endpoints\products.py,1251,bulk_delete_products
+API,POST,/products/bulk-delete-all,products,manage_inventory,backend\app\api\v1\endpoints\products.py,1396,bulk_delete_all_products
+API,POST,/products/bulk-delete-archived,products,manage_inventory,backend\app\api\v1\endpoints\products.py,1530,bulk_delete_archived_products
+API,POST,/products/bulk-publish,products,manage_storefront_content,backend\app\api\v1\endpoints\products.py,1136,bulk_publish_products
+API,POST,/products/bulk-restore-archived,products,manage_inventory,backend\app\api\v1\endpoints\products.py,1474,bulk_restore_archived_products
+API,GET,/products/ecommerce-publishable,products,manage_storefront_content,backend\app\api\v1\endpoints\products.py,1093,read_ecommerce_publishable_products
+API,GET,/products/export,products,view_products,backend\app\api\v1\endpoints\products.py,938,export_products
+API,POST,/products/import,products,manage_inventory,backend\app\api\v1\endpoints\products.py,2195,import_products
+API,GET,/products/paged,products,view_products,backend\app\api\v1\endpoints\products.py,748,read_products_page
+API,POST,/products/purge-all,products,revisar,backend\app\api\v1\endpoints\products.py,1441,purge_all_products
+API,DELETE,/products/{product_id},products,manage_inventory,backend\app\api\v1\endpoints\products.py,1797,delete_product
+API,GET,/products/{product_id},products,view_products,backend\app\api\v1\endpoints\products.py,1570,read_product
+API,PUT,/products/{product_id},products,manage_inventory,backend\app\api\v1\endpoints\products.py,1691,update_product
+API,POST,/products/{product_id}/variants,products,manage_inventory,backend\app\api\v1\endpoints\products.py,1833,add_variant
+API,DELETE,/products/{product_id}/variants/{variant_id},products,manage_inventory,backend\app\api\v1\endpoints\products.py,1901,delete_variant
+API,PUT,/products/{product_id}/variants/{variant_id},products,manage_inventory,backend\app\api\v1\endpoints\products.py,1860,update_variant
+API,GET,/purchases/,purchases,view_inventory,backend\app\api\v1\endpoints\purchases.py,93,read_purchases
+API,POST,/purchases/,purchases,manage_inventory,backend\app\api\v1\endpoints\purchases.py,188,create_purchase
+API,GET,/purchases/export,purchases,view_inventory,backend\app\api\v1\endpoints\purchases.py,113,export_purchases
+API,DELETE,/purchases/{purchase_id},purchases,manage_inventory,backend\app\api\v1\endpoints\purchases.py,370,delete_purchase
+API,GET,/purchases/{purchase_id},purchases,view_inventory,backend\app\api\v1\endpoints\purchases.py,156,read_purchase
+API,PUT,/purchases/{purchase_id},purchases,manage_inventory,backend\app\api\v1\endpoints\purchases.py,310,update_purchase
+API,GET,/purchases/{purchase_id}/pdf/order,purchases,view_inventory,backend\app\api\v1\endpoints\purchases.py,408,download_pdf
+API,POST,/purchases/{purchase_id}/receive,purchases,manage_inventory,backend\app\api\v1\endpoints\purchases.py,451,receive_purchase
+API,PUT,/purchases/{purchase_id}/status,purchases,manage_inventory,backend\app\api\v1\endpoints\purchases.py,267,update_purchase_status
+API,POST,/register,login,revisar,backend\app\api\v1\endpoints\login.py,392,register
+API,GET,/reports/daily-close,reports,revisar,backend\app\api\v1\endpoints\reports.py,136,get_daily_close_summary
+API,GET,/reports/financial-summary,reports,view_reports,backend\app\api\v1\endpoints\reports.py,550,get_financial_summary
+API,GET,/reports/inventory-turnover,reports,view_reports,backend\app\api\v1\endpoints\reports.py,593,get_inventory_turnover
+API,GET,/reports/inventory-value,reports,view_reports,backend\app\api\v1\endpoints\reports.py,511,get_inventory_value
+API,GET,/reports/pos-operations,reports,revisar,backend\app\api\v1\endpoints\reports.py,263,get_pos_operations_summary
+API,GET,/reports/sales-by-category,reports,view_reports,backend\app\api\v1\endpoints\reports.py,673,get_sales_by_category
+API,GET,/reports/sales-summary,reports,view_reports,backend\app\api\v1\endpoints\reports.py,424,get_sales_summary
+API,GET,/reports/top-products,reports,view_reports,backend\app\api\v1\endpoints\reports.py,466,get_top_products
+API,POST,/reset-password,login,revisar,backend\app\api\v1\endpoints\login.py,348,reset_password
+API,GET,/returns,returns,view_sales,backend\app\api\v1\endpoints\returns.py,51,list_returns
+API,POST,/returns,returns,manage_sales,backend\app\api\v1\endpoints\returns.py,90,create_return
+API,GET,/returns/{return_id},returns,view_sales,backend\app\api\v1\endpoints\returns.py,71,get_return
+API,POST,/returns/{return_id}/approve,returns,manage_sales,backend\app\api\v1\endpoints\returns.py,214,approve_return
+API,POST,/returns/{return_id}/refund,returns,manage_sales,backend\app\api\v1\endpoints\returns.py,359,register_manual_refund
+API,POST,/returns/{return_id}/reject,returns,manage_sales,backend\app\api\v1\endpoints\returns.py,457,reject_return
+API,GET,/roles/,roles,revisar,backend\app\api\v1\endpoints\roles.py,169,read_roles
+API,POST,/roles/,roles,revisar,backend\app\api\v1\endpoints\roles.py,208,create_role
+API,DELETE,/roles/{role_id},roles,revisar,backend\app\api\v1\endpoints\roles.py,264,delete_role
+API,GET,/roles/{role_id},roles,revisar,backend\app\api\v1\endpoints\roles.py,187,read_role
+API,PUT,/roles/{role_id},roles,revisar,backend\app\api\v1\endpoints\roles.py,230,update_role
+API,GET,/sales/,sales,view_sales,backend\app\api\v1\endpoints\sales.py,97,read_sales
+API,POST,/sales/,sales,create_sales,backend\app\api\v1\endpoints\sales.py,295,create_sale
+API,GET,/sales/export,sales,view_sales,backend\app\api\v1\endpoints\sales.py,143,export_sales
+API,DELETE,/sales/{id},sales,manage_sales,backend\app\api\v1\endpoints\sales.py,772,delete_sale
+API,GET,/sales/{id},sales,view_sales,backend\app\api\v1\endpoints\sales.py,259,read_sale
+API,GET,/sales/{id}/pdf/{doc_type},sales,view_sales,backend\app\api\v1\endpoints\sales.py,815,download_pdf
+API,PUT,/sales/{id}/status,sales,manage_sales,backend\app\api\v1\endpoints\sales.py,481,update_status
+API,GET,/sales/{id}/timeline,sales,view_sales,backend\app\api\v1\endpoints\sales.py,219,read_sale_timeline
+API,POST,/sales/{sale_id}/complete,sales,manage_sales,backend\app\api\v1\endpoints\sales.py,988,complete_sale
+API,POST,/sales/{sale_id}/deliver,sales,manage_sales,backend\app\api\v1\endpoints\sales.py,886,confirm_delivery
+API,GET,/search,search,current_user,backend\app\api\v1\endpoints\search.py,29,global_search
+API,GET,/stock-take/,stock_take,view_inventory,backend\app\api\v1\endpoints\stock_take.py,26,list_stock_takes
+API,POST,/stock-take/,stock_take,manage_inventory,backend\app\api\v1\endpoints\stock_take.py,64,create_stock_take
+API,GET,/stock-take/{stock_take_id},stock_take,view_inventory,backend\app\api\v1\endpoints\stock_take.py,148,get_stock_take
+API,POST,/stock-take/{stock_take_id}/apply,stock_take,manage_inventory,backend\app\api\v1\endpoints\stock_take.py,202,apply_stock_take
+API,POST,/stock-take/{stock_take_id}/cancel,stock_take,manage_inventory,backend\app\api\v1\endpoints\stock_take.py,306,cancel_stock_take
+API,PUT,/stock-take/{stock_take_id}/count,stock_take,manage_inventory,backend\app\api\v1\endpoints\stock_take.py,161,update_counts
+API,GET,/storefront/,storefront,view_storefront,backend\app\api\v1\endpoints\storefront.py,1980,read_storefronts
+API,POST,/storefront/,storefront,manage_storefront,backend\app\api\v1\endpoints\storefront.py,1994,create_storefront
+API,GET,/storefront/collections,storefront,view_storefront,backend\app\api\v1\endpoints\storefront.py,2895,read_collections
+API,POST,/storefront/collections,storefront,manage_storefront_content,backend\app\api\v1\endpoints\storefront.py,2912,create_collection
+API,POST,/storefront/collections/rules/preview,storefront,manage_storefront_content,backend\app\api\v1\endpoints\storefront.py,2976,preview_collection_rule_draft
+API,PUT,/storefront/collections/{collection_id},storefront,manage_storefront_content,backend\app\api\v1\endpoints\storefront.py,2932,update_collection
+API,GET,/storefront/collections/{collection_id}/products,storefront,view_storefront,backend\app\api\v1\endpoints\storefront.py,3154,read_collection_products
+API,POST,/storefront/collections/{collection_id}/products,storefront,manage_storefront_content,backend\app\api\v1\endpoints\storefront.py,3108,add_product_to_collection
+API,DELETE,/storefront/collections/{collection_id}/products/{published_product_id},storefront,manage_storefront_content,backend\app\api\v1\endpoints\storefront.py,3174,remove_product_from_collection
+API,POST,/storefront/collections/{collection_id}/products/{published_product_id}/restore,storefront,manage_storefront_content,backend\app\api\v1\endpoints\storefront.py,3203,restore_automated_collection_product
+API,GET,/storefront/collections/{collection_id}/rules,storefront,view_storefront,backend\app\api\v1\endpoints\storefront.py,2950,read_collection_rules
+API,PUT,/storefront/collections/{collection_id}/rules,storefront,manage_storefront_content,backend\app\api\v1\endpoints\storefront.py,3024,replace_collection_rules
+API,POST,/storefront/collections/{collection_id}/rules/apply,storefront,manage_storefront_content,backend\app\api\v1\endpoints\storefront.py,3087,apply_collection_rules
+API,GET,/storefront/coupons/,storefront_coupons,view_storefront,backend\app\api\v1\endpoints\storefront_coupons.py,55,list_coupons
+API,POST,/storefront/coupons/,storefront_coupons,manage_storefront_promotions,backend\app\api\v1\endpoints\storefront_coupons.py,70,create_coupon
+API,DELETE,/storefront/coupons/{coupon_id},storefront_coupons,manage_storefront_promotions,backend\app\api\v1\endpoints\storefront_coupons.py,185,disable_coupon
+API,PUT,/storefront/coupons/{coupon_id},storefront_coupons,manage_storefront_promotions,backend\app\api\v1\endpoints\storefront_coupons.py,120,update_coupon
+API,GET,/storefront/domains,storefront,view_storefront,backend\app\api\v1\endpoints\storefront.py,2657,read_storefront_domains
+API,POST,/storefront/domains,storefront,manage_storefront,backend\app\api\v1\endpoints\storefront.py,2682,create_storefront_domain
+API,DELETE,/storefront/domains/{domain_id},storefront,manage_storefront,backend\app\api\v1\endpoints\storefront.py,2863,delete_storefront_domain
+API,PUT,/storefront/domains/{domain_id},storefront,manage_storefront,backend\app\api\v1\endpoints\storefront.py,2756,update_storefront_domain
+API,POST,/storefront/domains/{domain_id}/provision,storefront,manage_storefront,backend\app\api\v1\endpoints\storefront.py,2831,retry_storefront_domain_provisioning
+API,POST,/storefront/domains/{domain_id}/verify,storefront,manage_storefront,backend\app\api\v1\endpoints\storefront.py,2793,verify_storefront_domain
+API,GET,/storefront/navigation,storefront,view_storefront,backend\app\api\v1\endpoints\storefront.py,3323,read_navigation
+API,POST,/storefront/navigation,storefront,manage_storefront_content,backend\app\api\v1\endpoints\storefront.py,3340,create_navigation_item
+API,DELETE,/storefront/navigation/{navigation_item_id},storefront,manage_storefront_content,backend\app\api\v1\endpoints\storefront.py,3380,delete_navigation_item
+API,PUT,/storefront/navigation/{navigation_item_id},storefront,manage_storefront_content,backend\app\api\v1\endpoints\storefront.py,3362,update_navigation_item
+API,GET,/storefront/operations/exceptions,storefront,view_storefront,backend\app\api\v1\endpoints\storefront.py,245,get_storefront_operation_exceptions
+API,POST,/storefront/operations/exceptions/payment-events/{audit_event_id}/resolve,storefront,manage_storefront,backend\app\api\v1\endpoints\storefront.py,449,resolve_late_payment_alert
+API,POST,/storefront/operations/orders/{sale_id}/shipping-quote,storefront,manage_sales,backend\app\api\v1\endpoints\storefront.py,330,quote_storefront_shipping
+API,GET,/storefront/payment-gateways,storefront,view_storefront,backend\app\api\v1\endpoints\storefront.py,3393,read_payment_gateways
+API,POST,/storefront/payment-gateways,storefront,manage_storefront_payments,backend\app\api\v1\endpoints\storefront.py,3410,create_payment_gateway
+API,PUT,/storefront/payment-gateways/{gateway_id},storefront,manage_storefront_payments,backend\app\api\v1\endpoints\storefront.py,3853,update_payment_gateway
+API,GET,/storefront/promotions/,storefront_promotions,view_storefront,backend\app\api\v1\endpoints\storefront_promotions.py,196,list_promotions
+API,POST,/storefront/promotions/,storefront_promotions,manage_storefront_promotions,backend\app\api\v1\endpoints\storefront_promotions.py,209,create_promotion
+API,DELETE,/storefront/promotions/{promotion_id},storefront_promotions,manage_storefront_promotions,backend\app\api\v1\endpoints\storefront_promotions.py,512,disable_promotion
+API,PUT,/storefront/promotions/{promotion_id},storefront_promotions,manage_storefront_promotions,backend\app\api\v1\endpoints\storefront_promotions.py,267,update_promotion
+API,POST,/storefront/promotions/{promotion_id}/duplicate,storefront_promotions,manage_storefront_promotions,backend\app\api\v1\endpoints\storefront_promotions.py,441,duplicate_promotion
+API,GET,/storefront/public/by-domain/{domain},storefront,revisar,backend\app\api\v1\endpoints\storefront.py,3925,read_public_storefront_by_domain
+API,GET,/storefront/public/by-subdomain/{subdomain},storefront,revisar,backend\app\api\v1\endpoints\storefront.py,3897,read_public_storefront_by_subdomain
+API,GET,/storefront/public/certificate-authorization,storefront,revisar,backend\app\api\v1\endpoints\storefront.py,3953,authorize_storefront_certificate
+API,POST,/storefront/public/payments/addi/webhook/{storefront_id},storefront,revisar,backend\app\api\v1\endpoints\storefront.py,5740,receive_addi_payment_callback
+API,POST,/storefront/public/payments/mercadopago/webhook/{storefront_id},storefront,revisar,backend\app\api\v1\endpoints\storefront.py,5832,receive_mercadopago_payment_event
+API,POST,/storefront/public/payments/payu/webhook/{storefront_id},storefront,revisar,backend\app\api\v1\endpoints\storefront.py,5786,receive_payu_payment_confirmation
+API,POST,/storefront/public/payments/wompi/webhook,storefront,revisar,backend\app\api\v1\endpoints\storefront.py,5906,receive_wompi_payment_event
+API,GET,/storefront/public/{storefront_id},storefront,revisar,backend\app\api\v1\endpoints\storefront.py,3973,read_public_storefront
+API,GET,/storefront/public/{storefront_id}/account/me,storefront,revisar,backend\app\api\v1\endpoints\storefront.py,4348,read_public_storefront_account_me
+API,GET,/storefront/public/{storefront_id}/account/orders,storefront,revisar,backend\app\api\v1\endpoints\storefront.py,4399,read_public_storefront_account_orders
+API,PUT,/storefront/public/{storefront_id}/account/password,storefront,revisar,backend\app\api\v1\endpoints\storefront.py,4379,change_public_storefront_account_password
+API,PUT,/storefront/public/{storefront_id}/account/profile,storefront,revisar,backend\app\api\v1\endpoints\storefront.py,4358,update_public_storefront_account_profile
+API,GET,/storefront/public/{storefront_id}/assets/{asset_path:path},storefront,revisar,backend\app\api\v1\endpoints\storefront.py,3875,read_public_storefront_asset
+API,POST,/storefront/public/{storefront_id}/auth/login,storefront,revisar,backend\app\api\v1\endpoints\storefront.py,4235,login_public_storefront_account
+API,POST,/storefront/public/{storefront_id}/auth/password-recovery,storefront,revisar,backend\app\api\v1\endpoints\storefront.py,4263,recover_public_storefront_account_password
+API,POST,/storefront/public/{storefront_id}/auth/register,storefront,revisar,backend\app\api\v1\endpoints\storefront.py,4170,register_public_storefront_account
+API,POST,/storefront/public/{storefront_id}/auth/reset-password,storefront,revisar,backend\app\api\v1\endpoints\storefront.py,4302,reset_public_storefront_account_password
+API,POST,/storefront/public/{storefront_id}/checkout/orders,storefront,revisar,backend\app\api\v1\endpoints\storefront.py,5118,create_public_checkout_order
+API,POST,/storefront/public/{storefront_id}/checkout/payment-intent,storefront,revisar,backend\app\api\v1\endpoints\storefront.py,5369,create_public_payment_intent
+API,GET,/storefront/public/{storefront_id}/checkout/payment-status,storefront,revisar,backend\app\api\v1\endpoints\storefront.py,5650,read_public_payment_status
+API,POST,/storefront/public/{storefront_id}/checkout/preview,storefront,revisar,backend\app\api\v1\endpoints\storefront.py,5069,preview_public_checkout
+API,POST,/storefront/public/{storefront_id}/checkout/purchase-receipt,storefront,revisar,backend\app\api\v1\endpoints\storefront.py,5626,read_public_purchase_receipt
+API,GET,/storefront/public/{storefront_id}/collections,storefront,revisar,backend\app\api\v1\endpoints\storefront.py,4649,read_public_collections
+API,GET,/storefront/public/{storefront_id}/collections/{slug},storefront,revisar,backend\app\api\v1\endpoints\storefront.py,4680,read_public_collection_detail
+API,POST,/storefront/public/{storefront_id}/contact,storefront,revisar,backend\app\api\v1\endpoints\storefront.py,4488,send_public_storefront_contact_message
+API,GET,/storefront/public/{storefront_id}/navigation,storefront,revisar,backend\app\api\v1\endpoints\storefront.py,4567,read_public_navigation
+API,POST,/storefront/public/{storefront_id}/newsletter,storefront,revisar,backend\app\api\v1\endpoints\storefront.py,4525,subscribe_public_storefront_newsletter
+API,GET,/storefront/public/{storefront_id}/payment-gateways,storefront,revisar,backend\app\api\v1\endpoints\storefront.py,4599,read_public_payment_gateways
+API,GET,/storefront/public/{storefront_id}/products,storefront,revisar,backend\app\api\v1\endpoints\storefront.py,4777,read_public_products
+API,GET,/storefront/public/{storefront_id}/products/{slug},storefront,revisar,backend\app\api\v1\endpoints\storefront.py,5046,read_public_product_detail
+API,GET,/storefront/public/{storefront_id}/shipping/config,storefront,revisar,backend\app\api\v1\endpoints\storefront.py,4140,read_public_shipping_config
+API,GET,/storefront/public/{storefront_id}/tracking,storefront,revisar,backend\app\api\v1\endpoints\storefront.py,4004,read_public_tracking_integrations
+API,POST,/storefront/public/{storefront_id}/tracking/events,storefront,revisar,backend\app\api\v1\endpoints\storefront.py,4084,collect_public_tracking_event
+API,GET,/storefront/published-products,storefront,view_storefront,backend\app\api\v1\endpoints\storefront.py,3239,read_published_products
+API,POST,/storefront/published-products,storefront,manage_storefront_content,backend\app\api\v1\endpoints\storefront.py,3260,create_published_product
+API,PUT,/storefront/published-products/{published_product_id},storefront,manage_storefront_content,backend\app\api\v1\endpoints\storefront.py,3298,update_published_product
+API,GET,/storefront/shipping/config,storefront,view_storefront,backend\app\api\v1\endpoints\storefront.py,3492,read_shipping_config
+API,POST,/storefront/shipping/destinations,storefront,manage_storefront,backend\app\api\v1\endpoints\storefront.py,3529,create_shipping_destination
+API,POST,/storefront/shipping/destinations/import,storefront,manage_storefront,backend\app\api\v1\endpoints\storefront.py,3562,import_shipping_destinations
+API,DELETE,/storefront/shipping/destinations/{destination_id},storefront,manage_storefront,backend\app\api\v1\endpoints\storefront.py,3707,delete_shipping_destination
+API,PUT,/storefront/shipping/destinations/{destination_id},storefront,manage_storefront,backend\app\api\v1\endpoints\storefront.py,3677,update_shipping_destination
+API,POST,/storefront/shipping/methods,storefront,manage_storefront,backend\app\api\v1\endpoints\storefront.py,3721,create_shipping_method
+API,DELETE,/storefront/shipping/methods/{method_id},storefront,manage_storefront,backend\app\api\v1\endpoints\storefront.py,3770,delete_shipping_method
+API,PUT,/storefront/shipping/methods/{method_id},storefront,manage_storefront,backend\app\api\v1\endpoints\storefront.py,3747,update_shipping_method
+API,POST,/storefront/shipping/rules,storefront,manage_storefront,backend\app\api\v1\endpoints\storefront.py,3785,create_shipping_rule
+API,DELETE,/storefront/shipping/rules/{rule_id},storefront,manage_storefront,backend\app\api\v1\endpoints\storefront.py,3838,delete_shipping_rule
+API,PUT,/storefront/shipping/rules/{rule_id},storefront,manage_storefront,backend\app\api\v1\endpoints\storefront.py,3812,update_shipping_rule
+API,PUT,/storefront/{storefront_id},storefront,manage_storefront,backend\app\api\v1\endpoints\storefront.py,2069,update_storefront
+API,GET,/storefront/{storefront_id}/media,storefront,view_storefront,backend\app\api\v1\endpoints\storefront.py,2163,read_storefront_media
+API,POST,/storefront/{storefront_id}/media,storefront,manage_storefront_content,backend\app\api\v1\endpoints\storefront.py,2208,upload_storefront_media
+API,GET,/storefront/{storefront_id}/media/{asset_id},storefront,view_storefront,backend\app\api\v1\endpoints\storefront.py,2181,read_storefront_media_asset
+API,GET,/storefront/{storefront_id}/readiness,storefront,view_storefront,backend\app\api\v1\endpoints\storefront.py,2528,read_storefront_readiness
+API,GET,/storefront/{storefront_id}/theme/components,storefront,view_storefront,backend\app\api\v1\endpoints\storefront.py,2150,read_theme_component_registry
+API,GET,/storefront/{storefront_id}/theme/{template_key},storefront,view_storefront,backend\app\api\v1\endpoints\storefront.py,2307,read_theme_document
+API,PUT,/storefront/{storefront_id}/theme/{template_key}/draft,storefront,manage_storefront_content,backend\app\api\v1\endpoints\storefront.py,2328,save_theme_draft
+API,POST,/storefront/{storefront_id}/theme/{template_key}/preview-session,storefront,manage_storefront_content,backend\app\api\v1\endpoints\storefront.py,2283,create_theme_preview_session
+API,POST,/storefront/{storefront_id}/theme/{template_key}/publish,storefront,manage_storefront_content,backend\app\api\v1\endpoints\storefront.py,2376,publish_theme_document
+API,POST,/storefront/{storefront_id}/theme/{template_key}/restore/{revision_id},storefront,manage_storefront_content,backend\app\api\v1\endpoints\storefront.py,2462,restore_theme_revision
+API,GET,/storefront/{storefront_id}/theme/{template_key}/revisions,storefront,view_storefront,backend\app\api\v1\endpoints\storefront.py,2439,read_theme_revisions
+API,GET,/suppliers/,suppliers,view_products,backend\app\api\v1\endpoints\suppliers.py,19,read_suppliers
+API,POST,/suppliers/,suppliers,manage_inventory,backend\app\api\v1\endpoints\suppliers.py,50,create_supplier
+API,DELETE,/suppliers/{supplier_id},suppliers,manage_inventory,backend\app\api\v1\endpoints\suppliers.py,97,delete_supplier
+API,GET,/suppliers/{supplier_id},suppliers,view_products,backend\app\api\v1\endpoints\suppliers.py,33,read_supplier
+API,PUT,/suppliers/{supplier_id},suppliers,manage_inventory,backend\app\api\v1\endpoints\suppliers.py,69,update_supplier
+API,POST,/suppliers/{supplier_id}/payments,suppliers,manage_inventory,backend\app\api\v1\endpoints\suppliers.py,154,register_supplier_payment
+API,GET,/suppliers/{supplier_id}/statement,suppliers,manage_inventory,backend\app\api\v1\endpoints\suppliers.py,122,get_supplier_statement
+API,GET,/system/broadcast,system,current_user,backend\app\api\v1\endpoints\system.py,147,get_broadcast_message
+API,POST,/system/broadcast,system,current_user,backend\app\api\v1\endpoints\system.py,166,set_broadcast_message
+API,GET,/system/database-stats,system,current_user,backend\app\api\v1\endpoints\system.py,103,get_database_stats
+API,GET,/system/health,system,current_user,backend\app\api\v1\endpoints\system.py,12,system_health
+API,GET,/system/landing,system,revisar,backend\app\api\v1\endpoints\system.py,196,get_landing_config
+API,PUT,/system/landing,system,current_user,backend\app\api\v1\endpoints\system.py,251,update_landing_config
+API,GET,/system/maintenance,system,current_user,backend\app\api\v1\endpoints\system.py,60,get_maintenance_status
+API,POST,/system/maintenance,system,current_user,backend\app\api\v1\endpoints\system.py,76,set_maintenance_mode
+API,GET,/units-of-measure/,units_of_measure,view_products,backend\app\api\v1\endpoints\units_of_measure.py,17,list_units
+API,POST,/units-of-measure/,units_of_measure,manage_inventory,backend\app\api\v1\endpoints\units_of_measure.py,29,create_unit
+API,DELETE,/units-of-measure/{unit_id},units_of_measure,manage_inventory,backend\app\api\v1\endpoints\units_of_measure.py,76,delete_unit
+API,PUT,/units-of-measure/{unit_id},units_of_measure,manage_inventory,backend\app\api\v1\endpoints\units_of_measure.py,46,update_unit
+API,POST,/upload/,upload,manage_inventory,backend\app\api\v1\endpoints\upload.py,23,upload_file
+API,POST,/upload/storefront-logo,upload,manage_company,backend\app\api\v1\endpoints\upload.py,32,upload_storefront_logo
+API,GET,/users/,users,manage_users,backend\app\api\v1\endpoints\users.py,52,read_users
+API,POST,/users/,users,manage_users,backend\app\api\v1\endpoints\users.py,99,create_user
+API,GET,/users/me,users,current_user,backend\app\api\v1\endpoints\users.py,43,read_user_me
+API,DELETE,/users/{user_id},users,manage_users,backend\app\api\v1\endpoints\users.py,269,delete_user
+API,GET,/users/{user_id},users,manage_users,backend\app\api\v1\endpoints\users.py,75,read_user
+API,PUT,/users/{user_id},users,manage_users,backend\app\api\v1\endpoints\users.py,186,update_user
+API,POST,/users/{user_id}/recovery-email,users,manage_users,backend\app\api\v1\endpoints\users.py,310,send_recovery_email
+API,GET,/warehouses/,warehouses,view_inventory,backend\app\api\v1\endpoints\warehouses.py,28,list_warehouses
+API,POST,/warehouses/,warehouses,manage_inventory,backend\app\api\v1\endpoints\warehouses.py,36,create_warehouse
+API,PUT,/warehouses/{warehouse_id},warehouses,manage_inventory,backend\app\api\v1\endpoints\warehouses.py,55,update_warehouse
+Panel,ROUTE,,,revisar ruta padre,frontend_mantis\src\app\app-routing.module.ts,19,
+Panel,ROUTE,,,revisar ruta padre,frontend_mantis\src\app\app-routing.module.ts,23,
+Panel,ROUTE,,,revisar ruta padre,frontend_mantis\src\app\app-routing.module.ts,29,
+Panel,ROUTE,,,revisar ruta padre,frontend_mantis\src\app\app-routing.module.ts,71,
+Panel,ROUTE,,,revisar ruta padre,frontend_mantis\src\app\demo\pages\landing\landing-routing-module.ts,6,
+Panel,ROUTE,,,revisar ruta padre,frontend_mantis\src\app\modules\billing\billing-routing.module.ts,7,
+Panel,ROUTE,,,revisar ruta padre,frontend_mantis\src\app\modules\branches\branches-routing.module.ts,7,
+Panel,ROUTE,,,revisar ruta padre,frontend_mantis\src\app\modules\categories\categories-routing.module.ts,9,
+Panel,ROUTE,,,revisar ruta padre,frontend_mantis\src\app\modules\clients\clients-routing-module.ts,10,
+Panel,ROUTE,,,revisar ruta padre,frontend_mantis\src\app\modules\inventory\inventory-routing.module.ts,11,
+Panel,ROUTE,,,revisar ruta padre,frontend_mantis\src\app\modules\products\products-routing.module.ts,10,
+Panel,ROUTE,,,revisar ruta padre,frontend_mantis\src\app\modules\profile\profile-routing.module.ts,8,
+Panel,ROUTE,,,revisar ruta padre,frontend_mantis\src\app\modules\purchasing\purchasing-routing.module.ts,17,
+Panel,ROUTE,,,revisar ruta padre,frontend_mantis\src\app\modules\reports\reports-routing.module.ts,7,
+Panel,ROUTE,,,revisar ruta padre,frontend_mantis\src\app\modules\sales\sales-routing.module.ts,10,
+Panel,ROUTE,,,revisar ruta padre,frontend_mantis\src\app\modules\sales\sales-routing.module.ts,12,
+Panel,ROUTE,,,revisar ruta padre,frontend_mantis\src\app\modules\users\users-routing-module.ts,9,
+Panel,ROUTE,,,revisar ruta padre,frontend_mantis\src\app\modules\admin\landing-cms\landing-cms-routing-module.ts,7,
+Panel,ROUTE,**,,revisar ruta padre,frontend_mantis\src\app\app-routing.module.ts,253,
+Panel,ROUTE,**,,revisar ruta padre,frontend_mantis\src\app\app-routing.module.ts,259,
+Panel,MENU,/admin/billing,,revisar padre,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,79,
+Panel,MENU,/admin/companies,,revisar padre,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,63,
+Panel,MENU,/admin/dashboard,,revisar padre,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,55,
+Panel,MENU,/admin/landing-cms,,revisar padre,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,95,
+Panel,MENU,/admin/notifications/send,,revisar padre,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,139,
+Panel,MENU,/admin/notifications/templates,,revisar padre,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,133,
+Panel,MENU,/admin/plans,,revisar padre,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,71,
+Panel,MENU,/admin/settings,,revisar padre,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,87,
+Panel,MENU,/admin/users,,revisar padre,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,103,
+Panel,MENU,/apps/admin,,manage_saas,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,433,
+Panel,MENU,/apps/ecommerce,,"view_storefront,view_storefront",frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,379,
+Panel,MENU,/apps/ecommerce,,view_storefront,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,382,
+Panel,MENU,/apps/ecommerce/branding,,manage_storefront_content,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,387,
+Panel,MENU,/apps/ecommerce/checkout,,manage_storefront_payments,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,393,
+Panel,MENU,/apps/ecommerce/collections,,manage_storefront_content,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,384,
+Panel,MENU,/apps/ecommerce/coupons,,manage_storefront_promotions,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,395,
+Panel,MENU,/apps/ecommerce/design,,manage_storefront_content,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,388,
+Panel,MENU,/apps/ecommerce/logistics,,manage_storefront,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,398,
+Panel,MENU,/apps/ecommerce/navigation,,manage_storefront_content,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,389,
+Panel,MENU,/apps/ecommerce/payments,,manage_storefront_payments,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,394,
+Panel,MENU,/apps/ecommerce/products,,manage_storefront_content,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,385,
+Panel,MENU,/apps/ecommerce/promotions,,manage_storefront_promotions,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,396,
+Panel,MENU,/apps/ecommerce/seo,,manage_storefront_content,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,390,
+Panel,MENU,/apps/ecommerce/store,,manage_storefront,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,383,
+Panel,MENU,/apps/store,,manage_company,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,416,
+Panel,MENU,/audit,,view_reports,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,531,
+Panel,MENU,/billing,,manage_company,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,501,
+Panel,MENU,/branches,,manage_settings,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,521,
+Panel,MENU,/brands,,view_products,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,183,
+Panel,MENU,/categories,,view_products,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,173,
+Panel,MENU,/clients,,manage_clients,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,453,
+Panel,MENU,/company/profile,,manage_company,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,511,
+Panel,MENU,/crm,,manage_clients,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,463,
+Panel,MENU,/dashboard/default,,view_dashboard,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,35,
+Panel,MENU,/inventory,,view_inventory,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,216,
+Panel,MENU,/inventory/lots,,view_inventory,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,226,
+Panel,MENU,/inventory/stock-take,,view_inventory,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,255,
+Panel,MENU,/inventory/transfers,,view_inventory,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,246,
+Panel,MENU,/inventory/warehouses,,view_inventory,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,236,
+Panel,MENU,/invoices,,"manage_sales,manage_inventory",frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,328,
+Panel,MENU,/logistics/board,,view_sales,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,338,
+Panel,MENU,/logistics/package-types,,manage_sales,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,340,
+Panel,MENU,/logistics/picking,,manage_sales,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,339,
+Panel,MENU,/manufacturing,,manage_inventory,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,281,
+Panel,MENU,/pos,,revisar padre,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,300,
+Panel,MENU,/products,,view_products,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,158,
+Panel,MENU,/purchasing/orders,,view_inventory,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,268,
+Panel,MENU,/purchasing/pricelists,,manage_inventory,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,269,
+Panel,MENU,/purchasing/requests,,manage_inventory,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,267,
+Panel,MENU,/purchasing/suppliers,,view_products,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,266,
+Panel,MENU,/reports,,view_reports,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,359,
+Panel,MENU,/returns,,manage_sales,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,319,
+Panel,MENU,/sales,,view_sales,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,310,
+Panel,MENU,/settings/database,,revisar padre,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,119,
+Panel,MENU,/settings/health,,revisar padre,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,111,
+Panel,MENU,/units-of-measure,,view_products,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,193,
+Panel,MENU,/users,,"manage_users,manage_company",frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,481,
+Panel,MENU,/users/roles,,manage_users,frontend_mantis\src\app\theme\layouts\admin-layout\navigation\navigation.ts,491,
+Panel,ROUTE,access-denied,,revisar ruta padre,frontend_mantis\src\app\app-routing.module.ts,226,
+Panel,ROUTE,admin,,revisar ruta padre,frontend_mantis\src\app\app-routing.module.ts,178,
+Panel,ROUTE,apps/admin,,revisar ruta padre,frontend_mantis\src\app\app-routing.module.ts,236,
+Panel,ROUTE,apps/ecommerce,,view_storefront,frontend_mantis\src\app\app-routing.module.ts,247,
+Panel,ROUTE,apps/installed/:slug,,manage_company,frontend_mantis\src\app\app-routing.module.ts,60,
+Panel,ROUTE,apps/installed/eleganthome/connections,,manage_company,frontend_mantis\src\app\app-routing.module.ts,230,
+Panel,ROUTE,apps/store,,revisar ruta padre,frontend_mantis\src\app\app-routing.module.ts,55,
+Panel,ROUTE,audit,,view_reports,frontend_mantis\src\app\app-routing.module.ts,172,
+Panel,ROUTE,billing,,manage_company,frontend_mantis\src\app\app-routing.module.ts,215,
+Panel,ROUTE,board,,view_sales,frontend_mantis\src\app\modules\logistics\logistics-routing.module.ts,9,
+Panel,ROUTE,branches,,manage_settings,frontend_mantis\src\app\app-routing.module.ts,93,
+Panel,ROUTE,brands,,view_products,frontend_mantis\src\app\app-routing.module.ts,183,
+Panel,ROUTE,categories,,view_products,frontend_mantis\src\app\app-routing.module.ts,105,
+Panel,ROUTE,clients,,manage_clients,frontend_mantis\src\app\app-routing.module.ts,123,
+Panel,ROUTE,commerce,,view_storefront,frontend_mantis\src\app\app-routing.module.ts,241,
+Panel,ROUTE,company/profile,,manage_company,frontend_mantis\src\app\app-routing.module.ts,195,
+Panel,ROUTE,create,,revisar ruta padre,frontend_mantis\src\app\modules\branches\branches-routing.module.ts,8,
+Panel,ROUTE,create,,manage_inventory,frontend_mantis\src\app\modules\categories\categories-routing.module.ts,13,
+Panel,ROUTE,create,,manage_inventory,frontend_mantis\src\app\modules\products\products-routing.module.ts,14,
+Panel,ROUTE,crm,,manage_clients,frontend_mantis\src\app\app-routing.module.ts,129,
+Panel,ROUTE,dashboard,,revisar ruta padre,frontend_mantis\src\app\app-routing.module.ts,76,
+Panel,ROUTE,dashboard/default,,view_dashboard,frontend_mantis\src\app\app-routing.module.ts,81,
+Panel,ROUTE,edit,,revisar ruta padre,frontend_mantis\src\app\modules\profile\profile-routing.module.ts,17,
+Panel,ROUTE,edit/:id,,revisar ruta padre,frontend_mantis\src\app\modules\branches\branches-routing.module.ts,9,
+Panel,ROUTE,edit/:id,,manage_inventory,frontend_mantis\src\app\modules\categories\categories-routing.module.ts,19,
+Panel,ROUTE,edit/:id,,revisar ruta padre,frontend_mantis\src\app\modules\clients\clients-routing-module.ts,18,
+Panel,ROUTE,edit/:id,,manage_inventory,frontend_mantis\src\app\modules\products\products-routing.module.ts,20,
+Panel,ROUTE,edit/:id,,manage_sales,frontend_mantis\src\app\modules\sales\sales-routing.module.ts,15,
+Panel,ROUTE,edit/:id,,revisar ruta padre,frontend_mantis\src\app\modules\users\users-routing-module.ts,12,
+Panel,ROUTE,forgot-password,,revisar ruta padre,frontend_mantis\src\app\app-routing.module.ts,38,
+Panel,ROUTE,history/:productId,,revisar ruta padre,frontend_mantis\src\app\modules\inventory\inventory-routing.module.ts,33,
+Panel,ROUTE,import,,manage_inventory,frontend_mantis\src\app\modules\products\products-routing.module.ts,26,
+Panel,ROUTE,integrations,,revisar ruta padre,frontend_mantis\src\app\app-routing.module.ts,221,
+Panel,ROUTE,inventory,,view_inventory,frontend_mantis\src\app\app-routing.module.ts,111,
+Panel,ROUTE,invoices,,"manage_sales,manage_inventory",frontend_mantis\src\app\app-routing.module.ts,160,
+Panel,ROUTE,login,,revisar ruta padre,frontend_mantis\src\app\app-routing.module.ts,34,
+Panel,ROUTE,logistics,,"view_sales,manage_sales",frontend_mantis\src\app\app-routing.module.ts,166,
+Panel,ROUTE,logistics-board,,revisar ruta padre,frontend_mantis\src\app\modules\inventory\inventory-routing.module.ts,57,
+Panel,ROUTE,lots,,revisar ruta padre,frontend_mantis\src\app\modules\inventory\inventory-routing.module.ts,15,
+Panel,ROUTE,management/branches,,manage_settings,frontend_mantis\src\app\app-routing.module.ts,87,
+Panel,ROUTE,manufacturing,,manage_inventory,frontend_mantis\src\app\app-routing.module.ts,134,
+Panel,ROUTE,movement,,manage_inventory,frontend_mantis\src\app\modules\inventory\inventory-routing.module.ts,23,
+Panel,ROUTE,new,,revisar ruta padre,frontend_mantis\src\app\modules\clients\clients-routing-module.ts,14,
+Panel,ROUTE,new,,revisar ruta padre,frontend_mantis\src\app\modules\users\users-routing-module.ts,11,
+Panel,ROUTE,order,,create_sales,frontend_mantis\src\app\modules\sales\sales-routing.module.ts,14,
+Panel,ROUTE,orders,,revisar ruta padre,frontend_mantis\src\app\modules\purchasing\purchasing-routing.module.ts,50,
+Panel,ROUTE,orders/add,,manage_inventory,frontend_mantis\src\app\modules\purchasing\purchasing-routing.module.ts,54,
+Panel,ROUTE,orders/view/:id,,revisar ruta padre,frontend_mantis\src\app\modules\purchasing\purchasing-routing.module.ts,60,
+Panel,ROUTE,package-types,,manage_sales,frontend_mantis\src\app\modules\logistics\logistics-routing.module.ts,39,
+Panel,ROUTE,packing/:id,,manage_sales,frontend_mantis\src\app\modules\logistics\logistics-routing.module.ts,33,
+Panel,ROUTE,picking,,manage_sales,frontend_mantis\src\app\modules\inventory\inventory-routing.module.ts,37,
+Panel,ROUTE,picking,,manage_sales,frontend_mantis\src\app\modules\logistics\logistics-routing.module.ts,15,
+Panel,ROUTE,picking/:id,,manage_sales,frontend_mantis\src\app\modules\logistics\logistics-routing.module.ts,27,
+Panel,ROUTE,picking/print/:id,,manage_sales,frontend_mantis\src\app\modules\inventory\inventory-routing.module.ts,43,
+Panel,ROUTE,picking/print/:id,,manage_sales,frontend_mantis\src\app\modules\logistics\logistics-routing.module.ts,21,
+Panel,ROUTE,pos,,revisar ruta padre,frontend_mantis\src\app\app-routing.module.ts,66,
+Panel,ROUTE,pricelists,,manage_inventory,frontend_mantis\src\app\modules\purchasing\purchasing-routing.module.ts,64,
+Panel,ROUTE,pricelists/add,,manage_inventory,frontend_mantis\src\app\modules\purchasing\purchasing-routing.module.ts,70,
+Panel,ROUTE,pricelists/edit/:id,,manage_inventory,frontend_mantis\src\app\modules\purchasing\purchasing-routing.module.ts,76,
+Panel,ROUTE,products,,view_products,frontend_mantis\src\app\app-routing.module.ts,99,
+Panel,ROUTE,profile,,revisar ruta padre,frontend_mantis\src\app\app-routing.module.ts,211,
+Panel,ROUTE,purchasing,,view_inventory,frontend_mantis\src\app\app-routing.module.ts,142,
+Panel,ROUTE,quote,,create_sales,frontend_mantis\src\app\modules\sales\sales-routing.module.ts,13,
+Panel,ROUTE,register,,revisar ruta padre,frontend_mantis\src\app\app-routing.module.ts,48,
+Panel,ROUTE,reports,,view_reports,frontend_mantis\src\app\app-routing.module.ts,117,
+Panel,ROUTE,requests,,manage_inventory,frontend_mantis\src\app\modules\purchasing\purchasing-routing.module.ts,44,
+Panel,ROUTE,reset-password,,revisar ruta padre,frontend_mantis\src\app\app-routing.module.ts,43,
+Panel,ROUTE,returns,,manage_sales,frontend_mantis\src\app\app-routing.module.ts,154,
+Panel,ROUTE,roles,,manage_company,frontend_mantis\src\app\modules\users\users-routing-module.ts,10,
+Panel,ROUTE,sales,,view_sales,frontend_mantis\src\app\app-routing.module.ts,148,
+Panel,ROUTE,send,,revisar ruta padre,frontend_mantis\src\app\modules\admin\notifications\notifications-routing.module.ts,10,
+Panel,ROUTE,settings/database,,revisar ruta padre,frontend_mantis\src\app\app-routing.module.ts,206,
+Panel,ROUTE,settings/health,,revisar ruta padre,frontend_mantis\src\app\app-routing.module.ts,201,
+Panel,ROUTE,stock-take,,revisar ruta padre,frontend_mantis\src\app\modules\inventory\inventory-routing.module.ts,49,
+Panel,ROUTE,stock-take/:id,,revisar ruta padre,frontend_mantis\src\app\modules\inventory\inventory-routing.module.ts,53,
+Panel,ROUTE,suppliers,,view_products,frontend_mantis\src\app\modules\purchasing\purchasing-routing.module.ts,20,
+Panel,ROUTE,suppliers/add,,manage_inventory,frontend_mantis\src\app\modules\purchasing\purchasing-routing.module.ts,26,
+Panel,ROUTE,suppliers/edit/:id,,manage_inventory,frontend_mantis\src\app\modules\purchasing\purchasing-routing.module.ts,32,
+Panel,ROUTE,suppliers/view/:id,,view_products,frontend_mantis\src\app\modules\purchasing\purchasing-routing.module.ts,38,
+Panel,ROUTE,templates,,revisar ruta padre,frontend_mantis\src\app\modules\admin\notifications\notifications-routing.module.ts,6,
+Panel,ROUTE,transfers,,revisar ruta padre,frontend_mantis\src\app\modules\inventory\inventory-routing.module.ts,29,
+Panel,ROUTE,units-of-measure,,view_products,frontend_mantis\src\app\app-routing.module.ts,189,
+Panel,ROUTE,users,,manage_users,frontend_mantis\src\app\app-routing.module.ts,136,
+Panel,ROUTE,view,,revisar ruta padre,frontend_mantis\src\app\modules\profile\profile-routing.module.ts,13,
+Panel,ROUTE,view/:id,,revisar ruta padre,frontend_mantis\src\app\modules\clients\clients-routing-module.ts,22,
+Panel,ROUTE,view/:id,,revisar ruta padre,frontend_mantis\src\app\modules\sales\sales-routing.module.ts,16,
+Panel,ROUTE,warehouses,,revisar ruta padre,frontend_mantis\src\app\modules\inventory\inventory-routing.module.ts,19,
+Tienda,PAGE,/,,revisar middleware,storefront_nextmerce\src\app\(site)\page.tsx,1,
+Tienda,PAGE,/account,,revisar middleware,storefront_nextmerce\src\app\(site)\account\page.tsx,1,
+Tienda,PAGE,/cart,,revisar middleware,storefront_nextmerce\src\app\(site)\(pages)\cart\page.tsx,1,
+Tienda,PAGE,/checkout,,revisar middleware,storefront_nextmerce\src\app\(site)\(pages)\checkout\page.tsx,1,
+Tienda,PAGE,/checkout/success,,revisar middleware,storefront_nextmerce\src\app\(site)\checkout\success\page.tsx,1,
+Tienda,PAGE,/collections/[slug],,revisar middleware,storefront_nextmerce\src\app\(site)\collections\[slug]\page.tsx,1,
+Tienda,PAGE,/contact,,revisar middleware,storefront_nextmerce\src\app\(site)\(pages)\contact\page.tsx,1,
+Tienda,PAGE,/login,,revisar middleware,storefront_nextmerce\src\app\(site)\login\page.tsx,1,
+Tienda,PAGE,/mail-success,,revisar middleware,storefront_nextmerce\src\app\(site)\(pages)\mail-success\page.tsx,1,
+Tienda,PAGE,/my-account,,revisar middleware,storefront_nextmerce\src\app\(site)\(pages)\my-account\page.tsx,1,
+Tienda,PAGE,/pages/[slug],,revisar middleware,storefront_nextmerce\src\app\(site)\(pages)\pages\[slug]\page.tsx,1,
+Tienda,PAGE,/password/reset,,revisar middleware,storefront_nextmerce\src\app\(site)\password\reset\page.tsx,1,
+Tienda,PAGE,/products,,revisar middleware,storefront_nextmerce\src\app\(site)\products\page.tsx,1,
+Tienda,PAGE,/products/[slug],,revisar middleware,storefront_nextmerce\src\app\(site)\products\[slug]\page.tsx,1,
+Tienda,PAGE,/register,,revisar middleware,storefront_nextmerce\src\app\(site)\register\page.tsx,1,
+Tienda,PAGE,/reset-password,,revisar middleware,storefront_nextmerce\src\app\(site)\(pages)\reset-password\page.tsx,1,
+Tienda,PAGE,/shop-details,,revisar middleware,storefront_nextmerce\src\app\(site)\(pages)\shop-details\page.tsx,1,
+Tienda,PAGE,/shop-with-sidebar,,revisar middleware,storefront_nextmerce\src\app\(site)\(pages)\shop-with-sidebar\page.tsx,1,
+Tienda,PAGE,/shop-without-sidebar,,revisar middleware,storefront_nextmerce\src\app\(site)\(pages)\shop-without-sidebar\page.tsx,1,
+Tienda,PAGE,/signin,,revisar middleware,storefront_nextmerce\src\app\(site)\(pages)\signin\page.tsx,1,
+Tienda,PAGE,/signup,,revisar middleware,storefront_nextmerce\src\app\(site)\(pages)\signup\page.tsx,1,
+Tienda,PAGE,/wishlist,,revisar middleware,storefront_nextmerce\src\app\(site)\(pages)\wishlist\page.tsx,1,

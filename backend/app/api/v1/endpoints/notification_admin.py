@@ -1,18 +1,62 @@
 from typing import Any, List
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import or_, select
-from uuid import UUID
+from sqlalchemy import func, or_, select
+from uuid import UUID, uuid4
 
 from app.core.database import get_db
 from app.core import auth
 from app.models.user import User
 from app.models.notification import Notification
 from app.models.notification_template import NotificationTemplate
+from app.models.audit import AuditLog
+from app.core.audit import log_activity
 from app.schemas import notification_template as schemas
 from app.schemas.notification import NotificationType
 
 router = APIRouter()
+
+
+def _eligible_manual_notification_user_filter():
+    return (
+        User.is_active.is_(True),
+        or_(User.role_id.is_not(None), User.is_superuser.is_(True)),
+    )
+
+
+def _require_platform_admin(current_user: User) -> None:
+    if not current_user.is_superuser:
+        raise HTTPException(status_code=403, detail="Not enough permissions")
+
+
+@router.get("/recipients/count", response_model=dict)
+async def count_manual_notification_recipients(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(auth.get_current_user),
+) -> Any:
+    """Return the eligible platform-wide recipient count without exposing user data."""
+    _require_platform_admin(current_user)
+    count = await db.scalar(select(func.count(User.id)).where(*_eligible_manual_notification_user_filter()))
+    return {"count": int(count or 0)}
+
+
+@router.get("/history", response_model=list[dict])
+async def read_manual_notification_history(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(auth.get_current_user),
+) -> Any:
+    """Show recent individual and platform-wide manual notification sends."""
+    _require_platform_admin(current_user)
+    result = await db.execute(
+        select(AuditLog)
+        .where(AuditLog.entity_type == "ManualNotification")
+        .order_by(AuditLog.created_at.desc(), AuditLog.id.desc())
+        .limit(50)
+    )
+    return [
+        {"id": str(row.id), "created_at": row.created_at, **(row.details or {})}
+        for row in result.scalars().all()
+    ]
 
 @router.get("/templates", response_model=List[schemas.NotificationTemplate])
 async def read_templates(
@@ -22,8 +66,7 @@ async def read_templates(
     """
     List all notification templates (Super Admin).
     """
-    if not current_user.is_superuser:
-        raise HTTPException(status_code=403, detail="Not enough permissions")
+    _require_platform_admin(current_user)
         
     result = await db.execute(select(NotificationTemplate))
     return result.scalars().all()
@@ -91,26 +134,21 @@ async def send_manual_notification(
     """
     Send a manual notification to one or all users.
     """
-    if not current_user.is_superuser:
-        raise HTTPException(status_code=403, detail="Not enough permissions")
+    _require_platform_admin(current_user)
         
     target_users = []
     
     if notification_in.target_all:
         # Broadcast to all users in the system
         result = await db.execute(
-            select(User).where(
-                User.is_active == True,
-                or_(User.role_id.is_not(None), User.is_superuser == True),
-            )
+            select(User).where(*_eligible_manual_notification_user_filter())
         )
         target_users = result.scalars().all()
     elif notification_in.user_id:
         result = await db.execute(
             select(User).where(
                 User.id == notification_in.user_id,
-                User.is_active == True,
-                or_(User.role_id.is_not(None), User.is_superuser == True),
+                *_eligible_manual_notification_user_filter(),
             )
         )
         user = result.scalars().first()
@@ -119,6 +157,9 @@ async def send_manual_notification(
     else:
         raise HTTPException(status_code=400, detail="Must specify user_id or target_all=True")
         
+    if not notification_in.target_all and not target_users:
+        raise HTTPException(status_code=404, detail="El usuario no está disponible para recibir notificaciones")
+
     count = 0
     for user in target_users:
         if not user.id: continue # Should not happen
@@ -133,6 +174,29 @@ async def send_manual_notification(
         db.add(notif)
         count += 1
         
+    target_name = "Toda la plataforma"
+    if not notification_in.target_all:
+        target = target_users[0]
+        target_name = target.full_name or target.email
+
+    await log_activity(
+        db,
+        action="SEND",
+        entity_type="ManualNotification",
+        entity_id=str(uuid4()),
+        user_id=str(current_user.id),
+        company_id=None,
+        details={
+            "target_all": notification_in.target_all,
+            "target_name": target_name,
+            "target_count": count,
+            "title": notification_in.title,
+            "message": notification_in.message,
+            "type": notification_in.type,
+            "link": notification_in.link,
+        },
+    )
     await db.commit()
-    
-    return {"message": f"Notification sent to {count} users"}
+
+    recipients = "destinatario activo" if count == 1 else "destinatarios activos"
+    return {"message": f"Aviso guardado para {count} {recipients}", "target_count": count}

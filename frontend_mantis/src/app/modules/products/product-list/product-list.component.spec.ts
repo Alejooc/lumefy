@@ -1,4 +1,5 @@
 import { ChangeDetectorRef } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
@@ -12,6 +13,64 @@ import { ProductsModule } from '../products.module';
 import { ProductListComponent } from './product-list.component';
 
 describe('ProductListComponent loading states', () => {
+  it('restores the searched page and archive state from the URL for the product form return path', async () => {
+    const route = { snapshot: { queryParamMap: { get: (key: string) => ({ search: 'SKU-último', page: '3', page_size: '25', archived: 'true' } as Record<string, string>)[key] || null } } };
+    const router = { navigate: vi.fn() };
+    const api = {
+      get: vi.fn().mockReturnValue(of({ items: [], total: 0, total_catalog: 4, page: 3, page_size: 25, total_pages: 3 }))
+    };
+    await TestBed.configureTestingModule({
+      imports: [ProductsModule],
+      providers: [
+        { provide: ApiService, useValue: api },
+        { provide: AuthService, useValue: { currentCompany: of(null) } },
+        { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } },
+        { provide: SweetAlertService, useValue: {} },
+        { provide: ExportService, useValue: {} },
+        { provide: ActivatedRoute, useValue: route },
+        { provide: Router, useValue: router }
+      ]
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(ProductListComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(api.get).toHaveBeenCalledWith('/products/paged', {
+      page: 3, page_size: 25, search: 'SKU-último', archived_only: 'true'
+    });
+    expect(fixture.componentInstance.catalogReturnParams).toEqual({
+      search: 'SKU-último', page: 3, page_size: 25, archived: 'true'
+    });
+  });
+
+  it('archives selected products reversibly through the inventory permission path', async () => {
+    const api = {
+      get: vi.fn().mockReturnValue(of({ items: [], total: 0, page: 1, total_pages: 0 })),
+      post: vi.fn().mockReturnValue(of({ archived: 1, not_found: [] }))
+    };
+    const swal = { confirm: vi.fn().mockResolvedValue({ isConfirmed: true }), success: vi.fn() };
+    await TestBed.configureTestingModule({
+      imports: [ProductsModule],
+      providers: [
+        { provide: ApiService, useValue: api },
+        { provide: AuthService, useValue: { currentCompany: of(null) } },
+        { provide: PermissionService, useValue: { hasPermission: () => true } },
+        { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } },
+        { provide: SweetAlertService, useValue: swal },
+        { provide: ExportService, useValue: {} },
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: { get: () => null } } } },
+        { provide: Router, useValue: { navigate: vi.fn() } }
+      ]
+    }).compileComponents();
+    const component = TestBed.runInInjectionContext(() => new ProductListComponent());
+    component.selectedProductIds.add('product-1');
+    component.archiveSelected();
+    await Promise.resolve();
+    expect(api.post).toHaveBeenCalledWith('/products/bulk-archive', { product_ids: ['product-1'] });
+    expect(swal.success).toHaveBeenCalledWith('Productos archivados', '1 producto(s) archivado(s).');
+    expect(component.selectedProductIds.size).toBe(0);
+  });
+
   it('ignores older searches after a newer catalog request', async () => {
     const first = new Subject<unknown>();
     const second = new Subject<unknown>();
@@ -23,7 +82,9 @@ describe('ProductListComponent loading states', () => {
         { provide: AuthService, useValue: { currentCompany: of(null) } },
         { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } },
         { provide: SweetAlertService, useValue: {} },
-        { provide: ExportService, useValue: {} }
+        { provide: ExportService, useValue: {} },
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: { get: () => null } } } },
+        { provide: Router, useValue: { navigate: vi.fn() } }
       ]
     }).compileComponents();
     const component = TestBed.runInInjectionContext(() => new ProductListComponent());
@@ -52,7 +113,9 @@ describe('ProductListComponent loading states', () => {
         { provide: AuthService, useValue: { currentCompany: of(null) } },
         { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } },
         { provide: SweetAlertService, useValue: {} },
-        { provide: ExportService, useValue: {} }
+        { provide: ExportService, useValue: {} },
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: { get: () => null } } } },
+        { provide: Router, useValue: { navigate: vi.fn() } }
       ]
     }).compileComponents();
 
@@ -93,7 +156,9 @@ describe('ProductListComponent loading states', () => {
         { provide: PermissionService, useValue: { hasPermission: (permission: string) => permission === 'view_products' } },
         { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } },
         { provide: SweetAlertService, useValue: {} },
-        { provide: ExportService, useValue: {} }
+        { provide: ExportService, useValue: {} },
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: { get: () => null } } } },
+        { provide: Router, useValue: { navigate: vi.fn() } }
       ]
     }).compileComponents();
 

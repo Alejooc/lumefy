@@ -9,7 +9,7 @@ import { UserService } from '../user.service';
 type PermissionDef = {
   key: string;
   label: string;
-  group: 'Empresa' | 'Canales' | 'Usuarios' | 'Catalogo' | 'Inventario' | 'Ventas' | 'Reportes';
+  group: 'Empresa' | 'Canales' | 'Usuarios' | 'CRM' | 'Catalogo' | 'Inventario' | 'Ventas' | 'Reportes';
   dependsOn?: string[];
   hint?: string;
 };
@@ -49,7 +49,8 @@ export class RoleManagementComponent implements OnInit {
     { key: 'view_products', label: 'Ver catalogo de productos', group: 'Catalogo' },
     { key: 'manage_inventory', label: 'Gestionar catalogo e inventario', group: 'Inventario' },
     { key: 'view_inventory', label: 'Ver inventario', group: 'Inventario' },
-    { key: 'manage_clients', label: 'Gestionar clientes', group: 'Usuarios' },
+    { key: 'view_clients', label: 'Ver clientes y CRM', group: 'CRM' },
+    { key: 'manage_clients', label: 'Gestionar clientes', group: 'CRM' },
     { key: 'create_sales', label: 'Crear ventas/cotizaciones', group: 'Ventas', dependsOn: ['view_sales'] },
     { key: 'view_sales', label: 'Ver ventas', group: 'Ventas' },
     { key: 'manage_sales', label: 'Gestionar estados de venta/logistica', group: 'Ventas', dependsOn: ['create_sales', 'view_sales'] },

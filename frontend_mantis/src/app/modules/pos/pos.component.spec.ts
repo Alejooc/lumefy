@@ -81,6 +81,33 @@ describe('POS modal accessibility', () => {
 });
 
 describe('PosComponent mixed checkout', () => {
+  it('scans barcode without case sensitivity and increments the existing cart line', async () => {
+    await TestBed.configureTestingModule({ providers: [
+      { provide: PosService, useValue: {} },
+      { provide: AuthService, useValue: { currentUserValue: null } },
+      { provide: PermissionService, useValue: { hasPermission: () => true, hasAnyPermission: () => true } },
+      { provide: BranchService, useValue: {} },
+      { provide: ClientService, useValue: {} },
+      { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } }
+    ] }).compileComponents();
+    const component = TestBed.runInInjectionContext(() => new PosComponent());
+    component.currentSession = { id: 'session-1' } as never;
+    component.configReady = true;
+    component.sessionVerified = true;
+    component.productsReady = true;
+    component.products = [{ id: 'product-1', name: 'Producto escaneable', barcode: 'POS-AbC123',
+      sku: 'SKU-1', price: 25, stock: 5, variants: [] }] as never;
+    component.searchQuery = 'pos-abc123';
+    component.filterProducts();
+    expect(component.cart).toHaveLength(1);
+    expect(component.cart[0].quantity).toBe(1);
+    expect(component.searchQuery).toBe('');
+    component.searchQuery = 'POS-ABC123';
+    component.filterProducts();
+    expect(component.cart).toHaveLength(1);
+    expect(component.cart[0].quantity).toBe(2);
+  });
+
   it('sends a balanced cash/card split and cash tender under one idempotent checkout', async () => {
     const response = new Subject<{ success: boolean; sale_id: string; total: number; change: number }>();
     const posService = { checkout: vi.fn(() => response) };
@@ -158,5 +185,38 @@ describe('PosComponent mixed checkout', () => {
     component.currentSession = { id: 'stale' } as never;
     component.processPayment();
     expect(posService.checkout).not.toHaveBeenCalled();
+  });
+
+  it('adds scanned variant SKUs as separate cart lines with variant price and stock', () => {
+    TestBed.configureTestingModule({ providers: [
+      { provide: PosService, useValue: {} },
+      { provide: AuthService, useValue: { currentUserValue: null } },
+      { provide: PermissionService, useValue: {} },
+      { provide: BranchService, useValue: {} },
+      { provide: ClientService, useValue: {} },
+      { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } }
+    ] });
+    const component = TestBed.runInInjectionContext(() => new PosComponent());
+    component.configReady = true;
+    component.sessionVerified = true;
+    component.productsReady = true;
+    component.currentSession = { id: 'session' } as never;
+    const product = { id: 'base', name: 'Camisa', price: 100, stock: 5, variants: [
+      { id: 'small', name: 'Talla S', sku: 'CAM-S', price: 110, stock: 2 },
+      { id: 'large', name: 'Talla L', sku: 'CAM-L', price: 120, stock: 3 }
+    ] };
+    component.products = [product];
+    component.searchQuery = 'cam-s';
+    component.filterProducts();
+    component.searchQuery = 'cam-l';
+    component.filterProducts();
+    expect(component.cart).toHaveLength(2);
+    expect(component.cart.map(item => [item.variant_id, item.price, item._tempProduct?.name])).toEqual([
+      ['small', 110, 'Camisa · Talla S'], ['large', 120, 'Camisa · Talla L']
+    ]);
+    expect(component.total).toBe(230);
+    component.scanProductCode({ preventDefault: vi.fn(), target: { value: 'cam-s' } } as unknown as KeyboardEvent);
+    expect(component.cart[0].quantity).toBe(2);
+    expect(component.total).toBe(340);
   });
 });

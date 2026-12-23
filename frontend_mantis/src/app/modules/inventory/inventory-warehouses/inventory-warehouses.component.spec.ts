@@ -24,10 +24,10 @@ describe('InventoryWarehousesComponent permissions', () => {
     trigger.focus();
     trigger.click();
     fixture.detectChanges();
-    await new Promise(resolve => setTimeout(resolve, 50));
 
     const dialog = fixture.nativeElement.querySelector('[role="dialog"]') as HTMLElement;
     const branch = fixture.nativeElement.querySelector('#warehouse-branch') as HTMLSelectElement;
+    await vi.waitFor(() => expect(document.activeElement).toBe(branch));
     expect(dialog.getAttribute('aria-modal')).toBe('true');
     expect(dialog.getAttribute('aria-labelledby')).toBe('warehouse-modal-title');
     expect(branch.labels[0].htmlFor).toBe('warehouse-branch');
@@ -43,7 +43,7 @@ describe('InventoryWarehousesComponent permissions', () => {
 
     dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     fixture.detectChanges();
-    await new Promise(resolve => setTimeout(resolve, 50));
+    await vi.waitFor(() => expect(document.activeElement).toBe(trigger));
     expect(fixture.nativeElement.querySelector('[role="dialog"]')).toBeNull();
     expect(document.activeElement).toBe(trigger);
   });

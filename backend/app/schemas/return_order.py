@@ -1,5 +1,5 @@
 from typing import List, Literal, Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from uuid import UUID
 from datetime import datetime
 from enum import Enum
@@ -24,9 +24,14 @@ class ReturnItemCreate(BaseModel):
 
 class ReturnOrderCreate(BaseModel):
     sale_id: UUID
-    reason: Optional[str] = None
+    reason: str = Field(min_length=3, max_length=500)
     notes: Optional[str] = None
     items: List[ReturnItemCreate] = Field(min_length=1)
+
+    @field_validator("reason", mode="before")
+    @classmethod
+    def trim_reason(cls, value):
+        return value.strip() if isinstance(value, str) else value
 
 
 class RefundConfirmation(BaseModel):

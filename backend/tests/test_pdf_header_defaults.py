@@ -5,6 +5,7 @@ from pathlib import Path
 from reportlab.platypus import Paragraph
 
 from app.services.pdf_service import PDFService
+from app.models.sale import SaleStatus
 
 
 def test_pdf_header_uses_product_name_without_inventing_company_details():
@@ -37,3 +38,11 @@ def test_pdf_service_resolves_company_logo_from_the_current_repository():
 
     assert Path(service.base_assets_path).is_dir()
     assert logo is not None
+
+
+def test_sale_pdf_status_is_localized_and_unknown_salesperson_has_a_clear_fallback():
+    service = PDFService()
+
+    assert service._sale_status_label(SaleStatus.QUOTE) == "Cotización"
+    assert service._sale_status_label("CONFIRMED") == "Confirmada"
+    assert service._sale_status_label("UNEXPECTED") == "Estado no disponible"

@@ -49,10 +49,12 @@ export class InvoiceService {
   private http = inject(HttpClient);
   private readonly apiUrl = `${environment.apiUrl}/invoices`;
 
-  list(type?: InvoiceType, status?: InvoiceStatus): Observable<Invoice[]> {
+  list(type?: InvoiceType, status?: InvoiceStatus, skip = 0, limit = 100): Observable<Invoice[]> {
     const params: Record<string, string> = {};
     if (type) params['type'] = type;
     if (status) params['status'] = status;
+    params['skip'] = String(skip);
+    params['limit'] = String(limit);
     return this.http.get<Invoice[]>(this.apiUrl, { params });
   }
 

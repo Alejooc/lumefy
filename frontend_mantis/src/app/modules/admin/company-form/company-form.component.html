@@ -30,8 +30,9 @@
 
           <div class="row">
             <div class="col-md-6 mb-3">
-              <label class="form-label">Email Admin</label>
-              <input aria-label="Email Admin" type="email" class="form-control" formControlName="email">
+              <label class="form-label">Correo de contacto de la empresa</label>
+              <input aria-label="Correo de contacto de la empresa" type="email" class="form-control" formControlName="email">
+              <small class="text-muted">Se guarda como contacto de la empresa. El acceso inicial se configura por separado.</small>
             </div>
             <div class="col-md-6 mb-3">
               <label class="form-label">Teléfono</label>
@@ -59,7 +60,10 @@
                   }
                 </select>
                 @if (!plansLoading && plans.length === 0) {
-                  <small class="text-warning">No hay planes activos. Créalo en Administración → Planes.</small>
+                  <div class="alert alert-warning mt-2 mb-0" role="status">
+                    <p class="mb-2">No hay planes activos. El borrador de la empresa se conservará al crear uno; la contraseña del administrador se pedirá de nuevo.</p>
+                    <button type="button" class="btn btn-outline-primary btn-sm" (click)="openPlanCreation()">Crear plan y volver al alta</button>
+                  </div>
                 }
               </div>
               <div class="col-md-4 mb-3">
@@ -89,7 +93,7 @@
                           placeholder="Nombre del administrador">
                         </div>
                         <div class="col-md-4 mb-3">
-                          <label class="form-label">Email de Acceso</label>
+                          <label class="form-label">Correo para iniciar sesión</label>
                           <input aria-label="Email de Acceso" type="email" class="form-control" formControlName="admin_email"
                             placeholder="admin@empresa.com">
                             @if (companyForm.get('admin_email')?.touched && companyForm.get('admin_email')?.errors?.['required']) {
@@ -124,8 +128,7 @@
                         <button type="submit" class="btn btn-primary me-2" [disabled]="loading || companyForm.invalid || (isEditMode && !editRecordLoaded)">
                           {{ isEditMode ? 'Actualizar' : 'Crear' }}
                         </button>
-                        <button type="button" class="btn btn-secondary"
-                        [routerLink]="['/admin/companies']">Cancelar</button>
+                        <button type="button" class="btn btn-secondary" (click)="cancelForm()">Cancelar</button>
                       </div>
                     </form>
                   </div>

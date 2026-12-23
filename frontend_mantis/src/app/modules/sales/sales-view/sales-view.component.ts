@@ -8,6 +8,8 @@ import { LogisticsService } from '../../logistics/logistics.service';
 import { InvoiceService } from '../../../core/services/invoice.service';
 import { PermissionService } from '../../../core/services/permission.service';
 import { RequestFeedbackComponent } from '../../../theme/shared/components/request-feedback/request-feedback.component';
+import { AuthService } from '../../../core/services/auth.service';
+import { formatCompanyDate } from '../../../core/utils/company-date';
 
 @Component({
     selector: 'app-sales-view',
@@ -50,8 +52,13 @@ export class SalesViewComponent implements OnInit {
     private permissionService = inject(PermissionService);
     private cdr = inject(ChangeDetectorRef);
     private fb = inject(FormBuilder);
+    private auth = inject(AuthService);
     currentSaleId = '';
     private loadGeneration = 0;
+
+    formatSaleDate(value: string | null | undefined): string {
+        return formatCompanyDate(value, this.auth.currentCompanyValue?.timezone || 'America/Bogota');
+    }
 
     constructor() {
         this.deliveryForm = this.fb.group({

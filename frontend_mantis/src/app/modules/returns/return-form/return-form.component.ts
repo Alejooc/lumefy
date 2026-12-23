@@ -6,6 +6,7 @@ import { SaleService, Sale, SaleItem } from '../../../core/services/sale.service
 import { ReturnService, ReturnItemCreate, ReturnOrderCreate } from '../../../core/services/return.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { StoredRequestAttempts } from '../../../core/services/stored-request-attempts';
+import { forkJoin } from 'rxjs';
 import Swal from 'sweetalert2';
 
 interface ReturnFormItem {
@@ -19,11 +20,21 @@ interface ReturnFormItem {
     selector: 'app-return-form',
     standalone: true,
     imports: [CommonModule, FormsModule, RouterModule],
-    templateUrl: './return-form.component.html'
+    templateUrl: './return-form.component.html',
+    styles: [`
+      .return-sale-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: .75rem; }
+      .return-sale-option { margin: 0; }
+      .return-item-card { min-width: 0; }
+    `]
 })
 export class ReturnFormComponent implements OnInit {
     sale: Sale | null = null;
     saleId = '';
+    sourceSearch = '';
+    sourceSales: Sale[] = [];
+    sourceLoading = false;
+    sourceError = '';
+    private sourceRequest = 0;
     reason = '';
     notes = '';
     formItems: ReturnFormItem[] = [];
@@ -47,7 +58,39 @@ export class ReturnFormComponent implements OnInit {
         if (saleIdParam) {
             this.saleId = saleIdParam;
             this.searchSale();
-        }
+        } else this.loadSaleOptions();
+    }
+
+    loadSaleOptions(): void {
+        const request = ++this.sourceRequest;
+        this.sourceLoading = true;
+        this.sourceError = '';
+        const search = this.sourceSearch.trim();
+        forkJoin({
+            delivered: this.saleService.getSales('DELIVERED', undefined, { search }, 0, 20, true),
+            completed: this.saleService.getSales('COMPLETED', undefined, { search }, 0, 20, true)
+        }).subscribe({
+            next: ({ delivered, completed }) => {
+                if (request !== this.sourceRequest) return;
+                this.sourceSales = [...delivered, ...completed]
+                    .filter((candidate, index, all) => all.findIndex(item => item.id === candidate.id) === index)
+                    .sort((left, right) => new Date(right.created_at).getTime() - new Date(left.created_at).getTime());
+                this.sourceLoading = false;
+                this.cdr.detectChanges();
+            },
+            error: () => {
+                if (request !== this.sourceRequest) return;
+                this.sourceLoading = false;
+                this.sourceSales = [];
+                this.sourceError = 'No se pudieron buscar ventas entregadas o completadas. Intenta de nuevo.';
+                this.cdr.detectChanges();
+            }
+        });
+    }
+
+    selectSaleToReturn(sale: Sale): void {
+        this.saleId = sale.id;
+        this.searchSale();
     }
 
     searchSale() {
@@ -55,6 +98,13 @@ export class ReturnFormComponent implements OnInit {
         this.searchingSale = true;
         this.saleService.getSale(this.saleId).subscribe({
             next: (sale) => {
+                if (!['DELIVERED', 'COMPLETED'].includes(sale.status)) {
+                    this.searchingSale = false;
+                    this.sale = null;
+                    this.sourceError = 'Solo se pueden devolver ventas entregadas o completadas.';
+                    this.cdr.detectChanges();
+                    return;
+                }
                 this.sale = sale;
                 this.searchingSale = false;
                 this.loadReturnableItems(sale);
@@ -117,7 +167,9 @@ export class ReturnFormComponent implements OnInit {
     }
 
     get hasSelectedItems(): boolean {
-        return this.formItems.some(i => i.selected && i.quantity > 0);
+        const selected = this.formItems.filter(item => item.selected);
+        return selected.length > 0 && selected.every(item => Number.isFinite(Number(item.quantity)) &&
+            Number(item.quantity) > 0 && Number(item.quantity) <= item.maxQuantity);
     }
 
     selectAll(event: Event) {
@@ -144,7 +196,7 @@ export class ReturnFormComponent implements OnInit {
             }));
 
         const payload: ReturnOrderCreate = {
-            sale_id: saleId, reason: this.reason || undefined, notes: this.notes || undefined, items
+            sale_id: saleId, reason: this.reason.trim(), notes: this.notes || undefined, items
         };
         Swal.fire({
             title: 'Crear Devolución',

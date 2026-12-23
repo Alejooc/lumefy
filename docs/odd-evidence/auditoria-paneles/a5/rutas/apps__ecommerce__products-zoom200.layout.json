@@ -1,0 +1,29 @@
+{
+  "viewport": 720,
+  "sidebarClass": "pc-sidebar",
+  "sidebarLeft": -260,
+  "sidebarWidth": 260,
+  "contentLeft": 0,
+  "contentMarginLeft": "0px",
+  "container": {
+    "left": 0,
+    "width": 720
+  },
+  "codedContent": {
+    "left": 0,
+    "width": 720
+  },
+  "page": {
+    "left": 32,
+    "width": 656
+  },
+  "card": {
+    "left": 32,
+    "width": 656
+  },
+  "table": null,
+  "title": {
+    "left": 53.59375,
+    "width": 612.8125
+  }
+}

@@ -18,6 +18,11 @@ class UploadValidationTests(unittest.TestCase):
         self.assertEqual(validated_image_extension(create_image_bytes("PNG")), ".png")
         self.assertEqual(validated_image_extension(create_image_bytes("JPEG")), ".jpg")
 
+    def test_excludes_tiff_from_upload_decoders(self):
+        with self.assertRaises(HTTPException) as context:
+            validated_image_extension(create_image_bytes("TIFF"))
+        self.assertEqual(context.exception.status_code, 400)
+
     def test_rejects_non_image_content(self):
         with self.assertRaises(HTTPException) as context:
             validated_image_extension(b"<svg onload=alert(1)></svg>")

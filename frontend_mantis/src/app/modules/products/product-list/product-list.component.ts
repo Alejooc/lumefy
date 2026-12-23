@@ -1,4 +1,5 @@
 import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from '../../../core/services/api.service';
 import { SweetAlertService } from '../../../theme/shared/services/sweet-alert.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -59,6 +60,8 @@ export class ProductListComponent implements OnInit {
     private cdr = inject(ChangeDetectorRef);
     private exportService = inject(ExportService);
     private permissions = inject(PermissionService);
+    private route = inject(ActivatedRoute);
+    private router = inject(Router);
     private loadRequestId = 0;
 
     products: Product[] = [];
@@ -85,11 +88,26 @@ export class ProductListComponent implements OnInit {
         return this.permissions.hasPermission('manage_storefront_content');
     }
 
+    get catalogReturnParams(): Record<string, string | number> {
+        return {
+            ...(this.searchQuery.trim() ? { search: this.searchQuery.trim() } : {}),
+            page: this.page,
+            page_size: this.pageSize,
+            ...(this.showArchived ? { archived: 'true' } : {})
+        };
+    }
+
     displayImageUrl(value: string | null | undefined): string {
         return productImageUrl(value);
     }
 
     ngOnInit(): void {
+        const query = this.route.snapshot.queryParamMap;
+        this.searchQuery = query.get('search') || '';
+        this.page = Math.max(1, Number(query.get('page')) || 1);
+        const requestedPageSize = Number(query.get('page_size'));
+        if ([25, 50, 100].includes(requestedPageSize)) this.pageSize = requestedPageSize;
+        this.showArchived = query.get('archived') === 'true';
         this.auth.currentCompany.subscribe(company => {
             if (company && company.currency_symbol) {
                 this.currencySymbol = company.currency_symbol;
@@ -138,6 +156,7 @@ export class ProductListComponent implements OnInit {
     onSearch() {
         this.clearSelection();
         this.page = 1;
+        this.updateCatalogUrl();
         this.loadProducts();
     }
 
@@ -148,6 +167,7 @@ export class ProductListComponent implements OnInit {
         this.showArchived = !this.showArchived;
         this.page = 1;
         this.clearSelection();
+        this.updateCatalogUrl();
         this.loadProducts();
     }
 
@@ -177,6 +197,7 @@ export class ProductListComponent implements OnInit {
                         this.clearSelection();
                         this.showArchived = false;
                         this.page = 1;
+                        this.updateCatalogUrl();
                         this.isLoading = false;
                         const missingText = response.not_found.length
                             ? ` ${response.not_found.length} no estaban archivados.`
@@ -319,6 +340,7 @@ export class ProductListComponent implements OnInit {
         this.pageSize = nextPageSize;
         this.page = 1;
         this.clearSelection();
+        this.updateCatalogUrl();
         this.loadProducts();
     }
 
@@ -327,7 +349,16 @@ export class ProductListComponent implements OnInit {
             return;
         }
         this.page = page;
+        this.updateCatalogUrl();
         this.loadProducts();
+    }
+
+    private updateCatalogUrl(): void {
+        void this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams: this.catalogReturnParams,
+            replaceUrl: true
+        });
     }
 
     get pageNumbers(): number[] {
@@ -477,6 +508,36 @@ export class ProductListComponent implements OnInit {
                         }
                     });
             });
+    }
+
+    archiveSelected(): void {
+        const productIds = Array.from(this.selectedProductIds);
+        if (!productIds.length || this.isLoading || !this.canManageInventory) return;
+
+        this.swal.confirm(
+            '¿Archivar productos seleccionados?',
+            `Se ocultarán ${productIds.length} producto(s) del catálogo, las ventas y la tienda. El historial y las existencias se conservarán y podrás reactivarlos desde «Ver archivados».`
+        ).then((result) => {
+            if (!result.isConfirmed) return;
+            this.isLoading = true;
+            this.apiService.post<{ archived: number; not_found: string[] }>('/products/bulk-archive', {
+                product_ids: productIds
+            }).subscribe({
+                next: (response) => {
+                    this.clearSelection();
+                    this.isLoading = false;
+                    this.swal.success('Productos archivados', `${response.archived} producto(s) archivado(s).`);
+                    this.loadProducts();
+                },
+                error: (err) => {
+                    const detail = err?.error?.detail;
+                    this.swal.error('No se pudieron archivar los productos',
+                        typeof detail === 'string' ? detail : 'Intenta nuevamente.');
+                    this.isLoading = false;
+                    this.cdr.detectChanges();
+                }
+            });
+        });
     }
 
     deleteAllProducts(): void {

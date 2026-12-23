@@ -100,7 +100,9 @@ export class EcommerceOverviewComponent implements OnInit {
     return [
       {
         label: 'Tienda configurada',
-        detail: storefront?.is_enabled ? 'Activa y lista para recibir visitas' : 'Revisa los datos principales',
+        detail: storefront?.is_enabled
+          ? this.verifiedDomainsCount ? 'Dominio verificado; lista para recibir visitas' : 'Habilitada; configura o verifica el dominio'
+          : 'Revisa los datos principales',
         done: Boolean(storefront?.is_enabled),
         route: '/apps/ecommerce/store',
         requiredPermission: 'manage_storefront',

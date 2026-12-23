@@ -5,12 +5,32 @@ import { Subject, of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { InvoiceService } from '../../../core/services/invoice.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { PermissionService } from '../../../core/services/permission.service';
 import { Sale, SaleService } from '../../../core/services/sale.service';
 import { LogisticsService } from '../../logistics/logistics.service';
 import { SalesViewComponent } from './sales-view.component';
 
 describe('SalesViewComponent route request ordering', () => {
+  it('formats the same UTC instant in the configured company time zone', () => {
+    const company = { timezone: 'America/Bogota' };
+    TestBed.configureTestingModule({ providers: [
+      { provide: ActivatedRoute, useValue: { paramMap: of({ get: () => null }) } },
+      { provide: Router, useValue: { navigate: vi.fn() } },
+      { provide: SaleService, useValue: {} },
+      { provide: LogisticsService, useValue: {} },
+      { provide: InvoiceService, useValue: {} },
+      { provide: AuthService, useValue: { currentCompanyValue: company } },
+      { provide: PermissionService, useValue: { hasPermission: () => true } },
+      { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } }
+    ] });
+    const component = TestBed.runInInjectionContext(() => new SalesViewComponent());
+    const instant = '2026-12-18T02:00:00Z';
+    expect(component.formatSaleDate(instant)).toContain('17 de dic de 2026');
+    company.timezone = 'UTC';
+    expect(component.formatSaleDate(instant)).toContain('18 de dic de 2026');
+  });
+
   it('traps Tab in the delivery dialog and closes it with Escape', () => {
     TestBed.configureTestingModule({ providers: [
       { provide: ActivatedRoute, useValue: { paramMap: of({ get: () => null }) } },
@@ -18,6 +38,7 @@ describe('SalesViewComponent route request ordering', () => {
       { provide: SaleService, useValue: {} },
       { provide: LogisticsService, useValue: {} },
       { provide: InvoiceService, useValue: {} },
+      { provide: AuthService, useValue: { currentCompanyValue: { timezone: 'America/Bogota' } } },
       { provide: PermissionService, useValue: { hasPermission: () => true } },
       { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } }
     ] });
@@ -67,6 +88,7 @@ describe('SalesViewComponent route request ordering', () => {
         { provide: SaleService, useValue: saleService },
         { provide: LogisticsService, useValue: { getPackages: () => of([]) } },
         { provide: InvoiceService, useValue: {} },
+        { provide: AuthService, useValue: { currentCompanyValue: { timezone: 'America/Bogota' } } },
         { provide: PermissionService, useValue: { hasPermission: () => true } },
         { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } }
       ]
@@ -101,6 +123,7 @@ describe('SalesViewComponent route request ordering', () => {
       { provide: SaleService, useValue: saleService },
       { provide: LogisticsService, useValue: logistics },
       { provide: InvoiceService, useValue: {} },
+      { provide: AuthService, useValue: { currentCompanyValue: { timezone: 'America/Bogota' } } },
       { provide: PermissionService, useValue: { hasPermission: () => true } },
       { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } }
     ] });
@@ -128,6 +151,7 @@ describe('SalesViewComponent route request ordering', () => {
       { provide: SaleService, useValue: saleService },
       { provide: LogisticsService, useValue: logistics },
       { provide: InvoiceService, useValue: {} },
+      { provide: AuthService, useValue: { currentCompanyValue: { timezone: 'America/Bogota' } } },
       { provide: PermissionService, useValue: { hasPermission: () => true } },
       { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } }
     ] });

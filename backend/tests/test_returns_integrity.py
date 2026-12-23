@@ -5,7 +5,7 @@ from pydantic import ValidationError
 from fastapi import HTTPException
 from uuid import uuid4
 
-from app.api.v1.endpoints.returns import _return_line_amount, register_manual_refund
+from app.api.v1.endpoints.returns import _return_line_amount, register_manual_refund, reject_return
 from app.models.return_order import ReturnStatus
 from app.schemas.return_order import RefundConfirmation, ReturnOrderCreate
 
@@ -19,7 +19,33 @@ def test_return_amount_uses_captured_net_line_value():
 
 def test_return_creation_requires_at_least_one_item():
     with pytest.raises(ValidationError):
-        ReturnOrderCreate(sale_id="12e77d25-4f0b-4425-92b8-fbb0e8e8422f", items=[])
+        ReturnOrderCreate(sale_id="12e77d25-4f0b-4425-92b8-fbb0e8e8422f", reason="Defectuoso", items=[])
+
+
+def test_return_creation_requires_a_descriptive_reason():
+    base = {"sale_id": "12e77d25-4f0b-4425-92b8-fbb0e8e8422f", "items": [{
+        "sale_item_id": "12e77d25-4f0b-4425-92b8-fbb0e8e8422f", "quantity": 1
+    }]}
+    with pytest.raises(ValidationError):
+        ReturnOrderCreate(**base)
+    with pytest.raises(ValidationError):
+        ReturnOrderCreate(**base, reason=" ")
+    assert ReturnOrderCreate(**base, reason="Producto defectuoso").reason == "Producto defectuoso"
+
+
+@pytest.mark.asyncio
+async def test_reject_return_is_terminal_and_does_not_change_inventory_or_ledger():
+    ret = SimpleNamespace(id=uuid4(), status=ReturnStatus.PENDING, company_id=uuid4())
+    db = _db_with_return(ret)
+    actor = SimpleNamespace(company_id=ret.company_id)
+    result = await reject_return(ret.id, db=db, current_user=actor)
+    assert result is ret
+    assert ret.status == ReturnStatus.REJECTED
+    db.commit.assert_awaited_once()
+    with pytest.raises(HTTPException) as error:
+        await reject_return(ret.id, db=db, current_user=actor)
+    assert error.value.status_code == 400
+    assert db.commit.await_count == 1
 
 
 def _db_with_return(ret, storefront=None):
@@ -30,6 +56,7 @@ def _db_with_return(ret, storefront=None):
         execute=AsyncMock(return_value=result),
         add=Mock(),
         commit=AsyncMock(),
+        refresh=AsyncMock(),
     )
     return db
 

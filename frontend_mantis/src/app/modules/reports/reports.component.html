@@ -1,6 +1,7 @@
 <div class="row mb-4">
   <div class="col-sm-12">
-    <div class="card">
+    <details class="card report-filter-panel">
+      <summary class="card-header report-filter-summary">Filtros · {{ filterSummary }}</summary>
       <div class="card-body">
         <div class="row align-items-end">
           <div class="col-md-3 mb-3 mb-md-0">
@@ -54,7 +55,7 @@
           }
         </div>
       </div>
-    </div>
+    </details>
   </div>
 </div>
 
@@ -530,6 +531,7 @@
                     number:'1.2-2' }}
                   </h3>
                   <div class="text-success fw-bold small">Costo Total</div>
+                  <small class="text-muted d-block mt-1">Existencias actuales × costo promedio. No depende del periodo de ventas.</small>
                 </div>
                 <div class="feature-icon bg-light-primary text-primary">
                   <i class="ti ti-package fs-2"></i>
@@ -539,7 +541,7 @@
                 <div class="row text-center">
                   <div class="col-6 border-end">
                     <h5 class="mb-0">{{ inventoryValue.total_items }}</h5>
-                    <small class="text-muted">Items Totales</small>
+                    <small class="text-muted">Unidades actuales</small>
                   </div>
                   <div class="col-6">
                     <h5 class="mb-0 text-danger">{{ inventoryValue.low_stock_items }}</h5>
@@ -550,14 +552,30 @@
             </div>
             <div class="col-md-8">
               <app-card [cardTitle]="'Análisis de Rotación de Inventario'" [showHeader]="true">
-                <div class="d-flex justify-content-between mb-3">
-                  <p class="text-muted mb-0">Demuestra la relación entre lo que tienes en stock y lo que has
-                  vendido en este periodo.</p>
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-3 report-turnover-toolbar">
+                  <p class="text-muted mb-0">Unidades vendidas y existencias actuales para el periodo seleccionado.</p>
                   <button class="btn btn-sm btn-outline-secondary" (click)="exportToCSV('inventory-turnover')">
                     <i class="ti ti-download me-1"></i> Exportar CSV
                   </button>
                 </div>
-                <div class="table-responsive" style="max-height: 350px;">
+                <div class="report-turnover-mobile">
+                  @for (item of inventoryTurnover; track item) {
+                    <article class="card border mb-2 report-turnover-card">
+                      <div class="card-body py-3">
+                        <h6 class="mb-2 text-break">{{ item.product_name }}</h6>
+                        <div class="row g-2 text-center">
+                          <div class="col-4"><small class="d-block text-muted">Stock</small><strong>{{ item.stock }}</strong></div>
+                          <div class="col-4"><small class="d-block text-muted">Vendidos</small><strong>{{ item.sold_quantity }}</strong></div>
+                          <div class="col-4"><small class="d-block text-muted">Rotación</small><strong>{{ item.turnover_rate | number:'1.1-2' }}x</strong></div>
+                        </div>
+                      </div>
+                    </article>
+                  }
+                  @if (inventoryTurnover.length === 0) {
+                    <div class="alert alert-light border mb-0">No hay movimientos de inventario para este periodo y sucursal.</div>
+                  }
+                </div>
+                <div class="table-responsive report-turnover-desktop" style="max-height: 350px;">
                   <table class="table table-hover table-sm">
                     <thead class="table-light sticky-top">
                       <tr>
@@ -581,6 +599,9 @@
                             </span>
                           </td>
                         </tr>
+                      }
+                      @if (inventoryTurnover.length === 0) {
+                        <tr><td colspan="4" class="text-center text-muted">No hay movimientos de inventario para este periodo y sucursal.</td></tr>
                       }
                     </tbody>
                   </table>

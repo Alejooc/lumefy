@@ -23,18 +23,21 @@
                 <button type="button" class="btn btn-sm btn-outline-warning text-nowrap" (click)="loadDependencies()" [disabled]="loading">Reintentar catálogos</button>
               </div>
             }
-            <div class="row mb-3">
-              <div class="col-md-6">
+            <div class="row g-3 mb-3 purchase-primary-fields">
+              <div class="col-md-5">
                 <label class="form-label" for="purchaseSupplier">Proveedor</label>
-                <select id="purchaseSupplier" class="form-select" formControlName="supplier_id"
-                  [class.is-invalid]="purchaseForm.get('supplier_id')?.invalid && purchaseForm.get('supplier_id')?.touched">
-                        <option value="">Seleccionar proveedor</option>
-                  @for (s of suppliers; track s) {
-                    <option [value]="s.id">{{ s.name }}</option>
-                  }
-                </select>
+                <ng-select [items]="suppliers" bindLabel="name" bindValue="id" formControlName="supplier_id"
+                  labelForId="purchaseSupplier" placeholder="Buscar proveedor…" [clearable]="true"
+                  [loading]="supplierSearchLoading" (search)="searchSuppliers($event.term)"
+                  [class.is-invalid]="purchaseForm.get('supplier_id')?.invalid && purchaseForm.get('supplier_id')?.touched"
+                  notFoundText="No se encontraron proveedores">
+                  <ng-template ng-option-tmp let-supplier="item">
+                    <span>{{ supplier.name }}</span>
+                    @if (supplier.email) { <small class="d-block text-muted">{{ supplier.email }}</small> }
+                  </ng-template>
+                </ng-select>
               </div>
-              <div class="col-md-6">
+              <div class="col-md-5">
                 <label class="form-label" for="purchaseBranch">Sucursal (Destino)</label>
                 <select id="purchaseBranch" class="form-select" formControlName="branch_id"
                   [class.is-invalid]="purchaseForm.get('branch_id')?.invalid && purchaseForm.get('branch_id')?.touched">
@@ -50,63 +53,74 @@
                   </div>
                 }
               </div>
-            </div>
-            <div class="row mb-3">
-              <div class="col-md-4">
+              <div class="col-md-2">
                 <label class="form-label" for="purchasePriceList">Lista de Precios</label>
                 <select id="purchasePriceList" class="form-select" formControlName="price_list_id">
-                  <option value="">Ninguna (Costo Manual)</option>
+                  <option value="">Costo manual</option>
                   @for (pl of priceLists; track pl) {
                     <option [value]="pl.id">{{ pl.name }}</option>
                   }
                 </select>
-              </div>
-              <div class="col-md-4">
-                <label class="form-label" for="purchaseOrderDate">Fecha del Pedido</label>
-                <input id="purchaseOrderDate" type="date" class="form-control" formControlName="order_date">
-              </div>
-              <div class="col-md-4">
-                <label class="form-label" for="purchaseExpectedDate">Fecha Esperada</label>
-                <input id="purchaseExpectedDate" type="date" class="form-control" formControlName="expected_date">
+                <small class="form-text">{{ priceListLoading ? 'Cargando costos…' : priceListNotice || 'La lista cambia el costo de las líneas con precio configurado.' }}</small>
               </div>
             </div>
-            <div class="row mb-3">
-              <div class="col-md-4">
-                <label class="form-label" for="purchasePaymentMethod">Método de Pago</label>
-                <select id="purchasePaymentMethod" class="form-select" formControlName="payment_method">
-                  <option value="CASH">Efectivo</option>
-                  <option value="CREDIT">Crédito (Cuenta por Pagar)</option>
-                  <option value="CARD">Tarjeta</option>
-                  <option value="BANK_TRANSFER">Transferencia</option>
-                </select>
-              </div>
-              <div class="col-md-8">
-                <label class="form-label" for="purchaseReference">N° de Factura / Referencia Proveedor</label>
-                <input id="purchaseReference" type="text" class="form-control" formControlName="reference_number"
-                  placeholder="Ej. FAC-12345">
+            <details class="purchase-extra-fields mb-3">
+              <summary>Datos complementarios <span>Fechas, pago, referencia y notas</span></summary>
+              <div class="row g-3 pt-3">
+                <div class="col-md-4">
+                  <label class="form-label" for="purchaseOrderDate">Fecha del pedido</label>
+                  <input id="purchaseOrderDate" type="date" class="form-control" formControlName="order_date">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label" for="purchaseExpectedDate">Fecha esperada</label>
+                  <input id="purchaseExpectedDate" type="date" class="form-control" formControlName="expected_date">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label" for="purchasePaymentMethod">Método de pago</label>
+                  <select id="purchasePaymentMethod" class="form-select" formControlName="payment_method">
+                    <option value="CASH">Efectivo</option>
+                    <option value="CREDIT">Crédito (Cuenta por pagar)</option>
+                    <option value="CARD">Tarjeta</option>
+                    <option value="BANK_TRANSFER">Transferencia</option>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="purchaseReference">N.º de factura / referencia del proveedor</label>
+                  <input id="purchaseReference" type="text" class="form-control" formControlName="reference_number" placeholder="Ej. FAC-12345">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="purchaseNotes">Notas</label>
+                  <textarea id="purchaseNotes" class="form-control" formControlName="notes" rows="2"></textarea>
                 </div>
               </div>
-              <div class="mb-3">
-                <label class="form-label" for="purchaseNotes">Notas</label>
-                <textarea id="purchaseNotes" class="form-control" formControlName="notes" rows="2"></textarea>
-              </div>
+            </details>
               <hr>
                 <!-- Products Section Header -->
-                <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-3 purchase-items-heading">
                   <h6>Productos</h6>
                   <button type="button" class="btn btn-primary btn-sm" (click)="addItem()">
                     <i class="ti ti-plus"></i> Agregar Producto
                   </button>
                 </div>
+                @if (purchaseForm.get('supplier_id')?.value || purchaseForm.get('branch_id')?.value) {
+                  <div class="purchase-context mb-3" aria-live="polite">
+                    @if (purchaseForm.get('supplier_id')?.value; as supplierId) {
+                      <span><strong>Proveedor:</strong> {{ getSupplierName(supplierId) }}</span>
+                    }
+                    @if (purchaseForm.get('branch_id')?.value; as branchId) {
+                      <span><strong>Destino:</strong> {{ getBranchName(branchId) }}</span>
+                    }
+                  </div>
+                }
                 <!-- Items Table -->
-                <div class="table-responsive">
-                  <table class="table table-hover align-middle">
+                <div class="table-responsive purchase-items-wrapper">
+                  <table class="table table-hover align-middle purchase-items-table">
                     <thead class="table-light">
                       <tr>
                         <th style="width: 40%">Producto</th>
                         <th style="width: 15%">Cantidad</th>
-                        <th style="width: 15%">Costo Unit.</th>
-                        <th style="width: 15%">Descuento</th>
+                        <th style="width: 15%">Costo unit. ({{ currencyCode }})</th>
+                        <th style="width: 15%">Descuento por línea</th>
                         <th style="width: 10%">Subtotal</th>
                         <th style="width: 5%">Acción</th>
                       </tr>
@@ -114,7 +128,7 @@
                     <tbody formArrayName="items">
                       @for (item of items.controls; track item; let i = $index) {
                         <tr [formGroupName]="i">
-                          <td>
+                          <td data-label="Producto">
                             <!-- In-Row Product Search -->
                             <label class="visually-hidden" [attr.for]="'purchaseProduct' + i">Producto {{ i + 1 }}</label>
                             <ng-select [items]="searchableItems" bindLabel="display" [labelForId]="'purchaseProduct' + i"
@@ -135,28 +149,30 @@
                               <small class="text-muted d-block mt-1"
                                 >
                                 {{ item.get('product_name')?.value }}
+                                @if (item.get('product_sku')?.value) { <span class="purchase-sku">SKU {{ item.get('product_sku')?.value }}</span> }
                               </small>
                             }
                           </td>
-                          <td>
+                          <td data-label="Cantidad">
                             <input type="number" class="form-control form-control-sm"
                               [attr.aria-label]="'Cantidad del producto ' + (i + 1)"
                               formControlName="quantity" min="1">
                             </td>
-                            <td>
+                            <td data-label="Costo unitario">
                               <input type="number" class="form-control form-control-sm"
                                 [attr.aria-label]="'Costo del producto ' + (i + 1)"
-                                formControlName="unit_cost" min="0">
+                                formControlName="unit_cost" min="0" step="0.01">
                               </td>
-                              <td>
+                              <td data-label="Descuento de la línea">
                                 <input type="number" class="form-control form-control-sm"
                                   [attr.aria-label]="'Descuento del producto ' + (i + 1)"
-                                  formControlName="discount" min="0" placeholder="0">
+                                  formControlName="discount" min="0" step="0.01" placeholder="0">
+                                <small class="form-text">Importe total, se resta una vez.</small>
                                 </td>
-                                <td class="text-end fw-bold">
+                                <td data-label="Subtotal neto" class="text-end fw-bold">
                                   {{ item.get('subtotal')?.value | number:'1.2-2' }}
                                 </td>
-                                <td class="text-end">
+                                <td data-label="Acción" class="text-end">
                                   <button type="button" class="btn btn-outline-danger btn-sm"
                                     (click)="removeItem(i)">
                                     <i class="ti ti-trash"></i>

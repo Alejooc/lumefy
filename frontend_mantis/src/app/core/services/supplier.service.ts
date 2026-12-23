@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
@@ -31,8 +31,10 @@ export class SupplierService {
 
     private apiUrl = `${environment.apiUrl}/suppliers`;
 
-    getSuppliers(): Observable<Supplier[]> {
-        return this.http.get<Supplier[]>(this.apiUrl);
+    getSuppliers(search = '', skip = 0, limit = 100): Observable<Supplier[]> {
+        let params = new HttpParams().set('skip', skip).set('limit', limit);
+        if (search.trim()) params = params.set('search', search.trim());
+        return this.http.get<Supplier[]>(this.apiUrl, { params });
     }
 
     createSupplier(supplier: SupplierPayload): Observable<Supplier> {

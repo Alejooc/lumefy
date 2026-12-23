@@ -9,6 +9,7 @@ class SupplierBase(BaseModel):
     phone: Optional[str] = None
     address: Optional[str] = None
     tax_id: Optional[str] = None
+    price_list_id: Optional[UUID] = None
 
 class SupplierCreate(SupplierBase):
     pass

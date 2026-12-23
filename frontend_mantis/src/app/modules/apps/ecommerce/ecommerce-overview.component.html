@@ -30,7 +30,7 @@
           </div>
           <div class="overview-store-summary__details">
             <span class="overview-status" [class.is-live]="selectedStorefront.is_enabled">
-              <i class="ti ti-circle-filled"></i> {{ selectedStorefront.is_enabled ? 'Activa' : 'Borrador' }}
+              <i class="ti ti-circle-filled"></i> {{ selectedStorefront.is_enabled ? 'Habilitada' : 'Borrador' }}
             </span>
             <span><i class="ti ti-brush me-1"></i>{{ selectedStorefront.theme_key }}</span>
             <span><i class="ti ti-world me-1"></i>{{ selectedStorefront.language.toUpperCase() }} · {{ selectedStorefront.currency }}</span>

@@ -14,7 +14,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
             <i class="ti ti-lock text-warning" style="font-size: 2.5rem" aria-hidden="true"></i>
             <h2 class="h4 mt-3">No tienes acceso a esta sección</h2>
             <p class="text-muted mb-4">{{ message }}</p>
-            <a class="btn btn-primary" routerLink="/profile">Volver a mi perfil</a>
+            <a class="btn btn-primary" routerLink="/profile">Volver a una sección autorizada · Mi perfil</a>
           </div>
         </div>
       </div>
@@ -30,12 +30,24 @@ export class AccessDeniedComponent implements OnInit {
       const permission = params.get('forbidden');
       const app = params.get('unavailable');
       if (permission) {
-        this.message = `Tu rol no tiene el permiso requerido (${permission}). Solicita a la persona administradora de tu empresa que revise tus permisos.`;
+        const label = this.permissionLabel(permission);
+        this.message = `Tu rol no tiene permiso para esta sección${label ? ` (${label})` : ''}. Solicita a la persona administradora de tu empresa que revise tus permisos.`;
       } else if (app) {
         this.message = `La aplicación “${app}” no está disponible para tu empresa o tu rol no permite abrirla.`;
       } else if (params.has('company')) {
         this.message = 'Tu usuario aún no está asociado a una empresa activa.';
       }
     });
+  }
+
+  private permissionLabel(code: string): string {
+    const labels: Record<string, string> = {
+      manage_sales: 'gestionar ventas', view_sales: 'ver ventas', create_sales: 'crear ventas',
+      manage_company: 'gestionar la empresa', manage_users: 'gestionar usuarios',
+      manage_inventory: 'gestionar inventario', view_inventory: 'ver inventario',
+      manage_settings: 'gestionar configuración', manage_storefront: 'gestionar la tienda en línea',
+      view_storefront: 'ver la tienda en línea', pos_access: 'acceder a caja'
+    };
+    return labels[code] || '';
   }
 }

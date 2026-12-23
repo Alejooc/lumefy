@@ -20,6 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.integration import IntegrationSource
 from app.models.product import Product
 from app.models.product_image import ProductImage
+from app.services.image_upload import IMAGE_EXTENSIONS
 from app.services.integration_errors import IntegrationRequestError
 
 LOGGER = logging.getLogger("lumefy.integration")
@@ -139,7 +140,7 @@ async def cache_provider_asset(
         if not extension:
             raise IntegrationRequestError("Formato de imagen no permitido para almacenamiento local.", 415)
         try:
-            with Image.open(BytesIO(body)) as image:
+            with Image.open(BytesIO(body), formats=tuple(IMAGE_EXTENSIONS)) as image:
                 image.verify()
         except (Image.DecompressionBombError, UnidentifiedImageError, OSError, SyntaxError, ValueError) as exc:
             raise IntegrationRequestError("El proveedor devolvió una imagen corrupta.", 422) from exc

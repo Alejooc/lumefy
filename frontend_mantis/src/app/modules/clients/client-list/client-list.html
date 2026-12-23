@@ -20,18 +20,25 @@
             <option value="at_risk">En riesgo</option>
           </select>
         </div>
-        <div class="col-md-6 d-flex flex-wrap justify-content-end gap-2">
-          <div class="btn-group btn-group-sm">
-            <button class="btn btn-outline-success" (click)="exportData('excel')">
+        <div class="col-md-6 d-flex flex-wrap justify-content-end gap-2 client-list-actions">
+          @if (canManageClients) { <div class="btn-group btn-group-sm client-export-desktop">
+            <button type="button" class="btn btn-outline-success" (click)="exportData('excel')">
               <i class="ti ti-file"></i> Excel
             </button>
-            <button class="btn btn-outline-success" (click)="exportData('csv')">
+            <button type="button" class="btn btn-outline-success" (click)="exportData('csv')">
               <i class="ti ti-file-text"></i> CSV
             </button>
           </div>
-          <button class="btn btn-primary" [routerLink]="['/clients/new']">
+          <details class="client-export-mobile">
+            <summary>Exportar</summary>
+            <div class="client-export-menu">
+              <button type="button" class="btn btn-outline-success" (click)="exportData('excel')">Excel</button>
+              <button type="button" class="btn btn-outline-success" (click)="exportData('csv')">CSV</button>
+            </div>
+          </details> }
+          @if (canManageClients) { <button type="button" class="btn btn-primary" [routerLink]="['/clients/new']" [queryParams]="listQueryParams">
             <i class="ti ti-plus"></i> Nuevo cliente
-          </button>
+          </button> }
         </div>
       </div>
         @if (isLoading) {
@@ -41,22 +48,61 @@
         }
 
         @if (!isLoading && loadError) {
-          <app-request-feedback [error]="loadError" (retry)="loadClients()"></app-request-feedback>
+          <app-request-feedback [error]="loadError" (retry)="loadClients(false)"></app-request-feedback>
         }
         @if (clients.length > 0 && !isLoading && !loadError) {
-          <div class="table-responsive">
+          <div class="client-mobile-list d-lg-none" aria-label="Lista de clientes">
+            @for (client of clients; track client.id) {
+              <article class="client-mobile-card">
+                <header class="client-mobile-card__header">
+                  <div class="client-name-block">
+                    <h6>{{ client.name }}</h6>
+                    <span class="badge" [ngClass]="{
+                      'bg-success': client.status === 'active', 'bg-warning': client.status === 'prospective',
+                      'bg-danger': client.status === 'at_risk', 'bg-secondary': client.status === 'inactive'
+                    }">{{ statusLabel(client.status) }}</span>
+                  </div>
+                </header>
+                @if (client.tax_id) { <p class="client-mobile-card__meta"><span>Identificación</span><strong>{{ client.tax_id }}</strong></p> }
+                <div class="client-mobile-contact">
+                  <span class="client-mobile-contact__label">Contacto preferente</span>
+                  @if (client.email) {
+                    <div class="client-email-line">
+                      <a class="client-email" [href]="'mailto:' + client.email">{{ client.email }}</a>
+                      <button type="button" class="btn btn-sm btn-outline-secondary" (click)="copyEmail(client.email)"
+                        [attr.aria-label]="'Copiar correo de ' + client.name" [title]="copiedEmail === client.email ? 'Copiado' : 'Copiar correo'">
+                        <i class="ti" [ngClass]="copiedEmail === client.email ? 'ti-check' : 'ti-copy'"></i>
+                      </button>
+                    </div>
+                  } @else if (client.phone) {
+                    <a [href]="'tel:' + client.phone">{{ client.phone }}</a>
+                  } @else { <span class="text-muted">Sin datos de contacto</span> }
+                  @if (client.email && client.phone) { <a class="client-phone" [href]="'tel:' + client.phone">{{ client.phone }}</a> }
+                </div>
+                @if (client.notes) { <p class="client-mobile-card__notes">{{ client.notes }}</p> }
+                <div class="client-mobile-card__actions">
+                  <a class="btn btn-primary" [routerLink]="['/clients/view', client.id]" [queryParams]="listQueryParams">Abrir ficha</a>
+                  @if (canManageClients) {
+                    <a class="btn btn-outline-primary" [routerLink]="['/clients/edit', client.id]" [queryParams]="listQueryParams" [attr.aria-label]="'Editar ' + client.name">Editar</a>
+                    <button type="button" class="btn btn-outline-danger" (click)="deleteClient(client.id)" [attr.aria-label]="'Eliminar ' + client.name">Eliminar</button>
+                  }
+                </div>
+              </article>
+            }
+          </div>
+          <div class="table-responsive client-desktop-table d-none d-lg-block">
             <table class="table table-hover">
               <thead>
                 <tr>
                   <th>Nombre</th>
                   <th>Identificación</th>
-                  <th>Email</th>
+                  <th>Correo</th>
                   <th>Teléfono</th>
                   <th class="text-end">Acciones</th>
                 </tr>
               </thead>
               <tbody>
-                @for (client of clients; track client) {
+                @for (client of clients; track client.id) {
                   <tr>
                     <td>
                       <div class="d-inline-block align-middle">
@@ -67,7 +113,7 @@
                                             'bg-warning': client.status === 'prospective',
                                             'bg-danger': client.status === 'at_risk',
                                             'bg-secondary': client.status === 'inactive'
-                                        }" style="font-size: 0.65rem;">{{ client.status | uppercase }}</span>
+                                        }" style="font-size: 0.65rem;">{{ statusLabel(client.status) }}</span>
                           @if (client.notes) {
                             <p class="m-b-0 text-muted">{{ client.notes }}</p>
                           }
@@ -75,33 +121,57 @@
                       </div>
                     </td>
                     <td>{{ client.tax_id || '-' }}</td>
-                    <td>{{ client.email || '-' }}</td>
+                    <td>
+                      @if (client.email) {
+                        <div class="client-email-line">
+                          <a class="client-email" [href]="'mailto:' + client.email">{{ client.email }}</a>
+                          <button type="button" class="btn btn-sm btn-outline-secondary client-copy-button" (click)="copyEmail(client.email)"
+                            [attr.aria-label]="'Copiar correo de ' + client.name" [title]="copiedEmail === client.email ? 'Copiado' : 'Copiar correo'">
+                            <i class="ti" [ngClass]="copiedEmail === client.email ? 'ti-check' : 'ti-copy'"></i>
+                          </button>
+                        </div>
+                      } @else { <span>-</span> }
+                    </td>
                     <td>{{ client.phone || '-' }}</td>
                     <td class="text-end">
-                      <button [routerLink]="['/clients/view', client.id]"
+                      <button type="button" [routerLink]="['/clients/view', client.id]" [queryParams]="listQueryParams"
                         class="btn btn-icon btn-outline-info btn-sm me-1"
-                        title="Ver Perfil y Estado de Cuenta">
+                        [attr.aria-label]="'Abrir ficha de ' + client.name" title="Ver perfil y estado de cuenta">
                         <i class="ti ti-eye"></i>
                       </button>
-                      <button [routerLink]="['/clients/edit', client.id]"
-                        class="btn btn-icon btn-outline-primary btn-sm me-1" title="Editar">
-                        <i class="ti ti-edit"></i>
-                      </button>
-                      <button (click)="deleteClient(client.id)" class="btn btn-icon btn-outline-danger btn-sm"
-                        title="Eliminar">
-                        <i class="ti ti-trash"></i>
-                      </button>
+                      @if (canManageClients) {
+                        <button type="button" [routerLink]="['/clients/edit', client.id]" [queryParams]="listQueryParams"
+                          class="btn btn-icon btn-outline-primary btn-sm me-1" [attr.aria-label]="'Editar ' + client.name" title="Editar">
+                          <i class="ti ti-edit"></i>
+                        </button>
+                        <span class="client-delete-separator" aria-hidden="true"></span>
+                        <button type="button" (click)="deleteClient(client.id)" class="btn btn-icon btn-outline-danger btn-sm"
+                          [attr.aria-label]="'Eliminar ' + client.name" title="Eliminar">
+                          <i class="ti ti-trash"></i>
+                        </button>
+                      }
                     </td>
                   </tr>
                 }
               </tbody>
             </table>
           </div>
+          <div class="d-flex justify-content-between align-items-center gap-2 py-2">
+            <small class="text-muted">Clientes {{ pageSkip + 1 }}–{{ pageSkip + clients.length }}{{ canLoadMore ? '+' : '' }}</small>
+            <div class="btn-group" role="group" aria-label="Paginación de clientes">
+              <button class="btn btn-outline-secondary btn-sm" type="button" (click)="previousPage()" [disabled]="pageSkip === 0 || isLoading">Anterior</button>
+              <button class="btn btn-outline-secondary btn-sm" type="button" (click)="nextPage()" [disabled]="!canLoadMore || isLoading">Siguiente</button>
+            </div>
+          </div>
         }
 
         @if (clients.length === 0 && !isLoading && !loadError) {
           <div class="text-center py-5 border rounded bg-light-subtle">
-            <h6 class="mb-2">No hay clientes registrados</h6>
+            <h6 class="mb-2">{{ pageSkip > 0 ? 'No hay más clientes' : 'No hay clientes registrados' }}</h6>
+            @if (pageSkip > 0) {
+              <p class="text-muted mb-3">Llegaste al final de esta lista.</p>
+              <button class="btn btn-outline-secondary btn-sm" type="button" (click)="previousPage()">Volver a la página anterior</button>
+            }
             @if (!searchQuery) {
               <p class="text-muted mb-3">Crea tu primer cliente para asociarlo a ventas y
               reportes.</p>
@@ -110,9 +180,11 @@
               <p class="text-muted mb-3">No hubo coincidencias para <strong>"{{ searchQuery
               }}"</strong>.</p>
             }
-            <div class="d-flex justify-content-center gap-2 flex-wrap">
-              <a class="btn btn-primary btn-sm" [routerLink]="['/clients/new']">Crear primer cliente</a>
-            </div>
+            @if (pageSkip === 0 && canManageClients) {
+              <div class="d-flex justify-content-center gap-2 flex-wrap">
+                <a class="btn btn-primary btn-sm" [routerLink]="['/clients/new']">Crear primer cliente</a>
+              </div>
+            }
           </div>
         }
       </app-card>

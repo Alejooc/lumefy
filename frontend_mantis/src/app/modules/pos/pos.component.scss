@@ -107,6 +107,24 @@
   border-bottom: 1px solid var(--bs-border-color);
 }
 
+.pos-remove-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+}
+
+.pos-variant-options button {
+  min-height: 44px;
+  white-space: normal;
+}
+
+.pos-card-footer > button {
+  min-height: 48px;
+}
+
 .pos-mobile-tabs {
   display: none;
   background: var(--bs-body-bg);

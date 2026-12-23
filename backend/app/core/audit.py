@@ -29,7 +29,8 @@ async def log_activity(
     entity_id: str,
     user_id: str = None,
     company_id: str = None,
-    details: dict = None
+    details: dict = None,
+    created_at: datetime | None = None,
 ):
     """
     Logs an activity to the audit_logs table.
@@ -51,7 +52,7 @@ async def log_activity(
             details=jsonable_encoder(event_details) if event_details else None,
             # Application time preserves event order when several events share
             # one database transaction (PostgreSQL transaction timestamps tie).
-            created_at=datetime.now(timezone.utc),
+            created_at=created_at or datetime.now(timezone.utc),
         )
         db.add(audit_log)
         # We don't commit here usually to keep it in the same transaction as the action being logged.
@@ -76,6 +77,7 @@ async def log_sale_event(
     reference: str | None = None,
     metadata: dict | None = None,
     user_id: str | None = None,
+    occurred_at: datetime | None = None,
 ) -> None:
     """Record a business event that can be shown in a sale timeline."""
     await log_activity(
@@ -95,4 +97,5 @@ async def log_sale_event(
             "metadata": metadata or {},
             "actor_type": "user" if user_id else "system",
         },
+        created_at=occurred_at,
     )

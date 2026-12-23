@@ -18,6 +18,26 @@ export class PickingComponent implements OnInit {
     loading = false;
     loadError = '';
 
+    get physicalItems(): SaleItem[] {
+        return (this.sale?.items || []).filter(item => item.product?.product_type !== 'SERVICE');
+    }
+
+    get requestedUnits(): number {
+        return this.physicalItems.reduce((total, item) => total + Number(item.quantity || 0), 0);
+    }
+
+    get preparedUnits(): number {
+        return this.physicalItems.reduce((total, item) => total + Math.min(Number(item.quantity_picked || 0), Number(item.quantity || 0)), 0);
+    }
+
+    get missingUnits(): number {
+        return Math.max(0, this.requestedUnits - this.preparedUnits);
+    }
+
+    get canFinishPicking(): boolean {
+        return !!this.sale && this.missingUnits === 0;
+    }
+
     private route = inject(ActivatedRoute);
     private router = inject(Router);
     private saleService = inject(SaleService);
@@ -72,24 +92,20 @@ export class PickingComponent implements OnInit {
     }
 
     finishPicking() {
-        if (!this.saleId || !this.sale) return;
-        const allPicked = this.sale.items?.every((item: SaleItem) => (item.quantity_picked || 0) >= item.quantity);
-        const message = allPicked
-            ? 'Marcar picking como finalizado y pasar a empaque?'
-            : 'Hay items pendientes de pickear. Deseas continuar igual?';
+        if (!this.saleId || !this.sale || !this.canFinishPicking) return;
 
         Swal.fire({
-            title: 'Confirmar Picking',
-            text: message,
+            title: 'Finalizar preparación',
+            text: 'Todas las unidades están preparadas. ¿Pasar el pedido a empaque?',
             icon: 'question',
             showCancelButton: true,
-            confirmButtonText: 'Si, finalizar'
+            confirmButtonText: 'Sí, finalizar'
         }).then((result) => {
             if (!result.isConfirmed) return;
             this.saleService.updateStatus(this.saleId as string, 'PACKING').subscribe({
                 next: () => {
                     this.cdr.detectChanges();
-                    Swal.fire('Exito', 'Picking finalizado', 'success').then(() => {
+                    Swal.fire('Éxito', 'Preparación finalizada', 'success').then(() => {
                         this.router.navigate(['/logistics/packing', this.saleId]);
                     });
                 },

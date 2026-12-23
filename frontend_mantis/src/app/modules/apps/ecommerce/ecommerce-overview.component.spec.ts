@@ -9,6 +9,26 @@ import { SweetAlertService } from '../../../theme/shared/services/sweet-alert.se
 import { EcommerceOverviewComponent } from './ecommerce-overview.component';
 
 describe('EcommerceOverviewComponent partial metrics', () => {
+  it('does not imply an enabled store is ready for visits before its domain is verified', async () => {
+    await TestBed.configureTestingModule({
+      imports: [EcommerceOverviewComponent],
+      providers: [
+        { provide: StorefrontAdminService, useValue: {} },
+        { provide: EcommerceContextService, useValue: {} },
+        { provide: PermissionService, useValue: { hasPermission: () => true } },
+        { provide: SweetAlertService, useValue: {} }
+      ]
+    }).compileComponents();
+
+    const component = TestBed.runInInjectionContext(() => new EcommerceOverviewComponent());
+    component.storefronts = [{ id: 'store-1', name: 'Tienda', subdomain: '', is_enabled: true } as never];
+    component.selectedStorefrontId = 'store-1';
+    expect(component.setupChecks[0].detail).toBe('Habilitada; configura o verifica el dominio');
+
+    component.domains = [{ id: 'domain-1', is_verified: true } as never];
+    expect(component.setupChecks[0].detail).toBe('Dominio verificado; lista para recibir visitas');
+  });
+
   it('maps readiness blockers to the responsible module and checks its permission', async () => {
     const permissions = { hasPermission: vi.fn<(permission: string) => boolean>().mockReturnValue(false) };
     await TestBed.configureTestingModule({

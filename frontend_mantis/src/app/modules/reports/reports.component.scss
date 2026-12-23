@@ -14,3 +14,46 @@
 .text-danger {
     color: #dc3545 !important;
 }
+
+.report-filter-summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.report-turnover-mobile {
+    display: none;
+}
+
+@media (min-width: 768px) {
+    .report-filter-panel > .card-body {
+        display: block;
+    }
+
+    .report-filter-summary {
+        display: none;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .report-turnover-toolbar {
+        flex-direction: column;
+        align-items: stretch !important;
+    }
+
+    .report-turnover-toolbar button {
+        align-self: flex-end;
+        width: fit-content;
+    }
+
+    .report-turnover-desktop {
+        display: none;
+    }
+
+    .report-turnover-mobile {
+        display: block;
+    }
+
+    .report-turnover-card:last-child {
+        margin-bottom: 0 !important;
+    }
+}

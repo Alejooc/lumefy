@@ -1,11 +1,12 @@
 from typing import Annotated, Any, List
 from uuid import UUID
 from fastapi import APIRouter, Depends, Header, HTTPException
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.core import auth
 from app.core.database import get_db
 from app.models.supplier import Supplier
+from app.models.pricelist import PriceList, PriceListType
 from app.models.user import User
 from app.core.permissions import PermissionChecker
 from app.core.audit import log_activity
@@ -15,17 +16,36 @@ from app.schemas import account_ledger as account_ledger_schemas
 
 router = APIRouter()
 
+
+async def _validate_supplier_price_list(db: AsyncSession, company_id: UUID, price_list_id: UUID | None) -> None:
+    if price_list_id is None:
+        return
+    price_list = await db.scalar(select(PriceList.id).where(
+        PriceList.id == price_list_id,
+        PriceList.company_id == company_id,
+        PriceList.type == PriceListType.PURCHASE,
+        PriceList.active == True,
+    ))
+    if price_list is None:
+        raise HTTPException(status_code=404, detail="Lista de costos no encontrada")
+
 @router.get("/", response_model=List[schemas.Supplier])
 async def read_suppliers(
     db: AsyncSession = Depends(get_db),
     skip: int = 0,
     limit: int = 100,
+    search: str | None = None,
     current_user: User = Depends(PermissionChecker("view_products")), # Using view_products for now
 ) -> Any:
     """
     Retrieve suppliers.
     """
-    query = select(Supplier).where(Supplier.company_id == current_user.company_id).offset(skip).limit(limit)
+    query = select(Supplier).where(Supplier.company_id == current_user.company_id)
+    if search and search.strip():
+        term = f"%{search.strip()}%"
+        query = query.where(or_(Supplier.name.ilike(term), Supplier.email.ilike(term),
+                                Supplier.tax_id.ilike(term), Supplier.external_id.ilike(term)))
+    query = query.order_by(Supplier.name, Supplier.id).offset(max(skip, 0)).limit(min(max(limit, 1), 200))
     result = await db.execute(query)
     return result.scalars().all()
 
@@ -56,6 +76,7 @@ async def create_supplier(
     """
     Create new supplier.
     """
+    await _validate_supplier_price_list(db, current_user.company_id, supplier_in.price_list_id)
     supplier = Supplier(**supplier_in.model_dump(), company_id=current_user.company_id)
     db.add(supplier)
     await db.commit()
@@ -82,6 +103,7 @@ async def update_supplier(
         raise HTTPException(status_code=404, detail="Supplier not found")
 
     update_data = supplier_in.model_dump(exclude_unset=True)
+    await _validate_supplier_price_list(db, current_user.company_id, update_data.get("price_list_id"))
     for field, value in update_data.items():
         setattr(supplier, field, value)
         

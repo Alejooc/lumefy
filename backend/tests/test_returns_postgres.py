@@ -83,7 +83,7 @@ async def _test_postgres_concurrent_return_approval_applies_stock_and_credit_onc
             await conn.run_sync(lambda sync_conn: Base.metadata.create_all(sync_conn, tables=tables))
 
         company_id, branch_id, warehouse_id = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
-        user_id, client_id, product_id = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
+        user_id, client_id, product_id, variant_id = (uuid.uuid4() for _ in range(4))
         sale_id, sale_item_id, return_id, inventory_id = (uuid.uuid4() for _ in range(4))
         async with sessions() as db:
             db.add(Company(id=company_id, name="Return integration tenant", currency="COP"))
@@ -103,6 +103,10 @@ async def _test_postgres_concurrent_return_approval_applies_stock_and_credit_onc
                     id=product_id, company_id=company_id, name="Returned item",
                     attributes={}, price=40, cost=10, track_inventory=True, sale_ok=True,
                 ),
+                ProductVariant(
+                    id=variant_id, product_id=product_id, name="Blue / M", sku="RET-BL-M",
+                    attributes={"Color": "Blue", "Size": "M"},
+                ),
             ])
             await db.commit()
             db.add(Warehouse(
@@ -119,6 +123,7 @@ async def _test_postgres_concurrent_return_approval_applies_stock_and_credit_onc
                 ),
                 Inventory(
                     id=inventory_id, company_id=company_id, product_id=product_id,
+                    variant_id=variant_id,
                     branch_id=branch_id, warehouse_id=warehouse_id, quantity=2,
                     reserved_quantity=0, average_cost=10,
                 ),
@@ -126,7 +131,8 @@ async def _test_postgres_concurrent_return_approval_applies_stock_and_credit_onc
             await db.commit()
             db.add(SaleItem(
                 id=sale_item_id, company_id=company_id, sale_id=sale_id,
-                product_id=product_id, quantity=2, price=20, discount=0, total=40,
+                product_id=product_id, variant_id=variant_id,
+                quantity=2, price=20, discount=0, total=40,
             ))
             db.add(ReturnOrder(
                 id=return_id, company_id=company_id, sale_id=sale_id,
@@ -170,6 +176,7 @@ async def _test_postgres_concurrent_return_approval_applies_stock_and_credit_onc
             assert ret.total_refund == 20
             assert ret.refund_status == "NOT_REQUIRED"  # credit balance is reversed in ledger
             assert stock.quantity == 3
+            assert stock.variant_id == variant_id
             assert client.current_balance == 80
             assert await db.scalar(
                 select(func.count()).select_from(InventoryMovement).where(
