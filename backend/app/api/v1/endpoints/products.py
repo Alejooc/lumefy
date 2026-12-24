@@ -1,5 +1,5 @@
 from typing import Any, List
-from uuid import UUID
+from uuid import UUID, uuid4
 from urllib.parse import urljoin, urlsplit
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -30,7 +30,10 @@ from app.models.return_order import ReturnOrderItem
 from app.models.sale import SaleItem
 from app.models.stock_take import StockTakeItem
 from app.models.logistics import SalePackageItem
-from app.models.integration import IntegrationRecordLink
+from app.models.integration import IntegrationRecordLink, IntegrationProductPrice, IntegrationSource
+from app.models.company import Company
+from app.services.pricing import load_price_list_context, resolve_price
+from app.services.integration_price_freshness import snapshot_is_fresh
 from app.schemas import product as schemas
 from app.schemas import product_variant as variant_schemas
 from app.models.user import User
@@ -44,6 +47,7 @@ from app.services.integration_service import (
     remove_unreferenced_local_assets,
 )
 from app.services.storefront_collections import reconcile_products_collections
+from app.services.outbox import enqueue_outbox_event
 
 router = APIRouter()
 
@@ -731,6 +735,7 @@ async def _attach_published_state(
     return products
 
 @router.get("/", response_model=List[schemas.Product])
+@router.get("", response_model=List[schemas.Product], include_in_schema=False)
 async def read_products(
     db: AsyncSession = Depends(get_db),
     skip: int = 0,
@@ -1411,6 +1416,9 @@ async def _delete_products_guarded(
                         await db.delete(variant)
                     await db.delete(product)
                     await db.flush()
+                    enqueue_outbox_event(db, event_type="product.changed", aggregate_type="product",
+                        aggregate_id=product.id, company_id=current_user.company_id,
+                        payload={"operation": "deleted"}, idempotency_key=f"product.changed:{uuid4()}")
             except IntegrityError:
                 blocked.append(
                     schemas.ProductBulkDeleteBlocked(
@@ -1654,6 +1662,7 @@ async def read_product(
     return product
 
 @router.post("/", response_model=schemas.Product)
+@router.post("", response_model=schemas.Product, include_in_schema=False)
 async def create_product(
     *,
     db: AsyncSession = Depends(get_db),
@@ -1685,6 +1694,8 @@ async def create_product(
         product = Product(**product_data, company_id=current_user.company_id, created_by_id=current_user.id, updated_by_id=current_user.id)
         db.add(product)
         await db.flush()
+        from app.services.supplier_product_links import sync_legacy_supplier_projection
+        await sync_legacy_supplier_projection(db, product, current_user.company_id, user_id=current_user.id)
         
         # Create images
         from app.models.product_image import ProductImage
@@ -1705,6 +1716,10 @@ async def create_product(
             product_ids=[product.id],
             user_id=current_user.id,
         )
+        enqueue_outbox_event(db, event_type="product.changed", aggregate_type="product",
+            aggregate_id=product.id, company_id=current_user.company_id,
+            payload={"product_id": str(product.id), "operation": "created"},
+            idempotency_key=f"product.changed:{uuid4()}")
         await db.commit()
         
         await log_activity(db, action="CREATE", entity_type="Product", entity_id=product.id,
@@ -1776,6 +1791,9 @@ async def update_product(
     for field, value in update_data.items():
         setattr(product, field, value)
     product.updated_by_id = current_user.id
+    if "supplier_id" in update_data:
+        from app.services.supplier_product_links import sync_legacy_supplier_projection
+        await sync_legacy_supplier_projection(db, product, current_user.company_id, user_id=current_user.id)
         
     # Update images if provided
     if images_data is not None:
@@ -1819,6 +1837,10 @@ async def update_product(
         product_ids=[product.id],
         user_id=current_user.id,
     )
+    enqueue_outbox_event(db, event_type="product.changed", aggregate_type="product",
+        aggregate_id=product.id, company_id=current_user.company_id,
+        payload={"product_id": str(product.id), "operation": "updated"},
+        idempotency_key=f"product.changed:{uuid4()}")
     await db.commit()
     await db.refresh(product)
     
@@ -1846,6 +1868,48 @@ async def update_product(
     )
     _attach_ecommerce_state(updated_product, published_result.scalars().first())
     return updated_product
+
+@router.get("/{product_id}/pricing-sources")
+async def product_pricing_sources(product_id: UUID, db: AsyncSession = Depends(get_db),
+                                  current_user: User = Depends(PermissionChecker("manage_inventory"))):
+    company_id = current_user.company_id
+    product = await db.scalar(select(Product).where(Product.id == product_id, Product.company_id == company_id))
+    if not product:
+        raise HTTPException(404, "Producto no encontrado")
+    currency = await db.scalar(select(Company.currency).where(Company.id == company_id))
+    stock = (await db.execute(select(Inventory.variant_id, func.sum(Inventory.quantity),
+        func.sum(Inventory.quantity * Inventory.average_cost)).where(
+            Inventory.company_id == company_id, Inventory.product_id == product_id, Inventory.quantity > 0
+        ).group_by(Inventory.variant_id))).all()
+    sources = (await db.execute(select(IntegrationProductPrice, IntegrationSource.name, IntegrationSource.configuration)
+        .join(IntegrationSource, IntegrationSource.id == IntegrationProductPrice.source_id)
+        .where(IntegrationSource.company_id == company_id, IntegrationProductPrice.product_id == product_id)
+        .order_by(IntegrationSource.name, IntegrationProductPrice.synced_at.desc()))).all()
+    publications = (await db.execute(select(PublishedProduct, Storefront.name, Storefront.currency,
+        Storefront.price_list_id).join(Storefront, Storefront.id == PublishedProduct.storefront_id)
+        .where(Storefront.company_id == company_id, PublishedProduct.product_id == product_id))).all()
+    qty = sum(float(row[1] or 0) for row in stock)
+    average = sum(float(row[2] or 0) for row in stock) / qty if qty else None
+    price = float(product.price or 0)
+    published_prices = []
+    contexts = {}
+    for row, name, cur, price_list in publications:
+        if price_list not in contexts:
+            contexts[price_list] = await load_price_list_context(db, price_list, [product_id], company_id)
+        regular_price = resolve_price(contexts[price_list], product)
+        published_prices.append({"store": name, "currency": cur, "published": row.is_published,
+            "base_or_override": row.price_override if row.price_override is not None else regular_price,
+            "has_price_list": bool(price_list)})
+    return {"currency": currency, "base_price": price, "average_cost": average,
+        "margin_on_sale": (price - average) / price * 100 if price and average is not None else None,
+        "markup_on_cost": (price - average) / average * 100 if average else None,
+        "inventory": [{"variant_id": row[0], "quantity": row[1],
+            "average_cost": float(row[2]) / float(row[1]) if row[1] else None} for row in stock],
+        "sources": [{"name": name, "variant_id": row.variant_id, "cost": row.external_cost,
+            "price": row.external_price, "currency": row.currency, "synced_at": row.synced_at,
+            "fresh": snapshot_is_fresh(row.synced_at, configuration)} for row, name, configuration in sources],
+        "publications": published_prices}
+
 
 @router.delete("/{product_id}")
 async def delete_product(

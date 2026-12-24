@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import copy
 import hashlib
 import logging
 from pathlib import Path
@@ -10,6 +11,7 @@ import time
 import uuid
 from datetime import datetime
 from functools import partial
+from types import SimpleNamespace
 from typing import Any
 from urllib import parse as urlparse
 from urllib import request as urlrequest
@@ -33,8 +35,11 @@ from app.services.integration_url_security import (
 )
 from app.services.integration_sync_queue import (
     IntegrationSyncConflict,
+    configuration_fingerprint,
     enqueue_sync as _enqueue_sync,
 )
+from app.services.integration_catalog_plan import build_catalog_plan, catalog_duplicate_keys
+from app.services.integration_connector_access import connector_access_allowed
 from app.services.integration_endpoints import endpoint_config as _endpoint_config
 from app.services.integration_payloads import (
     cursor_value as _cursor_value,
@@ -136,6 +141,9 @@ LOGGER = logging.getLogger("lumefy.integration")
 
 
 def validate_source(source: IntegrationSource) -> None:
+    from app.services.integration_price_freshness import valid_price_max_age
+    if not valid_price_max_age((getattr(source, "configuration", None) or {}).get("price_max_age_minutes")):
+        raise IntegrationRequestError("La vigencia de precios debe ser un número entero entre 1 y 525600 minutos.")
     if source.source_type.upper() != "REST":
         raise IntegrationRequestError("El primer conector soportado es REST.")
     _validate_outbound_url(source.base_url)
@@ -509,6 +517,45 @@ async def preflight_source(db: AsyncSession, source: IntegrationSource) -> dict[
     )
 
 
+async def simulate_catalog_plan(db: AsyncSession, source: IntegrationSource) -> dict[str, Any]:
+    """Fetch and classify a full catalog without writing business data."""
+    validate_source(source)
+    configuration = copy.deepcopy(source.configuration or {})
+    endpoints = configuration.get("endpoints") or {}
+    product_endpoint = endpoints.get("products") if isinstance(endpoints, dict) else None
+    product_endpoint = product_endpoint or configuration.get("products_endpoint")
+    if isinstance(product_endpoint, dict):
+        # A preview must read the full configured catalog, not the incremental
+        # delta that a normal run would request after its last watermark.
+        product_endpoint.pop("incremental", None)
+    if not _endpoint_config(
+        SimpleNamespace(configuration=configuration, provider_key=source.provider_key), "products"
+    ).get("path"):
+        raise IntegrationRequestError("Configura el endpoint de productos antes de simular el catálogo.")
+    preview_source = SimpleNamespace(
+        id=source.id,
+        company_id=source.company_id,
+        provider_key=source.provider_key,
+        source_type=source.source_type,
+        base_url=source.base_url,
+        auth_type=source.auth_type,
+        credentials=source.credentials,
+        configuration=configuration,
+        last_catalog_synced_at=None,
+    )
+    rows = await _fetch_entity(preview_source, "products")
+    plan = await build_catalog_plan(
+        db,
+        source,
+        rows,
+        _field_map(source),
+        mapped=_mapped,
+        complete_snapshot=(configuration.get("catalog_snapshot_complete") is True),
+    )
+    plan["configuration_fingerprint"] = configuration_fingerprint(source.configuration)
+    return plan
+
+
 async def _fetch_cursor_entity(
     source: IntegrationSource, entity: str, endpoint: dict[str, Any], url: str,
     headers: dict[str, str], pagination: dict[str, Any],
@@ -714,7 +761,15 @@ async def _sync_products(
         "find_link": _find_link,
     }
 
+    duplicate_ids, duplicate_skus = catalog_duplicate_keys(items, mapping, _mapped)
     for index, item in enumerate(items, start=1):
+        external_id = str(_mapped(item, mapping, "product.external_id", "id", "external_id", "uuid", "product_id") or "").strip()
+        sku = str(_mapped(item, mapping, "product.sku", "sku", "code", "reference") or "").strip()
+        if external_id in duplicate_ids or (sku and sku in duplicate_skus):
+            run.items_failed += 1
+            _record_sync_item_error(run, "catalog_duplicate_identity", external_id=external_id, sku=sku)
+            await report_processed(index)
+            continue
         product_variants, product_inventory = await _sync_catalog_product(
             db,
             source,
@@ -793,6 +848,19 @@ async def execute_sync_run(db: AsyncSession, run: IntegrationSyncRun) -> Integra
         fail_missing_source_run(run, finished_at=datetime.utcnow())
         await db.commit()
         return run
+    if getattr(run, "status", "QUEUED") == "CANCELLED" or not getattr(source, "is_active", True):
+        run.status = "CANCELLED"
+        run.finished_at = datetime.utcnow()
+        run.error_message = run.error_message or "La conexión asociada está pausada; no se ejecutó la sincronización."
+        run.details = {
+            **(run.details or {}),
+            "progress": {
+                "stage": "CANCELLED",
+                "message": "La conexión está pausada y la sincronización no se ejecutó.",
+            },
+        }
+        await db.commit()
+        return run
 
     async def persist_progress(progress: dict[str, Any]) -> None:
         run.details = {**(run.details or {}), "progress": progress}
@@ -808,6 +876,13 @@ async def execute_sync_run(db: AsyncSession, run: IntegrationSyncRun) -> Integra
             return
 
     try:
+        reviewed_fingerprint = (run.details or {}).get("configuration_fingerprint")
+        if reviewed_fingerprint and reviewed_fingerprint != configuration_fingerprint(source.configuration):
+            raise IntegrationRequestError(
+                "La configuración cambió después de poner la sincronización en cola. Revisa y vuelve a iniciar la ejecución."
+            )
+        if not await connector_access_allowed(db, source):
+            raise IntegrationRequestError("La app asociada a esta conexión no está activa.")
         validate_source(source)
         await _report_progress(
             persist_progress,

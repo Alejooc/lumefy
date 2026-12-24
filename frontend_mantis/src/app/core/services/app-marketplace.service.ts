@@ -17,8 +17,13 @@ export interface AppCatalogItem {
   pricing_model: string;
   monthly_price: number;
   setup_url: string | null;
+  connector_provider_key?: string | null;
   docs_url: string | null;
   support_url: string | null;
+  publisher_name?: string | null;
+  privacy_url?: string | null;
+  icon_url?: string | null;
+  screenshots?: string[];
   installed: boolean;
   is_enabled: boolean;
   config_schema: Record<string, unknown>;
@@ -38,6 +43,8 @@ export interface InstalledApp {
   webhook_url: string | null;
   billing_status: string;
   new_api_key?: string | null;
+  new_client_secret?: string | null;
+  new_webhook_secret?: string | null;
   settings: Record<string, unknown>;
   installed_at: string;
 }
@@ -68,6 +75,7 @@ export interface AppInstalledDetail extends InstalledApp {
 }
 
 export interface AdminAppDefinition {
+  developer_managed?: boolean;
   id: string;
   slug: string;
   name: string;
@@ -190,6 +198,9 @@ export class AppMarketplaceService {
   getCatalog(): Observable<AppCatalogItem[]> {
     return this.api.get<AppCatalogItem[]>('/apps/catalog');
   }
+  redeemInvitation(invitation: string): Observable<{ slug: string }> {
+    return this.api.post('/apps/invitations/redeem', { invitation });
+  }
 
   getInstalled(): Observable<InstalledApp[]> {
     return this.api.get<InstalledApp[]>('/apps/installed');
@@ -261,5 +272,10 @@ export class AppMarketplaceService {
 
   adminUpdateApp(slug: string, payload: Partial<AdminAppDefinition>): Observable<AdminAppDefinition> {
     return this.api.put<AdminAppDefinition>(`/apps/admin/catalog/${slug}`, payload);
+  }
+
+  adminAppImpact(slug: string) { return this.api.get<{ active_companies: number }>(`/apps/admin/catalog/${encodeURIComponent(slug)}/impact`); }
+  adminAppLifecycle(slug: string, action: 'suspend' | 'reactivate', reason: string) {
+    return this.api.post(`/apps/admin/catalog/${encodeURIComponent(slug)}/lifecycle`, { action, reason, confirmed: true });
   }
 }

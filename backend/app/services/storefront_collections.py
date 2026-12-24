@@ -16,12 +16,14 @@ from sqlalchemy.orm import selectinload
 from app.models.inventory import Inventory
 from app.models.product import Product
 from app.models.storefront import PublishedProduct, StoreCollection, StoreCollectionProduct
+from app.models.supplier_product_link import SupplierProductLink
 
 
 COLLECTION_RULE_FIELDS = {
     "title",
     "description",
     "vendor",
+    "supplier",
     "brand",
     "product_type",
     "category",
@@ -103,8 +105,34 @@ def product_rule_facts(published_product: PublishedProduct, inventory: float = 0
     title = getattr(published_product, "custom_title", None) or product.name
     description = getattr(published_product, "custom_description", None) or product.description
     brand = getattr(getattr(product, "brand", None), "name", None)
-    supplier = getattr(getattr(product, "supplier", None), "name", None)
-    vendor = " / ".join(value for value in (supplier, brand) if value)
+    preferred_supplier = getattr(product, "supplier", None)
+    suppliers = []
+    general_suppliers = []
+    for link in (getattr(product, "supplier_links", None) or []):
+        linked_supplier = getattr(link, "supplier", None)
+        if (
+            getattr(link, "is_active", False)
+            and getattr(link, "company_id", None) == getattr(product, "company_id", None)
+            and linked_supplier is not None
+            and getattr(linked_supplier, "is_active", False)
+            and getattr(linked_supplier, "company_id", None) == getattr(product, "company_id", None)
+            and getattr(linked_supplier, "name", None)
+        ):
+            suppliers.append(linked_supplier.name)
+            if getattr(link, "variant_id", None) is None:
+                general_suppliers.append(linked_supplier.name)
+    if preferred_supplier and getattr(preferred_supplier, "name", None) and getattr(preferred_supplier, "is_active", True):
+        suppliers.append(preferred_supplier.name)
+    suppliers = list(dict.fromkeys(suppliers))
+    general_suppliers.append(
+        preferred_supplier.name
+        if preferred_supplier and getattr(preferred_supplier, "name", None)
+        and getattr(preferred_supplier, "is_active", True)
+        else None
+    )
+    # `vendor` intentionally remains the historic supplier-or-brand aggregate
+    # for collections already saved with that field. New rules use `supplier`.
+    vendor = " / ".join(value for value in (*dict.fromkeys(general_suppliers), brand) if value)
     category = getattr(getattr(product, "category", None), "name", None)
     variant_titles = [variant.name for variant in (product.variants or []) if variant.name]
     variant_skus = [variant.sku for variant in (product.variants or []) if variant.sku]
@@ -113,6 +141,7 @@ def product_rule_facts(published_product: PublishedProduct, inventory: float = 0
         "title": title,
         "description": description,
         "vendor": vendor,
+        "supplier": suppliers,
         "brand": brand,
         "product_type": product.product_type,
         "category": category,
@@ -134,6 +163,10 @@ def rule_matches_product(rule: Any, facts: dict[str, Any]) -> bool:
     expected = normalize_rule_text(getattr(rule, "value", ""))
     raw_value = facts.get(field, "")
     values = list(raw_value) if isinstance(raw_value, (list, tuple, set)) else [raw_value]
+    if field == "supplier":
+        values = [value for value in values if normalize_rule_text(value)]
+        if not values:
+            return False
 
     if field in {"price", "inventory"}:
         try:
@@ -213,6 +246,7 @@ async def _load_published_products(
             selectinload(PublishedProduct.product).selectinload(Product.category),
             selectinload(PublishedProduct.product).selectinload(Product.brand),
             selectinload(PublishedProduct.product).selectinload(Product.supplier),
+            selectinload(PublishedProduct.product).selectinload(Product.supplier_links).selectinload(SupplierProductLink.supplier),
             selectinload(PublishedProduct.product).selectinload(Product.variants),
         )
         .where(

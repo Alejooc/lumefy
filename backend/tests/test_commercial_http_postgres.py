@@ -2,6 +2,7 @@
 import asyncio
 import json
 import os
+import uuid
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
 from datetime import datetime, timedelta, timezone
@@ -13,7 +14,7 @@ import pytest
 from fastapi import FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
 from app.core.validation_errors import request_validation_error_handler
-from sqlalchemy import Enum, event, func, select, text
+from sqlalchemy import Enum, event, func, select, text, delete
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.schema import CreateTable
 
@@ -57,6 +58,8 @@ from app.api.v1.endpoints.purchases import router as purchases_router
 from app.api.v1.endpoints.returns import router as returns_router
 from app.api.v1.endpoints.reports import router as reports_router
 from app.api.v1.endpoints.suppliers import router as suppliers_router
+from app.api.v1.endpoints.supplier_product_links import router as supplier_product_links_router
+from app.api.v1.endpoints.integrations import router as integrations_router
 from app.api.v1.endpoints.login import router as login_router
 from app.api.v1.endpoints.manufacturing import router as manufacturing_router
 from app.api.v1.endpoints.storefront import router as storefront_router
@@ -73,16 +76,24 @@ from app.models.pricelist_item import PriceListItem
 from app.models.plan import Plan
 from app.models.saas_billing import SaaSBillingRecord
 from app.models.inventory import Inventory
+from app.models.inventory_lot import InventoryLot
 from app.models.inventory_movement import InventoryMovement, MovementType
 from app.models.product import Product
 from app.models.product_variant import ProductVariant
 from app.models.pos_checkout_request import POSCheckoutRequest
 from app.models.payment_request import PaymentRequestRecord
 from app.models.role import Role
-from app.models.sale import Sale
+from app.models.sale import Sale, SaleItem
 from app.models.sale import SaleStatus
+from app.models.logistics import SalePackage
+from app.models.storefront_customer import StorefrontCustomerAccount
+from app.api.v1.endpoints.storefront import _create_storefront_access_token
 from app.models.return_order import ReturnOrder
 from app.models.supplier import Supplier
+from app.models.account_ledger import AccountLedger, LedgerType, PartnerType
+from app.models.integration import IntegrationSource, IntegrationSyncRun, IntegrationOrderLink, IntegrationRecordLink
+from app.models.app_definition import AppDefinition
+from app.models.supplier_product_link import SupplierProductLink
 from app.models.storefront import Storefront, StorefrontOrder, PublishedProduct, StorePaymentGateway
 from app.models.user import User
 from app.models.warehouse import Warehouse
@@ -174,6 +185,8 @@ async def exercise(url):
     app.include_router(returns_router, prefix="/returns")
     app.include_router(reports_router, prefix="/reports")
     app.include_router(suppliers_router, prefix="/suppliers")
+    app.include_router(supplier_product_links_router, prefix="/supplier-product-links")
+    app.include_router(integrations_router, prefix="/integrations")
     app.include_router(storefront_router, prefix="/storefront")
     app.include_router(manufacturing_router, prefix="/manufacturing")
 
@@ -202,6 +215,9 @@ async def exercise(url):
                 await conn.execute(CreateTable(table, include_foreign_key_constraints=[]))
             for index in Inventory.__table__.indexes:
                 if index.name == "uq_inventory_stock_identity":
+                    await conn.run_sync(index.create)
+            for index in SupplierProductLink.__table__.indexes:
+                if index.name and index.name.startswith('uq_supplier_product_link_'):
                     await conn.run_sync(index.create)
             for index in POSCheckoutRequest.__table__.indexes:
                 await conn.run_sync(index.create)
@@ -245,6 +261,157 @@ async def exercise(url):
         }, form=True)
         assert code == 200, login
         token = login["access_token"]
+        # PM02: multiple supplier offers stay attached to one catalog product,
+        # while variant offers and legacy supplier_id remain company-scoped.
+        local_supplier, second_supplier, foreign_supplier, supplier_product = uuid4(), uuid4(), uuid4(), uuid4()
+        offer_variant, inactive_offer_variant = uuid4(), uuid4()
+        async with sessions.begin() as db:
+            db.add_all([
+                Supplier(id=local_supplier, company_id=company, name="Distribuidora Norte"),
+                Supplier(id=second_supplier, company_id=company, name="Distribuidora Sur"),
+                Supplier(id=foreign_supplier, company_id=other, name="Proveedor ajeno"),
+                Product(id=supplier_product, company_id=company, name="Producto con ofertas múltiples", price=30),
+                ProductVariant(id=offer_variant, product_id=supplier_product, company_id=company, name="Variante 160"),
+                ProductVariant(id=inactive_offer_variant, product_id=supplier_product, company_id=company, name="Variante archivada", is_active=False),
+            ])
+        code, connector_contract = await request(app, "GET", "/integrations/connectors", token)
+        assert code == 200 and {item["provider_key"] for item in connector_contract} == {"custom_rest", "eleganthome"}
+        custom_contract = next(item for item in connector_contract if item["provider_key"] == "custom_rest")
+        assert custom_contract["version"] and "catalog" in custom_contract["entities"]
+        assert custom_contract["endpoint_templates"]["catalog"] == "/products"
+        assert "cursor" in custom_contract["pagination_modes"] and custom_contract["limits"]["page_size_max"] == 500
+        assert "catalog.updated" in custom_contract["webhook_events"] and "pagination_mode" in custom_contract["configuration_schema"]
+        code, available_suppliers = await request(app, "GET", "/integrations/available-suppliers", token)
+        assert code == 200 and {item["id"] for item in available_suppliers} == {str(local_supplier), str(second_supplier)}
+        from app.models.purchase import PurchaseOrder, PurchaseStatus
+        supplier_purchase_id = uuid4()
+        async with sessions.begin() as db:
+            db.add(PurchaseOrder(
+                id=supplier_purchase_id, company_id=company, supplier_id=local_supplier,
+                status=PurchaseStatus.DRAFT, total_amount=45,
+            ))
+        code, supplier_purchases = await request(app, "GET", f"/purchases/?supplier_id={local_supplier}", token)
+        assert code == 200 and [row["id"] for row in supplier_purchases] == [str(supplier_purchase_id)], supplier_purchases
+        # Angular SupplierService calls the collection endpoint without a
+        # trailing slash. Keep Authorization on that direct route (a 307
+        # redirect can strip it in browsers across origins/ports).
+        code, listed_suppliers = await request(app, "GET", "/suppliers?skip=0&limit=100", token)
+        assert code == 200 and {item["id"] for item in listed_suppliers} >= {str(local_supplier), str(second_supplier)}
+        code, quick_supplier = await request(app, "POST", "/suppliers", token, {
+            "name": "Proveedor alta directa PM03",
+        })
+        assert code == 200 and quick_supplier["name"] == "Proveedor alta directa PM03", quick_supplier
+        code, company_brands = await request(app, "GET", "/brands", token)
+        assert code == 200 and isinstance(company_brands, list), company_brands
+        for endpoint in ("/categories", "/units-of-measure", "/products"):
+            code, payload = await request(app, "GET", endpoint, token)
+            assert code == 200 and isinstance(payload, list), (endpoint, code, payload)
+        with patch("app.api.v1.endpoints.integrations.validate_source"):
+            with patch("app.api.v1.endpoints.integrations.test_source", new=AsyncMock(return_value={
+                "success": False, "status_code": 502, "message": "Proveedor sintético no disponible", "sample_count": 0,
+            })):
+                code, draft_test = await request(app, "POST", "/integrations/test-draft", token, {
+                    "name": "Configuración temporal", "provider_key": "custom_rest", "source_type": "REST",
+                    "base_url": "https://draft.invalid", "auth_type": "bearer",
+                    "credentials": {"token": "draft-secret"}, "configuration": {},
+                })
+                assert code == 200 and draft_test["success"] is False and draft_test["status_code"] == 502, draft_test
+            async with sessions() as db:
+                assert await db.scalar(select(func.count()).select_from(IntegrationSource).where(
+                    IntegrationSource.company_id == company, IntegrationSource.name == "Configuración temporal"
+                )) == 0
+            code, source = await request(app, "POST", "/integrations/sources", token, {
+                "name": "REST sintético Hogar", "provider_key": "custom_rest", "source_type": "REST",
+                "base_url": "https://provider.invalid", "auth_type": "none",
+                "configuration": {}, "default_supplier_id": str(local_supplier),
+            })
+            assert code == 201 and source["default_supplier_id"] == str(local_supplier), source
+            code, second_source = await request(app, "POST", "/integrations/sources", token, {
+                "name": "Segundo catálogo ficticio", "provider_key": "custom_rest", "source_type": "REST",
+                "base_url": "https://api.vendor.test", "auth_type": "bearer",
+                "credentials": {"token": "never-return-this"},
+                "configuration": {"endpoints": {"products": {"path": "/v3/items", "data_path": "results",
+                    "pagination": {"enabled": True, "type": "cursor", "cursor_param": "after",
+                                   "next_cursor_path": "paging.next", "per_page_param": "limit"}}}},
+            })
+            assert code == 201 and second_source["provider_key"] == "custom_rest", second_source
+            assert second_source["credentials_configured"] and "credentials" not in second_source
+            code, company_sources = await request(app, "GET", "/integrations/sources", token)
+            assert code == 200 and {source_row["id"] for source_row in company_sources} >= {
+                source["id"], second_source["id"]
+            }, company_sources
+            code, foreign_source = await request(app, "POST", "/integrations/sources", token, {
+                "name": "REST ajeno", "provider_key": "custom_rest", "source_type": "REST",
+                "base_url": "https://provider.invalid", "auth_type": "none",
+                "configuration": {}, "default_supplier_id": str(foreign_supplier),
+            })
+            assert code == 404, foreign_source
+        code, first_offer = await request(app, "POST", "/supplier-product-links/", token, {
+            "supplier_id": str(local_supplier), "product_id": str(supplier_product), "supplier_sku": "N-160",
+            "unit_cost": 12.5, "currency": "mxn", "is_preferred": True,
+        })
+        assert code == 201, first_offer
+        missing_currency = {"supplier_id": str(local_supplier), "product_id": str(supplier_product), "unit_cost": 45000}
+        code, _ = await request(app, "POST", "/supplier-product-links/", token, missing_currency)
+        assert code == 422
+        for currency in ("COP", "MXN", "USD"):
+            code, changed = await request(app, "PATCH", f"/supplier-product-links/{first_offer['id']}", token,
+                                          {"unit_cost": 45000, "currency": currency})
+            assert code == 200 and changed["currency"] == currency and changed["unit_cost"] == 45000
+        code, _ = await request(app, "PATCH", f"/supplier-product-links/{first_offer['id']}", token, {"currency": None})
+        assert code == 422
+        code, _ = await request(app, "PATCH", f"/supplier-product-links/{first_offer['id']}", token,
+                                {"supplier_sku": "obsolete", "expected_updated_at": "2000-01-01T00:00:00"})
+        assert code == 409
+        code, second_offer = await request(app, "POST", "/supplier-product-links/", token, {
+            "supplier_id": str(second_supplier), "product_id": str(supplier_product), "supplier_sku": "S-160",
+            "unit_cost": 13, "currency": "MXN",
+        })
+        assert code == 201 and first_offer["is_preferred"] and not second_offer["is_preferred"], (first_offer, second_offer)
+        code, variant_offer = await request(app, "POST", "/supplier-product-links/", token, {
+            "supplier_id": str(second_supplier), "product_id": str(supplier_product), "variant_id": str(offer_variant),
+            "supplier_sku": "S-V160", "unit_cost": 14, "currency": "COP",
+        })
+        assert code == 201, variant_offer
+        code, inactive_variant_offer = await request(app, "POST", "/supplier-product-links/", token, {
+            "supplier_id": str(second_supplier), "product_id": str(supplier_product), "variant_id": str(inactive_offer_variant),
+            "supplier_sku": "S-ARCHIVED", "unit_cost": 14, "currency": "COP",
+        })
+        assert code == 404 and "Variante" in inactive_variant_offer["detail"], inactive_variant_offer
+        code, offers = await request(app, "GET", f"/supplier-product-links/?product_id={supplier_product}", token)
+        assert code == 200 and len(offers) == 3, offers
+        assert {offer["supplier_id"] for offer in offers} == {str(local_supplier), str(second_supplier)}
+        async with sessions() as db:
+            assert await db.scalar(select(Product.supplier_id).where(Product.id == supplier_product)) == local_supplier
+        code, promoted_offer = await request(app, "PATCH", f"/supplier-product-links/{second_offer['id']}", token, {
+            "is_preferred": True,
+        })
+        assert code == 200 and promoted_offer["is_preferred"], promoted_offer
+        async with sessions() as db:
+            refreshed_product = await db.get(Product, supplier_product)
+            assert refreshed_product.supplier_id == second_supplier
+            preferred_ids = (await db.execute(select(SupplierProductLink.supplier_id).where(
+                SupplierProductLink.product_id == supplier_product,
+                SupplierProductLink.variant_id.is_(None),
+                SupplierProductLink.is_active == True,
+                SupplierProductLink.is_preferred == True,
+            ))).scalars().all()
+            assert preferred_ids == [second_supplier]
+        code, deactivated_offer = await request(app, "PATCH", f"/supplier-product-links/{second_offer['id']}", token, {
+            "is_active": False,
+        })
+        assert code == 200 and not deactivated_offer["is_active"], deactivated_offer
+        async with sessions() as db:
+            refreshed_product = await db.get(Product, supplier_product)
+            assert refreshed_product.supplier_id == local_supplier
+        code, foreign_offer = await request(app, "POST", "/supplier-product-links/", token, {
+            "supplier_id": str(foreign_supplier), "product_id": str(supplier_product),
+        })
+        assert code == 404, foreign_offer
+        code, _ = await request(app, "POST", "/supplier-product-links/", token, {
+            "supplier_id": str(local_supplier), "product_id": str(foreign_product),
+        })
+        assert code == 404
         report_value_status, report_value = await request(app, "GET", "/reports/inventory-value", token)
         inventory_value_status, inventory_value = await request(app, "GET", f"/inventory/valuation?branch_id={branch}", token)
         assert report_value_status == inventory_value_status == 200
@@ -488,6 +655,41 @@ async def exercise(url):
         assert code == 403
         code, replay = await request(app, "POST", f"/storefront/public/{store_id}/checkout/orders", "", order)
         assert code == 200 and replay["order_id"] == created["order_id"], replay
+        detail_sale_id = uuid.UUID(cod_checkout["order_id"])
+        detail_extra_item_id = uuid4()
+        detail_original_totals = None
+        customer_account = StorefrontCustomerAccount(
+            id=uuid4(), storefront_id=store_id, email="buyer@example.com", full_name="Cliente Prueba",
+            hashed_password=get_password_hash("synthetic-test-password"),
+        )
+        async with sessions.begin() as db:
+            detail_store = await db.get(Storefront, store_id)
+            detail_sale = await db.get(Sale, detail_sale_id)
+            detail_original_totals = (detail_sale.subtotal, detail_sale.total)
+            db.add(customer_account)
+            db.add(SaleItem(id=detail_extra_item_id, sale_id=detail_sale_id, product_id=product,
+                            quantity=1, quantity_picked=0, price=25, discount=0, total=25))
+            detail_sale.subtotal = float(detail_sale.subtotal or 0) + 25
+            detail_sale.total = float(detail_sale.total or 0) + 25
+            db.add_all([
+                SalePackage(sale_id=detail_sale_id, carrier="Transportista QA", service_level="Estándar",
+                            tracking_number="GUIA-QA-001", weight=1),
+                SalePackage(sale_id=detail_sale_id, carrier="Transportista QA", service_level="Prioritario",
+                            tracking_number=None, weight=1),
+            ])
+        customer_token = _create_storefront_access_token(customer_account, detail_store)
+        account_order_detail_path = f"/storefront/public/{store_id}/account/orders/{detail_sale_id}"
+        code, account_order_detail = await request(app, "GET", account_order_detail_path, customer_token)
+        assert code == 200 and len(account_order_detail["lines"]) == 2, account_order_detail
+        assert account_order_detail["packages"][0]["tracking_number"] == "GUIA-QA-001"
+        assert account_order_detail["packages"][1]["tracking_number"] is None
+        code, unauthorized_detail = await request(app, "GET",
+            f"/storefront/public/{store_id}/account/orders/{uuid4()}", customer_token)
+        assert code == 404, unauthorized_detail
+        async with sessions.begin() as db:
+            detail_sale = await db.get(Sale, detail_sale_id)
+            detail_sale.subtotal, detail_sale.total = detail_original_totals
+            await db.execute(delete(SaleItem).where(SaleItem.id == detail_extra_item_id))
         code, _ = await request(app, "GET", f"/storefront/public/{foreign_store}", "")
         assert code == 404
         code, _ = await request(app, "POST", f"/storefront/public/{store_id}/checkout/orders", "", {
@@ -636,6 +838,11 @@ async def exercise(url):
             db.add(Supplier(id=foreign_supplier, company_id=other, name="Proveedor ajeno"))
         code, supplier = await request(app, "POST", "/suppliers/", token, {"name": "Proveedor local"})
         assert code == 200, supplier
+        code, _ = await request(app, "POST", "/supplier-product-links/", token, {
+            "supplier_id": supplier["id"], "product_id": str(variant_product), "variant_id": str(variant_id),
+            "supplier_sku": "N-ROJO", "unit_cost": 10, "currency": "COP", "is_preferred": True,
+        })
+        assert code == 201
         purchase_body = {"branch_id": str(branch), "items": [
             {"product_id": str(variant_product), "variant_id": str(variant_id), "quantity": 3, "unit_cost": 10}
         ]}
@@ -667,6 +874,50 @@ async def exercise(url):
                                        {"items": [{"item_id": purchase["items"][0]["id"], "qty_received": 2}]},
                                        idempotency_key=str(uuid4()))
         assert code == 200 and received["status"] == "RECEIVED", received
+        code, second_supplier = await request(app, "POST", "/suppliers/", token, {"name": "Proveedor alterno"})
+        assert code == 200, second_supplier
+        code, second_offer = await request(app, "POST", "/supplier-product-links/", token, {
+            "supplier_id": second_supplier["id"], "product_id": str(variant_product), "variant_id": str(variant_id),
+            "supplier_sku": "S-ROJO", "unit_cost": 12, "currency": "COP",
+        })
+        assert code == 201, second_offer
+        second_purchase_body = {"supplier_id": second_supplier["id"], "branch_id": str(branch), "items": [
+            {"product_id": str(variant_product), "variant_id": str(variant_id), "quantity": 2, "unit_cost": 12}
+        ]}
+        code, second_purchase = await request(app, "POST", "/purchases/", token, second_purchase_body)
+        assert code == 200 and second_purchase["supplier_id"] == second_supplier["id"]
+        for status in ("VALIDATION", "CONFIRMED"):
+            code, second_purchase = await request(app, "PUT", f"/purchases/{second_purchase['id']}/status?status={status}", token)
+            assert code == 200 and second_purchase["status"] == status
+        code, second_received = await request(app, "POST", f"/purchases/{second_purchase['id']}/receive", token, {
+            "items": [{"item_id": second_purchase["items"][0]["id"], "qty_received": 2}]
+        })
+        assert code == 200 and second_received["status"] == "RECEIVED", second_received
+        return_payload = {"reason": "Empaque dañado", "items": [
+            {"item_id": purchase["items"][0]["id"], "qty_returned": 1}
+        ]}
+        return_key = str(uuid4())
+        code, returned = await request(app, "POST", f"/purchases/{purchase['id']}/return", token,
+                                       return_payload, idempotency_key=return_key)
+        assert code == 200 and returned["items"][0]["returned_qty"] == 1, returned
+        async with sessions() as db:
+            supplier_balance = await db.scalar(select(Supplier.current_balance).where(Supplier.id == uuid.UUID(supplier["id"])))
+            credit = await db.scalar(select(AccountLedger).where(
+                AccountLedger.partner_id == uuid.UUID(supplier["id"]),
+                AccountLedger.partner_type == PartnerType.SUPPLIER,
+                AccountLedger.type == LedgerType.REFUND,
+                AccountLedger.reference_id == purchase["id"],
+            ))
+            assert supplier_balance == -10 and credit and credit.amount == 10
+        code, duplicate_return = await request(app, "POST", f"/purchases/{purchase['id']}/return", token,
+                                               return_payload, idempotency_key=return_key)
+        assert code == 200 and duplicate_return["items"][0]["returned_qty"] == 1, duplicate_return
+        code, excess_return = await request(app, "POST", f"/purchases/{purchase['id']}/return", token, {
+            "reason": "Intento excedido", "items": [
+                {"item_id": purchase["items"][0]["id"], "qty_returned": 3}
+            ]
+        }, idempotency_key=str(uuid4()))
+        assert code == 400, excess_return
         code, source_matches = await request(app, "GET", "/purchases/?status=RECEIVED&search=Proveedor%20local", token)
         assert code == 200 and [item["id"] for item in source_matches] == [purchase["id"]], source_matches
         code, ineligible_sources = await request(app, "GET", "/purchases/?status=CONFIRMED", token)
@@ -675,7 +926,46 @@ async def exercise(url):
         assert code == 400
         async with sessions() as db:
             assert await db.scalar(select(Inventory.quantity).where(Inventory.variant_id == variant_id,
-                                                                    Inventory.warehouse_id == warehouse)) == 3
+                                                                    Inventory.warehouse_id == warehouse)) == 4
+        for tracking in ("LOT", "SERIAL"):
+            tracked_product = uuid4()
+            async with sessions.begin() as db:
+                db.add(Product(id=tracked_product, company_id=company, name=f"Producto QA {tracking}",
+                               tracking_type=tracking, price=20))
+            code, tracked = await request(app, "POST", "/purchases/", token, {
+                "supplier_id": supplier["id"], "branch_id": str(branch),
+                "items": [{"product_id": str(tracked_product), "quantity": 2, "unit_cost": 10}]
+            })
+            assert code == 200, tracked
+            for status in ("VALIDATION", "CONFIRMED"):
+                code, tracked = await request(app, "PUT", f"/purchases/{tracked['id']}/status?status={status}", token)
+                assert code == 200, tracked
+            detail = {"lot_number": "LOTE-QA"} if tracking == "LOT" else {"serial_numbers": ["SER-1", "SER-2"]}
+            code, tracked = await request(app, "POST", f"/purchases/{tracked['id']}/receive", token, {
+                "items": [{"item_id": tracked["items"][0]["id"], "qty_received": 2, **detail}]
+            })
+            assert code == 200, tracked
+            async with sessions.begin() as db:
+                stock = await db.scalar(select(Inventory).where(Inventory.product_id == tracked_product,
+                    Inventory.warehouse_id == warehouse, Inventory.company_id == company))
+                stock.reserved_quantity = 2
+            returned_detail = {"lot_number": "LOTE-QA"} if tracking == "LOT" else {"serial_numbers": ["SER-1"]}
+            body = {"reason": "Devolución de prueba", "items": [
+                {"item_id": tracked["items"][0]["id"], "qty_returned": 1, **returned_detail}]}
+            code, _ = await request(app, "POST", f"/purchases/{tracked['id']}/return", token, body,
+                                    idempotency_key=str(uuid4()))
+            assert code == 409
+            async with sessions.begin() as db:
+                stock = await db.scalar(select(Inventory).where(Inventory.product_id == tracked_product,
+                    Inventory.warehouse_id == warehouse, Inventory.company_id == company))
+                stock.reserved_quantity = 0
+            code, result = await request(app, "POST", f"/purchases/{tracked['id']}/return", token, body,
+                                         idempotency_key=str(uuid4()))
+            assert code == 200 and result["items"][0]["returned_qty"] == 1, result
+            async with sessions() as db:
+                remaining = await db.scalar(select(func.sum(InventoryLot.quantity)).where(
+                    InventoryLot.product_id == tracked_product, InventoryLot.company_id == company))
+                assert remaining == 1
         return_body = {"sale_id": sale_id, "reason": "Producto defectuoso",
                        "items": [{"sale_item_id": item_id, "quantity": 1}]}
         return_key = str(uuid4())
@@ -1244,8 +1534,49 @@ async def exercise(url):
         assert code == 200
         code, _ = await request(app, "GET", "/dashboard/onboarding", delegated_token)
         assert code == 401
+        async with sessions.begin() as db:
+            company_id = await db.scalar(select(Product.company_id).where(Product.id == UUID(new_product["id"])))
+            inbound = IntegrationSource(company_id=company_id, name="Proveedor de prueba", base_url="https://example.test",
+                is_active=True, configuration={"orders": {"mode": "inbound"},
+                    "endpoints": {"orders": {"detail_path": "/orders/{id}"}}})
+            db.add(inbound)
+            await db.flush()
+            db.add(IntegrationRecordLink(company_id=company_id, source_id=inbound.id, entity_type="product",
+                external_id="external-product", external_sku="EXT-1", local_product_id=UUID(new_product["id"])))
+            pending = IntegrationOrderLink(company_id=company_id, source_id=inbound.id, external_order_id="external-order",
+                direction="INBOUND", status="PENDING_MAPPING", payload_hash="initial", raw_payload={})
+            db.add(pending)
+            await db.flush()
+            inbound_id, pending_id = inbound.id, pending.id
+            install = await db.scalar(select(CompanyAppInstall).join(AppDefinition).where(
+                CompanyAppInstall.company_id == company_id, AppDefinition.slug == "ecommerce"))
+            old_key = install.api_key_hash
+            source = IntegrationSource(company_id=company_id, app_install_id=install.id,
+                name="Conexión ficticia", base_url="https://example.test", status="ACTIVE", is_active=True)
+            db.add(source)
+            await db.flush()
+            run = IntegrationSyncRun(company_id=company_id, source_id=source.id, sync_type="CATALOG", status="QUEUED")
+            db.add(run)
+            await db.flush()
+            source_id, run_id, install_id = source.id, run.id, install.id
+        with patch("app.services.integration_orders._fetch_order_detail", new=AsyncMock(return_value={
+            "id": "external-order", "items": [{"sku": "EXT-1", "qty": 2, "unit_price": 5}], "total": 10
+        })) as fetch_order:
+            path = f"/integrations/sources/{inbound_id}/orders/{pending_id}/retry"
+            code, imported = await request(app, "POST", path, new_token, {})
+            assert code == 200 and imported["status"] == "IMPORTED", imported
+            code, repeated = await request(app, "POST", path, new_token, {})
+            assert code == 200 and repeated["sale_id"] == imported["sale_id"] and fetch_order.await_count == 1
         code, _ = await request(app, "POST", "/apps/uninstall/ecommerce", new_token, {})
         assert code == 200
+        async with sessions() as db:
+            assert not (await db.get(IntegrationSource, source_id)).is_active
+            assert (await db.get(IntegrationSyncRun, run_id)).status == "CANCELLED"
+            assert (await db.get(CompanyAppInstall, install_id)).api_key_hash is None
+        code, installed_apps = await request(app, "GET", "/apps/installed", new_token)
+        assert code == 200
+        paused_ecommerce = next(item for item in installed_apps if item["slug"] == "ecommerce")
+        assert paused_ecommerce["is_enabled"] is False
         code, _ = await request(app, "GET", "/storefront/", new_token)
         assert code == 403
         code, _ = await request(app, "GET", f"/storefront/public/{store['id']}/products", "")
@@ -1256,6 +1587,42 @@ async def exercise(url):
             "storefront_id": store["id"], "product_ids": [new_product["id"]]
         })
         assert code == 403
+
+        code, _ = await request(app, "POST", "/apps/install/ecommerce", new_token, {})
+        assert code == 200
+        async with sessions() as db:
+            assert not (await db.get(IntegrationSource, source_id)).is_active
+            assert (await db.get(IntegrationSyncRun, run_id)).status == "CANCELLED"
+            assert (await db.get(CompanyAppInstall, install_id)).api_key_hash != old_key
+            assert await db.scalar(select(func.count()).select_from(Storefront).where(
+                Storefront.company_id == company_id)) == 1
+
+        # POS and storefront compete for the same last unit in a separate synthetic product.
+        last_product, last_publication = uuid4(), uuid4()
+        async with sessions.begin() as db:
+            for candidate in (await db.scalars(select(Warehouse).where(Warehouse.branch_id == branch))).all():
+                candidate.is_default = candidate.id == warehouse
+            db.add(Product(id=last_product, company_id=company, name="Última unidad QA", sku="ULT-QA",
+                           price=40, cost=20, track_inventory=True))
+            db.add(Inventory(company_id=company, product_id=last_product, branch_id=branch, warehouse_id=warehouse,
+                             quantity=1, reserved_quantity=0, average_cost=20))
+            db.add(PublishedProduct(id=last_publication, storefront_id=store_id, product_id=last_product, slug="ultima-qa"))
+        code, last_session = await request(app, "POST", "/pos/sessions/open", token,
+                                           {"branch_id": str(branch), "opening_amount": 0})
+        assert code == 200, last_session
+        pos_last = {"idempotency_key": str(uuid4()), "branch_id": str(branch),
+                    "items": [{"product_id": str(last_product), "quantity": 1, "price": 40}],
+                    "payment_method": "CASH", "amount_paid": 40}
+        web_last = {"items": [{"published_product_id": str(last_publication), "quantity": 1}],
+                    "customer": {"full_name": "Comprador QA", "email": "last@example.com"},
+                    "address": {"line1": "Calle de prueba"}, "payment_provider": "cod", "idempotency_key": str(uuid4())}
+        outcomes = await asyncio.gather(request(app, "POST", "/pos/checkout", token, pos_last),
+            request(app, "POST", f"/storefront/public/{store_id}/checkout/orders", "", web_last))
+        assert sum(code == 200 for code, _ in outcomes) == 1, outcomes
+        async with sessions() as db:
+            stock = (await db.execute(select(Inventory.quantity, Inventory.reserved_quantity).where(
+                Inventory.product_id == last_product))).one()
+            assert stock.quantity - stock.reserved_quantity == 0
 
         # Verify the status endpoint links a provider result to the matching order.
         async with sessions.begin() as db:
@@ -1283,6 +1650,18 @@ async def exercise(url):
             linked.payment_status = "approved"
         code, receipt = await request(app, "POST", receipt_path, "", {"token": receipt_token})
         assert code == 200 and receipt["status"] == "approved" and receipt["total"] == cod_checkout["total"]
+        async with sessions.begin() as db:
+            linked = await db.scalar(select(StorefrontOrder).where(StorefrontOrder.sale_id == UUID(cod_checkout["order_id"])))
+            linked.payment_status = "declined"
+            rejected_sale = await db.scalar(select(Sale).where(Sale.id == UUID(cod_checkout["order_id"])))
+            rejected_sale.status = SaleStatus.CANCELLED
+        code, recovery_receipt = await request(app, "POST", receipt_path, "", {"token": receipt_token})
+        assert code == 200 and recovery_receipt["status"] == "declined"
+        assert recovery_receipt["recovery_items"] == [{"slug": "producto", "variant_id": None, "quantity": 1.0}]
+        assert recovery_receipt["recovery_incomplete"] is False
+        if os.getenv("LUMEFY_RUN_PM_PILOT") == "1":
+            from pm_connected_pilot import run_pilot
+            await run_pilot(app, sessions, request, new_token, store["id"], new_branch, branches[0]["id"])
     finally:
         async with engine.begin() as conn:
             await conn.execute(text(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE'))

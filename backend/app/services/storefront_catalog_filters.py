@@ -73,6 +73,13 @@ def matches_catalog_filters(
         or not filters.colors
         or any(item.lower() in filters.colors for item in colors_list)
     )
+    matches_variant = True
+    if not ignore_size and not ignore_color and filters.sizes and filters.colors:
+        matches_variant = any(
+            any(size.lower() in filters.sizes for size in sizes)
+            and any(color.lower() in filters.colors for color in colors)
+            for sizes, colors in context.get("available_variant_facets", [])
+        )
     unit_price = context["unit_price"]
     matches_min = ignore_price or filters.min_price is None or unit_price >= float(filters.min_price)
     matches_max = ignore_price or filters.max_price is None or unit_price <= float(filters.max_price)
@@ -84,6 +91,7 @@ def matches_catalog_filters(
         and matches_type
         and matches_size
         and matches_color
+        and matches_variant
         and matches_min
         and matches_max
     )

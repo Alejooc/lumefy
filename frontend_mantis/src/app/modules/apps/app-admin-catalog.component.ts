@@ -1,7 +1,7 @@
 
 import { Component, OnInit, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AdminAppDefinition, AppMarketplaceService } from 'src/app/core/services/app-marketplace.service';
 import { AuthService } from 'src/app/core/services/auth.service';
 import { SweetAlertService } from 'src/app/theme/shared/services/sweet-alert.service';
@@ -9,7 +9,7 @@ import { SweetAlertService } from 'src/app/theme/shared/services/sweet-alert.ser
 @Component({
   selector: 'app-app-admin-catalog',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './app-admin-catalog.component.html',
   styleUrl: './app-admin-catalog.component.scss'
 })
@@ -93,10 +93,29 @@ export class AppAdminCatalogComponent implements OnInit {
     }
   }
 
-  toggleActive(app: AdminAppDefinition): void {
-    this.appService.adminUpdateApp(app.slug, { is_active: !app.is_active }).subscribe({
+  toggleListed(app: AdminAppDefinition): void {
+    this.appService.adminUpdateApp(app.slug, { is_listed: !app.is_listed }).subscribe({
       next: () => this.reload(),
       error: (err) => this.swal.error('Error', err?.error?.detail || 'No se pudo actualizar estado.')
+    });
+  }
+
+  changeLifecycle(app: AdminAppDefinition): void {
+    this.appService.adminAppImpact(app.slug).subscribe({
+      next: async impact => {
+        const action = app.is_active ? 'suspend' : 'reactivate';
+        const result = await this.swal.input({
+          title: app.is_active ? 'Suspender app' : 'Reactivar disponibilidad',
+          text: app.is_active ? `${impact.active_companies} empresas activas perderán acceso. Se pausarán conexiones y tareas pendientes.` : 'Las instalaciones anteriores requieren reactivación explícita.',
+          input: 'textarea', inputLabel: 'Motivo', showCancelButton: true, confirmButtonText: 'Confirmar', cancelButtonText: 'Cancelar',
+          inputValidator: value => value.trim().length >= 3 ? undefined : 'Indica un motivo de al menos 3 caracteres.'
+        });
+        if (!result.isConfirmed) return;
+        this.appService.adminAppLifecycle(app.slug, action, String(result.value)).subscribe({
+          next: () => this.reload(), error: err => this.swal.error('Error', err?.error?.detail || 'No se pudo cambiar el estado.')
+        });
+      },
+      error: () => this.swal.error('Error', 'No se pudo consultar el impacto.')
     });
   }
 }

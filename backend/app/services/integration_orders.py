@@ -8,6 +8,7 @@ import json
 from typing import Any
 from urllib.parse import quote
 import uuid
+from fastapi import HTTPException
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -150,18 +151,7 @@ async def _resolve_order_line(
     sku = _as_text(_mapped_order(item, mapping, "item_sku", "sku", "code", "reference"))
     external_id = _as_text(_mapped_order(item, mapping, "item_external_id", "id", "product_id", "variant_id"))
     link = None
-    if sku:
-        link = await db.scalar(
-            select(IntegrationRecordLink)
-            .where(
-                IntegrationRecordLink.source_id == source.id,
-                IntegrationRecordLink.entity_type.in_(["product", "variant"]),
-                IntegrationRecordLink.external_sku == sku,
-            )
-            .order_by(IntegrationRecordLink.updated_at.desc())
-            .limit(1)
-        )
-    if link is None and external_id:
+    if external_id:
         link = await db.scalar(
             select(IntegrationRecordLink).where(
                 IntegrationRecordLink.source_id == source.id,
@@ -169,27 +159,26 @@ async def _resolve_order_line(
                 IntegrationRecordLink.external_id == external_id,
             )
         )
+    if link is None and sku:
+        result = await db.execute(
+            select(IntegrationRecordLink).where(
+                IntegrationRecordLink.source_id == source.id,
+                IntegrationRecordLink.entity_type.in_(["product", "variant"]),
+                IntegrationRecordLink.external_sku == sku,
+            )
+        )
+        sku_links = list(result.scalars().all())
+        targets = {(row.local_product_id, row.local_variant_id) for row in sku_links}
+        if len(targets) == 1:
+            link = sku_links[0]
     if link:
         product = await db.get(Product, link.local_product_id) if link.local_product_id else None
         variant = await db.get(ProductVariant, link.local_variant_id) if link.local_variant_id else None
         if product and product.company_id == source.company_id:
             return product, variant if variant and variant.company_id == source.company_id else None
 
-    if sku:
-        variant = await db.scalar(
-            select(ProductVariant)
-            .join(Product, Product.id == ProductVariant.product_id)
-            .where(ProductVariant.company_id == source.company_id, ProductVariant.sku == sku)
-            .limit(1)
-        )
-        if variant:
-            product = await db.get(Product, variant.product_id)
-            return product, variant
-        product = await db.scalar(
-            select(Product).where(Product.company_id == source.company_id, Product.sku == sku).limit(1)
-        )
-        if product:
-            return product, None
+    # A tenant-local SKU match is not enough to map an external order line.
+    # Keep it pending until this connection has a reviewed record link.
     return None, None
 
 
@@ -305,13 +294,13 @@ async def _create_imported_sale(
         status=SaleStatus.DRAFT,
         origin_channel="EXTERNAL_APP",
         integration_source_id=source.id,
-        payment_method="EXTERNAL_ELEGANTHOME",
+        payment_method="EXTERNAL_ELEGANTHOME" if source.provider_key == "eleganthome" else None,
         subtotal=subtotal,
         tax=0.0,
         discount=0.0,
         shipping_cost=0.0,
         total=total,
-        notes=(f"Importada de ElegantHome · {external_number or external_id}")[:500],
+        notes=(f"Importada de {source.name} · {external_number or external_id}")[:500],
     )
     db.add(sale)
     await db.flush()
@@ -334,6 +323,42 @@ async def _create_imported_sale(
     return sale
 
 
+async def retry_pending_order(db, source, link_id):
+    if not source.is_active or (source.configuration or {}).get("orders", {}).get("mode") != "inbound":
+        raise HTTPException(422, "La conexión debe estar activa y configurada para importar ventas")
+    link = await db.scalar(select(IntegrationOrderLink).where(
+        IntegrationOrderLink.id == link_id, IntegrationOrderLink.source_id == source.id,
+        IntegrationOrderLink.company_id == source.company_id, IntegrationOrderLink.direction == "INBOUND",
+    ).with_for_update())
+    if not link:
+        raise HTTPException(404, "Orden no encontrada")
+    if link.status == "IMPORTED" and link.sale_id:
+        return link
+    if link.status != "PENDING_MAPPING":
+        raise HTTPException(409, "La orden no está pendiente de homologación")
+    if not _endpoint_config(source, "orders").get("detail_path"):
+        raise HTTPException(422, "Configura la ruta de detalle de órdenes antes de reintentar")
+    order = await _fetch_order_detail(source, {"id": link.external_order_id})
+    mapping = _order_mapping(source)
+    if _as_text(_mapped_order(order, mapping, "id", "id", "order_id")) != link.external_order_id:
+        raise HTTPException(502, "El proveedor devolvió una orden diferente")
+    branch, warehouse, user = await _resolve_fulfillment_context(db, source)
+    if not branch or not warehouse or not user:
+        raise HTTPException(422, "Configura una sucursal, bodega y usuario activos")
+    try:
+        sale = await _create_imported_sale(db, source, order, branch, warehouse, user)
+    except IntegrationRequestError as exc:
+        raise HTTPException(exc.status_code or 422, str(exc)) from exc
+    link.sale_id = sale.id
+    link.status = "IMPORTED"
+    link.error_message = None
+    link.imported_at = datetime.utcnow()
+    link.raw_payload = _safe_order_payload(source, order)
+    link.payload_hash = _payload_hash(link.raw_payload)
+    await db.commit()
+    return link
+
+
 async def sync_external_orders(
     db: AsyncSession,
     source: IntegrationSource,
@@ -341,6 +366,9 @@ async def sync_external_orders(
     progress_callback: Any = None,
 ) -> None:
     """Pull ElegantHome orders, import mapped orders and keep unmapped ones pending."""
+    mode = (source.configuration or {}).get("orders", {}).get("mode")
+    if mode and mode != "inbound":
+        raise IntegrationRequestError("Esta conexión no está configurada para importar ventas externas.", 422)
 
     from app.services.integration_service import _report_progress
 

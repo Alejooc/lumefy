@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Awaitable, Callable
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.integration import IntegrationSource, IntegrationRecordLink
@@ -55,14 +55,8 @@ async def resolve_linked_product(
     product = await db.get(Product, link.local_product_id) if link and link.local_product_id else None
     if product and product.company_id == source.company_id:
         return product
-    if sku:
-        normalized_sku = str(sku).strip()
-        return (await db.execute(
-            select(Product).where(
-                Product.company_id == source.company_id,
-                func.lower(func.trim(Product.sku)) == normalized_sku.casefold(),
-            ).limit(1)
-        )).scalars().first()
+    # A matching tenant SKU is not sufficient homologation evidence. Only a
+    # persisted source-scoped external-ID/SKU link may resolve an existing row.
     return None
 
 
@@ -81,12 +75,5 @@ async def resolve_linked_variant(
     variant = await db.get(ProductVariant, link.local_variant_id) if link and link.local_variant_id else None
     if variant and variant.company_id == source.company_id:
         return variant
-    if sku:
-        normalized_sku = str(sku).strip()
-        return (await db.execute(
-            select(ProductVariant).where(
-                ProductVariant.company_id == source.company_id,
-                func.lower(func.trim(ProductVariant.sku)) == normalized_sku.casefold(),
-            ).limit(1)
-        )).scalars().first()
+    # Keep variant identity source-scoped for the same reason as products.
     return None

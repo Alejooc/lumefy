@@ -3,11 +3,20 @@
 from __future__ import annotations
 
 from typing import Any, Awaitable, Callable
+from copy import deepcopy
+from uuid import uuid4
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.integration import IntegrationSource, IntegrationSyncRun
 from app.models.product import Product
+from app.services.outbox import enqueue_outbox_event
+
+
+def catalog_event_snapshot(product):
+    return deepcopy({key: getattr(product, key, None) for key in
+        ("name", "sku", "barcode", "description", "brand_id", "category_id", "price",
+         "cost", "is_active", "attributes", "image_url")})
 
 
 async def sync_catalog_product(
@@ -54,6 +63,7 @@ async def sync_catalog_product(
     product, link, was_created = await find_or_create_product(
         db, source, external_id=external_id, name=name, sku=sku, find_link=find_link,
     )
+    before = None if was_created else catalog_event_snapshot(product)
     if was_created:
         run.products_created += 1
     else:
@@ -136,4 +146,9 @@ async def sync_catalog_product(
                 "quantity": quantity,
                 "raw": item,
             })
+    if was_created or before != catalog_event_snapshot(product):
+        enqueue_outbox_event(db, event_type="product.changed", aggregate_type="product",
+            aggregate_id=product.id, company_id=source.company_id,
+            payload={"operation": "created" if was_created else "updated"},
+            idempotency_key=f"product.changed:{uuid4()}")
     return external_variants, embedded_inventory

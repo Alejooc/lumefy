@@ -16,7 +16,7 @@ import {
 const MyAccount = () => {
   const router = useRouter();
   const { session, loading, refreshSession, signOut } = useStorefrontAuth();
-  const [activeTab, setActiveTab] = useState("dashboard");
+  const [activeTab, setActiveTab] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("tab") === "orders" ? "orders" : "dashboard");
   const [fullName, setFullName] = useState("");
   const [profileMessage, setProfileMessage] = useState<string | null>(null);
   const [profileError, setProfileError] = useState<string | null>(null);
@@ -30,7 +30,7 @@ const MyAccount = () => {
 
   useEffect(() => {
     if (!loading && !session) {
-      router.replace("/login");
+      router.replace(`/login?next=${encodeURIComponent("/account?tab=orders")}`);
     }
   }, [loading, router, session]);
 
@@ -56,6 +56,14 @@ const MyAccount = () => {
   const handleLogout = () => {
     signOut();
     router.push("/login");
+  };
+
+  const selectTab = (tab: string) => {
+    setActiveTab(tab);
+    const url = new URL(window.location.href);
+    if (tab === "orders") url.searchParams.set("tab", "orders");
+    else url.searchParams.delete("tab");
+    router.replace(`${url.pathname}${url.search}`, { scroll: false });
   };
 
   const handleProfileSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -138,7 +146,7 @@ const MyAccount = () => {
                   ].map(([key, label]) => (
                     <button
                       key={key}
-                      onClick={() => setActiveTab(key)}
+                      onClick={() => selectTab(key)}
                       className={`flex items-center rounded-md gap-2.5 py-3 px-4.5 ease-out duration-200 hover:bg-blue hover:text-white ${
                         activeTab === key ? "text-white bg-blue" : "text-dark-2 bg-gray-1"
                       }`}

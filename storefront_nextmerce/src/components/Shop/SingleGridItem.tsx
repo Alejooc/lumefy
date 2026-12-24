@@ -152,43 +152,6 @@ const SingleGridItem = ({
         </div>
       </div>
 
-      {item.reviews > 0 ? <div className="flex items-center gap-2.5 mb-2">
-        <div className="flex items-center gap-1">
-          <Image
-            src="/images/icons/icon-star.svg"
-            alt=""
-            width={15}
-            height={15}
-          />
-          <Image
-            src="/images/icons/icon-star.svg"
-            alt=""
-            width={15}
-            height={15}
-          />
-          <Image
-            src="/images/icons/icon-star.svg"
-            alt=""
-            width={15}
-            height={15}
-          />
-          <Image
-            src="/images/icons/icon-star.svg"
-            alt=""
-            width={15}
-            height={15}
-          />
-          <Image
-            src="/images/icons/icon-star.svg"
-            alt=""
-            width={15}
-            height={15}
-          />
-        </div>
-
-        <p className="text-custom-sm">({item.reviews})</p>
-      </div> : null}
-
       <h2 className="font-medium text-dark ease-out duration-200 hover:text-blue mb-1.5">
         <Link href={item.href || "/products"}> {item.title} </Link>
       </h2>

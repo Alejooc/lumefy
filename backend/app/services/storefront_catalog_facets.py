@@ -24,6 +24,7 @@ def compute_catalog_facet_counts(
     matches_filters: Callable[..., bool],
     *,
     include_facets: bool,
+    filters: Any = None,
 ) -> CatalogFacetCounts:
     """Count each facet after applying all other selected facet filters."""
     counts = CatalogFacetCounts(collection={slug: 0 for slug in collection_slugs})
@@ -56,6 +57,16 @@ def compute_catalog_facet_counts(
             key = context["product_type"] or "OTHER"
             counts.product_type[key] = counts.product_type.get(key, 0) + 1
         sizes, colors = context["available_sizes"], context["available_colors"]
+        variants = context.get("available_variant_facets", [])
+        if variants and filters:
+            if filters.colors:
+                sizes = {size for variant_sizes, variant_colors in variants
+                         if any(color.lower() in filters.colors for color in variant_colors)
+                         for size in variant_sizes}
+            if filters.sizes:
+                colors = {color for variant_sizes, variant_colors in variants
+                          if any(size.lower() in filters.sizes for size in variant_sizes)
+                          for color in variant_colors}
         if matches_filters(published_product, ignore_size=True):
             for value in sizes:
                 counts.size[value] = counts.size.get(value, 0) + 1

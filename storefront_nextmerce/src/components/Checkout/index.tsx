@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Breadcrumb from "../Common/Breadcrumb";
@@ -36,6 +36,7 @@ import {
   trackStorefrontEvent,
   trackingItem,
 } from "@/lib/storefront-tracking";
+import { rememberPaymentInstructions, rememberPurchaseReceiptAccess } from "@/lib/purchase-session";
 
 type Props = {
   storefrontId: string;
@@ -148,6 +149,17 @@ function createCheckoutIdempotencyKey(): string {
     return crypto.randomUUID();
   }
   return `checkout-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+function checkoutIdempotencyKey(storefrontId: string, rotate = false): string {
+  const key = `lumefy-checkout-idempotency-v1:${storefrontId}`;
+  if (!rotate && typeof window !== "undefined") {
+    const existing = window.localStorage.getItem(key);
+    if (existing) return existing;
+  }
+  const next = createCheckoutIdempotencyKey();
+  if (typeof window !== "undefined") window.localStorage.setItem(key, next);
+  return next;
 }
 
 function moneyLabel(currency: string, value: number): string {
@@ -284,18 +296,26 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
   const authenticatedForStorefront = session?.storefrontId === storefrontId;
 
   const [form, setForm] = useState<CheckoutFormState>(initialForm);
-  const [preview, setPreview] = useState<CheckoutPreviewResponse | null>(null);
+  const [previewData, setPreview] = useState<CheckoutPreviewResponse | null>(null);
+  const [previewResolvedKey, setPreviewResolvedKey] = useState("");
+  const currentPreviewKey = useRef("");
   const [paymentOptions, setPaymentOptions] = useState<PublicStorePaymentGateway[]>([]);
   const [shippingConfig, setShippingConfig] = useState<PublicShippingConfig>({ destinations: [], methods: [] });
   const [shippingConfigLoading, setShippingConfigLoading] = useState(true);
   const [shippingConfigError, setShippingConfigError] = useState("");
   const [error, setError] = useState("");
+  const errorRef = useRef<HTMLDivElement | null>(null);
   const [couponInput, setCouponInput] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
+  const [couponExpanded, setCouponExpanded] = useState(false);
   const [previewLoading, setPreviewLoading] = useState(false);
   const [submitLoading, setSubmitLoading] = useState(false);
-  const idempotencyKeyRef = useRef<string>(createCheckoutIdempotencyKey());
+  const idempotencyKeyRef = useRef<string | null>(null);
   const previewRequestRef = useRef(0);
+
+  useEffect(() => {
+    if (error) errorRef.current?.focus();
+  }, [error]);
 
   const shippingCountryOptions = useMemo(() => {
     const configuredCountries = new Set(
@@ -385,6 +405,7 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
   const shippingSignature = JSON.stringify({
     address: {
       line1: form.address_line1,
+      line2: form.address_line2,
       postal_code: form.postal_code,
       city: form.city,
       state: form.state,
@@ -394,7 +415,13 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
     },
     payment_provider: form.payment_provider,
     shipping_method_id: form.shipping_method_id,
+    shipping_destination_id: form.shipping_destination_id,
   });
+  const previewKey = JSON.stringify([storefrontId, payloadSignature, appliedCoupon, form.email.trim(), shippingSignature]);
+  useLayoutEffect(() => {
+    currentPreviewKey.current = previewKey;
+  }, [previewKey]);
+  const preview = previewResolvedKey === previewKey ? previewData : null;
 
   const noCoverage = /no tenemos cobertura|no hay una tarifa de envío|no hay una tarifa de envio/i.test(error);
   const checkoutTotal = preview?.total ?? estimatedSubtotal;
@@ -405,12 +432,9 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
 
   const canSubmit =
     payloadItems.length > 0 &&
-    Boolean(form.first_name.trim()) &&
-    Boolean(form.last_name.trim()) &&
-    Boolean(form.email.trim()) &&
-    Boolean(form.address_line1.trim()) &&
-    Boolean(form.city.trim()) &&
-    Boolean(form.state.trim()) &&
+    Boolean(preview) &&
+    !preview?.shipping_requires_destination &&
+    !previewLoading &&
     paymentOptions.length > 0 &&
     !shippingConfigLoading &&
     !shippingConfigError &&
@@ -517,6 +541,7 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
 
   async function refreshPreview(): Promise<CheckoutPreviewResponse | null> {
     const requestId = ++previewRequestRef.current;
+    const requestedKey = previewKey;
     setError("");
     setPreviewLoading(true);
 
@@ -529,7 +554,7 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
         shipping_method_id: form.shipping_method_id || null,
         address: form.address_line1.trim().length >= 4
           ? {
-              line1: form.address_line1,
+              line1: form.address_line2 ? `${form.address_line1}, ${form.address_line2}` : form.address_line1,
               city: form.city || null,
               state: form.state || null,
               country: form.country || null,
@@ -539,13 +564,14 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
             }
           : null,
       });
-      if (requestId !== previewRequestRef.current) {
+      if (requestId !== previewRequestRef.current || requestedKey !== currentPreviewKey.current) {
         return null;
       }
       setPreview(response);
+      setPreviewResolvedKey(requestedKey);
       return response;
     } catch (err) {
-      if (requestId === previewRequestRef.current) {
+      if (requestId === previewRequestRef.current && requestedKey === currentPreviewKey.current) {
         setPreview(null);
         setError(
           checkoutErrorMessage(err, "No pudimos calcular el resumen de tu pedido."),
@@ -562,6 +588,7 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
   function applyCoupon() {
     setError("");
     setAppliedCoupon(couponInput.trim().toUpperCase() || null);
+    setCouponExpanded(true);
   }
 
   function selectShippingCountry(countryCode: string) {
@@ -607,14 +634,21 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
 
   useEffect(() => {
     if (payloadItems.length) {
-      void refreshPreview();
+      setPreviewLoading(true);
+      const timer = window.setTimeout(() => void refreshPreview(), 250);
+      return () => {
+        window.clearTimeout(timer);
+        previewRequestRef.current += 1;
+      };
     } else {
+      previewRequestRef.current += 1;
       setPreview(null);
+      setPreviewLoading(false);
     }
     // The signature keeps the preview synchronized with local cart changes.
     // Coupon changes are applied explicitly by the coupon controls.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [storefrontId, payloadSignature, appliedCoupon, shippingSignature]);
+  }, [previewKey]);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -628,6 +662,10 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
     try {
       const latestPreview = await refreshPreview();
       if (!latestPreview) {
+        return;
+      }
+      if (latestPreview.shipping_requires_destination) {
+        setError("Selecciona un destino con cobertura antes de continuar.");
         return;
       }
       if (
@@ -679,22 +717,33 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
         coupon_code: appliedCoupon,
         shipping_method_id: form.shipping_method_id || null,
         tracking_consent: getStorefrontTrackingConsent(),
-        idempotency_key: idempotencyKeyRef.current,
+        idempotency_key: idempotencyKeyRef.current || (idempotencyKeyRef.current = checkoutIdempotencyKey(storefrontId)),
       }, authenticatedForStorefront ? session?.token : undefined);
 
       if (order.shipping_quote_required) {
+        if (order.purchase_tracking_token) {
+          rememberPurchaseReceiptAccess({ storefrontId, orderId: order.order_id, token: order.purchase_tracking_token });
+        }
+        idempotencyKeyRef.current = checkoutIdempotencyKey(storefrontId, true);
         dispatch(removeAllItemsFromCart());
         const quoteParams = new URLSearchParams({
-          order_code: order.order_code,
-          status: order.status,
-          total: String(order.total),
-          currency: order.currency || currency,
+          order_id: order.order_id,
+          storefront_id: storefrontId,
+          resume_quote: "1",
           payment_provider: order.payment_provider,
-          payment_status: order.payment_status,
         });
         router.push(`/checkout/success?${quoteParams.toString()}`);
         return;
       }
+
+      rememberPendingStorefrontPurchase({
+        name: "purchase",
+        event_id: `purchase:${order.order_id}`,
+        transaction_id: order.order_id,
+        currency: order.currency || currency,
+        value: order.total,
+        items: checkoutTrackingItems,
+      }, order.purchase_tracking_token ? { storefrontId, token: order.purchase_tracking_token } : undefined);
 
       const paymentIntent = await createPaymentIntent(storefrontId, {
         provider: form.payment_provider,
@@ -712,40 +761,21 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
           postal_code: form.postal_code,
           phone: form.phone,
         },
-        return_url: `${
-          typeof window !== "undefined" ? window.location.origin : ""
-        }/checkout/success?order_id=${encodeURIComponent(order.order_id)}&order_code=${encodeURIComponent(order.order_code)}&status=${encodeURIComponent(order.status)}&total=${encodeURIComponent(String(order.total))}&currency=${encodeURIComponent(order.currency || currency)}&payment_provider=${encodeURIComponent(order.payment_provider)}&payment_status=${encodeURIComponent(order.payment_status)}`,
+        return_url: `${typeof window !== "undefined" ? window.location.origin : ""}/checkout/success?order_id=${encodeURIComponent(order.order_id)}&storefront_id=${encodeURIComponent(storefrontId)}&payment_provider=${encodeURIComponent(order.payment_provider)}`,
       });
 
-      rememberPendingStorefrontPurchase({
-        name: "purchase",
-        event_id: `purchase:${order.order_id}`,
-        transaction_id: order.order_id,
-        currency: order.currency || currency,
-        value: order.total,
-        items: checkoutTrackingItems,
-      }, order.purchase_tracking_token ? { storefrontId, token: order.purchase_tracking_token } : undefined);
+      if (order.purchase_tracking_token) rememberPurchaseReceiptAccess({ storefrontId, orderId: order.order_id, token: order.purchase_tracking_token });
 
       dispatch(removeAllItemsFromCart());
-      idempotencyKeyRef.current = createCheckoutIdempotencyKey();
+      idempotencyKeyRef.current = checkoutIdempotencyKey(storefrontId, true);
 
       if (paymentIntent.flow !== "manual" && submitPaymentRedirect(paymentIntent)) {
         return;
       }
 
-      const params = new URLSearchParams({
-        order_id: order.order_id,
-        order_code: order.order_code,
-        status: order.status,
-        total: String(order.total),
-        currency: order.currency || currency,
-        payment_provider: order.payment_provider,
-        payment_status: order.payment_status,
-        payment_message: paymentIntent.checkout_url
-          ? `Tu enlace de pago está listo: ${paymentIntent.checkout_url}`
-          : paymentIntent.instructions ||
-            "Tu pedido fue creado y confirmaremos el pago por correo.",
-      });
+      const paymentInstructions = paymentIntent.instructions || "Tu pedido fue creado y confirmaremos el pago por correo.";
+      if (paymentIntent.flow === "manual") rememberPaymentInstructions(order.order_id, paymentInstructions);
+      const params = new URLSearchParams({ order_id: order.order_id, storefront_id: storefrontId, payment_provider: order.payment_provider });
 
       router.push(`/checkout/success?${params.toString()}`);
     } catch (err) {
@@ -791,7 +821,7 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
       >
         <div className="max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0">
           {error ? (
-            <div className="mb-7.5 rounded-md border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">
+            <div ref={errorRef} tabIndex={-1} role="alert" className="mb-7.5 rounded-md border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700 focus:outline-none focus:ring-2 focus:ring-red-500">
               {error}
             </div>
           ) : null}
@@ -801,7 +831,7 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
               <div className="lg:max-w-[670px] w-full">
                 <div className="mt-0">
                   <h2 className="font-medium text-dark text-xl sm:text-2xl mb-5.5">
-                    Datos de facturación
+                    Contacto y dirección de entrega
                   </h2>
 
                   <div className="bg-white shadow-1 rounded-[10px] p-4 sm:p-8.5">
@@ -812,6 +842,8 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
                         </label>
                         <input
                           type="text"
+                          autoComplete="given-name"
+                          required
                           id="firstName"
                           value={form.first_name}
                           onChange={(event) =>
@@ -828,6 +860,8 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
                         </label>
                         <input
                           type="text"
+                          autoComplete="family-name"
+                          required
                           id="lastName"
                           value={form.last_name}
                           onChange={(event) =>
@@ -865,6 +899,8 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
                       </label>
                       <select
                         id="countryName"
+                        autoComplete="country-name"
+                        required
                         value={form.country}
                         onChange={(event) => selectShippingCountry(event.target.value)}
                         className="rounded-md border border-gray-3 bg-gray-1 w-full py-2.5 px-5 outline-none duration-200 focus:border-transparent focus:shadow-input focus:ring-2 focus:ring-blue/20"
@@ -883,6 +919,8 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
                       <input
                         type="text"
                         id="address"
+                        autoComplete="street-address"
+                        required
                         value={form.address_line1}
                         onChange={(event) =>
                           setForm({ ...form, address_line1: event.target.value })
@@ -927,6 +965,7 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
                             </label>
                             <select
                               id="shippingState"
+                              required
                               value={hasSelectedShippingState ? selectedShippingStateKey : ""}
                               onChange={(event) => selectShippingState(event.target.value)}
                               className="rounded-md border border-gray-3 bg-gray-1 w-full py-2.5 px-5 outline-none duration-200 focus:border-transparent focus:shadow-input focus:ring-2 focus:ring-blue/20"
@@ -950,6 +989,7 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
                             {!hasSelectedShippingState ? (
                               <select
                                 id="shippingCity"
+                                required
                                 value=""
                                 disabled
                                 className="rounded-md border border-gray-3 bg-gray-1 text-dark-5 w-full py-2.5 px-5 outline-none disabled:cursor-not-allowed disabled:bg-gray-2"
@@ -972,6 +1012,8 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
                               <input
                                 type="text"
                                 id="shippingCityManual"
+                                autoComplete="address-level2"
+                                required
                                 value={form.city}
                                 disabled={!hasSelectedShippingState}
                                 onChange={(event) => setForm({ ...form, city: event.target.value, city_code: "" })}
@@ -998,6 +1040,8 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
                           <input
                             type="text"
                             id="town"
+                            autoComplete="address-level2"
+                            required
                             value={form.city}
                             onChange={(event) =>
                               setForm({ ...form, city: event.target.value, city_code: "", shipping_destination_id: "" })
@@ -1013,6 +1057,8 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
                           <input
                             type="text"
                             id="state"
+                            autoComplete="address-level1"
+                            required
                             value={form.state}
                             onChange={(event) =>
                               setForm({ ...form, state: event.target.value, state_code: "", shipping_destination_id: "" })
@@ -1030,6 +1076,8 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
                       <input
                         type="tel"
                         id="phone"
+                        autoComplete="tel"
+                        required={settings.require_phone || form.payment_provider === "addi"}
                         value={form.phone}
                         onChange={(event) =>
                           setForm({ ...form, phone: event.target.value })
@@ -1044,6 +1092,8 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
                       </label>
                       <input
                         type="email"
+                        autoComplete="email"
+                        required
                         id="email"
                         value={form.email}
                         onChange={(event) =>
@@ -1056,7 +1106,8 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
                 </div>
 
                 {settings.enable_order_notes ? (
-                <div className="bg-white shadow-1 rounded-[10px] p-4 sm:p-8.5 mt-7.5">
+                <details className="bg-white shadow-1 rounded-[10px] p-4 sm:p-8.5 mt-7.5">
+                  <summary className="cursor-pointer font-medium text-dark">Agregar una nota a tu pedido (opcional)</summary>
                   <div>
                     <label htmlFor="notes" className="block mb-2.5">
                       Notas del pedido
@@ -1073,7 +1124,7 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
                       className="rounded-md border border-gray-3 bg-gray-1 placeholder:text-dark-5 w-full p-5 outline-none duration-200 focus:border-transparent focus:shadow-input focus:ring-2 focus:ring-blue/20"
                     ></textarea>
                   </div>
-                </div>
+                </details>
                 ) : null}
               </div>
 
@@ -1156,7 +1207,9 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
                                 ? "Por cotizar"
                                 : preview.shipping > 0
                                   ? moneyLabel(preview.currency, preview.shipping)
-                                  : "Gratis"
+                                  : preview.shipping_method_name
+                                    ? "Gratis"
+                                    : "Pendiente de confirmar"
                             : "Calculando..."}
                         </p>
                       </div>
@@ -1203,7 +1256,7 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
 
                     <div className="flex items-center justify-between pt-5">
                       <div>
-                        <p className="font-medium text-lg text-dark">Total</p>
+                        <p className="font-medium text-lg text-dark">{preview ? "Total" : "Subtotal estimado"}</p>
                       </div>
                       <div>
                         <p className="font-medium text-lg text-dark text-right">
@@ -1241,8 +1294,13 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
                             <span>
                               <span className="block font-medium text-dark">{method.name}</span>
                               <span className="mt-1 block text-sm text-dark-5">
-                                {method.description || (settings.show_delivery_estimate ? "Entrega según cobertura y tarifa configurada." : "Método disponible en checkout.")}
+                                {method.description || (method.method_type === "pickup" ? "Recogida en el comercio." : "Método disponible en checkout.")}
                               </span>
+                              {settings.show_delivery_estimate && method.estimate_min_days != null && method.estimate_max_days != null ? (
+                                <span className="mt-1 block text-sm text-dark-5">
+                                  Plazo informado · {method.estimate_min_days}–{method.estimate_max_days} días
+                                </span>
+                              ) : null}
                             </span>
                           </span>
                           <span className="shrink-0 font-medium text-dark">
@@ -1270,10 +1328,11 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
                 ) : null}
 
                 <div className="bg-white shadow-1 rounded-[10px] mt-7.5">
-                  <div className="border-b border-gray-3 py-5 px-4 sm:px-8.5">
-                    <h3 className="font-medium text-xl text-dark">Cupón de descuento</h3>
-                  </div>
-                  <div className="p-4 sm:p-8.5">
+                  <button type="button" aria-expanded={couponExpanded} onClick={() => setCouponExpanded((expanded) => !expanded)} className="flex w-full items-center justify-between border-b border-gray-3 py-5 px-4 text-left sm:px-8.5">
+                    <span className="font-medium text-xl text-dark">Cupón de descuento{appliedCoupon ? ` · ${appliedCoupon}` : ""}</span>
+                    <span className="text-sm text-blue">{couponExpanded ? "Ocultar" : appliedCoupon ? "Cambiar" : "Tengo un cupón"}</span>
+                  </button>
+                  {couponExpanded ? <div className="p-4 sm:p-8.5">
                     <div className="flex flex-col gap-3 sm:flex-row">
                       <label htmlFor="checkoutCoupon" className="sr-only">Código de cupón</label>
                       <input
@@ -1311,13 +1370,14 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
                         onClick={() => {
                           setCouponInput("");
                           setAppliedCoupon(null);
+                          setCouponExpanded(false);
                         }}
                         className="mt-3 text-sm text-blue hover:text-blue-dark"
                       >
                         Quitar cupón
                       </button>
                     ) : null}
-                  </div>
+                  </div> : null}
                 </div>
 
                 <div className="bg-white shadow-1 rounded-[10px] mt-7.5">
@@ -1423,16 +1483,13 @@ const Checkout = ({ storefrontId, currency, checkoutSettings }: Props) => {
                   </Link>.
                 </p>
 
-                <div className="mt-7.5 flex flex-col gap-3 sm:flex-row">
-                  <button
-                    type="button"
-                    onClick={() => void refreshPreview()}
-                    disabled={previewLoading || submitLoading || !payloadItems.length}
-                    className="w-full min-h-[48px] flex justify-center items-center font-medium text-dark bg-white border border-gray-3 py-3 px-6 rounded-md ease-out duration-200 hover:border-blue hover:text-blue disabled:opacity-60"
-                  >
-                    {previewLoading ? "Calculando..." : "Actualizar resumen"}
-                  </button>
-
+                <p className="mt-3 text-xs text-dark-5" role="status">
+                  {previewLoading ? "Actualizando envío y total…" : "El envío y el total se recalculan al cambiar la dirección, el método de envío, los productos o el cupón."}
+                </p>
+                {!preview && !previewLoading && payloadItems.length > 0 ? (
+                  <button type="button" className="mt-2 text-blue underline" onClick={() => void refreshPreview()}>Reintentar cálculo</button>
+                ) : null}
+                <div className="mt-4">
                   <button
                     type="submit"
                     disabled={!canSubmit || submitLoading || previewLoading || authLoading}

@@ -125,8 +125,11 @@ const ShopWithSidebar = ({
   const searchParams = useSearchParams();
   const [isNavigating, startNavigation] = useTransition();
   const [optimisticQuery, setOptimisticQuery] = useState<string | null>(null);
+  const latestQueryRef = useRef(searchParams.toString());
   const [productStyle, setProductStyle] = useState("grid");
   const [productSidebar, setProductSidebar] = useState(false);
+  const mobileFilterTriggerRef = useRef<HTMLButtonElement>(null);
+  const mobileFilterPanelRef = useRef<HTMLDivElement>(null);
   const [loadedItems, setLoadedItems] = useState<Product[]>(items);
   const [nextPage, setNextPage] = useState(currentPage + 1);
   const [hasMoreItems, setHasMoreItems] = useState(hasNextPage);
@@ -138,6 +141,7 @@ const ShopWithSidebar = ({
   const [selectedSectionId, setSelectedSectionId] = useState("");
   const { buttonLabels } = useStorefrontUi();
   const loadMoreRef = useRef<HTMLDivElement>(null);
+  const batchRequestRef = useRef<AbortController | null>(null);
   const normalizedCatalogTemplate = useMemo(
     () => templateKey === "search" ? normalizeSearchTemplate(previewTemplate) : normalizeCollectionTemplate(previewTemplate),
     [previewTemplate, templateKey],
@@ -198,14 +202,21 @@ const ShopWithSidebar = ({
   const activeMaxPrice = effectiveSearchParams.get("maxPrice");
 
   useEffect(() => {
+    if (optimisticQuery === null) latestQueryRef.current = searchParams.toString();
     if (optimisticQuery !== null && searchParams.toString() === optimisticQuery) {
       setOptimisticQuery(null);
     }
   }, [optimisticQuery, searchParams]);
 
   const navigateTo = (url: string) => {
+    batchRequestRef.current?.abort();
+    batchRequestRef.current = null;
+    setIsLoadingMore(false);
+    setLoadError(null);
     setProductSidebar(false);
-    setOptimisticQuery(new URL(url, window.location.href).searchParams.toString());
+    const query = new URL(url, window.location.href).searchParams.toString();
+    latestQueryRef.current = query;
+    setOptimisticQuery(query);
     startNavigation(() => router.push(url, { scroll: false }));
   };
 
@@ -214,11 +225,30 @@ const ShopWithSidebar = ({
   // the client-side list so products from the previous filter never leak into
   // the new result set.
   useEffect(() => {
+    batchRequestRef.current?.abort();
+    batchRequestRef.current = null;
+    setIsLoadingMore(false);
     setLoadedItems(items);
     setNextPage(currentPage + 1);
     setHasMoreItems(hasNextPage);
     setLoadError(null);
   }, [items, currentPage, hasNextPage]);
+
+  useEffect(() => {
+    const handleHistory = () => {
+      latestQueryRef.current = new URLSearchParams(window.location.search).toString();
+      batchRequestRef.current?.abort();
+      batchRequestRef.current = null;
+      setIsLoadingMore(false);
+      setLoadError(null);
+      setOptimisticQuery(null);
+    };
+    window.addEventListener("popstate", handleHistory);
+    return () => {
+      window.removeEventListener("popstate", handleHistory);
+      batchRequestRef.current?.abort();
+    };
+  }, []);
 
   useEffect(() => {
     setPreviewTemplate(templateKey === "search" ? searchTemplate : collectionTemplate);
@@ -264,8 +294,10 @@ const ShopWithSidebar = ({
   };
 
   const loadNextBatch = useCallback(async () => {
-    if (isLoadingMore || !hasMoreItems) return;
+    if (batchRequestRef.current || isLoadingMore || !hasMoreItems || isNavigating || optimisticQuery !== null) return;
 
+    const controller = new AbortController();
+    batchRequestRef.current = controller;
     setIsLoadingMore(true);
     setLoadError(null);
     try {
@@ -287,6 +319,7 @@ const ShopWithSidebar = ({
       params.set("include_facets", "false");
 
       const response = await fetch(`/storefront-api/products?${params.toString()}`, {
+        signal: controller.signal,
         headers: { Accept: "application/json" },
         cache: "no-store",
       });
@@ -295,6 +328,7 @@ const ShopWithSidebar = ({
       }
 
       const catalog = (await response.json()) as PublicCatalogResponse;
+      if (controller.signal.aborted || batchRequestRef.current !== controller) return;
       const nextItems = catalog.items.map(toTemplateProduct);
       setLoadedItems((previous) => {
         const knownIds = new Set(previous.map((item) => item.publishedProductId || String(item.id)));
@@ -305,15 +339,18 @@ const ShopWithSidebar = ({
         Boolean(nextItems.length) && (catalog.current_page || nextPage) < (catalog.total_pages || nextPage),
       );
     } catch (error) {
-      setLoadError(error instanceof Error ? error.message : "No se pudo cargar el catálogo");
+      if (!controller.signal.aborted) setLoadError(error instanceof Error ? error.message : "No se pudo cargar el catálogo");
     } finally {
-      setIsLoadingMore(false);
+      if (batchRequestRef.current === controller) {
+        batchRequestRef.current = null;
+        setIsLoadingMore(false);
+      }
     }
-  }, [collectionSlug, hasMoreItems, isLoadingMore, nextPage, searchParams, templateKey]);
+  }, [collectionSlug, hasMoreItems, isLoadingMore, isNavigating, optimisticQuery, nextPage, searchParams, templateKey]);
 
   useEffect(() => {
     const target = loadMoreRef.current;
-    if (!target || !hasMoreItems) return;
+    if (!target || !hasMoreItems || loadError) return;
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) void loadNextBatch();
@@ -322,18 +359,18 @@ const ShopWithSidebar = ({
     );
     observer.observe(target);
     return () => observer.disconnect();
-  }, [hasMoreItems, loadNextBatch]);
+  }, [hasMoreItems, loadNextBatch, loadError]);
 
   const options = [
-    { label: "Mas recientes", value: "latest" },
-    { label: "Mas vendidos", value: "best-selling" },
+    { label: "Más recientes", value: "latest" },
+    { label: "Más vendidos", value: "best-selling" },
     { label: "Precio: menor a mayor", value: "price-low" },
     { label: "Precio: mayor a menor", value: "price-high" },
-    { label: "Mas antiguos", value: "oldest" },
+    { label: "Más antiguos", value: "oldest" },
   ];
 
   const toggleMultiFilter = (key: string, value?: string) => {
-    const params = new URLSearchParams(effectiveSearchParams.toString());
+    const params = new URLSearchParams(latestQueryRef.current);
     if (!value) {
       params.delete(key);
       navigateTo(`${pathname}?${params.toString()}`);
@@ -359,7 +396,7 @@ const ShopWithSidebar = ({
   };
 
   const updateFilters = (entries: Record<string, string | undefined>) => {
-    const params = new URLSearchParams(effectiveSearchParams.toString());
+    const params = new URLSearchParams(latestQueryRef.current);
     for (const [key, value] of Object.entries(entries)) {
       if (!value) {
         params.delete(key);
@@ -372,7 +409,7 @@ const ShopWithSidebar = ({
   };
 
   const removeFilterValue = (key: string, value?: string) => {
-    const params = new URLSearchParams(effectiveSearchParams.toString());
+    const params = new URLSearchParams(latestQueryRef.current);
     if (!value) {
       params.delete(key);
     } else {
@@ -416,39 +453,39 @@ const ShopWithSidebar = ({
     ...visibleCategories.map((value) => ({
       key: `category:${value}`,
       label: categoryLabelMap.get(value) || value,
-      onRemove: () => removeFilterValue("category", value),
+      filter: "category", value,
     })),
     ...visibleCollections.map((value) => ({
       key: `collection:${value}`,
       label: collectionLabelMap.get(value) || value,
-      onRemove: () => removeFilterValue("collection", value),
+      filter: "collection", value,
     })),
     ...visibleBrands.map((value) => ({
       key: `brand:${value}`,
       label: brandLabelMap.get(value.toLowerCase()) || value,
-      onRemove: () => removeFilterValue("brand", value),
+      filter: "brand", value,
     })),
     ...visibleTypes.map((value) => ({
       key: `type:${value}`,
       label: typeLabelMap.get(value) || value,
-      onRemove: () => removeFilterValue("type", value),
+      filter: "type", value,
     })),
     ...visibleSizes.map((value) => ({
       key: `size:${value}`,
       label: `Talla ${value}`,
-      onRemove: () => removeFilterValue("size", value),
+      filter: "size", value,
     })),
     ...visibleColors.map((value) => ({
       key: `color:${value}`,
       label: `Color ${value}`,
-      onRemove: () => removeFilterValue("color", value),
+      filter: "color", value,
     })),
     ...(activeMinPrice || activeMaxPrice
       ? [
           {
             key: "price",
             label: `Precio ${activeMinPrice || "0"} - ${activeMaxPrice || "max"}`,
-            onRemove: removePriceFilter,
+            filter: "price", value: "",
           },
         ]
       : []),
@@ -456,6 +493,8 @@ const ShopWithSidebar = ({
 
   useEffect(() => {
     // Keep the page still while the mobile filter drawer is open.
+    const previousOverflow = document.body.style.overflow;
+    const mobileTrigger = mobileFilterTriggerRef.current;
     document.body.style.overflow = productSidebar ? "hidden" : "";
 
     // Closing the drawer while clicking outside it also supports touch devices.
@@ -468,11 +507,20 @@ const ShopWithSidebar = ({
 
     if (productSidebar) {
       document.addEventListener("mousedown", handleClickOutside);
+      const closeButton = document.querySelector<HTMLButtonElement>(".sidebar-content button[aria-label='Cerrar filtros']");
+      (closeButton || mobileFilterPanelRef.current)?.focus();
     }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && productSidebar) setProductSidebar(false);
+    };
+    document.addEventListener("keydown", handleKeyDown);
 
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
-      document.body.style.overflow = "";
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      if (productSidebar) mobileTrigger?.focus();
     };
   }, [productSidebar]);
 
@@ -481,7 +529,7 @@ const ShopWithSidebar = ({
       <Breadcrumb
         title={
           searchTerm?.trim()
-            ? `Busqueda: ${searchTerm}`
+            ? `Búsqueda: ${searchTerm}`
             : templateContent.breadcrumb_title || selectedCollectionName || "Todos los productos"
         }
         pages={breadcrumbPages || ["Productos"]}
@@ -497,6 +545,11 @@ const ShopWithSidebar = ({
                   ? "visible pointer-events-auto translate-x-0 bg-white p-5 h-screen overflow-y-auto"
                   : "invisible pointer-events-none -translate-x-full"
               }`}
+              ref={mobileFilterPanelRef}
+              tabIndex={productSidebar ? -1 : undefined}
+              role={productSidebar ? "dialog" : undefined}
+              aria-modal={productSidebar ? true : undefined}
+              aria-label={productSidebar ? "Filtros del catálogo" : undefined}
               data-lumefy-catalog-section={previewMode ? filtersSectionType : undefined}
               style={{
                 display: filtersEnabled ? undefined : "none",
@@ -518,11 +571,10 @@ const ShopWithSidebar = ({
                 <div className="flex flex-col gap-6">
                   {/* <!-- filter box --> */}
                   <div className="bg-white shadow-1 rounded-lg py-4 px-5">
-                    <div className="flex items-center justify-between">
-                      <p>Filtros:</p>
+                    <div className="flex items-center justify-end">
                       <button
                         type="button"
-                        className="text-blue"
+                        className="text-sm font-medium text-blue"
                         onClick={() =>
                           navigateTo(
                             searchTerm?.trim()
@@ -531,7 +583,7 @@ const ShopWithSidebar = ({
                           )
                         }
                       >
-                        Limpiar
+                        Limpiar filtros
                       </button>
                     </div>
                   </div>
@@ -670,7 +722,7 @@ const ShopWithSidebar = ({
                     <button
                       key={chip.key}
                       type="button"
-                      onClick={chip.onRemove}
+                      onClick={() => chip.filter === "price" ? removePriceFilter() : removeFilterValue(chip.filter, chip.value)}
                       className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-gray-3 bg-gray-1 px-2.5 py-1 text-xs font-medium text-dark transition hover:border-dark hover:bg-white sm:px-3 sm:py-1.5 sm:text-sm"
                     >
                       <span className="truncate">{chip.label}</span>
@@ -705,9 +757,9 @@ const ShopWithSidebar = ({
                       <p>
                         Mostrando{" "}
                         <span className="text-dark">
-                          {startProduct}-{endProduct}
+                          {totalProducts === 0 ? 0 : startProduct}-{endProduct}
                         </span>{" "}
-                        de <span className="text-dark">{totalProducts}</span> {templateContent.products_label}
+                        de <span className="text-dark">{totalProducts}</span> {totalProducts === 1 ? "producto" : "productos"}
                       </p>
                     ) : null}
                   </div>
@@ -822,9 +874,15 @@ const ShopWithSidebar = ({
                     )}
               </div>
               {!isNavigating && !loadedItems.length && !isLoadingMore ? (
-                <div className="mt-8 rounded-lg bg-white px-6 py-12 text-center shadow-1" style={{ order: sectionOrder(gridSectionType) }}>
+                <div className="mt-8 rounded-lg bg-white px-6 py-12 text-center shadow-1" role="status" style={{ order: sectionOrder(gridSectionType) }}>
                   <h2 className="font-semibold text-xl text-dark">{templateContent.empty_title}</h2>
                   <p className="mt-2 text-dark-4">{templateContent.empty_description}</p>
+                  <div className="mt-5 flex flex-wrap justify-center gap-3">
+                    {searchTerm?.trim() ? (
+                      <button type="button" onClick={() => navigateTo(`${pathname}?q=${encodeURIComponent(searchTerm)}`)} className="min-h-11 rounded-md border border-gray-3 px-4 py-2 text-sm font-medium text-dark hover:border-blue hover:text-blue">Editar búsqueda</button>
+                    ) : null}
+                    <button type="button" onClick={() => navigateTo("/products")} className="min-h-11 rounded-md bg-blue px-4 py-2 text-sm font-medium text-white hover:bg-blue-dark">Explorar catálogo</button>
+                  </div>
                 </div>
               ) : null}
               {/* <!-- Products Grid Tab Content End --> */}
@@ -871,6 +929,8 @@ const ShopWithSidebar = ({
 
         {filtersEnabled && showMobileFilterButton ? <button
           type="button"
+          ref={mobileFilterTriggerRef}
+          aria-expanded={productSidebar}
           onClick={() => setProductSidebar(true)}
           className="fixed bottom-6 right-4 z-40 inline-flex items-center gap-2 rounded-full bg-blue px-4 py-3 text-sm font-medium text-white shadow-2 xl:hidden"
         >

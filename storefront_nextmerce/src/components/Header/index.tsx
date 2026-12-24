@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import { menuData } from "./menuData";
 import Dropdown from "./Dropdown";
@@ -8,7 +8,7 @@ import { useSelector } from "react-redux";
 import { selectTotalPrice } from "@/redux/features/cart-slice";
 import { useCartModalContext } from "@/app/context/CartSidebarModalContext";
 import Image from "@/components/Common/StorefrontImage";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type {
   PublicCollection,
   PublicStoreNavigationItem,
@@ -62,8 +62,10 @@ const Header = ({ initialStorefront, initialNavigation, initialCollections }: He
   const initialBranding = initialStorefront ? getStorefrontBranding(initialStorefront) : null;
   const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [searchQuery, setSearchQuery] = useState("");
   const [searchModalOpen, setSearchModalOpen] = useState(false);
+  const closeSearchModal = useCallback(() => setSearchModalOpen(false), []);
   const [navigationOpen, setNavigationOpen] = useState(false);
   const [mobileOpenSubmenu, setMobileOpenSubmenu] = useState<number | null>(null);
   const [stickyMenu, setStickyMenu] = useState(false);
@@ -108,6 +110,10 @@ const Header = ({ initialStorefront, initialNavigation, initialCollections }: He
   const logoKey = `${logoUrl || ""}|${mobileLogoUrl || ""}`;
   const logoImageLoaded = Boolean(logoUrl && loadedLogoKey === logoKey);
   const logoImageFailed = Boolean(logoUrl && failedLogoKey === logoKey);
+
+  useEffect(() => {
+    setSearchQuery(pathname === "/products" ? searchParams.get("q") || "" : "");
+  }, [pathname, searchParams]);
 
   const handleOpenCartModal = () => {
     openCartModal();
@@ -378,12 +384,13 @@ const Header = ({ initialStorefront, initialNavigation, initialCollections }: He
       <SearchModal
         isOpen={searchModalOpen}
         initialQuery={searchQuery}
-        onClose={() => setSearchModalOpen(false)}
+        onClose={closeSearchModal}
       />
 
       <div
         id="mobile-navigation"
         aria-hidden={!navigationOpen}
+        style={{ display: navigationOpen ? undefined : "none" }}
         className={`fixed inset-0 z-[100001] overflow-hidden xl:hidden transition-all duration-300 ${
           navigationOpen
             ? "visible pointer-events-auto bg-dark/60 opacity-100"
@@ -787,7 +794,7 @@ const Header = ({ initialStorefront, initialNavigation, initialCollections }: He
                     id="search"
                     placeholder={searchPlaceholder}
                     autoComplete="off"
-                    onFocus={() => setSearchModalOpen(true)}
+                    onClick={() => setSearchModalOpen(true)}
                     className="custom-search w-full rounded-[5px] bg-gray-1 border border-gray-3 py-2.5 pl-4 pr-12 outline-none ease-in duration-200 lg:min-w-[420px] xl:min-w-[520px]"
                   />
 

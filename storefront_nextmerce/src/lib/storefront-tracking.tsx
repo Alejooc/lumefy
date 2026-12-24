@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 
 import { CONFIRMED_PURCHASE_STATUSES, purchaseReceiptDecision } from "@/lib/verified-purchase";
+import { rememberPurchaseReceiptAccess } from "@/lib/purchase-session";
 import { StorefrontApiError, getPurchaseReceipt, getPublicTrackingIntegrations, sendPublicTrackingEvent } from "@/lib/storefront-api";
 import type { PublicTrackingEventRequest, PublicTrackingIntegration } from "@/types/storefront";
 
@@ -60,7 +61,6 @@ declare global {
 
 const CLIENT_ID_STORAGE_KEY = "lumefy-tracking-client-id-v1";
 const PURCHASE_STORAGE_KEY = "lumefy-pending-purchase-v1";
-const PURCHASE_RECEIPT_KEY = "lumefy-pending-purchase-receipt-v1";
 const STOREFRONT_TRACKING_POLICY: TrackingConsent = { analytics: true, marketing: true };
 const MAX_PENDING_EVENTS = 50;
 const initializedIntegrations = new Set<string>();
@@ -379,9 +379,9 @@ export function rememberPendingStorefrontPurchase(
   if (typeof window === "undefined" || !event.transaction_id) return;
   window.sessionStorage.setItem(PURCHASE_STORAGE_KEY, JSON.stringify(event));
   if (verification) {
-    window.sessionStorage.setItem(PURCHASE_RECEIPT_KEY, JSON.stringify({ ...verification, orderId: event.transaction_id }));
+    rememberPurchaseReceiptAccess({ ...verification, orderId: event.transaction_id });
   } else {
-    window.sessionStorage.removeItem(PURCHASE_RECEIPT_KEY);
+    window.sessionStorage.removeItem("lumefy-pending-purchase-receipt-v1");
   }
 }
 
@@ -390,7 +390,7 @@ export async function verifyPendingStorefrontPurchase(
 ): Promise<"confirmed" | "pending" | "unavailable"> {
   if (typeof window === "undefined") return "unavailable";
   try {
-    const stored = JSON.parse(window.sessionStorage.getItem(PURCHASE_RECEIPT_KEY) || "null") as
+    const stored = JSON.parse(window.sessionStorage.getItem("lumefy-pending-purchase-receipt-v1") || "null") as
       { storefrontId: string; token: string; orderId: string } | null;
     if (!stored || stored.orderId !== orderId || !stored.storefrontId || !stored.token) return "unavailable";
     const receipt = await getPurchaseReceipt(stored.storefrontId, stored.token, signal);
@@ -398,7 +398,6 @@ export async function verifyPendingStorefrontPurchase(
     const decision = purchaseReceiptDecision(receipt, orderId);
     if (decision !== "confirmed") return decision;
     trackPendingStorefrontPurchase(orderId, receipt.status, { currency: receipt.currency, value: receipt.total });
-    window.sessionStorage.removeItem(PURCHASE_RECEIPT_KEY);
     return "confirmed";
   } catch (error) {
     if (signal?.aborted || (error instanceof StorefrontApiError && error.status < 500)) return "unavailable";

@@ -3,8 +3,30 @@
 from __future__ import annotations
 
 from typing import Any
+import json
 
 from app.services.catalog_attributes import _normal_key
+from app.services.integration_paths import _value
+
+
+def _sample_example(value: Any) -> str | None:
+    if value is None or value == "":
+        return None
+    try:
+        rendered = json.dumps(value, ensure_ascii=False, default=str) if isinstance(value, (dict, list)) else str(value)
+    except (TypeError, ValueError):
+        rendered = str(value)
+    return rendered[:180] + ("…" if len(rendered) > 180 else "")
+
+
+def _sample_at_path(payload: dict[str, Any], path: str | None) -> Any:
+    if not path or "[]" not in path:
+        return _value(payload, path)
+    parent_path, suffix = path.split("[]", 1)
+    rows = _value(payload, parent_path.rstrip("."))
+    if not isinstance(rows, list) or not rows:
+        return None
+    return _value(rows[0], suffix.lstrip(".")) if suffix.strip(".") else rows
 
 def _path_candidates(payload: Any, aliases: tuple[str, ...], prefix: str = "") -> list[tuple[str, int]]:
     if not isinstance(payload, dict):
@@ -87,6 +109,10 @@ def _suggest_mapping_from_sample(
 
     def add(canonical: str, aliases: tuple[str, ...], **kwargs: Any) -> None:
         suggestion, source_path = _suggestion(canonical, _path_candidates(sample, aliases), **kwargs)
+        suggestion["source_example"] = _sample_example(_sample_at_path(sample, source_path)) if source_path else None
+        suggestion["result_example"] = (
+            f"{canonical}: {suggestion['source_example']}" if suggestion["source_example"] else None
+        )
         suggestions.append(suggestion)
         if source_path:
             mapping[canonical] = source_path
@@ -135,6 +161,10 @@ def _suggest_mapping_from_sample(
         suggestion, _ = _suggestion(
             "product.images", [(f"{images_key}[]", 95)], kind="collection", reason="Lista de imágenes del producto."
         )
+        suggestion["source_example"] = _sample_example(_sample_at_path(sample, f"{images_key}[]"))
+        suggestion["result_example"] = (
+            f"product.images: {suggestion['source_example']}" if suggestion["source_example"] else None
+        )
         suggestions.append(suggestion)
         mapping["product.images"] = f"{images_key}[]"
 
@@ -152,6 +182,10 @@ def _suggest_mapping_from_sample(
             suggestion, _ = _suggestion(
                 f"product.attributes.{key}", [(path, 90)], kind="attributes", reason=f"{label} en formato clave/valor."
             )
+            suggestion["source_example"] = _sample_example(_sample_at_path(sample, path))
+            suggestion["result_example"] = (
+                f"product.attributes.{key}: {suggestion['source_example']}" if suggestion["source_example"] else None
+            )
             suggestion["attribute_keys"] = attribute_keys
             suggestions.append(suggestion)
             mapping[f"product.attributes.{key}"] = path
@@ -166,6 +200,10 @@ def _suggest_mapping_from_sample(
         def add_variant(canonical: str, aliases: tuple[str, ...], **kwargs: Any) -> None:
             candidates = [(f"{prefix}.{path}", score) for path, score in _path_candidates(first_variant, aliases)]
             suggestion, source_path = _suggestion(canonical, candidates, **kwargs)
+            suggestion["source_example"] = _sample_example(_sample_at_path(sample, source_path)) if source_path else None
+            suggestion["result_example"] = (
+                f"{canonical}: {suggestion['source_example']}" if suggestion["source_example"] else None
+            )
             suggestions.append(suggestion)
             if source_path:
                 mapping[canonical] = source_path
@@ -200,6 +238,10 @@ def _suggest_mapping_from_sample(
             ))
             suggestion, _ = _suggestion(
                 "variant.attributes", [(path, 90)], kind="attributes", reason="Atributos propios de la variante."
+            )
+            suggestion["source_example"] = _sample_example(_sample_at_path(sample, path))
+            suggestion["result_example"] = (
+                f"variant.attributes: {suggestion['source_example']}" if suggestion["source_example"] else None
             )
             suggestion["attribute_keys"] = attribute_keys
             suggestions.append(suggestion)

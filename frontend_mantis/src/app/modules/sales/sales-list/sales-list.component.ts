@@ -1,5 +1,6 @@
 import { Component, DestroyRef, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { firstValueFrom } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -174,6 +175,35 @@ export class SalesListComponent implements OnInit {
                 this.elegantHomeSourcesLoadError = 'No se pudo verificar la conexión con ElegantHome.';
             }
         });
+    }
+
+    async prepareSupplierOrder(sale: Sale) {
+        try {
+            const plan = await firstValueFrom(this.integrationService.supplierOrderPlan(sale.id));
+            if (!plan.groups.length) {
+                await Swal.fire('Sin líneas listas', 'Revisa las ofertas y conexiones de los proveedores.', 'info');
+                return;
+            }
+            const options = Object.fromEntries(plan.groups.map((group, index) =>
+                [group.source_id, `Proveedor ${index + 1} · ${group.order?.provider_status || group.order?.status || 'Sin enviar'} · ${group.lines.map(line => `${line.sku} × ${line.quantity}`).join(', ')}`]));
+            const selection = await Swal.fire({
+                title: 'Revisar abastecimiento', input: 'select', inputOptions: options,
+                text: `${plan.pending.length} línea(s) pendientes de homologación. Selecciona un proveedor para enviar o consultar su orden de prueba.`,
+                showCancelButton: true, confirmButtonText: 'Continuar', cancelButtonText: 'Cancelar'
+            });
+            if (!selection.isConfirmed || !selection.value) return;
+            const group = plan.groups.find(item => item.source_id === selection.value);
+            if (group?.order?.status === 'EXPORTED') {
+                const tracking = await firstValueFrom(this.integrationService.refreshSupplierOrder(group.source_id, group.order.id));
+                await Swal.fire('Seguimiento del proveedor', `${tracking.provider_status} · ${tracking.packages.map(p => `${p.id} ${p.tracking}`).join(', ') || 'Sin paquetes informados'}`, 'info');
+                return;
+            }
+            const link = await firstValueFrom(this.integrationService.exportSale(selection.value, sale.id));
+            await Swal.fire('Orden confirmada', link.external_number || link.external_order_id, 'success');
+        } catch (err: unknown) {
+            const detail = (err as { error?: { detail?: string } })?.error?.detail;
+            await Swal.fire('No se pudo completar', detail || 'Revisa la conexión y vuelve a intentarlo.', 'error');
+        }
     }
 
     async exportToElegantHome(sale: Sale) {

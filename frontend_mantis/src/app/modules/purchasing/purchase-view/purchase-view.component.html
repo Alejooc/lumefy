@@ -30,6 +30,15 @@
           </div>
         </div>
         <div class="card-body">
+          @if (pendingReturn && canManageInventory) {
+            <div class="alert alert-warning" role="status">
+              Hay una devolución pendiente de confirmar. Recupera el intento antes de registrar otra.
+              <button type="button" class="btn btn-sm btn-outline-dark ms-2" [disabled]="loading"
+                (click)="retryReturn(purchase.id)">Recuperar devolución</button>
+              <button type="button" class="btn btn-sm btn-link" [disabled]="loading"
+                (click)="discardReturnAttempt(purchase.id)">Descartar tras revisar</button>
+            </div>
+          }
           @if (pendingReceipt && canManageInventory) {
             <div class="alert alert-warning" role="status">
               Hay una recepción pendiente de confirmar. Recupera el envío anterior antes de registrar otro.
@@ -49,11 +58,9 @@
             <div class="col-md-6 text-md-end">
               <h6>Detalles</h6>
               <p>
-                <strong>Registro:</strong> {{ purchase.created_at | date }}<br>
-                <strong>Fecha de Emisión:</strong> {{ purchase.order_date ? (purchase.order_date | date) :
-                (purchase.created_at | date) }}<br>
-                <strong>Fecha Esperada:</strong> {{ (purchase.expected_date | date) || 'No especificada'
-                }}<br>
+                <strong>Registro:</strong> {{ formatDate(purchase.created_at) }}<br>
+                <strong>Fecha de emisión:</strong> {{ formatDate(purchase.order_date || purchase.created_at) }}<br>
+                <strong>Fecha esperada:</strong> {{ formatDate(purchase.expected_date) }}<br>
                 <strong>Método de Pago:</strong>
                 @if (purchase.payment_method === 'CASH') {
                   <span>Efectivo</span>
@@ -81,7 +88,66 @@
                 }
               </div>
             </div>
-            <div class="table-responsive mb-4">
+            @if (returnMode || receiveMode) {
+              <div class="d-md-none mb-4">
+                @for (item of purchase.items; track item.id) {
+                  <section class="border rounded p-3 mb-2">
+                    <strong>{{ item.product?.name || 'Producto' }}</strong>
+                    <small class="d-block text-muted">{{ item.variant?.name || item.product?.sku || '' }}</small>
+                    @if (returnMode) {
+                      <label class="form-label mt-2">Cantidad a devolver · disponible {{ getReturnableQty(item) }}
+                        <input data-return-quantity type="number" class="form-control" min="0" step="1"
+                          [max]="getReturnableQty(item)" [(ngModel)]="returnQuantities[item.id!]" [disabled]="getReturnableQty(item) <= 0">
+                      </label>
+                      @if (item.product?.tracking_type === 'LOT') {
+                        <label class="form-label d-block">Lote de origen<input class="form-control"
+                          [(ngModel)]="returnDetails[item.id!].lot_number" placeholder="Lote de origen"></label>
+                      }
+                      @if (item.product?.tracking_type === 'SERIAL') {
+                        <label class="form-label d-block">Seriales<textarea class="form-control"
+                          [(ngModel)]="returnDetails[item.id!].serial_numbers"></textarea></label>
+                      }
+                    }
+                    @if (receiveMode) {
+                      <label class="form-label mt-2">Cantidad a recibir · pendiente {{ getRemainingQty(item) }}
+                        <input type="number" class="form-control" min="0" step="1" [max]="getRemainingQty(item)"
+                          [(ngModel)]="receiveQuantities[item.id!]">
+                      </label>
+                      @if (item.product?.tracking_type === 'LOT') {
+                        <label class="form-label d-block">Número de lote<input class="form-control"
+                          [(ngModel)]="receiveDetails[item.id!].lot_number"></label>
+                        <label class="form-label d-block">Vencimiento<input type="date" class="form-control"
+                          [(ngModel)]="receiveDetails[item.id!].expiry_date"></label>
+                      }
+                      @if (item.product?.tracking_type === 'SERIAL') {
+                        <label class="form-label d-block">Seriales<textarea class="form-control"
+                          [(ngModel)]="receiveDetails[item.id!].serial_numbers"></textarea></label>
+                      }
+                    }
+                  </section>
+                }
+              </div>
+            }
+            @if (!returnMode && !receiveMode) {
+              <div class="purchase-lines d-md-none mb-4">
+                @for (item of purchase.items; track item.id) {
+                  <section class="purchase-line">
+                    <strong>{{ item.product?.name || item.product_id }}</strong>
+                    <small class="text-muted d-block">{{ item.variant?.name || 'Producto general' }} · SKU {{ item.variant?.sku || item.product?.sku || 'sin declarar' }}</small>
+                    <dl>
+                      <div><dt>Pedido</dt><dd>{{ item.quantity }}</dd></div>
+                      <div><dt>Recibido</dt><dd>{{ item.received_qty || 0 }}</dd></div>
+                      <div><dt>Devuelto</dt><dd>{{ item.returned_qty || 0 }}</dd></div>
+                      <div><dt>Disponible para devolver</dt><dd>{{ getReturnableQty(item) }}</dd></div>
+                      <div><dt>Coste unitario</dt><dd>{{ formatAmount(item.unit_cost) }}</dd></div>
+                      <div><dt>Subtotal</dt><dd>{{ formatAmount(item.subtotal ?? item.quantity * item.unit_cost) }}</dd></div>
+                    </dl>
+                  </section>
+                }
+                <strong>Total {{ formatAmount(purchase.total_amount) }}</strong>
+              </div>
+            }
+            <div class="table-responsive d-none d-md-block mb-4">
               <table class="table table-bordered">
                 <thead>
                   <tr>
@@ -94,6 +160,9 @@
                     }
                     @if (receiveMode) {
                       <th class="text-center" style="width: 140px">Recibir Ahora</th>
+                    }
+                    @if (returnMode) {
+                      <th class="text-center" style="width: 140px">Devolver ahora</th>
                     }
                     <th class="text-end">Costo Unitario</th>
                     <th class="text-end">Subtotal</th>
@@ -143,19 +212,36 @@
                           }
                           </td>
                         }
-                        <td class="text-end">{{ item.unit_cost | currency }}</td>
-                        <td class="text-end">{{ (item.quantity * item.unit_cost) | currency }}</td>
+                      @if (returnMode) {
+                        <td class="text-center">
+                          <small class="text-muted d-block mb-1">Disponible: {{ getReturnableQty(item) }}</small>
+                          <input type="number" class="form-control form-control-sm text-center"
+                            [(ngModel)]="returnQuantities[item.id!]" [max]="getReturnableQty(item)" min="0" step="1"
+                            [disabled]="getReturnableQty(item) <= 0">
+                          @if (item.product?.tracking_type === 'LOT') {
+                            <input type="text" class="form-control form-control-sm mt-1"
+                              [(ngModel)]="returnDetails[item.id!].lot_number" placeholder="Lote de origen">
+                          }
+                          @if (item.product?.tracking_type === 'SERIAL') {
+                            <textarea class="form-control form-control-sm mt-1" rows="2"
+                              [(ngModel)]="returnDetails[item.id!].serial_numbers"
+                              placeholder="Serial a devolver, uno por línea"></textarea>
+                          }
+                        </td>
+                      }
+                        <td class="text-end amount">{{ formatAmount(item.unit_cost) }}</td>
+                        <td class="text-end amount">{{ formatAmount(item.subtotal ?? item.quantity * item.unit_cost) }}</td>
                       </tr>
                     }
                     <tr>
-                      <td [attr.colspan]="receiveMode ? 5 : (purchase.status === 'PARTIAL' || purchase.status === 'RECEIVED' ? 4 : 3)"
+                      <td [attr.colspan]="receiveMode || returnMode ? 5 : (purchase.status === 'PARTIAL' || purchase.status === 'RECEIVED' ? 4 : 3)"
                         class="text-end"><strong>Total</strong></td>
-                        <td class="text-end"><strong>{{ purchase.total_amount | currency }}</strong></td>
+                      <td class="text-end amount"><strong>{{ formatAmount(purchase.total_amount) }}</strong></td>
                       </tr>
                     </tbody>
                   </table>
                 </div>
-                <div class="d-flex justify-content-end gap-2">
+                <div class="d-flex flex-wrap justify-content-end gap-2">
                   <button class="btn btn-secondary" [routerLink]="['/purchasing/orders']">Volver</button>
                   @if (canManageInventory && purchase.status === 'DRAFT') {
                     <button class="btn btn-warning" (click)="updateStatus('VALIDATION')" [disabled]="loading">Enviar
@@ -188,10 +274,27 @@
                       [disabled]="loading">Cancelar</button>
                     }
                   }
-                  @if (canManageInventory && purchase.status === 'RECEIVED') {
-                    <button class="btn btn-outline-primary" (click)="createSupplierInvoice()" [disabled]="loading">
-                      <i class="ti ti-file-invoice me-1"></i>Crear factura de proveedor
-                    </button>
+                  @if (canManageInventory && (purchase.status === 'PARTIAL' || purchase.status === 'RECEIVED')) {
+                    @if (!returnMode) {
+                      <span class="small text-muted align-self-center">Solo se puede devolver lo recibido que aún no se ha devuelto.</span>
+                      <button class="btn btn-outline-danger" (click)="startReturn()" [disabled]="loading || pendingReturn">
+                        <i class="ti ti-arrow-back-up me-1"></i>Devolver al proveedor
+                      </button>
+                    }
+                    @if (purchase.status === 'RECEIVED') {
+                      <button class="btn btn-outline-primary" (click)="createSupplierInvoice()" [disabled]="loading">
+                        <i class="ti ti-file-invoice me-1"></i>Crear factura de proveedor
+                      </button>
+                    }
+                  }
+                  @if (returnMode) {
+                    <div class="w-100">
+                      <label class="form-label" for="supplier-return-reason">Motivo de devolución</label>
+                      <textarea id="supplier-return-reason" class="form-control" rows="2" maxlength="500"
+                        [(ngModel)]="returnReason" placeholder="Describe el motivo"></textarea>
+                    </div>
+                    <button class="btn btn-outline-secondary" (click)="returnMode = false" [disabled]="loading">Cancelar</button>
+                    <button class="btn btn-danger" (click)="confirmReturn()" [disabled]="loading">Registrar devolución</button>
                   }
                 </div>
               </div>

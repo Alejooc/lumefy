@@ -10,12 +10,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.brand import Brand
 from app.models.category import Category
-from app.models.integration import IntegrationSource
+from app.models.integration import IntegrationRecordLink, IntegrationSource
 from app.models.supplier import Supplier
 from app.models.unit_of_measure import UnitOfMeasure
 
 async def sync_category(
-    db: AsyncSession, source: IntegrationSource, name: str | None
+    db: AsyncSession, source: IntegrationSource, name: str | None, *,
+    as_text: Callable[..., str | None],
 ) -> uuid.UUID | None:
     normalized = as_text(name, "name", "title", "label") or ""
     if not normalized:
@@ -43,14 +44,7 @@ async def sync_brand(
     *,
     as_text: Callable[..., str | None],
 ) -> Brand | None:
-    """Resolve a provider brand by tenant-scoped name and create it if absent.
-
-    Brands currently do not have a dedicated external-id column.  We still
-    retain the provider id in the product attributes, while the normalized
-    brand name is the stable local homologation key.  This also handles
-    providers that only return ``brand``/``marca`` as a scalar or nested
-    object.
-    """
+    """Resolve a brand by connection-specific external identity or legacy name."""
 
     normalized_external_id = as_text(external_id, "id", "code", "value")
     normalized_name = as_text(name, "name", "title", "label", "value")
@@ -59,27 +53,44 @@ async def sync_brand(
     if not normalized_name:
         return None
 
-    result = await db.execute(
-        select(Brand).where(
-            Brand.company_id == source.company_id,
-            func.lower(func.trim(Brand.name)) == normalized_name.casefold(),
-        ).limit(1)
-    )
-    brand = result.scalars().first()
+    link: IntegrationRecordLink | None = None
+    brand: Brand | None = None
+    if normalized_external_id:
+        link = await db.scalar(select(IntegrationRecordLink).where(
+            IntegrationRecordLink.source_id == source.id,
+            IntegrationRecordLink.entity_type == "brand",
+            IntegrationRecordLink.external_id == normalized_external_id,
+        ))
+        if link and link.local_brand_id:
+            brand = await db.scalar(select(Brand).where(
+                Brand.id == link.local_brand_id, Brand.company_id == source.company_id
+            ))
+    else:
+        result = await db.execute(
+            select(Brand).where(
+                Brand.company_id == source.company_id,
+                func.lower(func.trim(Brand.name)) == normalized_name.casefold(),
+            ).limit(1)
+        )
+        brand = result.scalars().first()
     if brand:
         # A previously archived brand should become usable again when the
         # provider sends it in an authoritative catalog sync.
         if not brand.is_active:
             brand.is_active = True
-        return brand
-
-    brand = Brand(
-        id=uuid.uuid4(),
-        company_id=source.company_id,
-        name=normalized_name,
-    )
-    db.add(brand)
-    await db.flush()
+    else:
+        brand = Brand(id=uuid.uuid4(), company_id=source.company_id, name=normalized_name)
+        db.add(brand)
+        await db.flush()
+    if normalized_external_id:
+        if link is None:
+            link = IntegrationRecordLink(
+                source_id=source.id, entity_type="brand", external_id=normalized_external_id,
+                local_brand_id=brand.id, company_id=source.company_id,
+            )
+            db.add(link)
+        else:
+            link.local_brand_id = brand.id
     return brand
 
 
@@ -140,16 +151,29 @@ async def sync_supplier(
         return None
 
     supplier: Supplier | None = None
+    link: IntegrationRecordLink | None = None
     if normalized_external_id:
-        result = await db.execute(
-            select(Supplier).where(
+        link = await db.scalar(select(IntegrationRecordLink).where(
+            IntegrationRecordLink.source_id == source.id,
+            IntegrationRecordLink.entity_type == "supplier",
+            IntegrationRecordLink.external_id == normalized_external_id,
+        ))
+        if link and link.local_supplier_id:
+            supplier = await db.scalar(select(Supplier).where(
+                Supplier.id == link.local_supplier_id,
+                Supplier.company_id == source.company_id,
+            ))
+        # Existing ElegantHome links used the company supplier external_id.
+        # Preserve that lookup only for the legacy adapter, then record the
+        # explicit source-scoped identity for subsequent runs.
+        if supplier is None and getattr(source, "provider_key", None) == "eleganthome":
+            result = await db.execute(select(Supplier).where(
                 Supplier.company_id == source.company_id,
                 Supplier.external_id == normalized_external_id,
-            ).limit(1)
-        )
-        supplier = result.scalars().first()
+            ).limit(1))
+            supplier = result.scalars().first()
 
-    if not supplier and normalized_name:
+    if not supplier and normalized_name and not normalized_external_id:
         result = await db.execute(
             select(Supplier).where(
                 Supplier.company_id == source.company_id,
@@ -159,18 +183,29 @@ async def sync_supplier(
         supplier = result.scalars().first()
 
     if supplier:
-        if normalized_external_id and not supplier.external_id:
+        if normalized_external_id and getattr(source, "provider_key", None) == "eleganthome" and not supplier.external_id:
             supplier.external_id = normalized_external_id
         if normalized_name and not supplier.name:
             supplier.name = normalized_name
-        return supplier
+    else:
+        supplier = Supplier(
+            id=uuid.uuid4(),
+            company_id=source.company_id,
+            external_id=normalized_external_id if getattr(source, "provider_key", None) == "eleganthome" else None,
+            name=normalized_name or f"Proveedor {normalized_external_id}",
+        )
+        db.add(supplier)
+        await db.flush()
 
-    supplier = Supplier(
-        id=uuid.uuid4(),
-        company_id=source.company_id,
-        external_id=normalized_external_id,
-        name=normalized_name or f"Proveedor {normalized_external_id}",
-    )
-    db.add(supplier)
-    await db.flush()
+    # Persist the source-scoped identity for newly created suppliers and for
+    # suppliers adopted from the legacy ElegantHome external_id field.
+    if normalized_external_id:
+        if link is None:
+            link = IntegrationRecordLink(
+                source_id=source.id, entity_type="supplier", external_id=normalized_external_id,
+                local_supplier_id=supplier.id, company_id=source.company_id,
+            )
+            db.add(link)
+        else:
+            link.local_supplier_id = supplier.id
     return supplier

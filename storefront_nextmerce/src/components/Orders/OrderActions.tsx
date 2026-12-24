@@ -1,12 +1,14 @@
 import React from "react";
 
-const OrderActions = ({ toggleDetails }: { toggleDetails: () => void }) => {
+const OrderActions = ({ toggleDetails, expanded = false }: { toggleDetails: (trigger?: HTMLButtonElement) => void; expanded?: boolean }) => {
   return (
     <button
       type="button"
-      onClick={toggleDetails}
+      onClick={(event) => toggleDetails(event.currentTarget)}
       aria-label="Ver detalle del pedido"
       title="Ver detalle del pedido"
+      aria-haspopup="dialog"
+      aria-expanded={expanded}
       className="inline-flex items-center gap-2 rounded-md p-2 text-dark-2 hover:bg-gray-2 hover:text-blue"
     >
       <svg

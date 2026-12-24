@@ -14,6 +14,7 @@ from app.schemas import brand as schemas
 router = APIRouter()
 
 @router.get("/", response_model=List[schemas.Brand])
+@router.get("", response_model=List[schemas.Brand], include_in_schema=False)
 async def list_brands(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(PermissionChecker("view_products")),
@@ -26,6 +27,7 @@ async def list_brands(
     return result.scalars().all()
 
 @router.post("/", response_model=schemas.Brand)
+@router.post("", response_model=schemas.Brand, include_in_schema=False)
 async def create_brand(
     *,
     db: AsyncSession = Depends(get_db),

@@ -68,6 +68,10 @@ export class ProductListComponent implements OnInit {
     isLoading = false;
     loadError = false;
     searchQuery = '';
+    selectedBrandId = '';
+    selectedBrandName = '';
+    selectedSupplierId = '';
+    selectedSupplierName = '';
     selectedProductIds = new Set<string>();
     page = 1;
     // Fifty rows keeps the admin table responsive while preserving the
@@ -91,6 +95,8 @@ export class ProductListComponent implements OnInit {
     get catalogReturnParams(): Record<string, string | number> {
         return {
             ...(this.searchQuery.trim() ? { search: this.searchQuery.trim() } : {}),
+            ...(this.selectedBrandId ? { brand_id: this.selectedBrandId } : {}),
+            ...(this.selectedSupplierId ? { supplier_id: this.selectedSupplierId, supplier_name: this.selectedSupplierName } : {}),
             page: this.page,
             page_size: this.pageSize,
             ...(this.showArchived ? { archived: 'true' } : {})
@@ -104,6 +110,14 @@ export class ProductListComponent implements OnInit {
     ngOnInit(): void {
         const query = this.route.snapshot.queryParamMap;
         this.searchQuery = query.get('search') || '';
+        this.selectedBrandId = query.get('brand_id') || '';
+        this.selectedSupplierId = query.get('supplier_id') || '';
+        this.selectedSupplierName = query.get('supplier_name') || 'Proveedor seleccionado';
+        if (this.selectedBrandId) {
+            this.apiService.get<Array<{ id: string; name: string }>>('/brands').subscribe({
+                next: brands => { this.selectedBrandName = brands.find(brand => brand.id === this.selectedBrandId)?.name || 'Marca seleccionada'; this.cdr.detectChanges(); }
+            });
+        }
         this.page = Math.max(1, Number(query.get('page')) || 1);
         const requestedPageSize = Number(query.get('page_size'));
         if ([25, 50, 100].includes(requestedPageSize)) this.pageSize = requestedPageSize;
@@ -129,6 +143,7 @@ export class ProductListComponent implements OnInit {
         if (this.searchQuery.trim()) {
             params['search'] = this.searchQuery.trim();
         }
+        if (this.selectedBrandId) params['brand_id'] = this.selectedBrandId;
         if (this.showArchived) {
             params['archived_only'] = 'true';
         }
@@ -155,6 +170,14 @@ export class ProductListComponent implements OnInit {
 
     onSearch() {
         this.clearSelection();
+        this.page = 1;
+        this.updateCatalogUrl();
+        this.loadProducts();
+    }
+
+    clearBrandFilter(): void {
+        this.selectedBrandId = '';
+        this.selectedBrandName = '';
         this.page = 1;
         this.updateCatalogUrl();
         this.loadProducts();

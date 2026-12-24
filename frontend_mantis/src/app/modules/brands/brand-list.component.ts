@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
 import Swal from 'sweetalert2';
 import { ApiService } from '../../core/services/api.service';
 
@@ -13,7 +14,7 @@ export interface Brand {
 @Component({
     selector: 'app-brand-list',
     standalone: true,
-    imports: [FormsModule],
+    imports: [FormsModule, RouterModule],
     template: `
     <div class="row">
       <div class="col-sm-12">
@@ -64,7 +65,7 @@ export interface Brand {
                         <tr>
                           <th>Nombre</th>
                           <th>Descripción</th>
-                          <th style="width: 120px;">Acciones</th>
+                          <th style="width: 190px;">Acciones</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -79,6 +80,9 @@ export interface Brand {
                               <button class="btn btn-outline-danger btn-sm" (click)="deleteBrand(brand)" title="Eliminar">
                                 <i class="ti ti-trash"></i>
                               </button>
+                              <a class="btn btn-outline-secondary btn-sm ms-1" [routerLink]="['/products']" [queryParams]="{brand_id: brand.id}" [attr.aria-label]="'Ver productos de ' + brand.name" title="Ver productos de la marca">
+                                <i class="ti ti-package"></i>
+                              </a>
                             </td>
                           </tr>
                         }

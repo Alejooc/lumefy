@@ -1,4 +1,4 @@
-from typing import Optional, Dict, Any
+from typing import Optional, Dict, Any, Literal
 from pydantic import BaseModel, Field
 from uuid import UUID
 from datetime import datetime
@@ -19,8 +19,13 @@ class AppCatalogItem(BaseModel):
     pricing_model: str = "free"
     monthly_price: float = 0
     setup_url: Optional[str] = None
+    connector_provider_key: Optional[str] = None
     docs_url: Optional[str] = None
     support_url: Optional[str] = None
+    publisher_name: Optional[str] = None
+    privacy_url: Optional[str] = None
+    icon_url: Optional[str] = None
+    screenshots: list[str] = Field(default_factory=list)
     installed: bool
     is_enabled: bool = False
     config_schema: Dict[str, Any] = Field(default_factory=dict)
@@ -40,6 +45,8 @@ class AppInstallOut(BaseModel):
     webhook_url: Optional[str] = None
     billing_status: str = "active"
     new_api_key: Optional[str] = None
+    new_client_secret: Optional[str] = None
+    new_webhook_secret: Optional[str] = None
     settings: Dict[str, Any] = Field(default_factory=dict)
     installed_at: datetime
 
@@ -47,6 +54,10 @@ class AppInstallOut(BaseModel):
 class AppInstallRequest(BaseModel):
     granted_scopes: list[str] = Field(default_factory=list)
     target_version: Optional[str] = None
+
+
+class AppInvitationRedeem(BaseModel):
+    invitation: str = Field(min_length=20, max_length=200)
 
 
 class AppConfigUpdate(BaseModel):
@@ -92,6 +103,12 @@ class AppDefinitionUpdate(BaseModel):
     is_active: Optional[bool] = None
 
 
+class AppLifecycleRequest(BaseModel):
+    action: Literal['suspend', 'reactivate']
+    reason: str = Field(min_length=3, max_length=1000)
+    confirmed: bool = False
+
+
 class AppDefinitionOut(BaseModel):
     id: UUID
     slug: str
@@ -111,6 +128,7 @@ class AppDefinitionOut(BaseModel):
     monthly_price: float = 0
     is_listed: bool = True
     is_active: bool
+    developer_managed: bool = False
 
 
 class AppInstalledDetail(BaseModel):

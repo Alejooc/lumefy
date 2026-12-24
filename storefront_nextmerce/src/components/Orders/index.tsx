@@ -10,11 +10,16 @@ import {
   StorefrontApiError,
 } from "@/lib/storefront-api";
 import { formatMoney } from "@/lib/money";
+import { paymentStatusLabel } from "@/lib/order-status";
+import { getStorefrontAccountOrderDetail } from "@/lib/storefront-api";
 
 type OrderRow = {
+  id: string;
   orderId: string;
   createdAt: string;
   status: string;
+  paymentStatus?: string | null;
+  deliveredAt?: string | null;
   total: string;
   title: string;
   shippingAddress: string;
@@ -49,12 +54,15 @@ const Orders = () => {
         setOrders(
           rows.map((order) => ({
             orderId: order.order_code,
+            id: order.order_id,
             createdAt: new Date(order.created_at).toLocaleDateString("es-CO", {
               year: "numeric",
               month: "short",
               day: "numeric",
             }),
             status: order.status,
+            paymentStatus: paymentStatusLabel(order.payment_status),
+            deliveredAt: order.delivered_at ? new Date(order.delivered_at).toLocaleDateString("es-CO", { year: "numeric", month: "short", day: "numeric" }) : null,
             total: formatMoney(order.total, order.currency, false),
             title: order.title,
             shippingAddress: [
@@ -98,10 +106,10 @@ const Orders = () => {
   }
 
   return (
-    <div className="w-full overflow-x-auto">
-      <div className="w-full md:min-w-[770px]">
+      <div className="w-full min-w-0 overflow-x-auto">
+      <div className="w-full xl:min-w-[770px]">
         {orders.length > 0 && (
-          <div className="items-center justify-between py-4.5 px-7.5 hidden md:flex ">
+          <div className="items-center justify-between py-4.5 px-7.5 hidden xl:flex ">
             <div className="min-w-[111px]">
               <p className="text-custom-sm text-dark">Pedido</p>
             </div>
@@ -124,7 +132,7 @@ const Orders = () => {
         )}
         {orders.length > 0 ? (
           orders.map((orderItem) => (
-            <SingleOrder key={orderItem.orderId} orderItem={orderItem} smallView={false} />
+            <SingleOrder key={orderItem.orderId} orderItem={orderItem} smallView={false} onLoadDetail={(id: string) => resolveStorefront().then((store) => getStorefrontAccountOrderDetail(store.id, id, session!.token))} />
           ))
         ) : (
           <p className="py-9.5 px-4 sm:px-7.5 xl:px-10">
@@ -134,7 +142,7 @@ const Orders = () => {
       </div>
 
       {orders.map((orderItem) => (
-        <SingleOrder key={`${orderItem.orderId}-mobile`} orderItem={orderItem} smallView={true} />
+        <SingleOrder key={`${orderItem.orderId}-mobile`} orderItem={orderItem} smallView={true} onLoadDetail={(id: string) => resolveStorefront().then((store) => getStorefrontAccountOrderDetail(store.id, id, session!.token))} />
       ))}
     </div>
   );

@@ -163,11 +163,13 @@ const ShopDetails = ({
   relatedItems,
   productTemplate,
   addiWidget,
+  initialVariantId,
 }: {
   product: Product;
   relatedItems: Product[];
   productTemplate?: ProductTemplateDocument;
   addiWidget?: AddiWidgetConfig | null;
+  initialVariantId?: string;
 }) => {
   const dispatch = useDispatch<AppDispatch>();
   const { currency, format } = useStorefrontCurrency();
@@ -181,6 +183,8 @@ const ShopDetails = ({
   const [previewImg, setPreviewImg] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [cartNotice, setCartNotice] = useState("");
+  const [stickyPurchaseVisible, setStickyPurchaseVisible] = useState(false);
+  const addToCartButtonRef = useRef<HTMLButtonElement>(null);
   const normalizedProductTemplate = useMemo(
     () => normalizeProductTemplate(previewTemplate),
     [previewTemplate],
@@ -267,7 +271,9 @@ const ShopDetails = ({
   );
   const [activeColor, setActiveColor] = useState(colorOptions[0] || "");
   const [activeSize, setActiveSize] = useState(sizeOptions[0] || "");
+  const [preferredVariantId, setPreferredVariantId] = useState(initialVariantId);
   const selectColor = (color: string) => {
+    setPreferredVariantId(undefined);
     setActiveColor(color);
     const variants = (product.variants || []).filter(variant => variantMatchesValue(variant, color, COLOR_ATTRIBUTE_KEYS));
     const matchesSize = (variant: ProductVariant, size: string) => variantMatchesValue(variant, size, SIZE_ATTRIBUTE_KEYS);
@@ -282,10 +288,12 @@ const ShopDetails = ({
   const [activeTab, setActiveTab] = useState("description");
 
   useEffect(() => {
-    setActiveColor(colorOptions[0] || "");
-    setActiveSize(sizeOptions[0] || "");
+    const variant = product.variants?.find((item) => item.id === initialVariantId);
+    setPreferredVariantId(variant?.id);
+    setActiveColor(variant ? colorOptions.find((color) => variantMatchesValue(variant, color, COLOR_ATTRIBUTE_KEYS)) || "" : colorOptions[0] || "");
+    setActiveSize(variant ? sizeOptions.find((size) => variantMatchesValue(variant, size, SIZE_ATTRIBUTE_KEYS)) || "" : sizeOptions[0] || "");
     setQuantity(1);
-  }, [colorOptions, product.id, product.publishedProductId, sizeOptions]);
+  }, [colorOptions, initialVariantId, product.id, product.publishedProductId, product.variants, sizeOptions]);
 
   const sizeAvailability = useMemo(() => {
     const variants = product.variants || [];
@@ -320,12 +328,14 @@ const ShopDetails = ({
   const selectedVariant = useMemo(() => {
     const variants = product.variants || [];
     if (!variants.length) return undefined;
+    const preferred = variants.find((variant) => variant.id === preferredVariantId);
+    if (preferred) return preferred;
     const matchingVariants = variants.filter((variant) =>
       variantMatchesValue(variant, activeColor, COLOR_ATTRIBUTE_KEYS) &&
       variantMatchesValue(variant, activeSize, SIZE_ATTRIBUTE_KEYS),
     );
     return matchingVariants.find(variantIsAvailable) || matchingVariants[0] || (!activeColor && !activeSize ? variants[0] : undefined);
-  }, [activeColor, activeSize, product.variants]);
+  }, [activeColor, activeSize, preferredVariantId, product.variants]);
   const selectedVariantLabel = useMemo(() => {
     if (!selectedVariant) return "";
     const color = variantAttribute(selectedVariant, ["color", "colors", "colour", "colours", "colored", "colores"]);
@@ -365,7 +375,7 @@ const ShopDetails = ({
   const addiPurchaseAmount = displayedPrice * quantity;
   const hasComparePrice = displayedComparePrice > displayedPrice;
   const isInStock = selectedVariant
-    ? selectedVariant.inStock && (selectedVariant.stockQuantity === undefined || selectedVariant.stockQuantity > 0)
+    ? variantIsAvailable(selectedVariant)
     : !product.variants?.length && product.inStock !== false && (product.stockQuantity === undefined || product.stockQuantity > 0);
   const stockQuantity = selectedVariant?.stockQuantity ?? product.stockQuantity;
   const maxQuantity = stockQuantity === undefined ? undefined : Math.max(0, Math.floor(stockQuantity));
@@ -376,6 +386,19 @@ const ShopDetails = ({
     : stockQuantity !== undefined
       ? `${stockQuantity} disponibles`
       : content.stock_in_label || "Disponible";
+
+  useEffect(() => {
+    const button = addToCartButtonRef.current;
+    if (!button || previewMode || typeof IntersectionObserver === "undefined") {
+      setStickyPurchaseVisible(false);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      setStickyPurchaseVisible(!entry.isIntersecting);
+    }, { threshold: 0.15 });
+    observer.observe(button);
+    return () => observer.disconnect();
+  }, [previewMode, product.id]);
   const descriptionHtml = sanitizeProductDescription(product.description);
   const descriptionRef = useRef<HTMLDivElement>(null);
   const [descriptionExpanded, setDescriptionExpanded] = useState(false);
@@ -386,10 +409,10 @@ const ShopDetails = ({
   }, [product.id, descriptionHtml]);
 
   useEffect(() => {
-    if (!activeSize || sizeAvailability.get(activeSize) !== false) return;
+    if (preferredVariantId || !activeSize || sizeAvailability.get(activeSize) !== false) return;
     const firstAvailableSize = sizeOptions.find((size) => sizeAvailability.get(size) !== false) || "";
     setActiveSize(firstAvailableSize);
-  }, [activeSize, sizeAvailability, sizeOptions]);
+  }, [activeSize, preferredVariantId, sizeAvailability, sizeOptions]);
 
   useEffect(() => {
     const item = trackingItem({
@@ -483,7 +506,7 @@ const ShopDetails = ({
   };
 
   return (
-    <div className={previewMode && selectionMode ? "lumefy-preview--selecting" : undefined}>
+    <div className={`${previewMode && selectionMode ? "lumefy-preview--selecting " : ""}${stickyPurchaseVisible && !previewMode ? "pb-24 lg:pb-0" : ""}`}>
       <Breadcrumb
         title={product.title || content.breadcrumb_title}
         pages={[
@@ -545,8 +568,9 @@ const ShopDetails = ({
                   </div>
 
                   <div
+                    data-testid="product-thumbnails"
                     className={`flex flex-wrap sm:flex-nowrap gap-4.5 mt-6 ${gallerySection.settings["gallery_layout"] === "grid" ? "lumefy-product-gallery-thumbnails--grid" : ""}`}
-                    style={{ display: gallerySection.settings["show_thumbnails"] === false ? "none" : undefined }}
+                    style={{ display: gallerySection.settings["show_thumbnails"] === false || thumbnailImages.length < 2 ? "none" : undefined }}
                   >
                     {thumbnailImages.map((item, key) => (
                       <button
@@ -598,14 +622,14 @@ const ShopDetails = ({
                   ) : null}
 
                   <div className="flex flex-wrap items-center gap-5.5 mb-4.5">
-                    {informationSection.settings["show_stock"] !== false ? <div className="flex items-center gap-1.5">
+                    {informationSection.settings["show_stock"] !== false ? <div className={`flex items-center gap-1.5 ${isInStock ? "text-green" : "text-red"}`} role="status">
                       <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
                         <path
                           d="M10 0.5625C4.78125 0.5625 0.5625 4.78125 0.5625 10C0.5625 15.2188 4.78125 19.4688 10 19.4688C15.2188 19.4688 19.4688 15.2188 19.4688 10C19.4688 4.78125 15.2188 0.5625 10 0.5625ZM10 18.0625C5.5625 18.0625 1.96875 14.4375 1.96875 10C1.96875 5.5625 5.5625 1.96875 10 1.96875C14.4375 1.96875 18.0625 5.59375 18.0625 10.0312C18.0625 14.4375 14.4375 18.0625 10 18.0625Z"
-                          fill="#22AD5C"
+                          fill={isInStock ? "#22AD5C" : "#D34053"}
                         />
                       </svg>
-                      <span className="text-green">{stockLabel}</span>
+                      <span>{stockLabel}</span>
                     </div> : null}
                   </div>
 
@@ -628,7 +652,7 @@ const ShopDetails = ({
                     <li className="flex items-center gap-2.5">{content.promo_text}</li>
                   </ul>
 
-                  <div className="flex flex-col gap-4.5 border-y border-gray-3 mt-7.5 mb-9 py-9">
+                  <div className="flex flex-col gap-4.5 border-y border-gray-3 mt-6 mb-6 py-5 sm:py-6">
                     {colorOptions.length && informationSection.settings["show_variants"] !== false ? (
                       <div className="flex items-center gap-4">
                         <div className="min-w-[65px]">
@@ -672,7 +696,7 @@ const ShopDetails = ({
                                 aria-label={`${size}${isAvailable ? "" : " (agotada)"}`}
                                 title={isAvailable ? undefined : "Medida agotada"}
                                 disabled={!isAvailable}
-                                onClick={() => setActiveSize(size)}
+                                onClick={() => { setPreferredVariantId(undefined); setActiveSize(size); }}
                                 className={`rounded-md border px-3 py-2 text-sm font-medium transition-colors ${
                                   !isAvailable
                                     ? "cursor-not-allowed border-gray-2 bg-gray-1 text-dark-3 line-through opacity-60"
@@ -687,6 +711,9 @@ const ShopDetails = ({
                           })}
                         </div>
                       </div>
+                    ) : null}
+                    {sizeOptions.length > 0 && !sizeOptions.some((size) => sizeAvailability.get(size) !== false) ? (
+                      <p className="text-sm text-red" role="status">No hay medidas disponibles para este color.</p>
                     ) : null}
                   </div>
 
@@ -721,7 +748,8 @@ const ShopDetails = ({
                       <button
                         type="button"
                         aria-label="disminuir cantidad"
-                        className="flex items-center justify-center w-12 h-12 ease-out duration-200 hover:text-blue"
+                        disabled={quantity <= 1}
+                        className="flex items-center justify-center w-12 h-12 ease-out duration-200 hover:text-blue disabled:cursor-not-allowed disabled:opacity-40"
                         onClick={() => setQuantity((currentQuantity) => Math.max(1, currentQuantity - 1))}
                       >
                         -
@@ -746,6 +774,8 @@ const ShopDetails = ({
 
                     <button
                       type="button"
+                      ref={addToCartButtonRef}
+                      data-testid="product-add-to-cart"
                       onClick={handleAddToCart}
                       disabled={!canAddToCart}
                       className="inline-flex font-medium text-white bg-blue py-3 px-7 rounded-md ease-out duration-200 hover:bg-blue-dark disabled:cursor-not-allowed disabled:bg-gray-4"
@@ -884,6 +914,20 @@ const ShopDetails = ({
           ) : null}
         </div>
       )}
+      {stickyPurchaseVisible && !previewMode && product?.title ? (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-gray-3 bg-white/95 px-4 pt-3 shadow-[0_-8px_28px_rgba(15,23,42,0.12)] backdrop-blur lg:hidden" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }} role="region" aria-label="Compra rápida" data-testid="sticky-product-purchase">
+          <div className="mx-auto flex max-w-xl items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium text-dark">{product.title}</p>
+              <p className="truncate text-xs text-dark-3">{selectedVariantLabel || stockLabel}</p>
+              <p className="mt-0.5 text-sm font-semibold text-dark">{format(displayedPrice)}</p>
+            </div>
+            <button type="button" onClick={handleAddToCart} disabled={!canAddToCart} className="min-h-11 shrink-0 rounded-md bg-blue px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-dark disabled:cursor-not-allowed disabled:bg-gray-4">
+              {isInStock ? buttonLabels.addToCart : buttonLabels.soldOut}
+            </button>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 };

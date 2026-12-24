@@ -8,6 +8,7 @@ export interface PurchaseOrderItem {
     product_id: string;
     quantity: number;
     received_qty?: number;
+    returned_qty?: number;
     unit_cost: number;
     subtotal?: number;
     product?: { name: string; sku: string; tracking_type?: 'NONE' | 'LOT' | 'SERIAL' };
@@ -99,5 +100,10 @@ export class PurchaseService {
     receivePurchase(id: string, items: { item_id: string; qty_received: number; lot_number?: string; serial_numbers?: string[]; expiry_date?: string }[], key?: string): Observable<PurchaseOrder> {
         return this.http.post<PurchaseOrder>(`${this.apiUrl}/${id}/receive`, { items },
             { headers: key ? { 'Idempotency-Key': key } : {} });
+    }
+
+    returnPurchase(id: string, reason: string, items: { item_id: string; qty_returned: number; lot_number?: string; serial_numbers?: string[] }[], key: string): Observable<PurchaseOrder> {
+        return this.http.post<PurchaseOrder>(`${this.apiUrl}/${id}/return`, { reason, items },
+            { headers: { 'Idempotency-Key': key } });
     }
 }

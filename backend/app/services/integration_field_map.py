@@ -16,6 +16,10 @@ def field_map(source: IntegrationSource) -> dict[str, Any]:
 def mapped_value(item: dict[str, Any], mapping: dict[str, Any], key: str, *fallbacks: str) -> Any:
     path = mapping.get(key)
     if isinstance(path, dict):
+        # A disabled canonical field is an intentional exclusion. Do not
+        # silently re-enable it through legacy fallback paths.
+        if path.get("enabled") is False or path.get("excluded") is True:
+            return None
         path = path.get("path")
     value = _value(item, path) if isinstance(path, str) and path else None
     if value not in (None, ""):

@@ -14,6 +14,7 @@
     </label>
 
     <div class="market-nav-actions">
+      <button class="browse-button" type="button" (click)="openDevelopers()">Desarrolladores</button>
       <button class="browse-button" type="button" (click)="browseOpen = !browseOpen" [attr.aria-expanded]="browseOpen">
         Explorar apps <i class="ti" [class.ti-chevron-down]="!browseOpen" [class.ti-chevron-up]="browseOpen"></i>
       </button>
@@ -44,40 +45,9 @@
   }
 
   <main class="market-main">
-    <section class="market-hero">
-      <div class="hero-copy">
-        <span class="eyebrow hero-eyebrow"><i class="ti ti-point-filled"></i> El espacio de trabajo crece contigo</span>
-        <h1>Tu negocio.<br /><em>Más conectado.</em></h1>
-        <p class="hero-description">Descubre aplicaciones que convierten tareas sueltas en flujos de trabajo que avanzan solos.</p>
-        <div class="hero-actions">
-          <button type="button" class="button button-dark" (click)="selectCategory('Todas')">Explorar catálogo <i class="ti ti-arrow-down-right"></i></button>
-          <button type="button" class="button button-quiet" (click)="setViewMode('installed')">Ver mis apps <span>{{ installedCount }}</span></button>
-        </div>
-        <div class="hero-proof">
-          <span><i class="ti ti-shield-check"></i> Instalación por empresa</span>
-          <span><i class="ti ti-lock-check"></i> Permisos transparentes</span>
-        </div>
-      </div>
-
-      <div class="hero-visual" aria-hidden="true">
-        <div class="hero-spark hero-spark-one"></div><div class="hero-spark hero-spark-two"></div>
-        <div class="hero-orbit hero-orbit-one"></div><div class="hero-orbit hero-orbit-two"></div>
-        <div class="hero-dashboard">
-          <div class="dashboard-topbar"><span class="dashboard-dot"></span><span class="dashboard-dot"></span><span class="dashboard-dot"></span><span class="dashboard-label">Lumefy workspace</span></div>
-          <div class="dashboard-body">
-            <div class="dashboard-sidebar"><span class="dashboard-side-logo"><img src="assets/images/lumefy-icon.svg" alt="" /></span><span class="dashboard-side-line is-active"></span><span class="dashboard-side-line"></span><span class="dashboard-side-line"></span><span class="dashboard-side-line"></span></div>
-            <div class="dashboard-content">
-              <div class="dashboard-heading"><span>Todo en movimiento</span><i class="ti ti-dots"></i></div>
-              <div class="dashboard-metrics"><div><small>Apps activas</small><strong>{{ installedCount | number:'2.0-0' }}</strong><b>+12%</b></div><div><small>Flujos conectados</small><strong>08</strong><b>+24%</b></div></div>
-              <div class="dashboard-chart"><div class="chart-label"><span>Actividad semanal</span><small>Últimos 7 días</small></div><svg viewBox="0 0 300 88" preserveAspectRatio="none"><path d="M0 70 C22 68 24 52 44 56 S75 72 92 48 S115 57 130 42 S153 15 171 33 S193 45 211 28 S237 35 253 20 S278 32 300 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" /><path d="M0 70 C22 68 24 52 44 56 S75 72 92 48 S115 57 130 42 S153 15 171 33 S193 45 211 28 S237 35 253 20 S278 32 300 8 V88 H0 Z" fill="currentColor" opacity=".09" /></svg></div>
-            </div>
-          </div>
-        </div>
-        <div class="hero-sticker"><i class="ti ti-sparkles"></i><span>made for<br /><strong>momentum</strong></span></div>
-        @if (featuredApp) {
-          <div class="hero-feature-card"><span class="feature-mini-icon" [style.background]="metaFor(featuredApp).accent"><i [class]="iconClass(featuredApp)"></i></span><span><small>App destacada</small><strong>{{ featuredApp.name }}</strong></span><i class="ti ti-arrow-up-right"></i></div>
-        }
-      </div>
+    <section class="market-intro">
+      <div><span class="eyebrow">Marketplace</span><h1>Aplicaciones para tu empresa</h1><p>Busca, instala y administra las aplicaciones de tu espacio de trabajo.</p></div>
+      <button type="button" class="button button-quiet" (click)="setViewMode('installed')">Mis apps · {{ installedCount }}</button>
     </section>
 
     <section class="market-body">
@@ -91,21 +61,48 @@
       </aside>
 
       <section class="market-results" aria-live="polite">
-        <div class="results-heading"><div><span class="eyebrow">{{ selectedCategory === 'Todas' ? 'Para cada etapa' : selectedCategory }}</span><h2>{{ viewMode === 'installed' ? 'Tus apps instaladas' : 'Aplicaciones para avanzar' }}</h2></div><div class="result-controls"><div class="view-switch" role="tablist" aria-label="Filtrar aplicaciones"><button type="button" [class.active]="viewMode === 'all'" (click)="setViewMode('all')">Todas</button><button type="button" [class.active]="viewMode === 'installed'" (click)="setViewMode('installed')">Instaladas</button></div><button type="button" class="refresh-button" (click)="reload()" [disabled]="loading" aria-label="Actualizar catálogo"><i class="ti ti-refresh" [class.is-spinning]="loading"></i></button></div></div>
+        <details class="mb-3">
+          <summary>Canjear invitación privada</summary>
+          <form class="mt-2" (ngSubmit)="redeemInvitation()">
+            <label for="private-invite">Código de invitación</label>
+            <input id="private-invite" class="form-control" name="invitation" [(ngModel)]="invitationCode" autocomplete="off" type="password">
+            <button class="btn btn-outline-secondary btn-sm mt-2" type="submit" [disabled]="redeeming || !invitationCode.trim()">Aceptar código</button>
+          </form>
+        </details>
+        <div class="results-heading"><div><span class="eyebrow">{{ selectedCategory === 'Todas' ? 'Para cada etapa' : selectedCategory }}</span><h2>{{ viewMode === 'installed' ? 'Tus apps instaladas' : 'Aplicaciones para avanzar' }}</h2></div><div class="result-controls"><div class="view-switch" role="group" aria-label="Secciones de aplicaciones"><button type="button" [class.active]="viewMode === 'all'" (click)="setViewMode('all')">Explorar</button><button type="button" [class.active]="viewMode === 'installed'" (click)="setViewMode('installed')">Instaladas</button><button type="button" (click)="openConnections()">Conexiones</button></div><button type="button" class="refresh-button" (click)="reload()" [disabled]="loading" aria-label="Actualizar catálogo"><i class="ti ti-refresh" [class.is-spinning]="loading"></i></button></div></div>
 
         @if (searchQuery || selectedCategory !== 'Todas' || viewMode === 'installed') {
-          <div class="active-filters"><span>{{ filteredCatalog.length }} resultado{{ filteredCatalog.length === 1 ? '' : 's' }}</span>@if (searchQuery) { <button type="button" (click)="clearSearch()">“{{ searchQuery }}” <i class="ti ti-x"></i></button> }@if (selectedCategory !== 'Todas') { <button type="button" (click)="selectCategory('Todas')">{{ selectedCategory }} <i class="ti ti-x"></i></button> }</div>
+          <div class="active-filters"><span>{{ resultCount }} resultado{{ resultCount === 1 ? '' : 's' }}</span>@if (searchQuery) { <button type="button" (click)="clearSearch()">“{{ searchQuery }}” <i class="ti ti-x"></i></button> }@if (selectedCategory !== 'Todas') { <button type="button" (click)="selectCategory('Todas')">{{ selectedCategory }} <i class="ti ti-x"></i></button> }</div>
         }
 
-        @if (loading) {
+        @if (loadError) {
+          <div class="empty-catalog" role="alert"><h3>{{ loadError }}</h3><button type="button" class="button button-dark" (click)="reload()">Reintentar</button></div>
+        } @else if (loading) {
           <div class="apps-grid apps-grid-skeleton">@for (item of [1, 2, 3, 4]; track item) { <div class="app-tile skeleton-tile"><div class="skeleton-block skeleton-art"></div><div class="skeleton-block skeleton-line"></div><div class="skeleton-block skeleton-line short"></div></div> }</div>
-        } @else if (filteredCatalog.length === 0) {
+        } @else if (resultCount === 0) {
           <div class="empty-catalog"><span><i class="ti ti-search-off"></i></span><h3>No encontramos esa app.</h3><p>Prueba otra búsqueda o vuelve a ver todo el catálogo.</p><button type="button" class="button button-dark" (click)="searchQuery = ''; selectedCategory = 'Todas'; viewMode = 'all'">Ver todas las apps</button></div>
         } @else {
           <div class="apps-grid">
+            @for (install of installationsOutsideCatalog; track install.slug) {
+              <article class="app-tile">
+                <div class="tile-content">
+                  <div class="tile-kicker">Fuera del catálogo · {{ install.is_enabled ? 'Instalada' : 'En pausa' }}</div>
+                  <h3>{{ install.name }}</h3>
+                  <p>Versión {{ install.installed_version }}</p>
+                  @if (install.is_enabled) {
+                    <div class="detail-actions">
+                      <button type="button" class="button button-dark" (click)="openInstalled(install.slug)">Abrir configuración</button>
+                      <button type="button" class="button button-danger" (click)="uninstall(install.slug)">Desactivar app</button>
+                    </div>
+                  } @else {
+                    <p>La reactivación requiere que la app vuelva a estar disponible para tu empresa.</p>
+                  }
+                </div>
+              </article>
+            }
             @for (app of filteredCatalog; track app.slug; let index = $index) {
-              <article class="app-tile" [class.app-tile-featured]="index === 0 && !searchQuery && selectedCategory === 'Todas'" (click)="openDetails(app)">
-                <div class="tile-art" [style.background]="metaFor(app).soft"><span class="tile-orb tile-orb-one" [style.background]="metaFor(app).accent"></span><span class="tile-orb tile-orb-two"></span><span class="tile-icon" [style.background]="metaFor(app).accent"><i [class]="iconClass(app)"></i></span>@if (isInstalled(app.slug)) { <span class="installed-pill"><i class="ti ti-check"></i> Instalada</span> }<button type="button" class="tile-open" (click)="$event.stopPropagation(); openDetails(app)" aria-label="Ver detalles"><i class="ti ti-arrow-up-right"></i></button></div>
+              <article class="app-tile" [class.app-tile-featured]="index === 0 && !searchQuery && selectedCategory === 'Todas'" (click)="openDetails(app, $event)">
+                <div class="tile-art" [style.background]="metaFor(app).soft"><span class="tile-orb tile-orb-one" [style.background]="metaFor(app).accent"></span><span class="tile-orb tile-orb-two"></span><span class="tile-icon" [style.background]="metaFor(app).accent"><i [class]="iconClass(app)"></i></span>@if (hasInstallation(app.slug)) { <span class="installed-pill" [class.paused-pill]="isPaused(app.slug)"><i class="ti" [class.ti-check]="isInstalled(app.slug)" [class.ti-player-pause]="isPaused(app.slug)"></i> {{ isPaused(app.slug) ? 'En pausa' : 'Instalada' }}</span> }<button type="button" class="tile-open" (click)="$event.stopPropagation(); openDetails(app, $event)" aria-label="Ver detalles"><i class="ti ti-arrow-up-right"></i></button></div>
                 <div class="tile-content"><div class="tile-kicker">{{ metaFor(app).eyebrow }}</div><h3>{{ app.name }}</h3><p>{{ metaFor(app).tagline }}</p><div class="tile-footer"><span class="price-label">{{ pricingLabel(app) }}</span><span class="tile-capability">{{ (app.capabilities || []).length }} funciones</span></div></div>
               </article>
             }
@@ -124,6 +121,18 @@
   </footer>
 
   @if (selectedApp) {
-    <div class="detail-backdrop" (click)="closeDetails()"><article class="detail-drawer" (click)="$event.stopPropagation()" [style.--detail-accent]="metaFor(selectedApp).accent"><button type="button" class="detail-close" (click)="closeDetails()" aria-label="Cerrar detalles"><i class="ti ti-x"></i></button><div class="detail-visual" [style.background]="metaFor(selectedApp).soft"><span class="detail-visual-orb"></span><span class="detail-icon" [style.background]="metaFor(selectedApp).accent"><i [class]="iconClass(selectedApp)"></i></span><span class="detail-visual-word">Lumefy<br /><strong>apps</strong></span></div><div class="detail-content"><span class="eyebrow">{{ metaFor(selectedApp).eyebrow }}</span><div class="detail-title-row"><div><h2>{{ selectedApp.name }}</h2><span>v{{ selectedApp.version }}</span></div>@if (isInstalled(selectedApp.slug)) { <span class="detail-status"><i class="ti ti-check"></i> Instalada</span> }</div><p class="detail-tagline">{{ metaFor(selectedApp).tagline }}</p><p class="detail-description">{{ selectedApp.description || metaFor(selectedApp).note }}</p><div class="detail-meta"><span><i class="ti ti-tag"></i>{{ selectedApp.category || 'General' }}</span><span><i class="ti ti-bolt"></i>{{ (selectedApp.capabilities || []).length }} funciones</span><span><i class="ti ti-shield-check"></i>{{ pricingLabel(selectedApp) }}</span></div>@if (selectedApp.requested_scopes?.length) { <div class="detail-permissions"><strong>Permisos que solicita</strong><div>@for (scope of selectedApp.requested_scopes; track scope) { <span>{{ scope }}</span> }</div></div> }@if (installingSlug === selectedApp.slug) { <div class="detail-progress"><div><span>Instalando app</span><strong>{{ installProgress[selectedApp.slug] || 0 }}%</strong></div><div class="progress-track"><span [style.width.%]="installProgress[selectedApp.slug] || 0"></span></div></div> }<div class="detail-actions">@if (isInstalled(selectedApp.slug)) { <button type="button" class="button button-dark" (click)="openInstalled(selectedApp.slug)">Abrir configuración <i class="ti ti-arrow-up-right"></i></button><button type="button" class="button button-danger" (click)="uninstall(selectedApp.slug); closeDetails()">Desactivar</button> } @else { <button type="button" class="button button-dark" (click)="install(selectedApp.slug)">Instalar app <i class="ti ti-arrow-up-right"></i></button> }</div><small class="detail-footnote"><i class="ti ti-lock"></i> La instalación es independiente para cada empresa y sus permisos se pueden revisar.</small></div></article></div>
+<div class="detail-backdrop" (click)="closeDetails()"><article class="detail-drawer" role="dialog" aria-modal="true" aria-labelledby="app-detail-title" (click)="$event.stopPropagation()" [style.--detail-accent]="metaFor(selectedApp).accent"><button type="button" class="detail-close" (click)="closeDetails()" aria-label="Cerrar detalles"><i class="ti ti-x"></i></button><div class="detail-visual" [style.background]="metaFor(selectedApp).soft"><span class="detail-visual-orb"></span><span class="detail-icon" [style.background]="metaFor(selectedApp).accent">@if (selectedApp.icon_url) { <img [src]="assetUrl(selectedApp.icon_url)" alt="" style="width: 100%; height: 100%; object-fit: contain"> } @else { <i [class]="iconClass(selectedApp)"></i> }</span><span class="detail-visual-word">Lumefy<br /><strong>apps</strong></span></div><div class="detail-content"><span class="eyebrow">{{ metaFor(selectedApp).eyebrow }}</span><div class="detail-title-row"><div><h2 id="app-detail-title">{{ selectedApp.name }}</h2><span>v{{ selectedApp.version }}</span></div>@if (hasInstallation(selectedApp.slug)) { <span class="detail-status"><i class="ti" [class.ti-check]="isInstalled(selectedApp.slug)" [class.ti-player-pause]="isPaused(selectedApp.slug)"></i> {{ isPaused(selectedApp.slug) ? 'En pausa' : 'Instalada' }}</span> }</div><p class="detail-description">{{ selectedApp.description || metaFor(selectedApp).note }}</p>@if (selectedApp.publisher_name) { <p class="small text-muted">Editor: {{ selectedApp.publisher_name }}</p> }@if (selectedApp.privacy_url) { <a class="small" [href]="selectedApp.privacy_url" target="_blank" rel="noopener noreferrer">Política de privacidad</a> }@if (selectedApp.screenshots?.length) { <div class="detail-permissions"><strong>Capturas</strong><div>@for (shot of selectedApp.screenshots; track shot) { <a [href]="assetUrl(shot)" target="_blank" rel="noopener noreferrer">Ver captura</a> }</div></div> }<div class="detail-meta"><span><i class="ti ti-tag"></i>{{ selectedApp.category || 'General' }}</span><span><i class="ti ti-bolt"></i>{{ (selectedApp.capabilities || []).length }} {{ (selectedApp.capabilities || []).length === 1 ? 'función' : 'funciones' }}</span><span><i class="ti ti-shield-check"></i>{{ pricingLabel(selectedApp) }}</span></div>@if (selectedApp.requested_scopes?.length) { <div class="detail-permissions"><strong>Permisos que solicita</strong><div>@for (scope of selectedApp.requested_scopes; track scope) { <span>{{ scopeLabel(scope) }}</span> }</div></div> }@if (installingSlug === selectedApp.slug) { <div class="detail-progress" role="status" aria-live="polite"><div><span>Solicitando instalación…</span><strong><i class="ti ti-loader-2 spin" aria-hidden="true"></i></strong></div><div class="progress-track progress-track-indeterminate"><span></span></div></div> }<div class="detail-actions">@if (isInstalled(selectedApp.slug)) { @if (hasVersionChange(selectedApp)) { <button type="button" class="button button-dark" (click)="install(selectedApp.slug)">Cambiar versión</button> } <button type="button" class="button button-dark" (click)="openInstalled(selectedApp.slug)">Abrir configuración <i class="ti ti-arrow-up-right"></i></button><button type="button" class="button button-danger" (click)="uninstall(selectedApp.slug)">Desactivar app</button> } @else { <button type="button" class="button button-dark" (click)="install(selectedApp.slug)">{{ isPaused(selectedApp.slug) ? 'Reactivar app' : 'Instalar app' }} <i class="ti ti-arrow-up-right"></i></button> }</div><small class="detail-footnote"><i class="ti ti-lock"></i> La instalación es independiente para cada empresa y sus permisos se pueden revisar.</small></div></article></div>
   }
 </div>
+@if (issuedCredentials; as credentials) {
+  <div class="modal d-block" style="background: #18223599; z-index: 1100">
+    <section class="modal-dialog modal-dialog-centered"><div class="modal-content p-4" role="dialog" aria-modal="true" aria-labelledby="credential-title">
+      <h2 id="credential-title">Credenciales de {{ credentials.name }}</h2>
+      <p>Guarda estos valores en un lugar seguro. Solo se muestran al generarlos. Compártelos únicamente con el servicio autorizado.</p>
+      @if (credentials.oauth_client_id) { <label class="mb-3">Identificador de cliente<input class="form-control" readonly [value]="credentials.oauth_client_id" /></label> }
+      @if (credentials.new_client_secret) { <label class="mb-3">Secreto de cliente<input class="form-control" readonly [value]="credentials.new_client_secret" /></label> }
+      @if (credentials.new_webhook_secret) { <label class="mb-3">Secreto de firma de eventos<input class="form-control" readonly [value]="credentials.new_webhook_secret" /></label> }
+      <button type="button" class="btn btn-primary" (click)="finishCredentialSetup()">Ya guardé las credenciales</button>
+    </div></section>
+  </div>
+}

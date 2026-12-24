@@ -107,5 +107,5 @@ def test_untracked_product_stays_visible_and_empty_context_skips_facets():
     )
     empty = apply_catalog_stock_context([], {}, {}, extract_available_facets=lambda *args: ([], []))
 
-    assert visible == [row] and visible_contexts == {"untracked": {"product": product, "available_sizes": [], "available_colors": []}}
+    assert visible == [row] and visible_contexts == {"untracked": {"product": product, "available_sizes": [], "available_colors": [], "available_variant_facets": []}}
     assert empty == ([], {})

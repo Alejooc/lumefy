@@ -8,6 +8,8 @@ import Swal from 'sweetalert2';
 import { PermissionService } from '../../../core/services/permission.service';
 import { RequestFeedbackComponent } from '../../../theme/shared/components/request-feedback/request-feedback.component';
 import { PurchaseReceiptAttempts } from '../../../core/services/purchase-receipt-attempts';
+import { PurchaseReturnAttempts } from '../../../core/services/purchase-return-attempts';
+import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
     selector: 'app-purchase-view',
@@ -23,7 +25,11 @@ export class PurchaseViewComponent implements OnInit {
     loading = false;
     loadError: string | null = null;
     receiveMode = false;
+    returnMode = false;
     receiveQuantities: { [itemId: string]: number } = {};
+    returnQuantities: { [itemId: string]: number } = {};
+    returnDetails: { [itemId: string]: { lot_number: string; serial_numbers: string } } = {};
+    returnReason = '';
     receiveDetails: { [itemId: string]: { lot_number: string; expiry_date: string; serial_numbers: string } } = {};
 
     private route = inject(ActivatedRoute);
@@ -31,12 +37,35 @@ export class PurchaseViewComponent implements OnInit {
     private purchaseService = inject(PurchaseService);
     private invoiceService = inject(InvoiceService);
     private permissions = inject(PermissionService);
+    private auth = inject(AuthService);
     private readonly receiptAttempts = new PurchaseReceiptAttempts();
+    private readonly returnAttempts = new PurchaseReturnAttempts();
+    get pendingReturn(): boolean { return !!this.returnAttempts.get(this.currentPurchaseId); }
     get pendingReceipt(): boolean { return !!this.receiptAttempts.get(this.currentPurchaseId); }
     currentPurchaseId = '';
     private loadGeneration = 0;
 
     get canManageInventory(): boolean { return this.permissions.hasPermission('manage_inventory'); }
+    get currencyCode(): string {
+        return this.auth.currentCompanyValue?.currency || this.auth.currentUserValue?.company?.currency || '';
+    }
+
+    formatAmount(value: number): string {
+        const amount = new Intl.NumberFormat('es', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value || 0);
+        return this.currencyCode ? `${this.currencyCode} ${amount}` : `${amount} · moneda sin declarar`;
+    }
+
+    formatDate(value?: string): string {
+        if (!value) return 'No especificada';
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return 'No especificada';
+        const timeZone = this.auth.currentCompanyValue?.timezone || this.auth.currentUserValue?.company?.timezone;
+        try {
+            return new Intl.DateTimeFormat('es', { dateStyle: 'medium', ...(timeZone ? { timeZone } : {}) }).format(date);
+        } catch {
+            return new Intl.DateTimeFormat('es', { dateStyle: 'medium' }).format(date);
+        }
+    }
 
     ngOnInit() {
         this.route.paramMap.subscribe(params => {
@@ -50,6 +79,7 @@ export class PurchaseViewComponent implements OnInit {
         const generation = ++this.loadGeneration;
         this.purchase = null;
         this.receiveMode = false;
+        this.returnMode = false;
         this.receiveQuantities = {};
         this.receiveDetails = {};
         this.loadError = null;
@@ -170,6 +200,81 @@ export class PurchaseViewComponent implements OnInit {
 
     getRemainingQty(item: { quantity: number; received_qty?: number }): number {
         return item.quantity - (item.received_qty || 0);
+    }
+
+    getReturnableQty(item: { received_qty?: number; returned_qty?: number }): number {
+        return Math.max(0, (item.received_qty || 0) - (item.returned_qty || 0));
+    }
+
+    startReturn() {
+        if (!this.canManageInventory || !this.purchase) return;
+        this.returnMode = true;
+        this.returnReason = '';
+        this.returnQuantities = {};
+        this.returnDetails = {};
+        for (const item of this.purchase.items) {
+            this.returnQuantities[item.id!] = 0;
+            this.returnDetails[item.id!] = { lot_number: '', serial_numbers: '' };
+        }
+    }
+
+    confirmReturn() {
+        if (!this.canManageInventory || !this.purchase || this.loading) return;
+        const purchaseId = this.purchase.id;
+        const reason = this.returnReason.trim();
+        const items = Object.entries(this.returnQuantities).filter(([, quantity]) => quantity > 0)
+            .map(([item_id, qty_returned]) => ({
+                item_id, qty_returned,
+                lot_number: this.returnDetails[item_id]?.lot_number || undefined,
+                serial_numbers: this.returnDetails[item_id]?.serial_numbers
+                    ? this.returnDetails[item_id].serial_numbers.split(/[\n,]+/).map(value => value.trim()).filter(Boolean)
+                    : undefined
+            }));
+        if (reason.length < 3 || !items.length) {
+            Swal.fire('Revisa la devolución', 'Indica el motivo y al menos una cantidad mayor que cero.', 'warning');
+            return;
+        }
+        Swal.fire({ title: '¿Registrar devolución?', text: 'Se reducirá el inventario de bodega y se agregará un crédito al saldo del proveedor.',
+            icon: 'warning', showCancelButton: true, confirmButtonText: 'Registrar devolución', cancelButtonText: 'Cancelar' })
+            .then(result => {
+                if (!result.isConfirmed || this.currentPurchaseId !== purchaseId) return;
+                this.returnAttempts.start(purchaseId, reason, items);
+                this.retryReturn(purchaseId);
+            });
+    }
+
+    retryReturn(purchaseId: string) {
+        const attempt = this.returnAttempts.get(purchaseId);
+        if (!attempt || !this.canManageInventory || this.loading) return;
+        this.loading = true;
+        this.purchaseService.returnPurchase(purchaseId, attempt.reason, attempt.items, attempt.key).subscribe({
+                    next: updated => {
+                        this.returnAttempts.confirmed(purchaseId);
+                        if (this.currentPurchaseId !== purchaseId) return;
+                        this.purchase = updated;
+                        this.returnMode = false;
+                        this.loading = false;
+                        this.cdr.detectChanges();
+                        Swal.fire('Devolución registrada', 'El inventario y el saldo del proveedor se actualizaron.', 'success');
+                    },
+                    error: error => {
+                        if (this.currentPurchaseId !== purchaseId) return;
+                        this.loading = false;
+                        this.cdr.detectChanges();
+                        Swal.fire('No se pudo devolver', error?.error?.detail || 'Revisa la bodega y vuelve a intentar.', 'error');
+                    }
+        });
+    }
+
+    async discardReturnAttempt(purchaseId: string) {
+        const result = await Swal.fire({
+            title: '¿Descartar el intento pendiente?',
+            text: 'Revisa primero las cantidades devueltas y el saldo del proveedor para evitar duplicados.',
+            icon: 'warning', showCancelButton: true, confirmButtonText: 'Revisé y deseo descartar', cancelButtonText: 'Cancelar'
+        });
+        if (!result.isConfirmed || this.currentPurchaseId !== purchaseId) return;
+        this.returnAttempts.confirmed(purchaseId);
+        this.loadPurchase(purchaseId);
     }
 
     getReceiveProgress(item: { quantity: number; received_qty?: number }): number {

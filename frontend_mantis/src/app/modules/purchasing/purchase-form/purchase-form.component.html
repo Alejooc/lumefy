@@ -112,6 +112,12 @@
                     }
                   </div>
                 }
+                @if (supplierOffersLoading) { <div class="small text-muted mb-2" role="status">Buscando referencias de este proveedor…</div> }
+                @if (supplierOffers.length > 0) {
+                  <div class="alert alert-info py-2 mb-2" role="status">Hay {{ supplierOffers.length }} referencia(s) asociada(s). Al elegir un producto se propone su oferta para la variante; revisa el costo antes de guardar.</div>
+                }
+                @if (supplierOfferNotice) { <div class="alert alert-warning py-2 mb-2" role="status">{{ supplierOfferNotice }}</div> }
+                @if (supplierChangeNotice) { <div class="alert alert-warning py-2 mb-2" role="status">{{ supplierChangeNotice }}</div> }
                 <!-- Items Table -->
                 <div class="table-responsive purchase-items-wrapper">
                   <table class="table table-hover align-middle purchase-items-table">
@@ -152,6 +158,27 @@
                                 @if (item.get('product_sku')?.value) { <span class="purchase-sku">SKU {{ item.get('product_sku')?.value }}</span> }
                               </small>
                             }
+                            @if (supplierOfferForRow(item); as offer) {
+                              <small class="text-primary d-block mt-1">Oferta {{ offer.supplier_sku || 'sin SKU' }}</small>
+                              @if (offer.unit_cost !== null && offer.unit_cost !== undefined && offer.currency) {
+                                <small class="text-primary d-block">Coste {{ offer.unit_cost | currency:offer.currency }}</small>
+                              }
+                              @if (offer.lead_time_days !== null && offer.lead_time_days !== undefined) {
+                                <small class="text-muted d-block">Plazo informado {{ offer.lead_time_days }} días</small>
+                              }
+                              @if (offer.minimum_order_quantity) {
+                                <small class="text-muted d-block">Pedido mínimo {{ offer.minimum_order_quantity }}</small>
+                              }
+                              @if (!offer.currency && offer.unit_cost !== null && offer.unit_cost !== undefined) {
+                                <small class="text-warning d-block">Moneda de oferta sin declarar</small>
+                              }
+                            }
+                              @if (purchaseForm.get('supplier_id')?.value && item.get('product_id')?.value && !supplierOffersLoading && !supplierOfferForRow(item)) {
+                                <small class="text-warning d-block mt-1">Fuera del catálogo del proveedor. Puedes continuar con coste manual.</small>
+                                @if (canAssociateSupplier(item)) {
+                                  <button type="button" class="btn btn-link btn-sm p-0" [disabled]="associationSaving" (click)="associateSupplier(item)">Asociar al proveedor</button>
+                                }
+                              }
                           </td>
                           <td data-label="Cantidad">
                             <input type="number" class="form-control form-control-sm"
@@ -161,7 +188,8 @@
                             <td data-label="Costo unitario">
                               <input type="number" class="form-control form-control-sm"
                                 [attr.aria-label]="'Costo del producto ' + (i + 1)"
-                                formControlName="unit_cost" min="0" step="0.01">
+                                formControlName="unit_cost" min="0" step="0.01" (input)="markManualCost(item)">
+                              <small class="text-muted d-block">{{ costSource(item) }}</small>
                               </td>
                               <td data-label="Descuento de la línea">
                                 <input type="number" class="form-control form-control-sm"

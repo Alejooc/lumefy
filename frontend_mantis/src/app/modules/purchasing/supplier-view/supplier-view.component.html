@@ -37,19 +37,16 @@
     </div>
   </div>
   <!-- Tabs -->
-  @if (canManageInventory) {
-  <ul class="nav nav-pills mb-4">
-    <li class="nav-item">
-      <a class="nav-link cursor-pointer" [class.active]="activeTab === 'general'" (click)="setTab('general')">
-        <i class="ti ti-user me-2"></i>Información General
-      </a>
-    </li>
-    <li class="nav-item">
-      <a class="nav-link cursor-pointer" [class.active]="activeTab === 'statement'" (click)="setTab('statement')">
-        <i class="ti ti-file-text me-2"></i>Estado de Cuenta
-      </a>
-    </li>
-  </ul>
+  @if (canManageInventory || canViewPurchases || canManageCompany) {
+  <div class="nav nav-pills mb-4" role="tablist" aria-label="Secciones del proveedor">
+    @for (tab of tabs; track tab.id; let i = $index) {
+      <button type="button" class="nav-link" role="tab" [id]="'supplier-tab-' + tab.id"
+        [attr.aria-selected]="activeTab === tab.id" [attr.tabindex]="activeTab === tab.id ? 0 : -1"
+        [class.active]="activeTab === tab.id" (click)="setTab(tab.id)" (keydown)="onTabKey($event, i)">
+        {{ tab.label }}
+      </button>
+    }
+  </div>
   }
   <!-- Tab Content: General -->
   @if (activeTab === 'general') {
@@ -144,6 +141,94 @@
               </tbody>
             </table>
           </div>
+        }
+      </div>
+    </div>
+  }
+  @if (canManageInventory && activeTab === 'products') {
+    <div class="card">
+      <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          <h5 class="card-title mb-1">Productos y referencias</h5>
+          <small class="text-muted">Cada fila es una oferta de compra; los costos solo aparecen para usuarios con permiso.</small>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-sm btn-primary" [routerLink]="['/products/create']" [queryParams]="{supplier_id: supplier.id, supplier_name: supplier.name}">Crear producto</a>
+          <a class="btn btn-sm btn-outline-primary" [routerLink]="['/products']" [queryParams]="{supplier_id: supplier.id, supplier_name: supplier.name}">Asociar producto existente</a>
+          @if (canManageCompany) {
+            <a class="btn btn-sm btn-outline-primary" [routerLink]="['/integrations']" [queryParams]="{default_supplier_id: supplier.id}">Conectar app/API para este proveedor</a>
+          }
+          <a class="btn btn-sm btn-outline-secondary" [routerLink]="['/products']">Abrir catálogo</a>
+        </div>
+      </div>
+      <div class="card-body">
+        @if (isLoadingProducts) { <div class="text-center p-3"><span class="spinner-border spinner-border-sm" role="status"></span><span class="ms-2">Cargando referencias…</span></div> }
+        @if (productOffersError) {
+          <div class="alert alert-danger" role="alert">{{ productOffersError }} <button type="button" class="btn btn-sm btn-outline-danger ms-2" (click)="loadProductOffers()">Reintentar</button></div>
+        }
+        @if (!isLoadingProducts && !productOffersError && productOffers.length === 0) {
+          <div class="text-center text-muted border rounded p-4">Este proveedor aún no tiene productos asociados.</div>
+        }
+        @if (!isLoadingProducts && productOffers.length > 0) {
+          <div class="table-responsive">
+            <table class="table align-middle supplier-offers-table">
+              <thead><tr><th>Producto</th><th>Alcance</th><th>SKU del proveedor</th><th>Costo ofertado</th><th>Origen preferido</th><th></th></tr></thead>
+              <tbody>
+                @for (offer of productOffers; track offer.id) {
+                  <tr>
+                    <td data-label="Producto">{{ offer.product_name || 'Producto del catálogo' }}</td>
+                    <td data-label="Alcance">{{ offer.variant_name || 'Todo el producto' }}</td>
+                    <td data-label="SKU">{{ offer.supplier_sku || '—' }}</td>
+                    <td data-label="Costo">@if (offer.unit_cost === null || offer.unit_cost === undefined) { — } @else { {{ offer.unit_cost | number:'1.2-4' }} {{ offer.currency || 'Moneda sin declarar' }} }</td>
+                    <td data-label="Preferido">{{ offer.is_preferred ? 'Sí' : 'No' }}</td>
+                    <td data-label="Acción"><a class="btn btn-sm btn-outline-primary" [routerLink]="['/products/edit', offer.product_id]" [queryParams]="{offer_id: offer.id}">Editar oferta</a></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    </div>
+  }
+  @if (canViewPurchases && activeTab === 'purchases') {
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center gap-2 flex-wrap">
+        <div><h5 class="card-title mb-1">Compras</h5><small class="text-muted">Órdenes registradas con este proveedor.</small></div>
+        <a class="btn btn-sm btn-primary" [routerLink]="['/purchasing/orders/add']" [queryParams]="{supplier_id: supplierId}">Nueva compra</a>
+      </div>
+      <div class="card-body">
+        @if (isLoadingPurchases) { <div class="text-center text-muted py-3"><span class="spinner-border spinner-border-sm me-2"></span>Cargando compras…</div> }
+        @if (purchasesError) { <div class="alert alert-danger" role="alert">{{ purchasesError }} <button type="button" class="btn btn-sm btn-outline-danger ms-2" (click)="loadPurchases()">Reintentar</button></div> }
+        @if (!isLoadingPurchases && !purchasesError && purchases.length === 0) { <div class="text-center text-muted border rounded p-4">Aún no hay compras para este proveedor.</div> }
+        @if (!isLoadingPurchases && purchases.length > 0) {
+          <div class="table-responsive"><table class="table align-middle">
+            <thead><tr><th>Fecha</th><th>Referencia</th><th>Estado</th><th class="text-end">Total</th><th></th></tr></thead>
+            <tbody>@for (purchase of purchases; track purchase.id) {
+              <tr><td>{{ purchase.created_at | date:'mediumDate' }}</td><td>{{ purchase.reference_number || '—' }}</td><td>{{ purchase.status }}</td><td class="text-end">{{ purchase.total_amount | currency }}</td><td><a class="btn btn-sm btn-outline-primary" [routerLink]="['/purchasing/orders/view', purchase.id]">Ver</a></td></tr>
+            }</tbody>
+          </table></div>
+        }
+      </div>
+    </div>
+  }
+  @if (canManageCompany && activeTab === 'connections') {
+    <div class="card">
+      <div class="card-header"><h5 class="card-title mb-1">Conexiones</h5><small class="text-muted">Aplicaciones conectadas con este proveedor. Los secretos no se muestran aquí.</small></div>
+      <div class="card-body">
+        @if (isLoadingConnections) { <div class="text-center text-muted py-3"><span class="spinner-border spinner-border-sm me-2"></span>Cargando conexiones…</div> }
+        @if (connectionsError) { <div class="alert alert-danger" role="alert">{{ connectionsError }} <button type="button" class="btn btn-sm btn-outline-danger ms-2" (click)="loadSupplierConnections()">Reintentar</button></div> }
+        @if (!isLoadingConnections && !connectionsError && supplierConnections.length === 0) {
+          <div class="text-center text-muted border rounded p-4">No hay aplicaciones conectadas a este proveedor. <a [routerLink]="['/integrations']" [queryParams]="{default_supplier_id: supplierId}">Conectar una aplicación</a></div>
+        }
+        @if (!isLoadingConnections && supplierConnections.length > 0) {
+          <div class="list-group">@for (connection of supplierConnections; track connection.id) {
+            <div class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <div><strong>{{ connection.name }}</strong><div class="small text-muted">Última sincronización {{ connection.last_synced_at ? (connection.last_synced_at | date:'short') : 'sin registrar' }}</div></div>
+              <span class="badge bg-light text-dark">{{ connectionStatus(connection.status) }}</span>
+              <a class="btn btn-sm btn-outline-primary" [routerLink]="['/integrations']" [queryParams]="{source_id: connection.id}">Abrir conexión</a>
+            </div>
+          }</div>
         }
       </div>
     </div>

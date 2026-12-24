@@ -1,11 +1,14 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { attributeChoices } from './attribute-selection';
 import { integrationPreflightLabel } from './preflight-labels';
 import { Subscription, map, switchMap, takeWhile, timer } from 'rxjs';
 import {
   IntegrationMapping,
+  IntegrationConnector,
+  IntegrationCatalogPlan,
   IntegrationPreflight,
   IntegrationPreview,
   IntegrationService,
@@ -13,12 +16,19 @@ import {
   IntegrationSourcePayload,
   IntegrationSyncProgress,
   IntegrationSyncRun,
-  JsonObject
+  JsonObject,
+  IntegrationTestResult
 } from '../../core/services/integration.service';
 import { SweetAlertService } from '../../theme/shared/services/sweet-alert.service';
+import { ApiService } from '../../core/services/api.service';
+import { PermissionService } from '../../core/services/permission.service';
 
 interface IntegrationForm {
   name: string;
+  provider_key: string;
+  default_supplier_id: string;
+  currency: string;
+  price_max_age_minutes: number | null;
   base_url: string;
   auth_type: string;
   token: string;
@@ -27,6 +37,11 @@ interface IntegrationForm {
   orders_city: number | null;
   orders_neighborhood: string;
   orders_payment_method: number;
+  orders_mode: string;
+  orders_sandbox: boolean;
+  orders_idempotency: boolean;
+  orders_create_path: string;
+  orders_status_path: string;
   products_path: string;
   products_data_path: string;
   asset_base_url: string;
@@ -45,6 +60,7 @@ interface IntegrationForm {
   cursor_param: string;
   next_cursor_path: string;
   incremental_enabled: boolean;
+  catalog_snapshot_complete: boolean;
   incremental_query_param: string;
   incremental_lookback_minutes: number;
   incremental_format: 'iso8601' | 'date' | 'unix_seconds' | 'unix_milliseconds';
@@ -73,13 +89,40 @@ interface InventoryScheduleDraft {
   styleUrls: ['./integration-list.component.scss']
 })
 export class IntegrationListComponent implements OnInit, OnDestroy {
+  private route = inject(ActivatedRoute);
   private integrationService = inject(IntegrationService);
   private swal = inject(SweetAlertService);
+  private api = inject(ApiService);
+  private permissions = inject(PermissionService);
+  get canCreateSupplier() { return this.permissions.hasPermission('manage_inventory'); }
+  quickSupplierName = '';
+  quickSupplierOpen = false;
+  quickSupplierBusy = false;
+  createQuickSupplier() {
+    const name = this.quickSupplierName.trim();
+    if (name.length < 2 || this.quickSupplierBusy) return;
+    this.quickSupplierBusy = true;
+    this.api.post<{ id: string; name: string }>('/suppliers/', { name }).subscribe({
+      next: supplier => {
+        this.suppliers = [...this.suppliers, supplier];
+        this.form.default_supplier_id = supplier.id;
+        this.quickSupplierName = ''; this.quickSupplierOpen = false; this.quickSupplierBusy = false;
+      },
+      error: () => { this.quickSupplierBusy = false; this.swal.error('Error', 'No se pudo crear el proveedor.'); }
+    });
+  }
 
   sources: IntegrationSource[] = [];
+  connectors: IntegrationConnector[] = [];
+  suppliers: Array<{ id: string; name: string }> = [];
   loading = false;
   saving = false;
+  testingDraft = false;
+  draftTestResult: IntegrationTestResult | null = null;
   showForm = false;
+  contextAppSlug = '';
+  contextError = '';
+  private contextOpened = false;
   activeFormTab: 'connection' | 'catalog' | 'inventory' = 'connection';
   editingId: string | null = null;
   testingId: string | null = null;
@@ -89,11 +132,22 @@ export class IntegrationListComponent implements OnInit, OnDestroy {
   preflightId: string | null = null;
   preflightResult: IntegrationPreflight | null = null;
   preflightSourceName: string | null = null;
+  catalogPlanId: string | null = null;
+  catalogPlan: IntegrationCatalogPlan | null = null;
+  catalogPlanSource: IntegrationSource | null = null;
+  confirmingCatalogPlan = false;
+  homologationQueries: Record<string, string> = {};
+  homologationResults: Record<string, Array<{ id: string; name: string; sku: string | null }>> = {};
+  homologationLoadingId: string | null = null;
+  homologatingExternalId: string | null = null;
   mappingDraft: IntegrationMapping | null = null;
   mappingSourceName: string | null = null;
   mappingValues: JsonObject = {};
   mappingAttributeSelections: Record<string, Record<string, boolean>> = {};
   mappingSourceId: string | null = null;
+  get orderedSuggestions() {
+    return [...(this.mappingDraft?.suggestions || [])].sort((a, b) => a.confidence - b.confidence);
+  }
   mappingRunningId: string | null = null;
   confirmingMapping = false;
   editingConfiguration: JsonObject = {};
@@ -103,11 +157,55 @@ export class IntegrationListComponent implements OnInit, OnDestroy {
   readonly inventoryIntervals = [5, 15, 30, 60, 180, 360, 720, 1440];
   private readonly polling = new Subscription();
   private readonly pollingRunIds = new Set<string>();
+  private requestedSourceHandled = false;
+  private simulationGeneration = 0;
+  private formBaseline = '';
+  private draftTestFingerprint = '';
+  dependencyError = '';
 
   form: IntegrationForm = this.emptyForm();
 
+  get selectedConnector(): IntegrationConnector | undefined {
+    return this.connectors.find(connector => connector.provider_key === this.form.provider_key);
+  }
+
   ngOnInit(): void {
     this.loadSources();
+    this.contextAppSlug = this.route.snapshot.data?.['appSlug'] || this.route.snapshot.paramMap?.get('slug') || '';
+    const requestedSupplierId = this.route.snapshot.queryParamMap.get('default_supplier_id');
+    this.loadDependencies(requestedSupplierId);
+  }
+
+  loadDependencies(requestedSupplierId?: string | null): void {
+    this.dependencyError = '';
+    this.contextError = '';
+    this.integrationService.listAvailableSuppliers().subscribe({
+      next: suppliers => {
+        this.suppliers = suppliers;
+        if (requestedSupplierId && !this.contextAppSlug && suppliers.some(supplier => supplier.id === requestedSupplierId)) {
+          this.openCreate();
+          this.form.default_supplier_id = requestedSupplierId;
+        } else if (requestedSupplierId && this.contextAppSlug && suppliers.some(supplier => supplier.id === requestedSupplierId)) {
+          this.form.default_supplier_id = requestedSupplierId;
+        }
+      },
+      error: () => { this.suppliers = []; this.dependencyError = 'No se pudieron cargar los proveedores.'; }
+    });
+    this.integrationService.listConnectors().subscribe({
+      next: connectors => {
+        this.connectors = connectors;
+        if (this.contextAppSlug && !this.contextOpened) {
+          const connector = connectors.find(item => item.app_slug === this.contextAppSlug);
+        if (!connector) { this.dependencyError = 'Esta app no tiene un conector de proveedor disponible.'; return; }
+          const supplier = this.form.default_supplier_id;
+          this.openCreate();
+          this.form.provider_key = connector.provider_key;
+          this.form.default_supplier_id = supplier;
+          this.contextOpened = true;
+        }
+      },
+      error: () => { this.connectors = []; this.dependencyError = 'No se pudieron cargar los conectores.'; }
+    });
   }
 
   ngOnDestroy(): void {
@@ -117,7 +215,11 @@ export class IntegrationListComponent implements OnInit, OnDestroy {
   emptyForm(): IntegrationForm {
     return {
       name: 'Cuenta principal',
-      base_url: 'https://panel.tuhogaronline.com',
+      provider_key: 'custom_rest',
+      default_supplier_id: '',
+      currency: '',
+      price_max_age_minutes: null,
+      base_url: '',
       auth_type: 'api_key',
       token: '',
       api_key_header: 'X-API-Key',
@@ -125,10 +227,15 @@ export class IntegrationListComponent implements OnInit, OnDestroy {
       orders_city: null,
       orders_neighborhood: '',
       orders_payment_method: 1,
-      products_path: '/api/external/products',
+      orders_mode: 'catalog',
+      orders_sandbox: false,
+      orders_idempotency: false,
+      orders_create_path: '',
+      orders_status_path: '',
+      products_path: '/products',
       products_data_path: 'data',
       asset_base_url: '',
-      inventory_path: '/api/external/inventory',
+      inventory_path: '/inventory',
       inventory_data_path: 'data',
       inventory_batch_enabled: true,
       inventory_batch_query_param: 'skus',
@@ -143,6 +250,7 @@ export class IntegrationListComponent implements OnInit, OnDestroy {
       cursor_param: 'cursor',
       next_cursor_path: 'meta.next_cursor',
       incremental_enabled: false,
+      catalog_snapshot_complete: false,
       incremental_query_param: 'updated_since',
       incremental_lookback_minutes: 5,
       incremental_format: 'iso8601',
@@ -164,6 +272,13 @@ export class IntegrationListComponent implements OnInit, OnDestroy {
     this.integrationService.listSources().subscribe({
       next: (sources) => {
         this.sources = sources;
+        const requested = this.route.snapshot.queryParamMap.get('source_id');
+        if (requested && !this.requestedSourceHandled) {
+          this.requestedSourceHandled = true;
+          const source = sources.find(item => item.id === requested);
+          if (source) this.openEdit(source);
+          else this.contextError = 'La conexión solicitada no está disponible para esta empresa.';
+        }
         for (const source of sources) {
           this.scheduleDrafts[source.id] ??= {
             mode: source.inventory_sync_mode,
@@ -175,17 +290,26 @@ export class IntegrationListComponent implements OnInit, OnDestroy {
       },
       error: () => {
         this.loading = false;
-        this.swal.error('Error', 'No se pudieron cargar las conexiones de ElegantHome.');
+        this.swal.error('Error', 'No se pudieron cargar las conexiones de esta empresa.');
       }
     });
   }
 
   openCreate(): void {
+    if (this.showForm) return;
+    const connector = this.contextAppSlug ? this.connectors.find(item => item.app_slug === this.contextAppSlug) : undefined;
+    if (this.contextAppSlug && !connector) {
+      this.contextError = 'El conector de esta app todavía no está disponible.';
+      return;
+    }
     this.editingId = null;
     this.editingConfiguration = {};
+    this.draftTestResult = null;
     this.form = this.emptyForm();
+    if (connector) this.form.provider_key = connector.provider_key;
     this.activeFormTab = 'connection';
     this.showForm = true;
+    this.formBaseline = JSON.stringify(this.form);
   }
 
   openEdit(source: IntegrationSource): void {
@@ -204,6 +328,10 @@ export class IntegrationListComponent implements OnInit, OnDestroy {
     this.form = {
       ...this.emptyForm(),
       name: source.name,
+      provider_key: source.provider_key || 'custom_rest',
+      default_supplier_id: source.default_supplier_id || '',
+      currency: this.stringValue(config['currency']).toUpperCase(),
+      price_max_age_minutes: this.numberOrNull(config['price_max_age_minutes']),
       base_url: source.base_url,
       auth_type: source.auth_type,
       api_key_header: this.stringValue(config['api_key_header'], 'X-API-Key'),
@@ -211,6 +339,11 @@ export class IntegrationListComponent implements OnInit, OnDestroy {
       orders_city: this.numberOrNull(orderExport['city']),
       orders_neighborhood: this.stringValue(orderExport['neighborhood']),
       orders_payment_method: this.numberValue(orderExport['payment_method'], 1),
+      orders_mode: this.stringValue(orders['mode']),
+      orders_sandbox: orderExport['sandbox'] === true,
+      orders_idempotency: orderExport['idempotency_supported'] === true,
+      orders_create_path: this.stringValue(orderExport['create_path']),
+      orders_status_path: this.stringValue(orderExport['status_path']),
       products_path: this.stringValue(products['path']),
       products_data_path: this.stringValue(products['data_path']),
       asset_base_url: this.stringValue(config['asset_base_url']),
@@ -232,6 +365,7 @@ export class IntegrationListComponent implements OnInit, OnDestroy {
         'meta.next_cursor'
       ),
       incremental_enabled: incremental['enabled'] === true,
+      catalog_snapshot_complete: config['catalog_snapshot_complete'] === true,
       incremental_query_param: this.stringValue(incremental['query_param'], 'updated_since'),
       incremental_lookback_minutes: Number(incremental['lookback_minutes'] || 5),
       incremental_format: this.incrementalFormatValue(incremental['format']),
@@ -251,12 +385,29 @@ export class IntegrationListComponent implements OnInit, OnDestroy {
     };
     this.activeFormTab = 'connection';
     this.showForm = true;
+    this.formBaseline = JSON.stringify(this.form);
   }
 
   closeForm(): void {
     this.showForm = false;
     this.editingId = null;
     this.editingConfiguration = {};
+    this.draftTestResult = null;
+    this.form = this.emptyForm();
+    this.formBaseline = '';
+    this.draftTestFingerprint = '';
+  }
+
+  async requestClose(): Promise<void> {
+    if (JSON.stringify(this.form) !== this.formBaseline) {
+      const result = await this.swal.confirm('¿Descartar cambios?', 'Los cambios de esta conexión todavía no se han guardado.');
+      if (!result.isConfirmed) return;
+    }
+    this.closeForm();
+  }
+
+  private focusField(selector: string): void {
+    setTimeout(() => document.querySelector<HTMLElement>(selector)?.focus());
   }
 
   selectFormTab(tab: 'connection' | 'catalog' | 'inventory'): void {
@@ -266,12 +417,20 @@ export class IntegrationListComponent implements OnInit, OnDestroy {
   save(): void {
     if (!this.form.name.trim() || !this.form.base_url.trim()) {
       this.activeFormTab = 'connection';
+      this.focusField(!this.form.name.trim() ? '#integration-name' : '#integration-base-url');
       this.swal.warning('Datos incompletos', 'Completa el nombre y la URL base en la pestaña Conexión.');
       return;
     }
     if (!this.form.products_path.trim()) {
       this.activeFormTab = 'catalog';
+      this.focusField('#integration-products-path');
       this.swal.warning('Datos incompletos', 'Completa el endpoint de productos en la pestaña Catálogo.');
+      return;
+    }
+    if (this.form.price_max_age_minutes !== null && (!Number.isInteger(this.form.price_max_age_minutes) ||
+        this.form.price_max_age_minutes < 1 || this.form.price_max_age_minutes > 525600)) {
+      this.activeFormTab = 'connection';
+      this.swal.warning('Vigencia inválida', 'Indica entre 1 y 525600 minutos o deja el campo vacío.');
       return;
     }
     this.saving = true;
@@ -291,6 +450,28 @@ export class IntegrationListComponent implements OnInit, OnDestroy {
       error: (error) => {
         this.saving = false;
         this.swal.error('Error', error?.error?.detail || 'No se pudo guardar la conexión.');
+      }
+    });
+  }
+
+  testDraft(): void {
+    if (this.testingDraft) return;
+    if (!this.form.name.trim() || !this.form.base_url.trim() || !this.form.products_path.trim()) {
+      this.draftTestResult = { success: false, status_code: null, message: 'Completa nombre, URL base y endpoint de productos antes de probar.', sample_count: 0 };
+      return;
+    }
+    this.testingDraft = true;
+    this.draftTestFingerprint = JSON.stringify(this.form);
+    this.draftTestResult = null;
+    this.integrationService.testDraft(this.buildPayload()).subscribe({
+      next: result => {
+        this.draftTestResult = result; this.testingDraft = false;
+        if (result.success && this.draftTestFingerprint === JSON.stringify(this.form)) this.activeFormTab = 'catalog';
+      },
+      error: error => {
+        this.draftTestResult = { success: false, status_code: error?.status || null,
+          message: error?.error?.detail || 'No se pudo probar. La configuración se conserva para que puedas corregirla y reintentar.', sample_count: 0 };
+        this.testingDraft = false;
       }
     });
   }
@@ -408,7 +589,8 @@ export class IntegrationListComponent implements OnInit, OnDestroy {
     }
     return {
       name: this.form.name.trim(),
-      provider_key: 'eleganthome',
+      provider_key: this.form.provider_key.trim() || 'custom_rest',
+      default_supplier_id: this.form.default_supplier_id || null,
       source_type: 'REST',
       base_url: this.form.base_url.trim(),
       auth_type: this.form.auth_type,
@@ -417,6 +599,9 @@ export class IntegrationListComponent implements OnInit, OnDestroy {
         ...this.editingConfiguration,
         api_key_header: this.form.api_key_header.trim() || 'X-API-Key',
         asset_base_url: this.form.asset_base_url.trim(),
+        currency: this.form.currency.trim().toUpperCase() || null,
+        price_max_age_minutes: this.form.price_max_age_minutes,
+        catalog_snapshot_complete: this.form.catalog_snapshot_complete,
         endpoints,
         catalog_transform: {
           mode: 'flat_variants',
@@ -433,8 +618,15 @@ export class IntegrationListComponent implements OnInit, OnDestroy {
         },
         orders: {
           ...existingOrders,
+          mode: this.form.provider_key === 'eleganthome' ? existingOrders['mode'] : this.form.orders_mode || undefined,
           export: {
             ...existingOrderExport,
+            ...(this.form.provider_key === 'eleganthome' ? {} : {
+              sandbox: this.form.orders_sandbox,
+              idempotency_supported: this.form.orders_idempotency,
+              create_path: this.form.orders_create_path.trim() || undefined,
+              status_path: this.form.orders_status_path.trim() || undefined
+            }),
             state: this.form.orders_state,
             city: this.form.orders_city,
             neighborhood: this.form.orders_neighborhood.trim(),
@@ -510,6 +702,86 @@ export class IntegrationListComponent implements OnInit, OnDestroy {
       error: (error) => {
         this.preflightId = null;
         this.swal.error('Error', error?.error?.detail || 'No se pudo validar la compatibilidad de la conexión.');
+      }
+    });
+  }
+
+  simulateCatalog(source: IntegrationSource): void {
+    const generation = ++this.simulationGeneration;
+    this.catalogPlanId = source.id;
+    this.catalogPlan = null;
+    this.catalogPlanSource = source;
+    this.integrationService.simulateCatalogPlan(source.id).subscribe({
+      next: (plan) => {
+        if (generation !== this.simulationGeneration) return;
+        this.catalogPlanId = null;
+        this.catalogPlan = plan;
+      },
+      error: (error) => {
+        if (generation !== this.simulationGeneration) return;
+        this.catalogPlanId = null;
+        this.swal.error('No se pudo simular', error?.error?.detail || 'No se modificaron datos del catálogo.');
+      }
+    });
+  }
+
+  confirmCatalogPlan(): void {
+    const source = this.catalogPlanSource;
+    const plan = this.catalogPlan;
+    if (!source || !plan || this.confirmingCatalogPlan) return;
+    this.confirmingCatalogPlan = true;
+    this.integrationService.syncCatalog(source.id, plan.configuration_fingerprint).subscribe({
+      next: (run) => {
+        this.confirmingCatalogPlan = false;
+        this.activeRuns[this.runKey(source.id, 'CATALOG')] = run;
+        this.swal.success('Sincronización en cola', 'Se encoló la versión de configuración que acabas de revisar.');
+        this.pollRun(source, run);
+      },
+      error: (error) => {
+        this.confirmingCatalogPlan = false;
+        if (error.status === 409) this.catalogPlan = null;
+        this.swal.error('La simulación caducó', error?.error?.detail || 'Vuelve a simular antes de sincronizar.');
+      }
+    });
+  }
+
+  searchHomologationCandidate(externalId: string): void {
+    const source = this.catalogPlanSource;
+    const query = this.homologationQueries[externalId]?.trim() || '';
+    if (!source || query.length < 2) return;
+    this.homologationLoadingId = externalId;
+    this.integrationService.searchCatalogHomologationCandidates(source.id, query).subscribe({
+      next: (items) => {
+        this.homologationLoadingId = null;
+        this.homologationResults[externalId] = items;
+      },
+      error: (error) => {
+        this.homologationLoadingId = null;
+        this.swal.error('Error', error?.error?.detail || 'No se encontraron productos locales.');
+      }
+    });
+  }
+
+  homologateConflict(
+    conflict: { external_id: string; sku?: string },
+    product: { id: string; name: string; sku: string | null }
+  ): void {
+    const source = this.catalogPlanSource;
+    if (!source) return;
+    this.homologatingExternalId = conflict.external_id;
+    this.integrationService.homologateCatalogProduct(source.id, {
+      external_id: conflict.external_id,
+      external_sku: conflict.sku || null,
+      local_product_id: product.id
+    }).subscribe({
+      next: () => {
+        this.homologatingExternalId = null;
+        this.swal.success('Producto homologado', 'La relación quedó guardada en esta conexión.');
+        this.simulateCatalog(source);
+      },
+      error: (error) => {
+        this.homologatingExternalId = null;
+        this.swal.error('No se pudo homologar', error?.error?.detail || 'Revisa el producto y vuelve a intentarlo.');
       }
     });
   }
@@ -665,7 +937,7 @@ export class IntegrationListComponent implements OnInit, OnDestroy {
   }
 
   syncCatalog(source: IntegrationSource): void {
-    this.queueSync(source, 'CATALOG');
+    this.simulateCatalog(source);
   }
 
   syncInventory(source: IntegrationSource): void {
@@ -674,6 +946,28 @@ export class IntegrationListComponent implements OnInit, OnDestroy {
 
   syncOrders(source: IntegrationSource): void {
     this.queueSync(source, 'ORDERS');
+  }
+
+  reviewOrders(source: IntegrationSource): void {
+    this.integrationService.listExternalOrders(source.id).subscribe({
+      next: async orders => {
+        const pending = orders.filter(order => order.direction === 'INBOUND' && order.status === 'PENDING_MAPPING');
+        if (!pending.length) {
+          this.swal.input({ title: 'Órdenes', text: 'No hay órdenes pendientes en los últimos registros.' });
+          return;
+        }
+        const choice = await this.swal.input({ title: 'Órdenes pendientes', input: 'select',
+          inputOptions: Object.fromEntries(pending.map(order => [order.id, `${order.external_number || order.external_order_id} · ${order.error_message || 'Pendiente'}`])),
+          text: 'Homologa primero los productos en esta conexión. Reintentar consulta el detalle actualizado al proveedor.',
+          showCancelButton: true, confirmButtonText: 'Reintentar', cancelButtonText: 'Cancelar' });
+        if (!choice.isConfirmed || !choice.value) return;
+        this.integrationService.retryExternalOrder(source.id, String(choice.value)).subscribe({
+          next: () => this.swal.success('Orden importada'),
+          error: error => this.swal.error('No se pudo importar', error?.error?.detail || 'Revisa la homologación.'),
+        });
+      },
+      error: error => this.swal.error('Error', error?.error?.detail || 'No se pudieron consultar las órdenes.'),
+    });
   }
 
   isSyncActive(source: IntegrationSource, syncType: 'CATALOG' | 'INVENTORY' | 'ORDERS'): boolean {
@@ -724,12 +1018,10 @@ export class IntegrationListComponent implements OnInit, OnDestroy {
     return 'Cada día';
   }
 
-  private queueSync(source: IntegrationSource, syncType: 'CATALOG' | 'INVENTORY' | 'ORDERS'): void {
-    const request = syncType === 'CATALOG'
-      ? this.integrationService.syncCatalog(source.id)
-      : syncType === 'INVENTORY'
-        ? this.integrationService.syncInventory(source.id)
-        : this.integrationService.syncOrders(source.id);
+  private queueSync(source: IntegrationSource, syncType: 'INVENTORY' | 'ORDERS'): void {
+    const request = syncType === 'INVENTORY'
+      ? this.integrationService.syncInventory(source.id)
+      : this.integrationService.syncOrders(source.id);
     request.subscribe({
       next: (run) => {
         this.activeRuns[this.runKey(source.id, syncType)] = run;

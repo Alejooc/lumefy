@@ -10,7 +10,8 @@ from decimal import Decimal, ROUND_CEILING, ROUND_HALF_UP
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.integration import IntegrationProductPrice
+from app.models.integration import IntegrationProductPrice, IntegrationSource
+from app.services.integration_price_freshness import snapshot_is_fresh
 from app.models.integration import IntegrationRecordLink
 from app.models.pricelist import PriceList
 from app.models.pricelist_item import PriceListItem
@@ -31,6 +32,7 @@ class PriceListContext:
     items: dict[tuple[uuid.UUID, uuid.UUID | None], float | None] = field(default_factory=dict)
     external: dict[tuple[uuid.UUID, uuid.UUID | None], tuple[float | None, float | None]] = field(default_factory=dict)
     external_by_source: dict[uuid.UUID, dict[tuple[uuid.UUID, uuid.UUID | None], tuple[float | None, float | None]]] = field(default_factory=dict)
+    external_currency_by_source: dict[uuid.UUID, dict[tuple[uuid.UUID, uuid.UUID | None], str | None]] = field(default_factory=dict)
     source_rules: list[PriceListSourceRule] = field(default_factory=list)
     product_sources: dict[uuid.UUID, set[uuid.UUID]] = field(default_factory=dict)
     variant_sources: dict[uuid.UUID, set[uuid.UUID]] = field(default_factory=dict)
@@ -103,19 +105,26 @@ async def load_price_list_context(
             variant_sources.setdefault(variant_id, set()).add(source_id)
 
     external_by_source: dict[uuid.UUID, dict[tuple[uuid.UUID, uuid.UUID | None], tuple[float | None, float | None]]] = {}
+    external_currency_by_source: dict[uuid.UUID, dict[tuple[uuid.UUID, uuid.UUID | None], str | None]] = {}
     if source_ids:
         external_result = await db.execute(
-            select(IntegrationProductPrice).where(
+            select(IntegrationProductPrice, IntegrationSource.configuration)
+            .join(IntegrationSource, IntegrationSource.id == IntegrationProductPrice.source_id).where(
                 IntegrationProductPrice.source_id.in_(source_ids),
                 IntegrationProductPrice.product_id.in_(product_ids),
                 IntegrationProductPrice.is_active.is_(True),
+                IntegrationSource.company_id == company_id if company_id is not None else True,
             )
         )
-        for row in external_result.scalars().all():
-            external_by_source.setdefault(row.source_id, {})[(row.product_id, row.variant_id)] = (
+        for row, configuration in external_result.all():
+            if not snapshot_is_fresh(row.synced_at, configuration):
+                continue
+            key = (row.product_id, row.variant_id)
+            external_by_source.setdefault(row.source_id, {})[key] = (
                 row.external_price,
                 row.external_cost,
             )
+            external_currency_by_source.setdefault(row.source_id, {})[key] = row.currency
 
     external = external_by_source.get(price_list.source_id, {}) if price_list.source_id else {}
 
@@ -124,6 +133,7 @@ async def load_price_list_context(
         items=items,
         external=external,
         external_by_source=external_by_source,
+        external_currency_by_source=external_currency_by_source,
         source_rules=source_rules,
         product_sources=product_sources,
         variant_sources=variant_sources,
@@ -153,12 +163,17 @@ def _external_values_for_source(
     variant: ProductVariant | None,
 ) -> tuple[float | None, float | None] | None:
     values = context.external_by_source.get(source_id, {})
+    currencies = context.external_currency_by_source.get(source_id, {})
     key = (product.id, variant.id if variant else None)
     product_key = (product.id, None)
-    if key in values:
-        return values[key]
-    if product_key in values:
-        return values[product_key]
+    snapshot_key = key if key in values else product_key
+    if snapshot_key in values:
+        snapshot_currency = currencies.get(snapshot_key)
+        target_currency = str(context.price_list.currency or "").strip().upper()
+        # External numeric values have no meaning without a known currency.
+        # Lumefy currently does not convert currencies in price rules.
+        if snapshot_currency and target_currency and snapshot_currency.upper() == target_currency:
+            return values[snapshot_key]
     return None
 
 

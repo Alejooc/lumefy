@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 from app.api.v1.endpoints import (
-    login, products, categories, inventory, pos, companies, reports, clients, users, roles, audit, suppliers, purchases, pricelists, sales, admin, branches, logistics, plans, brands, units_of_measure, upload, dashboard, admin_users, system, notifications, notification_admin, apps, search, stock_take, returns, storefront, invoices, procurement, opportunities, manufacturing, accounting, inventory_locations, storefront_coupons, storefront_promotions, warehouses, integrations
+    login, products, categories, inventory, pos, companies, reports, clients, users, roles, audit, suppliers, purchases, pricelists, sales, admin, branches, logistics, plans, brands, units_of_measure, upload, dashboard, admin_users, system, notifications, notification_admin, apps, search, stock_take, returns, storefront, invoices, procurement, opportunities, manufacturing, accounting, inventory_locations, storefront_coupons, storefront_promotions, warehouses, integrations, supplier_product_links, developer_marketplace, external_apps
 )
 api_router = APIRouter()
 api_router.include_router(login.router, tags=["login"])
@@ -15,6 +15,7 @@ api_router.include_router(users.router, prefix="/users", tags=["users"])
 api_router.include_router(roles.router, prefix="/roles", tags=["roles"])
 api_router.include_router(audit.router, prefix="/audit", tags=["audit"])
 api_router.include_router(suppliers.router, prefix="/suppliers", tags=["suppliers"])
+api_router.include_router(supplier_product_links.router, prefix="/supplier-product-links", tags=["supplier product links"])
 api_router.include_router(purchases.router, prefix="/purchases", tags=["purchases"])
 api_router.include_router(pricelists.router, prefix="/pricelists", tags=["pricelists"])
 api_router.include_router(sales.router, prefix="/sales", tags=["sales"])
@@ -32,6 +33,8 @@ api_router.include_router(search.router, prefix="/search", tags=["search"])
 api_router.include_router(notifications.router, prefix="/notifications", tags=["notifications"])
 api_router.include_router(notification_admin.router, prefix="/admin/notifications", tags=["notification_admin"])
 api_router.include_router(apps.router, prefix="/apps", tags=["apps"])
+api_router.include_router(developer_marketplace.router, prefix="/developer-marketplace", tags=["developer marketplace"])
+api_router.include_router(external_apps.router, prefix="/external-apps", tags=["external apps v1"])
 api_router.include_router(storefront.router, prefix="/storefront", tags=["storefront"])
 api_router.include_router(stock_take.router, prefix="/stock-take", tags=["stock_take"])
 api_router.include_router(returns.router, prefix="/returns", tags=["returns"])

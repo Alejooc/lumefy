@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from app.models.integration import IntegrationRecordLink
 from app.models.product import Product
+from app.models.outbox_event import OutboxEvent
 from app.services.integration_service import _sync_products
 from sqlalchemy.schema import CreateTable
 
@@ -42,7 +43,7 @@ async def _exercise_catalog_batch(url: str):
         async with engine.begin() as conn:
             # This coordinator needs only these two mapped tables. Generate
             # their columns from ORM metadata but omit unrelated tenant FKs.
-            for table in (Product.__table__, IntegrationRecordLink.__table__):
+            for table in (Product.__table__, IntegrationRecordLink.__table__, OutboxEvent.__table__):
                 await conn.execute(CreateTable(table, include_foreign_key_constraints=[]))
 
         async with sessions() as db:

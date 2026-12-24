@@ -1,3 +1,14 @@
 .cursor-pointer {
     cursor: pointer;
 }
+
+@media (max-width: 767.98px) {
+  .supplier-offers-table {
+    display: block;
+    thead { display: none; }
+    tbody, tr, td { display: block; }
+    tr { border: 1px solid var(--bs-border-color); border-radius: .75rem; padding: .75rem; margin-bottom: .75rem; }
+    td { border: 0; padding: .25rem 0; overflow-wrap: anywhere; }
+    td::before { content: attr(data-label); display: block; font-size: .75rem; color: var(--bs-secondary-color); font-weight: 600; }
+  }
+}

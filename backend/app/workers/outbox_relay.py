@@ -9,6 +9,7 @@ from sqlalchemy import select
 
 from app.core.database import SessionLocal
 from app.models.outbox_event import OutboxEvent
+from app.services.external_app_events import deliver_pending_product_webhooks, queue_product_webhooks
 
 STREAM = os.getenv("REDIS_OUTBOX_STREAM", "lumefy:events")
 REDIS_URL = os.getenv("REDIS_URL", "redis://redis:6379/0")
@@ -35,6 +36,7 @@ async def publish_pending_events(client: redis.Redis) -> int:
                     "company_id": str(event.company_id),
                     "payload": json.dumps(event.payload),
                 })
+                await queue_product_webhooks(db, event)
                 event.status = "PUBLISHED"
                 event.attempts += 1
                 event.published_at = datetime.utcnow()
@@ -52,6 +54,9 @@ async def main() -> None:
     try:
         while True:
             await publish_pending_events(client)
+            from app.api.v1.endpoints.apps import _post_webhook_sync
+            async with SessionLocal() as db:
+                await deliver_pending_product_webhooks(db, _post_webhook_sync)
             await asyncio.sleep(POLL_SECONDS)
     finally:
         await client.aclose()

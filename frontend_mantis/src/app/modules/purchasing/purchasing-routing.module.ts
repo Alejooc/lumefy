@@ -48,6 +48,8 @@ const routes: Routes = [
             },
             {
                 path: 'orders',
+                canActivate: [PermissionGuard],
+                data: { requiredPermission: 'view_inventory' },
                 component: PurchaseListComponent
             },
             {
@@ -58,6 +60,8 @@ const routes: Routes = [
             },
             {
                 path: 'orders/view/:id',
+                canActivate: [PermissionGuard],
+                data: { requiredPermission: 'view_inventory' },
                 component: PurchaseViewComponent
             },
             {

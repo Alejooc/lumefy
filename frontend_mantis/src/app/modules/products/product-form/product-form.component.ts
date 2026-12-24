@@ -1,8 +1,9 @@
 import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, FormArray, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, FormArray, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ApiService } from '../../../core/services/api.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { productImageUrl } from '../../../core/services/product.service';
 import { SharedModule } from '../../../theme/shared/shared.module';
 import { RichTextEditorComponent } from '../../../theme/shared/components/rich-text-editor/rich-text-editor.component';
@@ -24,6 +25,7 @@ interface ProductVariantInput {
     color?: string;
     size?: string;
     weight?: number | null;
+    is_active?: boolean;
 }
 interface ProductDetailResponse {
     id: string;
@@ -35,10 +37,25 @@ interface ProductDetailResponse {
 interface ProductSaveResponse {
     id: string;
 }
+interface SupplierOption { id: string; name: string; }
+interface SupplierQuickCreate { name: string; email?: string; phone?: string; }
+interface SupplierOffer {
+    id: string; supplier_id: string; product_id: string; variant_id?: string | null;
+    supplier_sku?: string | null; unit_cost?: number | null; currency?: string | null;
+    minimum_order_quantity?: number | null; lead_time_days?: number | null; is_preferred: boolean;
+    updated_at?: string;
+}
+interface PricingSources {
+    currency: string; base_price: number; average_cost: number | null;
+    margin_on_sale: number | null; markup_on_cost: number | null;
+    sources: { name: string; variant_id: string | null; cost: number | null; price: number | null;
+        currency: string | null; synced_at: string | null; fresh: boolean }[];
+    publications: { store: string; currency: string; published: boolean; base_or_override: number; has_price_list: boolean }[];
+}
 @Component({
     selector: 'app-product-form',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, RouterModule, SharedModule, RichTextEditorComponent],
+    imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, SharedModule, RichTextEditorComponent],
     templateUrl: './product-form.component.html',
     styleUrls: ['./product-form.component.scss']
 })
@@ -46,11 +63,42 @@ export class ProductFormComponent implements OnInit, OnDestroy {
     form: FormGroup;
     isEditMode = false;
     productId: string | null = null;
+    pricingSources: PricingSources | null = null;
+    pricingLoading = false;
+    pricingError = '';
     isLoading = false;
     activeTab = 'general';
     images: ProductImageInput[] = [];
     isUploading = false;
     variantSaveError = '';
+    suppliers: SupplierOption[] = [];
+    supplierSearch = '';
+    supplierLookupLoading = false;
+    private supplierLookupRequest = 0;
+    private supplierLookupTimer?: ReturnType<typeof setTimeout>;
+    supplierOffers: SupplierOffer[] = [];
+    offerSupplierId = '';
+    offerVariantId = '';
+    offerSku = '';
+    offerUnitCost: number | null = null;
+    editingOfferId = '';
+    editingOfferVersion = '';
+    offerMinimum: number | null = null;
+    offerLeadDays: number | null = null;
+    offerPreferred = false;
+    private auth = inject(AuthService);
+    offerCurrency = (this.auth.currentCompanyValue?.currency || this.auth.currentUserValue?.company?.currency || '').toUpperCase();
+    get offerCurrencyValid(): boolean { return /^[A-Z]{3}$/.test(this.offerCurrency.trim().toUpperCase()); }
+    offersLoading = false;
+    offersSaving = false;
+    offersError = '';
+    showQuickSupplierForm = false;
+    quickSupplierName = '';
+    quickSupplierEmail = '';
+    quickSupplierPhone = '';
+    quickSupplierSaving = false;
+    contextSupplierId = '';
+    contextSupplierName = '';
 
     categories: Category[] = [];
     brands: Brand[] = [];
@@ -92,6 +140,7 @@ export class ProductFormComponent implements OnInit, OnDestroy {
             // Classification
             category_id: [null],
             brand_id: [null],
+            supplier_id: [null],
 
             // Pricing
             price: [0, [Validators.required, Validators.min(0)]],
@@ -126,10 +175,30 @@ export class ProductFormComponent implements OnInit, OnDestroy {
         this.loadCategories();
         this.loadBrands();
         this.loadUnits();
+        this.contextSupplierId = this.route.snapshot.queryParamMap.get('supplier_id') || '';
+        this.contextSupplierName = this.route.snapshot.queryParamMap.get('supplier_name') || '';
+        if (this.contextSupplierId && !this.route.snapshot.paramMap.get('id')) {
+            this.form.patchValue({ supplier_id: this.contextSupplierId });
+        }
+        this.api.get<SupplierOption[]>('/suppliers?limit=100').subscribe({
+            next: suppliers => {
+                this.suppliers = suppliers;
+                if (this.contextSupplierId) {
+                    if (suppliers.some(supplier => supplier.id === this.contextSupplierId)) this.offerSupplierId = this.contextSupplierId;
+                    else if (this.contextSupplierName) this.searchSupplierOptions(this.contextSupplierName);
+                }
+                this.cdr.detectChanges();
+            },
+            error: () => { this.offersError = 'No se pudo cargar la lista de proveedores.'; }
+        });
 
         this.productId = this.route.snapshot.paramMap.get('id');
         if (this.productId) {
             this.isEditMode = true;
+            if (this.contextSupplierId) {
+                this.offerSupplierId = this.contextSupplierId;
+                this.activeTab = 'suppliers';
+            }
             this.loadProduct(this.productId);
         }
     }
@@ -180,6 +249,7 @@ export class ProductFormComponent implements OnInit, OnDestroy {
                 // Patch main form (exclude variants and images)
                 const { variants, images, ...productData } = data;
                 this.form.patchValue(productData);
+                this.loadSupplierOffers(id);
 
                 // Load images
                 if (images) {
@@ -194,6 +264,7 @@ export class ProductFormComponent implements OnInit, OnDestroy {
                     variants.forEach((v: ProductVariantInput) => {
                         this.variants.push(this.fb.group({
                             id: [v.id],
+                            is_active: [v.is_active !== false],
                             name: [v.name, Validators.required],
                             sku: [v.sku || ''],
                             barcode: [v.barcode || ''],
@@ -219,9 +290,156 @@ export class ProductFormComponent implements OnInit, OnDestroy {
         });
     }
 
+    private loadSupplierOffers(productId: string, openRequested = true): void {
+        this.offersLoading = true;
+        this.api.get<SupplierOffer[]>(`/supplier-product-links/?product_id=${encodeURIComponent(productId)}`)
+            .subscribe({
+                next: offers => {
+                    this.supplierOffers = offers; this.offersLoading = false;
+                    const requested = this.route.snapshot.queryParamMap.get('offer_id');
+                    const offer = openRequested ? offers.find(item => item.id === requested) : undefined;
+                    if (offer) { this.activeTab = 'suppliers'; this.editSupplierOffer(offer); }
+                    this.cdr.detectChanges();
+                },
+                error: () => { this.offersError = 'No se pudieron cargar los proveedores del producto.'; this.offersLoading = false; this.cdr.detectChanges(); }
+            });
+    }
+
+    addSupplierOffer(): void {
+        if (!this.productId || !this.offerSupplierId || this.offersSaving) return;
+        if (this.offerUnitCost !== null && !this.offerCurrencyValid) {
+            this.offersError = 'Indica la moneda de la oferta con su código de tres letras.';
+            return;
+        }
+        this.offersSaving = true;
+        this.offersError = '';
+        const payload = {
+            product_id: this.productId,
+            supplier_id: this.offerSupplierId,
+            variant_id: this.offerVariantId || null,
+            supplier_sku: this.offerSku.trim() || null,
+            unit_cost: this.offerUnitCost,
+            currency: this.offerCurrency.trim().toUpperCase() || null,
+            minimum_order_quantity: this.offerMinimum, lead_time_days: this.offerLeadDays,
+            is_preferred: this.offerPreferred
+        };
+        const request = this.editingOfferId
+            ? this.api.patch<SupplierOffer>(`/supplier-product-links/${this.editingOfferId}`, {
+                supplier_sku: payload.supplier_sku, unit_cost: payload.unit_cost, currency: payload.currency,
+                minimum_order_quantity: payload.minimum_order_quantity, lead_time_days: payload.lead_time_days,
+                is_preferred: payload.is_preferred, expected_updated_at: this.editingOfferVersion || undefined
+            })
+            : this.api.post<SupplierOffer>('/supplier-product-links/', payload);
+        request.subscribe({
+            next: offer => {
+                this.supplierOffers = this.editingOfferId
+                    ? this.supplierOffers.map(item => item.id === offer.id ? offer : item)
+                    : [...this.supplierOffers, offer];
+                this.cancelOfferEdit();
+                this.offersSaving = false;
+                this.loadSupplierOffers(this.productId!, false);
+            },
+            error: err => {
+                this.offersError = err.error?.detail || 'No se pudo asociar el proveedor.';
+                this.offersSaving = false;
+                this.cdr.detectChanges();
+            }
+        });
+    }
+
+    editSupplierOffer(offer: SupplierOffer): void {
+        this.editingOfferId = offer.id; this.editingOfferVersion = offer.updated_at || '';
+        this.offerSupplierId = offer.supplier_id; this.offerVariantId = offer.variant_id || '';
+        this.offerSku = offer.supplier_sku || ''; this.offerUnitCost = offer.unit_cost ?? null;
+        this.offerCurrency = offer.currency || ''; this.offerMinimum = offer.minimum_order_quantity ?? null;
+        this.offerLeadDays = offer.lead_time_days ?? null; this.offerPreferred = offer.is_preferred;
+        this.offersError = '';
+    }
+
+    cancelOfferEdit(): void {
+        this.editingOfferId = ''; this.editingOfferVersion = ''; this.offerSku = ''; this.offerUnitCost = null;
+        this.offerMinimum = null; this.offerLeadDays = null; this.offerPreferred = false;
+        this.offerCurrency = (this.auth.currentCompanyValue?.currency || this.auth.currentUserValue?.company?.currency || '').toUpperCase();
+    }
+
+    createSupplierQuickly(): void {
+        const name = this.quickSupplierName.trim();
+        if (!name || this.quickSupplierSaving) return;
+        this.quickSupplierSaving = true;
+        this.offersError = '';
+        const payload: SupplierQuickCreate = {
+            name,
+            email: this.quickSupplierEmail.trim() || undefined,
+            phone: this.quickSupplierPhone.trim() || undefined
+        };
+        this.api.post<SupplierOption>('/suppliers', payload).subscribe({
+            next: supplier => {
+                this.suppliers = [...this.suppliers, supplier];
+                this.offerSupplierId = supplier.id;
+                this.quickSupplierName = '';
+                this.quickSupplierEmail = '';
+                this.quickSupplierPhone = '';
+                this.showQuickSupplierForm = false;
+                this.quickSupplierSaving = false;
+                this.cdr.detectChanges();
+            },
+            error: err => {
+                this.offersError = err.error?.detail || 'No se pudo crear el proveedor. Puedes reintentar sin perder el producto.';
+                this.quickSupplierSaving = false;
+                this.cdr.detectChanges();
+            }
+        });
+    }
+
+    removeSupplierOffer(offer: SupplierOffer): void {
+        this.api.delete(`/supplier-product-links/${offer.id}`).subscribe({
+            next: () => { this.supplierOffers = this.supplierOffers.filter(item => item.id !== offer.id); this.cdr.detectChanges(); },
+            error: err => { this.offersError = err.error?.detail || 'No se pudo quitar la referencia.'; this.cdr.detectChanges(); }
+        });
+    }
+
+    supplierName(supplierId: string): string {
+        return this.suppliers.find(supplier => supplier.id === supplierId)?.name || 'Proveedor';
+    }
+
+    searchSupplierOptions(value: string): void {
+        this.supplierSearch = value;
+        const requestId = ++this.supplierLookupRequest;
+        if (this.supplierLookupTimer) clearTimeout(this.supplierLookupTimer);
+        this.supplierLookupTimer = setTimeout(() => {
+            this.supplierLookupLoading = true;
+            const query = value.trim();
+            const path = `/suppliers?limit=100${query ? `&search=${encodeURIComponent(query)}` : ''}`;
+            this.api.get<SupplierOption[]>(path).subscribe({
+                next: suppliers => {
+                    if (requestId !== this.supplierLookupRequest) return;
+                    this.suppliers = suppliers;
+                    if (this.contextSupplierId && suppliers.some(supplier => supplier.id === this.contextSupplierId)) {
+                        this.offerSupplierId = this.contextSupplierId;
+                    }
+                    this.supplierLookupLoading = false;
+                    this.cdr.detectChanges();
+                },
+                error: () => {
+                    if (requestId !== this.supplierLookupRequest) return;
+                    this.supplierLookupLoading = false;
+                    this.offersError = 'No se pudo buscar proveedores. Reintenta.';
+                    this.cdr.detectChanges();
+                }
+            });
+        }, 250);
+    }
+
+    variantName(variantId?: string | null): string {
+        if (!variantId) return 'Todo el producto';
+        const variant = this.variants.controls.find(control => control.get('id')?.value === variantId);
+        return variant?.get('name')?.value || 'Variante';
+    }
+
     addVariant() {
         this.variants.push(this.fb.group({
             id: [null],
+            is_active: [true],
             name: ['', Validators.required],
             sku: [''],
             barcode: [''],
@@ -254,6 +472,15 @@ export class ProductFormComponent implements OnInit, OnDestroy {
 
     setTab(tab: string) {
         this.activeTab = tab;
+    }
+
+    loadPricingSources() {
+        if (!this.productId || this.pricingLoading) return;
+        this.pricingLoading = true; this.pricingError = '';
+        this.api.get<PricingSources>(`/products/${this.productId}/pricing-sources`).subscribe({
+            next: result => { this.pricingSources = result; this.pricingLoading = false; this.cdr.detectChanges(); },
+            error: () => { this.pricingLoading = false; this.pricingError = 'No se pudieron consultar los precios de origen.'; this.cdr.detectChanges(); }
+        });
     }
 
     get returnQueryParams(): Record<string, string | number> {

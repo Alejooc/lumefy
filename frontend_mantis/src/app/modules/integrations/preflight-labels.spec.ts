@@ -9,6 +9,10 @@ describe('integrationPreflightLabel', () => {
     expect(integrationPreflightLabel('inventory_catalog_dependency')).toBe('Catálogo requerido para el inventario');
   });
 
+  it('identifies possible product identity conflicts across connections', () => {
+    expect(integrationPreflightLabel('catalog_identity_conflicts')).toBe('Posibles conflictos de SKU');
+  });
+
   it('uses a safe fallback for unknown codes', () => {
     expect(integrationPreflightLabel('future_internal_code')).toBe('Comprobación de integración');
   });

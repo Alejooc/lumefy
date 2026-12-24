@@ -60,11 +60,16 @@ services:
     # volume before the non-root API and integration worker start writing to it.
     user: "0:0"
     command: >-
-      sh -c "mkdir -p /app/static/uploads && chown -R 10001:10001 /app/static"
+      sh -c "mkdir -p /app/static/uploads /app/private/developer-assets && chown -R 10001:10001 /app/static /app/private/developer-assets"
     volumes:
       - type: volume
         source: backend_static
         target: /app/static
+        volume:
+          nocopy: true
+      - type: volume
+        source: developer_assets
+        target: /app/private/developer-assets
         volume:
           nocopy: true
 
@@ -86,6 +91,11 @@ services:
         volume:
           # Avoid Docker copying the image directory into the shared volume
           # while backend and worker start in parallel.
+          nocopy: true
+      - type: volume
+        source: developer_assets
+        target: /app/private/developer-assets
+        volume:
           nocopy: true
     networks:
       default: {}
@@ -261,6 +271,8 @@ volumes:
     name: ${REDIS_VOLUME_NAME:-lumefy_redis_data}
   backend_static:
     name: ${BACKEND_STATIC_VOLUME:-lumefy_backend_static}
+  developer_assets:
+    name: ${DEVELOPER_ASSETS_VOLUME:-lumefy_developer_assets}
   caddy_data:
     name: ${CADDY_DATA_VOLUME_NAME:-lumefy_caddy_data}
   caddy_config:

@@ -55,5 +55,6 @@ class Product(BaseModel):
     unit_of_measure = relationship("UnitOfMeasure", foreign_keys=[unit_of_measure_id])
     purchase_uom = relationship("UnitOfMeasure", foreign_keys=[purchase_uom_id])
     supplier = relationship("Supplier", foreign_keys=[supplier_id], back_populates="products")
+    supplier_links = relationship("SupplierProductLink", back_populates="product", cascade="all, delete-orphan")
     variants = relationship("ProductVariant", back_populates="product", cascade="all, delete-orphan")
     images = relationship("ProductImage", back_populates="product", cascade="all, delete-orphan")

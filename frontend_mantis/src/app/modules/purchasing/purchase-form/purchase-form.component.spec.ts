@@ -1,5 +1,6 @@
 import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { FormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
@@ -9,12 +10,82 @@ import { PriceListService } from '../../../core/services/pricelist.service';
 import { ProductService } from '../../../core/services/product.service';
 import { PurchaseService } from '../../../core/services/purchase.service';
 import { SupplierService } from '../../../core/services/supplier.service';
+import { ApiService } from '../../../core/services/api.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { PermissionService } from '../../../core/services/permission.service';
 import { PriceList } from '../../../core/services/pricelist.service';
 import { PurchaseFormComponent } from './purchase-form.component';
 import Swal from 'sweetalert2';
 
 describe('PurchaseFormComponent catalog readiness', () => {
+  it('associates an out-of-catalog variant only on confirmation without changing purchase cost', async () => {
+    const post = vi.fn().mockReturnValue(of({ id: 'link', supplier_id: 's1', product_id: 'p1', variant_id: 'v1', supplier_sku: 'EXT' }));
+    TestBed.configureTestingModule({ providers: [
+      { provide: SupplierService, useValue: {} }, { provide: ProductService, useValue: {} },
+      { provide: BranchService, useValue: {} }, { provide: PriceListService, useValue: {} },
+      { provide: PurchaseService, useValue: {} }, { provide: ApiService, useValue: { post } },
+      { provide: AuthService, useValue: {} }, { provide: PermissionService, useValue: { hasPermission: () => true } },
+      { provide: ChangeDetectorRef, useValue: { markForCheck: vi.fn() } },
+      { provide: ActivatedRoute, useValue: {} }, { provide: Router, useValue: {} }
+    ] });
+    const component = TestBed.runInInjectionContext(() => new PurchaseFormComponent());
+    component.purchaseForm.patchValue({ supplier_id: 's1' });
+    component.addItem();
+    const row = component.items.at(0);
+    row.patchValue({ product_id: 'p1', variant_id: 'v1', unit_cost: 42 });
+    const dialog = vi.spyOn(Swal, 'fire').mockResolvedValueOnce({ isConfirmed: false } as never)
+      .mockResolvedValueOnce({ isConfirmed: true, value: ' EXT ' } as never).mockResolvedValue({} as never);
+    try {
+      await component.associateSupplier(row);
+      expect(post).not.toHaveBeenCalled();
+      await component.associateSupplier(row);
+      expect(post).toHaveBeenCalledWith('/supplier-product-links/', {
+        supplier_id: 's1', product_id: 'p1', variant_id: 'v1', supplier_sku: 'EXT', is_preferred: false
+      });
+      expect(row.get('unit_cost')?.value).toBe(42);
+      expect(component.canAssociateSupplier(row)).toBe(false);
+    } finally { dialog.mockRestore(); }
+  });
+
+  it('uses a matching supplier variant offer as the proposed cost and keeps another currency manual', () => {
+    TestBed.configureTestingModule({ providers: [
+      { provide: SupplierService, useValue: { getSuppliers: vi.fn().mockReturnValue(of([])) } },
+      { provide: ProductService, useValue: { getProducts: vi.fn().mockReturnValue(of([])) } },
+      { provide: BranchService, useValue: { getBranches: vi.fn().mockReturnValue(of([])) } },
+      { provide: PriceListService, useValue: { getPriceLists: vi.fn().mockReturnValue(of([])) } },
+      { provide: PurchaseService, useValue: {} },
+      { provide: ApiService, useValue: { get: vi.fn().mockReturnValue(of([])) } },
+      { provide: AuthService, useValue: { currentCompanyValue: { currency: 'COP' } } },
+      { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } },
+      { provide: ActivatedRoute, useValue: {} },
+      { provide: Router, useValue: { navigate: vi.fn() } }
+    ] });
+    const component = TestBed.runInInjectionContext(() => new PurchaseFormComponent());
+    component.addItem();
+    component.supplierOffers = [
+      { id: 'offer-general', supplier_id: 'supplier-a', product_id: 'p1', supplier_sku: 'N-BASE', unit_cost: 9000, currency: 'COP', is_preferred: true },
+      { id: 'offer-1', supplier_id: 'supplier-a', product_id: 'p1', variant_id: 'v1', supplier_sku: 'N-160', unit_cost: 12500, currency: 'COP', is_preferred: false }
+    ];
+    component.products = [{ id: 'p1', name: 'Sábana', sku: 'INT-1', barcode: '750001', variants: [
+      { id: 'v1', name: '160', sku: 'INT-160', barcode: '750160', cost_extra: 1000 }
+    ] } as never];
+    component.prepareSearchableItems();
+    expect(component.searchableItems[0].display).toContain('N-BASE');
+    expect(component.searchableItems[1].display).toContain('N-160');
+    component.updateRowWithItem(component.items.at(0) as FormGroup, { id: 'p1', name: 'Sábana', cost: 9000 } as never, { id: 'v1', name: '160', cost_extra: 1000 } as never);
+    expect(component.items.at(0).get('unit_cost')?.value).toBe(12500);
+    expect(component.supplierOfferForRow(component.items.at(0))?.supplier_sku).toBe('N-160');
+
+    component.supplierOffers = [{ id: 'offer-2', supplier_id: 'supplier-a', product_id: 'p1', variant_id: 'v1', unit_cost: 10, currency: 'USD', is_preferred: true }];
+    component.updateRowWithItem(component.items.at(0) as FormGroup, { id: 'p1', name: 'Sábana', cost: 9000 } as never, { id: 'v1', name: '160', cost_extra: 1000 } as never);
+    expect(component.items.at(0).get('unit_cost')?.value).toBe(10000);
+    expect(component.supplierOfferNotice).toContain('no hay conversión configurada');
+    component.supplierOffers = [{ id: 'offer-3', supplier_id: 'supplier-a', product_id: 'p1', variant_id: 'v1', unit_cost: 12, is_preferred: true }];
+    component.updateRowWithItem(component.items.at(0) as FormGroup, { id: 'p1', name: 'Sábana', cost: 9000 } as never, { id: 'v1', name: '160', cost_extra: 1000 } as never);
+    expect(component.items.at(0).get('unit_cost')?.value).toBe(10000);
+    expect(component.supplierOfferNotice).toContain('desconocida');
+  });
+
   it('ignores a stale price-list response and restores manual-cost mode when the list is cleared', () => {
     const older = new Subject<PriceList>();
     const newer = new Subject<PriceList>();

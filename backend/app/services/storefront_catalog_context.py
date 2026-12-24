@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Mapping
 from typing import Any
+from app.services.storefront_variant_facets import available_catalog_variants, _extract_variant_facets
 
 
 def build_catalog_product_contexts(
@@ -103,6 +104,8 @@ def apply_catalog_stock_context(
         )
         context["available_sizes"] = sizes
         context["available_colors"] = colors
+        variants = available_catalog_variants(product, variant_stock_by_product.get(product.id, {}), product_stock_by_product.get(product.id, 0.0))
+        context["available_variant_facets"] = [_extract_variant_facets([variant]) for variant in variants]
     return visible_products, visible_contexts
 
 

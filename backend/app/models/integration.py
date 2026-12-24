@@ -19,6 +19,9 @@ class IntegrationSource(BaseModel):
     app_install_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("company_app_installs.id", ondelete="SET NULL"), nullable=True, index=True
     )
+    default_supplier_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("suppliers.id", ondelete="SET NULL"), nullable=True, index=True
+    )
     name: Mapped[str] = mapped_column(String, nullable=False)
     provider_key: Mapped[str] = mapped_column(String(100), nullable=False, default="custom_rest")
     source_type: Mapped[str] = mapped_column(String(50), nullable=False, default="REST")
@@ -54,6 +57,7 @@ class IntegrationSource(BaseModel):
         cascade="all, delete-orphan",
     )
     app_install = relationship("CompanyAppInstall")
+    default_supplier = relationship("Supplier")
 
 
 class IntegrationSyncRun(BaseModel):
@@ -118,11 +122,19 @@ class IntegrationRecordLink(BaseModel):
     local_variant_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("product_variants.id", ondelete="SET NULL"), nullable=True, index=True
     )
+    local_supplier_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("suppliers.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    local_brand_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("brands.id", ondelete="SET NULL"), nullable=True, index=True
+    )
     last_synced_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     raw_payload: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
     imported_attributes: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
 
     source = relationship("IntegrationSource", back_populates="record_links")
+    local_supplier = relationship("Supplier")
+    local_brand = relationship("Brand")
 
 
 class IntegrationOrderLink(BaseModel):

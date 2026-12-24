@@ -7,6 +7,7 @@ import {
   PaymentIntentResponse,
   PaymentStatusResponse,
   PublicStorefrontAccountOrder,
+  PublicStorefrontAccountOrderDetail,
   PublicStorefrontAccountUser,
   PublicStorefrontAuthResponse,
   PublicCollection,
@@ -222,6 +223,7 @@ export async function getPublicShippingConfig(
 export async function getPublicProducts(
   storefrontId: string,
   params?: Record<string, string | number | undefined>,
+  options?: { fresh?: boolean },
 ): Promise<PublicCatalogResponse> {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(params || {})) {
@@ -237,7 +239,7 @@ export async function getPublicProducts(
   // Collection links are also safe to cache briefly and this removes the
   // largest source of TTFB on collection landing pages.
   return request<PublicCatalogResponse>(`/storefront/public/${storefrontId}/products${suffix}`,
-    { cache: "force-cache", next: { revalidate: 15 } },
+    options?.fresh ? { cache: "no-store" } : { cache: "force-cache", next: { revalidate: 15 } },
   );
 }
 
@@ -384,6 +386,16 @@ export async function getStorefrontAccountOrders(
     headers: {
       Authorization: `Bearer ${token}`,
     },
+  });
+}
+
+export async function getStorefrontAccountOrderDetail(
+  storefrontId: string,
+  orderId: string,
+  token: string,
+): Promise<PublicStorefrontAccountOrderDetail> {
+  return request<PublicStorefrontAccountOrderDetail>(`/storefront/public/${storefrontId}/account/orders/${encodeURIComponent(orderId)}`, {
+    headers: { Authorization: `Bearer ${token}` },
   });
 }
 

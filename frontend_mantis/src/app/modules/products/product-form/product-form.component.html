@@ -21,6 +21,17 @@
                 <i class="ti ti-box"></i> General
               </button>
             </li>
+            @if (isEditMode) {
+              <li class="nav-item">
+                <button type="button" id="product-tab-suppliers" role="tab" class="nav-link"
+                  [class.active]="activeTab === 'suppliers'" [attr.aria-selected]="activeTab === 'suppliers'"
+                  [attr.tabindex]="activeTab === 'suppliers' ? 0 : -1" aria-controls="product-panel-suppliers"
+                  (click)="setTab('suppliers')" (keydown)="onTabKeydown($event)">
+                  <i class="ti ti-truck-delivery"></i> Proveedores
+                  @if (supplierOffers.length > 0) { <span class="badge bg-primary ms-1">{{ supplierOffers.length }}</span> }
+                </button>
+              </li>
+            }
             <li class="nav-item">
               <button type="button" id="product-tab-inventory" role="tab" class="nav-link"
                 [class.active]="activeTab === 'inventory'" [attr.aria-selected]="activeTab === 'inventory'"
@@ -44,6 +55,9 @@
 
           @if (activeTab === 'general') {
             <div id="product-panel-general" role="tabpanel" aria-labelledby="product-tab-general" tabindex="0">
+              @if (contextSupplierId && !isEditMode) {
+                <div class="alert alert-info" role="status">Este producto se creará con <strong>{{ contextSupplierName || 'el proveedor seleccionado' }}</strong> como origen preferido.</div>
+              }
               <div class="row">
                 <div class="col-md-8">
                   <div class="row mb-3">
@@ -229,6 +243,37 @@
                 </div>
               </div>
 
+              @if (isEditMode) {
+                <section class="border rounded p-3 mb-4">
+                  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <h6 class="mb-0">Precios y origen</h6>
+                    <button type="button" class="btn btn-sm btn-outline-primary" (click)="loadPricingSources()" [disabled]="pricingLoading">
+                      {{ pricingLoading ? 'Consultando…' : 'Consultar precios' }}
+                    </button>
+                  </div>
+                  @if (pricingError) { <p class="text-danger mt-2" role="alert">{{ pricingError }}</p> }
+                  @if (pricingSources; as p) {
+                    <p class="mt-3 mb-2">Precio base {{ p.base_price | number:'1.2-2' }} {{ p.currency }} ·
+                      Costo promedio de inventario {{ p.average_cost === null ? 'Sin existencias' : (p.average_cost | number:'1.2-2') }}</p>
+                    <p>Margen sobre venta {{ p.margin_on_sale === null ? '—' : (p.margin_on_sale | number:'1.1-1') + '%' }} ·
+                      Recargo sobre costo {{ p.markup_on_cost === null ? '—' : (p.markup_on_cost | number:'1.1-1') + '%' }}</p>
+                    @for (source of p.sources; track $index) {
+                      <div class="border-top py-2">{{ source.name }} · {{ source.variant_id ? 'Variante' : 'Producto' }} ·
+                        Costo {{ source.cost ?? '—' }} · Precio {{ source.price ?? '—' }} {{ source.currency || 'Moneda sin declarar' }}
+                        <small class="d-block text-muted">Sincronización {{ source.synced_at ? (source.synced_at | date:'short') : 'Sin fecha' }}</small>
+                        @if (!source.fresh) { <small class="text-warning">Precio vencido según la vigencia configurada</small> }
+                      </div>
+                    } @empty { <p class="text-muted">Sin precios de proveedor registrados.</p> }
+                    @for (publication of p.publications; track $index) {
+                      <div class="border-top py-2">{{ publication.store }} · {{ publication.published ? 'Publicado' : 'Oculto' }} ·
+                        Precio regular publicado {{ publication.base_or_override | number:'1.2-2' }} {{ publication.currency }}
+                        @if (publication.has_price_list) { <small> · Aplica lista de precios</small> }
+                      </div>
+                    }
+                  }
+                </section>
+              }
+
               <hr>
               <h6 class="mb-3">Medidas y Peso</h6>
               <div class="row mb-4">
@@ -381,6 +426,104 @@
                 </div>
               }
             </div>
+          }
+
+          @if (activeTab === 'suppliers' && isEditMode) {
+            <section id="product-panel-suppliers" role="tabpanel" aria-labelledby="product-tab-suppliers" tabindex="0">
+              <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                <div>
+                  <h6 class="mb-1">Abastecimiento</h6>
+                  <p class="text-muted small mb-0">Asocia varios proveedores sin cambiar la marca ni duplicar el producto. Costos y SKU son internos.</p>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-primary" (click)="showQuickSupplierForm = !showQuickSupplierForm">{{ showQuickSupplierForm ? 'Cancelar alta' : 'Crear proveedor rápido' }}</button>
+              </div>
+              @if (offersError) { <div class="alert alert-danger" role="alert">{{ offersError }}</div> }
+              @if (showQuickSupplierForm) {
+                <div class="border rounded p-3 mb-3" aria-label="Alta rápida de proveedor">
+                  <h6>Nuevo proveedor</h6>
+                  <div class="row g-2">
+                    <div class="col-12 col-md-4"><label class="form-label" for="quick-supplier-name">Nombre *</label><input id="quick-supplier-name" class="form-control" [(ngModel)]="quickSupplierName" [ngModelOptions]="{standalone: true}" maxlength="255" required></div>
+                    <div class="col-12 col-md-4"><label class="form-label" for="quick-supplier-email">Correo</label><input id="quick-supplier-email" type="email" class="form-control" [(ngModel)]="quickSupplierEmail" [ngModelOptions]="{standalone: true}" maxlength="255"></div>
+                    <div class="col-12 col-md-4"><label class="form-label" for="quick-supplier-phone">Teléfono</label><input id="quick-supplier-phone" class="form-control" [(ngModel)]="quickSupplierPhone" [ngModelOptions]="{standalone: true}" maxlength="100"></div>
+                  </div>
+                  <div class="d-flex justify-content-end mt-2"><button type="button" class="btn btn-primary" (click)="createSupplierQuickly()" [disabled]="!quickSupplierName.trim() || quickSupplierSaving">@if (quickSupplierSaving) { <span class="spinner-border spinner-border-sm me-1"></span> }Crear y seleccionar</button></div>
+                </div>
+              }
+              <div class="row g-2 align-items-end border rounded p-3 mb-3 bg-light">
+                <p class="small text-muted mb-1">Las ofertas se guardan al asociar o guardar cada referencia. Cancelar la edición del producto conserva las ofertas ya guardadas.</p>
+                <div class="col-12 col-md-4">
+                  <label class="form-label" for="offer-supplier">Proveedor</label>
+                  <input id="supplier-search" type="search" class="form-control mb-1" [value]="supplierSearch" (input)="searchSupplierOptions($any($event.target).value)" placeholder="Buscar proveedor…" aria-label="Buscar proveedor">
+                  <select id="offer-supplier" class="form-select" [(ngModel)]="offerSupplierId" [disabled]="!!editingOfferId" [ngModelOptions]="{standalone: true}">
+                    <option value="">Seleccionar proveedor</option>
+                    @for (supplier of suppliers; track supplier.id) { <option [value]="supplier.id">{{ supplier.name }}</option> }
+                  </select>
+                  @if (supplierLookupLoading) { <small class="text-muted">Buscando…</small> }
+                </div>
+                <div class="col-12 col-md-4">
+                  <label class="form-label" for="offer-variant">Aplica a</label>
+                  <select id="offer-variant" class="form-select" [(ngModel)]="offerVariantId" [disabled]="!!editingOfferId" [ngModelOptions]="{standalone: true}">
+                    <option value="">Todo el producto</option>
+                    @for (variant of variants.controls; track variant; let i = $index) {
+                      @if (variant.get('id')?.value && variant.get('is_active')?.value !== false) { <option [value]="variant.get('id')?.value">{{ variant.get('name')?.value }}</option> }
+                    }
+                  </select>
+                </div>
+                <div class="col-6 col-md-2">
+                  <label class="form-label" for="offer-sku">SKU proveedor</label>
+                  <input id="offer-sku" class="form-control" [(ngModel)]="offerSku" [ngModelOptions]="{standalone: true}" maxlength="255">
+                </div>
+                <div class="col-6 col-md-2">
+                  <label class="form-label" for="offer-cost">Costo ofertado</label>
+                  <input id="offer-cost" type="number" min="0" step="0.0001" class="form-control" [(ngModel)]="offerUnitCost" [ngModelOptions]="{standalone: true}">
+                </div>
+                <div class="col-6 col-md-2">
+                  <label class="form-label" for="offer-currency">Moneda (ISO)</label>
+                  <input id="offer-currency" class="form-control text-uppercase" [(ngModel)]="offerCurrency" [ngModelOptions]="{standalone: true}" maxlength="3" placeholder="Ej. COP" list="offer-currencies">
+                  <datalist id="offer-currencies"><option value="COP"></option><option value="MXN"></option><option value="USD"></option><option value="EUR"></option></datalist>
+                </div>
+                <div class="col-6 col-md-3"><label class="form-label" for="offer-min">Pedido mínimo</label>
+                  <input id="offer-min" type="number" min="0" class="form-control" [(ngModel)]="offerMinimum" [ngModelOptions]="{standalone: true}"></div>
+                <div class="col-6 col-md-3"><label class="form-label" for="offer-lead">Plazo (días)</label>
+                  <input id="offer-lead" type="number" min="0" class="form-control" [(ngModel)]="offerLeadDays" [ngModelOptions]="{standalone: true}"></div>
+                <div class="col-12"><label><input type="checkbox" [(ngModel)]="offerPreferred" [ngModelOptions]="{standalone: true}"> Preferido para este alcance</label></div>
+                <div class="col-12 d-flex justify-content-end">
+                  @if (editingOfferId) { <button type="button" class="btn btn-outline-secondary me-2" (click)="cancelOfferEdit()">Cancelar edición</button> }
+                  <button type="button" class="btn btn-outline-primary" (click)="addSupplierOffer()" [disabled]="!offerSupplierId || offersSaving || (offerUnitCost !== null && !offerCurrencyValid)">
+                    @if (offersSaving) { <span class="spinner-border spinner-border-sm me-1"></span> }
+                    {{ editingOfferId ? 'Guardar oferta' : 'Asociar proveedor' }}
+                  </button>
+                </div>
+              </div>
+              @if (offersLoading) { <div class="text-center text-muted py-3"><span class="spinner-border spinner-border-sm me-2"></span>Cargando proveedores…</div> }
+              @if (!offersLoading && supplierOffers.length === 0) {
+                <div class="text-center text-muted border rounded p-4">Aún no hay proveedores asociados. Puedes agregar más de uno cuando lo necesites.</div>
+              }
+              @if (supplierOffers.length > 0) {
+                <div class="table-responsive">
+                  <table class="table align-middle">
+                    <thead><tr><th>Proveedor</th><th>Producto / variante</th><th>SKU externo</th><th>Costo</th><th>Preferido</th><th></th></tr></thead>
+                    <tbody>
+                      @for (offer of supplierOffers; track offer.id) {
+                        <tr>
+                          <td data-label="Proveedor">{{ supplierName(offer.supplier_id) }}</td>
+                          <td data-label="Aplica a">{{ variantName(offer.variant_id) }}</td>
+                          <td data-label="SKU externo">{{ offer.supplier_sku || '—' }}</td>
+                          <td data-label="Costo">@if (offer.unit_cost === null || offer.unit_cost === undefined) { — } @else { {{ offer.unit_cost | number:'1.2-4' }} {{ offer.currency || 'Moneda sin declarar' }} }</td>
+                          <td data-label="Preferido">{{ offer.is_preferred ? 'Sí' : 'No' }}</td>
+                          <td class="text-end" data-label="Acciones">
+                            <button type="button" class="btn btn-sm btn-outline-primary me-1" (click)="editSupplierOffer(offer)">Editar</button>
+                            <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeSupplierOffer(offer)" [attr.aria-label]="'Quitar ' + supplierName(offer.supplier_id)">
+                              <i class="ti ti-trash"></i><span class="d-none d-sm-inline ms-1">Quitar</span>
+                            </button>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+            </section>
           }
 
           <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">

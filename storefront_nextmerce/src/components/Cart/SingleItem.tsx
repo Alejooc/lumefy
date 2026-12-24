@@ -53,9 +53,9 @@ const SingleItem = ({
   };
 
   return (
-    <div className="flex flex-col border-t border-gray-3 px-4 py-4 sm:px-7.5 md:flex-row md:items-center md:py-5">
-      <div className="w-full md:w-auto md:min-w-[400px]">
-        <div className="flex items-start justify-between gap-3 md:items-center md:gap-5">
+    <div className="flex flex-col border-t border-gray-3 px-4 py-4 sm:px-7.5 xl:flex-row xl:items-center xl:py-5">
+      <div className="w-full xl:w-auto xl:min-w-[400px]">
+        <div className="flex items-start justify-between gap-3 xl:items-center xl:gap-5">
           <div className="flex min-w-0 w-full items-center gap-3 sm:gap-5.5">
             <div className="flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-[5px] bg-gray-2 sm:h-17.5 sm:w-[80px]">
               <Image
@@ -80,19 +80,19 @@ const SingleItem = ({
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-4 md:mt-0 md:contents">
-        <div className="min-w-0 md:min-w-[180px]">
-          <span className="mb-1 block text-xs font-medium uppercase tracking-wide text-dark-3 md:hidden">{content?.price_label || "Precio"}</span>
+      <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-4 xl:mt-0 xl:contents">
+        <div className="min-w-0 xl:min-w-[180px]">
+          <span className="mb-1 block text-xs font-medium uppercase tracking-wide text-dark-3 xl:hidden">{content?.price_label || "Precio"}</span>
           <p className="text-dark">{format(item.discountedPrice)}</p>
         </div>
 
-        <div className="min-w-0 md:min-w-[275px]">
-          <span className="mb-1 block text-xs font-medium uppercase tracking-wide text-dark-3 md:hidden">{content?.quantity_label || "Cantidad"}</span>
+        <div className="min-w-0 xl:min-w-[275px]">
+          <span className="mb-1 block text-xs font-medium uppercase tracking-wide text-dark-3 xl:hidden">{content?.quantity_label || "Cantidad"}</span>
           <div className="w-max max-w-full flex items-center rounded-md border border-gray-3">
             <button
               onClick={() => handleDecreaseQuantity()}
               aria-label={`${content?.quantity_label || "Cantidad"}: disminuir`}
-              disabled={!interactive}
+              disabled={!interactive || quantity <= 1}
               className="flex h-11.5 w-11.5 items-center justify-center ease-out duration-200 hover:text-blue"
             >
               <svg
@@ -141,12 +141,12 @@ const SingleItem = ({
           </div>
         </div>
 
-        <div className="min-w-0 md:min-w-[200px]">
-          <span className="mb-1 block text-xs font-medium uppercase tracking-wide text-dark-3 md:hidden">{content?.subtotal_label || "Subtotal"}</span>
+        <div className="min-w-0 xl:min-w-[200px]">
+          <span className="mb-1 block text-xs font-medium uppercase tracking-wide text-dark-3 xl:hidden">{content?.subtotal_label || "Subtotal"}</span>
           <p className="text-dark">{format(item.discountedPrice * quantity)}</p>
         </div>
 
-        <div className="flex min-w-0 items-end justify-end md:min-w-[50px] md:justify-end">
+        <div className="flex min-w-0 items-end justify-end xl:min-w-[50px] xl:justify-end">
           <span className="sr-only">{content?.action_label || "Acción"}: eliminar producto</span>
           <button
             onClick={() => handleRemoveFromCart()}

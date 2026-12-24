@@ -15,6 +15,7 @@ from app.models.supplier import Supplier
 from app.models.inventory_movement import InventoryMovement, MovementType
 from app.models.inventory import Inventory
 from app.models.inventory_lot import InventoryLot
+from app.models.account_ledger import AccountLedger, LedgerType, PartnerType
 from app.models.warehouse import Warehouse
 from app.models.user import User
 from app.core.permissions import PermissionChecker
@@ -96,6 +97,7 @@ async def read_purchases(
     limit: Annotated[int, Query(ge=1, le=500)] = 100,
     status: Optional[str] = None,
     search: Optional[str] = Query(default=None, max_length=120),
+    supplier_id: Optional[UUID] = None,
     current_user: User = Depends(PermissionChecker("view_inventory")), 
 ) -> Any:
     """
@@ -107,6 +109,9 @@ async def read_purchases(
         selectinload(PurchaseOrder.supplier),
         selectinload(PurchaseOrder.branch)
     ).order_by(PurchaseOrder.created_at.desc()).offset(skip).limit(limit)
+
+    if supplier_id is not None:
+        query = query.where(PurchaseOrder.supplier_id == supplier_id)
 
     if status:
         try:
@@ -620,6 +625,7 @@ async def receive_purchase(
                     InventoryLot.lot_number == lot_number,
                     InventoryLot.serial_number.is_(None),
                     InventoryLot.company_id == current_user.company_id,
+                    InventoryLot.source_reference == str(purchase.id),
                 )
             )
             lot = lot_result.scalars().first()
@@ -689,6 +695,141 @@ async def receive_purchase(
     await db.commit()
 
     # Reload with full relationships
+    return await _load_purchase_detail(db, purchase_id, current_user.company_id)
+
+
+@router.post("/{purchase_id}/return", response_model=schemas.PurchaseOrder)
+async def return_purchase_items(
+    purchase_id: UUID,
+    *,
+    db: AsyncSession = Depends(get_db),
+    return_in: schemas.PurchaseReturnInput,
+    current_user: User = Depends(PermissionChecker("manage_inventory")),
+    idempotency_key: Annotated[UUID | None, Header()] = None,
+) -> Any:
+    """Record goods sent back to a supplier and remove them from the receiving warehouse."""
+    operation = "purchase_return"
+    digest, previous = await check_payment_request(
+        db, current_user.company_id, operation, idempotency_key,
+        {"purchase_id": str(purchase_id), **return_in.model_dump(mode="json")},
+    )
+    if previous:
+        return await _load_purchase_detail(db, previous, current_user.company_id)
+
+    purchase = (await db.execute(
+        select(PurchaseOrder).where(
+            PurchaseOrder.id == purchase_id, PurchaseOrder.company_id == current_user.company_id,
+        ).options(selectinload(PurchaseOrder.items).selectinload(PurchaseOrderItem.product))
+        .with_for_update(of=PurchaseOrder)
+    )).scalars().first()
+    if not purchase:
+        raise HTTPException(status_code=404, detail="Purchase Order not found")
+    if not purchase.branch_id or purchase.status == PurchaseStatus.CANCELLED:
+        raise HTTPException(status_code=400, detail="La compra cancelada o sin sucursal no admite devoluciones")
+    supplier = await db.scalar(select(Supplier).where(
+        Supplier.id == purchase.supplier_id, Supplier.company_id == current_user.company_id,
+    ).with_for_update()) if purchase.supplier_id else None
+    if not supplier:
+        raise HTTPException(status_code=409, detail="La compra debe conservar un proveedor válido para registrar su crédito")
+    if not return_in.items:
+        raise HTTPException(status_code=400, detail="Indica al menos una línea para devolver")
+    if len(return_in.reason.strip()) < 3:
+        raise HTTPException(status_code=422, detail="Describe el motivo de la devolución")
+    ids = [line.item_id for line in return_in.items]
+    if len(ids) != len(set(ids)):
+        raise HTTPException(status_code=400, detail="No repitas líneas en una devolución")
+    by_id = {item.id: item for item in purchase.items}
+    if any(item_id not in by_id for item_id in ids):
+        raise HTTPException(status_code=404, detail="Una o más líneas no pertenecen a esta compra")
+
+    credit_amount = 0.0
+    for requested in return_in.items:
+        item = by_id[requested.item_id]
+        received_warehouses = list((await db.scalars(select(InventoryMovement.warehouse_id).where(
+            InventoryMovement.company_id == current_user.company_id,
+            InventoryMovement.reference_id == str(purchase.id), InventoryMovement.type == MovementType.IN,
+            InventoryMovement.product_id == item.product_id, InventoryMovement.variant_id == item.variant_id,
+            InventoryMovement.warehouse_id.is_not(None),
+        ).distinct())).all())
+        if len(received_warehouses) != 1:
+            raise HTTPException(409, "No se pudo identificar una única bodega de recepción para esta línea")
+        warehouse = await db.scalar(select(Warehouse).where(
+            Warehouse.id == received_warehouses[0], Warehouse.company_id == current_user.company_id,
+            Warehouse.branch_id == purchase.branch_id))
+        if not warehouse:
+            raise HTTPException(409, "La bodega de recepción no está disponible")
+        available_for_return = item.received_qty - item.returned_qty
+        if requested.qty_returned > available_for_return:
+            raise HTTPException(status_code=400, detail="La devolución supera la cantidad recibida pendiente")
+        tracking = (item.product.tracking_type if item.product else "NONE").upper()
+        if tracking == "LOT" and not (requested.lot_number or "").strip():
+            raise HTTPException(status_code=400, detail="Indica el lote que se devuelve")
+        if tracking == "SERIAL":
+            serials = [value.strip() for value in (requested.serial_numbers or []) if value and value.strip()]
+            if len(serials) != int(requested.qty_returned) or len(set(serials)) != len(serials):
+                raise HTTPException(status_code=400, detail="Indica un serial distinto por cada unidad devuelta")
+
+        inventory = (await db.execute(select(Inventory).where(
+            Inventory.product_id == item.product_id,
+            Inventory.variant_id == item.variant_id if item.variant_id else Inventory.variant_id.is_(None),
+            Inventory.branch_id == purchase.branch_id,
+            Inventory.warehouse_id == warehouse.id,
+            Inventory.company_id == current_user.company_id,
+        ).with_for_update())).scalars().first()
+        if not inventory or inventory.quantity - inventory.reserved_quantity < requested.qty_returned:
+            raise HTTPException(status_code=409, detail="No hay existencias disponibles suficientes en la bodega para devolver")
+
+        if tracking == "LOT":
+            lot = (await db.execute(select(InventoryLot).where(
+                InventoryLot.product_id == item.product_id,
+                InventoryLot.branch_id == purchase.branch_id,
+                InventoryLot.lot_number == requested.lot_number.strip(),
+                InventoryLot.company_id == current_user.company_id,
+                InventoryLot.source_reference == str(purchase.id),
+            ).with_for_update())).scalars().first()
+            if not lot or lot.quantity < requested.qty_returned:
+                raise HTTPException(status_code=409, detail="El lote de origen no tiene cantidad suficiente para devolver")
+            lot.quantity -= requested.qty_returned
+        elif tracking == "SERIAL":
+            serials = [value.strip() for value in requested.serial_numbers or [] if value and value.strip()]
+            lots = (await db.execute(select(InventoryLot).where(
+                InventoryLot.product_id == item.product_id,
+                InventoryLot.branch_id == purchase.branch_id,
+                InventoryLot.serial_number.in_(serials),
+                InventoryLot.source_reference == str(purchase.id),
+                InventoryLot.company_id == current_user.company_id,
+            ).with_for_update())).scalars().all()
+            if len(lots) != len(serials):
+                raise HTTPException(status_code=409, detail="Uno o más seriales no están disponibles desde esta compra")
+            for lot in lots:
+                await db.delete(lot)
+
+        previous_stock = inventory.quantity
+        inventory.quantity -= requested.qty_returned
+        item.returned_qty += requested.qty_returned
+        credit_amount += requested.qty_returned * item.unit_cost
+        db.add(InventoryMovement(
+            product_id=item.product_id, variant_id=item.variant_id, branch_id=purchase.branch_id,
+            warehouse_id=warehouse.id, user_id=current_user.id, type=MovementType.OUT,
+            quantity=-requested.qty_returned, previous_stock=previous_stock,
+            new_stock=inventory.quantity, reference_id=str(purchase.id), unit_cost=item.unit_cost,
+            reason=f"Devolución a proveedor: {return_in.reason.strip()}", company_id=current_user.company_id,
+        ))
+
+    supplier.current_balance -= credit_amount
+    db.add(AccountLedger(
+        partner_id=supplier.id, partner_type=PartnerType.SUPPLIER,
+        type=LedgerType.REFUND, amount=credit_amount,
+        balance_after=supplier.current_balance, reference_id=str(purchase.id),
+        description=f"Crédito por devolución a proveedor: {return_in.reason.strip()}",
+        company_id=current_user.company_id, created_by_id=current_user.id,
+    ))
+    await log_activity(db, "RETURN", "PurchaseOrder", purchase.id, current_user.id,
+                       current_user.company_id, {"lines": len(return_in.items), "credit_amount": credit_amount,
+                                                 "supplier_balance": supplier.current_balance,
+                                                 "reason": return_in.reason})
+    remember_payment(db, current_user.company_id, operation, idempotency_key, digest, purchase.id)
+    await db.commit()
     return await _load_purchase_detail(db, purchase_id, current_user.company_id)
 
 

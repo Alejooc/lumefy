@@ -45,7 +45,9 @@ const Signup = () => {
         storefrontId: storefront.id,
         user: auth.user,
       });
-      router.push("/account");
+      const requestedNext = new URLSearchParams(window.location.search).get("next");
+      const next = requestedNext?.startsWith("/") && !requestedNext.startsWith("//") ? requestedNext : "/account";
+      router.push(next);
     } catch (err) {
       if (err instanceof StorefrontApiError) {
         setError(err.message);

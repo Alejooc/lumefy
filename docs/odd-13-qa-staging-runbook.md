@@ -1,6 +1,13 @@
 # ODD-13 — aceptación integrada en staging
 
-**Estado al 7 de octubre de 2026:** el equipo confirmó que todavía no existe staging. El runbook está listo; los resultados integrados siguen sin ejecutar y no se debe presentar la suite local como evidencia de release.
+**Estado al 23 de diciembre de 2026.** Referencia de código `94cd10c`. GitHub Environments solo muestra `production`. No se identificó URL de staging en la configuración local revisada. Confirmar el entorno aislado antes de ejecutar acciones con proveedores.
+
+| Control | Evidencia disponible | Pendiente en staging |
+|---|---|---|
+| Panel, roles y operaciones | [17/17 en pruebas locales](auditoria-14-modulos-b8e3751.md) | Repetir con las dos empresas del entorno de ensayo y registrar la revisión desplegada |
+| Última unidad entre tienda y POS | Prueba en `backend/tests/test_storefront_reservation_postgres.py` con PostgreSQL | Confirmar una sola compra desde dos sesiones simultáneas y conciliar reserva, cobro y saldo |
+| Copia y recuperación | PASS local el 23 de diciembre con `pwsh -NoProfile -File scripts/verify_postgres_restore.ps1`. PostgreSQL 15 restauró los dos valores de control y Alembic volvió a `wx4y5z6a7b8c` | Probar reversión de aplicación y preservación del histórico de negocio en una copia aislada |
+| Integraciones y entrega | La comprobación de disponibilidad HTTP tiene alcance limitado | Validar pasarela sandbox, correo de prueba, DNS/TLS, tareas en cola y sincronización de catálogo |
 
 Este recorrido valida el comportamiento desplegado antes de publicar cambios de ODD. Debe ejecutarse en un ambiente aislado con datos sintéticos, nunca con compradores, pagos o inventario productivo.
 

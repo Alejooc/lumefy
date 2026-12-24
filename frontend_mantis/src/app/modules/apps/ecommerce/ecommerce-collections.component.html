@@ -209,8 +209,8 @@
                     @if (!collectionRulesLoading && !collectionRulesLoadError) { @for (rule of rules; track $index; let ruleIndex = $index) {
                       <div class="collection-rule-row">
                         <span class="rule-row-number">{{ ruleIndex + 1 }}</span>
-                        <select class="form-select" [(ngModel)]="rule.field" (ngModelChange)="onExistingRuleFieldChange(rule)" aria-label="Campo de regla">
-                          @for (field of ruleFields; track field.value) { <option [value]="field.value">{{ field.label }}</option> }
+                        <select class="form-select" [(ngModel)]="rule.field" (ngModelChange)="onExistingRuleFieldChange(rule)" [disabled]="rule.field === 'vendor'" aria-label="Campo de regla">
+                          @for (field of existingRuleFields; track field.value) { <option [value]="field.value">{{ field.label }}</option> }
                         </select>
                         <select class="form-select" [(ngModel)]="rule.operator" (ngModelChange)="onRuleChanged()" aria-label="Operador de regla">
                           @for (operator of availableOperators(rule.field); track operator.value) { <option [value]="operator.value">{{ operator.label }}</option> }
@@ -218,6 +218,23 @@
                         <input class="form-control" [type]="rule.field === 'price' || rule.field === 'inventory' ? 'number' : 'text'" [(ngModel)]="rule.value" (ngModelChange)="onRuleChanged()" placeholder="Ej. cortina" aria-label="Valor de regla" />
                         <button type="button" class="btn btn-outline-danger rule-remove-button" (click)="removeRule(ruleIndex)" aria-label="Eliminar regla"><i class="ti ti-trash"></i></button>
                       </div>
+                      @if (rule.field === 'vendor') {
+                        <div class="ms-4 mb-2 d-flex align-items-center gap-2 flex-wrap">
+                          <span class="small text-muted">Regla heredada: proveedor o marca.</span>
+                          <button type="button" class="btn btn-sm btn-outline-primary" [disabled]="legacyConversionLoading" (click)="previewLegacyRuleConversion(ruleIndex, 'supplier')">Comparar como proveedor</button>
+                          <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="legacyConversionLoading" (click)="previewLegacyRuleConversion(ruleIndex, 'brand')">Comparar como marca</button>
+                        </div>
+                        @if (legacyConversionError) { <div class="ms-4 mb-2 small text-danger" role="alert">{{ legacyConversionError }}</div> }
+                        @if (legacyConversionComparison?.index === ruleIndex) {
+                          <div class="ms-4 mb-3 p-3 border rounded" role="status">
+                            <div>Antes: {{ legacyConversionComparison.before.included_count }} productos incluidos.</div>
+                            <div>Después como {{ legacyConversionComparison.target === 'supplier' ? 'proveedor' : 'marca' }}: {{ legacyConversionComparison.after.included_count }} incluidos.</div>
+                            <div>Diferencia: {{ legacyConversionComparison.after.included_count - legacyConversionComparison.before.included_count }} producto(s).</div>
+                            <button type="button" class="btn btn-sm btn-primary mt-2" (click)="confirmLegacyRuleConversion()">Usar esta conversión</button>
+                            <button type="button" class="btn btn-sm btn-link mt-2" (click)="legacyConversionComparison = null">Cancelar</button>
+                          </div>
+                        }
+                      }
                     } }
 
                     <div class="collection-rule-add-row">

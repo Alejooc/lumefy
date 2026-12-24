@@ -10,13 +10,13 @@ import { SweetAlertService } from '../../../theme/shared/services/sweet-alert.se
 import { SupplierViewComponent } from './supplier-view.component';
 
 describe('Supplier detail recovery', () => {
-  const create = (get: ReturnType<typeof vi.fn>) => {
+  const create = (get: ReturnType<typeof vi.fn>, hasPermission: (permission: string) => boolean = () => false) => {
     TestBed.configureTestingModule({ providers: [
       { provide: ActivatedRoute, useValue: {} },
       { provide: Router, useValue: { navigate: vi.fn() } },
       { provide: ApiService, useValue: { get } },
       { provide: AuthService, useValue: { currentUserValue: null } },
-      { provide: PermissionService, useValue: { hasPermission: () => false } },
+      { provide: PermissionService, useValue: { hasPermission } },
       { provide: SweetAlertService, useValue: { error: vi.fn() } },
       { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } }
     ] });
@@ -42,6 +42,26 @@ describe('Supplier detail recovery', () => {
     component.loadSupplier();
     expect(component.supplierCanRetry).toBe(false);
     expect(component.isLoading).toBe(false);
+  });
+
+  it('loads purchases scoped to the selected supplier', () => {
+    const get = vi.fn().mockReturnValue(of([]));
+    const component = create(get, permission => permission === 'view_inventory');
+    component.loadPurchases();
+    expect(get).toHaveBeenCalledWith('/purchases/?supplier_id=supplier-1&limit=100');
+    expect(component.isLoadingPurchases).toBe(false);
+  });
+
+  it('shows only connections explicitly linked to the selected supplier', () => {
+    const get = vi.fn().mockReturnValue(of([
+      { id: 'source-own', name: 'App propia', provider_key: 'custom_rest', status: 'ACTIVE', default_supplier_id: 'supplier-1' },
+      { id: 'source-other', name: 'Otra conexión', provider_key: 'custom_rest', status: 'ACTIVE', default_supplier_id: 'supplier-2' },
+      { id: 'source-analytics', name: 'Analítica', provider_key: 'analytics', status: 'ACTIVE', default_supplier_id: null }
+    ]));
+    const component = create(get, permission => permission === 'manage_company');
+    component.loadSupplierConnections();
+    expect(get).toHaveBeenCalledWith('/integrations/sources');
+    expect(component.supplierConnections.map(source => source.id)).toEqual(['source-own']);
   });
 
   it('traps Tab in the payment dialog and closes it with Escape', () => {
