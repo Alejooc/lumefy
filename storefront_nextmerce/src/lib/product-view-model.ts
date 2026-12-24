@@ -28,8 +28,9 @@ export function toTemplateProduct(product: PublicProduct): Product {
     ),
   );
   const previewImage = galleryImages[0] || fallbackImage(product.slug);
-  const secondaryImage = galleryImages[1] || fallbackImage(`${product.slug}-alt`);
-  const images = galleryImages.length ? galleryImages : [previewImage, secondaryImage];
+  // A missing gallery gets one neutral fallback image. Duplicating the fallback
+  // as a second thumbnail suggests there are additional product photos.
+  const images = galleryImages.length ? galleryImages : [previewImage];
   const compare = product.compare_at_price ?? product.base_price ?? product.price;
 
   return {
@@ -39,7 +40,6 @@ export function toTemplateProduct(product: PublicProduct): Product {
     description: product.description || "",
     seoTitle: product.seo_title || undefined,
     seoDescription: product.seo_description || undefined,
-    reviews: product.is_featured ? 24 : 12,
     price: Number(compare || product.price),
     discountedPrice: Number(product.price),
     href: `/products/${encodeURIComponent(product.slug)}`,

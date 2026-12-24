@@ -30,6 +30,7 @@ class PurchaseOrderItem(PurchaseOrderItemBase):
     purchase_id: UUID
     subtotal: float
     received_qty: float = 0.0
+    returned_qty: float = 0.0
     product: Optional[Product] = None
     variant: Optional[ProductVariant] = None
 
@@ -38,6 +39,16 @@ class PurchaseOrderItem(PurchaseOrderItemBase):
 
 class ReceiveInput(BaseModel):
     items: List[ReceiveItemInput]
+
+class ReturnItemInput(BaseModel):
+    item_id: UUID
+    qty_returned: float = Field(gt=0, allow_inf_nan=False)
+    lot_number: Optional[str] = None
+    serial_numbers: Optional[List[str]] = None
+
+class PurchaseReturnInput(BaseModel):
+    items: List[ReturnItemInput]
+    reason: str = Field(min_length=3, max_length=500)
 
 class PurchaseOrderBase(BaseModel):
     supplier_id: Optional[UUID] = None

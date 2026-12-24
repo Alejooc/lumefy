@@ -29,4 +29,5 @@ class Supplier(BaseModel):
     company = relationship("Company")
     price_list = relationship("PriceList")
     products = relationship("Product", back_populates="supplier")
+    product_links = relationship("SupplierProductLink", back_populates="supplier", cascade="all, delete-orphan")
     ledger_entries = relationship("AccountLedger", primaryjoin="and_(AccountLedger.partner_id==Supplier.id, AccountLedger.partner_type=='SUPPLIER')", foreign_keys="[AccountLedger.partner_id]", lazy="select", viewonly=True, back_populates="supplier")

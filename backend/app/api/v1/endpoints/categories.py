@@ -31,6 +31,7 @@ async def _validate_parent(db: AsyncSession, company_id: uuid.UUID, parent_id: u
 
 
 @router.get("/", response_model=List[schemas.Category])
+@router.get("", response_model=List[schemas.Category], include_in_schema=False)
 async def read_categories(
     db: AsyncSession = Depends(get_db),
     skip: int = 0,
@@ -49,6 +50,7 @@ async def read_categories(
     return categories
 
 @router.post("/", response_model=schemas.Category)
+@router.post("", response_model=schemas.Category, include_in_schema=False)
 async def create_category(
     *,
     db: AsyncSession = Depends(get_db),

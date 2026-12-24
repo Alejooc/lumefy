@@ -13,7 +13,7 @@ export class AppAccessGuard implements CanActivate {
   private readonly router = inject(Router);
 
   canActivate(route: ActivatedRouteSnapshot) {
-    const appSlug = route.data['appSlug'] as string | undefined;
+    const appSlug = (route.data['appSlug'] as string | undefined) || route.paramMap?.get('slug') || undefined;
     const requiredPermission = route.data['requiredPermission'] as string | undefined;
 
     if (!appSlug) {

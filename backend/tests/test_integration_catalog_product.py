@@ -14,7 +14,7 @@ class IntegrationCatalogProductTests(unittest.IsolatedAsyncioTestCase):
         source = SimpleNamespace(company_id=tenant_id, configuration={})
         product = SimpleNamespace(id=uuid.uuid4(), attributes={"manual": "keep"})
         link = SimpleNamespace(imported_attributes={"old": "value"})
-        db = SimpleNamespace(flush=AsyncMock())
+        db = SimpleNamespace(flush=AsyncMock(), add=Mock())
         run = SimpleNamespace(items_failed=0, products_created=0, products_updated=0)
         item = {"id": "p-1", "name": "Hat", "stock": "4"}
         external_products = {}
@@ -59,6 +59,7 @@ class IntegrationCatalogProductTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(merge.call_args.args[3], {"removed"})
         self.assertIs(sync_values.await_args.kwargs["flush"], db.flush)
         persist_link.assert_awaited_once()
+        self.assertEqual(db.add.call_args.args[0].event_type, "product.changed")
         sync_variants.assert_awaited_once_with(
             db, source, product, item, {}, variants_path="variants[]", variants_prefix="variants[]",
             product_external_id="p-1", run=run, product_external_price=8.0,

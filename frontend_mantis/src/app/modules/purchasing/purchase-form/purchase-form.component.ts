@@ -1,14 +1,16 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, FormArray, ReactiveFormsModule, FormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup, FormArray, ReactiveFormsModule, FormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule, ActivatedRoute } from '@angular/router';
 import { PurchaseService } from '../../../core/services/purchase.service';
 import { SupplierService, Supplier } from '../../../core/services/supplier.service';
 import { ProductService, Product, ProductVariant } from '../../../core/services/product.service';
 import { PriceListService, PriceList, PriceListItem } from '../../../core/services/pricelist.service';
 import { BranchService, Branch } from '../../../core/services/branch.service';
+import { ApiService } from '../../../core/services/api.service';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { AuthService } from '../../../core/services/auth.service';
+import { PermissionService } from '../../../core/services/permission.service';
 import Swal from 'sweetalert2';
 import { Subject, of } from 'rxjs';
 import { catchError, debounceTime, distinctUntilChanged, finalize, switchMap } from 'rxjs/operators';
@@ -22,6 +24,13 @@ interface SearchablePurchaseItem {
     product: Product;
     variant: ProductVariant | null;
     display: string;
+}
+
+interface SupplierOfferOption {
+    id: string; supplier_id: string; product_id: string; variant_id?: string | null;
+    supplier_sku?: string | null; unit_cost?: number | null; currency?: string | null;
+    lead_time_days?: number | null; minimum_order_quantity?: number | null;
+    is_preferred: boolean;
 }
 
 interface PurchaseFormItemValue {
@@ -64,6 +73,13 @@ export class PurchaseFormComponent implements OnInit {
     private requiredCatalogsPending = 0;
     private readonly supplierSearchTerms = new Subject<string>();
     supplierSearchLoading = false;
+    supplierOffers: SupplierOfferOption[] = [];
+    supplierOffersLoading = false;
+    supplierOfferNotice = '';
+    supplierChangeNotice = '';
+    private readonly costSources = new WeakMap<AbstractControl, string>();
+    private preservingSupplierCosts = false;
+    private supplierOffersRequestId = 0;
 
     // Inputs for adding item
     newItemQuantity: number = 1;
@@ -80,6 +96,9 @@ export class PurchaseFormComponent implements OnInit {
 
     branches: Branch[] = [];
     private branchService = inject(BranchService);
+    private api = inject(ApiService);
+    private permissions = inject(PermissionService);
+    associationSaving = false;
 
     priceLists: PriceList[] = [];
 
@@ -209,7 +228,7 @@ export class PurchaseFormComponent implements OnInit {
                 type: 'PRODUCT',
                 product: p,
                 variant: null,
-                display: `${p.name} ${p.sku ? '(' + p.sku + ')' : ''}`
+                display: `${p.name} ${p.sku ? '(' + p.sku + ')' : ''} ${p.barcode ? '· ' + p.barcode : ''}`
             });
 
             // Add Variants (if any)
@@ -223,11 +242,12 @@ export class PurchaseFormComponent implements OnInit {
                         type: 'VARIANT',
                         product: p,
                         variant: v,
-                        display: `${p.name} - ${v.name} (${v.sku || 'No SKU'})`
+                        display: `${p.name} - ${v.name} (${v.sku || p.sku || 'No SKU'}) ${v.barcode || p.barcode ? '· ' + (v.barcode || p.barcode) : ''}`
                     });
                 });
             }
         });
+        this.applySupplierOfferSearchAliases();
     }
 
     addItem() {
@@ -305,16 +325,24 @@ export class PurchaseFormComponent implements OnInit {
     }
 
     updateRowWithItem(row: FormGroup, product: Product, variant: ProductVariant | null = null) {
+        const supplierOffer = this.getSupplierOffer(product.id, variant?.id || null);
         const exactVariantCost = variant
             ? this.currentPriceList?.items?.find(item => item.product_id === product.id && item.variant_id === variant.id)?.price ?? null
             : null;
-        const cost = exactVariantCost ?? this.getCost(product);
+        const offerCurrencyMatches = supplierOffer?.unit_cost !== null && supplierOffer?.unit_cost !== undefined &&
+            !!supplierOffer.currency && supplierOffer.currency.toUpperCase() === this.currencyCode.toUpperCase();
+        const cost = offerCurrencyMatches ? Number(supplierOffer?.unit_cost) : (exactVariantCost ?? this.getCost(product));
+        this.costSources.set(row, offerCurrencyMatches ? 'Oferta del proveedor'
+            : this.getCostFromPriceList(product.id, variant?.id) !== null ? 'Lista de costos' : 'Costo del producto');
         // If variant has extra cost, add it? 
         // Variant should have cost_extra.
         let finalCost = cost;
         if (variant && exactVariantCost === null && variant.cost_extra) {
-            finalCost += variant.cost_extra;
+            if (!offerCurrencyMatches) finalCost += variant.cost_extra;
         }
+        this.supplierOfferNotice = supplierOffer && !offerCurrencyMatches && supplierOffer.unit_cost !== null && supplierOffer.unit_cost !== undefined
+            ? `La moneda del proveedor es ${supplierOffer.currency || 'desconocida'}; se conserva el costo actual porque no hay conversión configurada.`
+            : '';
 
         const name = variant ? `${product.name} - ${variant.name}` : product.name;
 
@@ -358,21 +386,113 @@ export class PurchaseFormComponent implements OnInit {
     // ... (rest of methods like loadBranches, loadPriceLists, etc. can stay or be simplified)
 
     handleSupplierChange(supplierId: string) {
+        this.supplierOffers = [];
+        this.applySupplierOfferSearchAliases();
+        this.supplierChangeNotice = this.items.controls.some(control => !!control.get('product_id')?.value)
+            ? 'Cambiaste de proveedor. Se conservaron los costos de las líneas existentes; revisa compatibilidad y actualízalos manualmente.'
+            : '';
+        this.supplierOfferNotice = '';
+        const requestId = ++this.supplierOffersRequestId;
         if (!supplierId) {
+            this.supplierOffersLoading = false;
             this.purchaseForm.patchValue({ price_list_id: '' });
             return;
         }
+        this.supplierOffersLoading = true;
+        this.api.get<SupplierOfferOption[]>(`/supplier-product-links/?supplier_id=${encodeURIComponent(supplierId)}`).subscribe({
+            next: offers => {
+                if (requestId !== this.supplierOffersRequestId || this.purchaseForm.get('supplier_id')?.value !== supplierId) return;
+                this.supplierOffers = offers;
+                this.supplierOffersLoading = false;
+                this.applySupplierOfferSearchAliases();
+                this.cdr.detectChanges();
+            },
+            error: () => {
+                if (requestId !== this.supplierOffersRequestId) return;
+                this.supplierOffersLoading = false;
+                this.supplierOfferNotice = 'No se pudieron cargar las referencias del proveedor. Puedes continuar con costo manual.';
+                this.cdr.detectChanges();
+            }
+        });
         const supplier = this.suppliers.find(s => s.id === supplierId);
+        this.preservingSupplierCosts = true;
         if (supplier && supplier.price_list_id) {
             this.purchaseForm.patchValue({ price_list_id: supplier.price_list_id });
         } else {
             this.currentPriceList = null;
             this.purchaseForm.patchValue({ price_list_id: '' });
         }
+        this.preservingSupplierCosts = false;
+    }
+
+    costSource(row: AbstractControl): string { return this.costSources.get(row) || 'Costo manual'; }
+    markManualCost(row: AbstractControl): void { this.costSources.set(row, 'Costo editado manualmente'); }
+
+    private getSupplierOffer(productId: string, variantId: string | null): SupplierOfferOption | undefined {
+        const variantOffers = variantId
+            ? this.supplierOffers.filter(offer => offer.product_id === productId && offer.variant_id === variantId)
+            : [];
+        const generalOffers = this.supplierOffers.filter(offer => offer.product_id === productId && !offer.variant_id);
+        return variantOffers.find(offer => offer.is_preferred) || variantOffers[0]
+            || generalOffers.find(offer => offer.is_preferred) || generalOffers[0];
+    }
+
+    private applySupplierOfferSearchAliases(): void {
+        this.searchableItems.forEach(item => {
+            const offer = this.getSupplierOffer(item.product.id || '', item.variant?.id || null);
+            const base = item.type === 'VARIANT'
+                ? `${item.product.name} - ${item.variant?.name} (${item.variant?.sku || item.product.sku || 'No SKU'}) ${item.variant?.barcode || item.product.barcode ? '· ' + (item.variant?.barcode || item.product.barcode) : ''}`
+                : `${item.product.name} ${item.product.sku ? '(' + item.product.sku + ')' : ''} ${item.product.barcode ? '· ' + item.product.barcode : ''}`;
+            item.display = offer?.supplier_sku ? `${base} · Ref. ${offer.supplier_sku}` : base;
+        });
+    }
+
+    supplierOfferForRow(row: AbstractControl): SupplierOfferOption | undefined {
+        const productId = row.get('product_id')?.value as string | undefined;
+        const variantId = row.get('variant_id')?.value as string | null | undefined;
+        return productId ? this.getSupplierOffer(productId, variantId || null) : undefined;
+    }
+
+    canAssociateSupplier(row: AbstractControl): boolean {
+        return !!this.purchaseForm.get('supplier_id')?.value && !!row.get('product_id')?.value
+            && !this.supplierOffersLoading && !this.supplierOfferForRow(row)
+            && this.permissions.hasPermission('manage_inventory');
+    }
+
+    async associateSupplier(row: AbstractControl): Promise<void> {
+        if (!this.canAssociateSupplier(row) || this.associationSaving) return;
+        const supplierId = this.purchaseForm.get('supplier_id')?.value;
+        const productId = row.get('product_id')?.value;
+        const variantId = row.get('variant_id')?.value || null;
+        const result = await Swal.fire({
+            title: 'Asociar al proveedor',
+            text: 'Introduce la referencia del proveedor. El coste de esta compra se conservará.',
+            input: 'text', inputLabel: 'Referencia del proveedor', inputAttributes: { maxlength: '255' },
+            showCancelButton: true, confirmButtonText: 'Asociar', cancelButtonText: 'Cancelar',
+            inputValidator: value => value.trim() ? undefined : 'Introduce una referencia.'
+        });
+        if (!result.isConfirmed || this.associationSaving || !this.canAssociateSupplier(row)
+            || this.purchaseForm.get('supplier_id')?.value !== supplierId
+            || row.get('product_id')?.value !== productId || (row.get('variant_id')?.value || null) !== variantId) return;
+        this.associationSaving = true;
+        this.api.post<SupplierOfferOption>('/supplier-product-links/', {
+            supplier_id: supplierId, product_id: productId, variant_id: variantId,
+            supplier_sku: String(result.value).trim(), is_preferred: false
+        }).pipe(finalize(() => { this.associationSaving = false; this.cdr.markForCheck(); })).subscribe({
+            next: offer => {
+                if (this.purchaseForm.get('supplier_id')?.value === supplierId) {
+                    this.supplierOffers = [...this.supplierOffers, offer];
+                    this.applySupplierOfferSearchAliases();
+                }
+                this.swalToast('Referencia asociada');
+            },
+            error: err => Swal.fire('No se pudo asociar', err.error?.detail || 'Intenta nuevamente.', 'error')
+        });
     }
 
     handlePriceListChange(priceListId: string) {
         const requestId = ++this.priceListRequestId;
+        const preserveCosts = this.preservingSupplierCosts;
         this.currentPriceList = null;
         this.priceListLoading = false;
         this.priceListNotice = '';
@@ -391,6 +511,10 @@ export class PurchaseFormComponent implements OnInit {
                 this.items.controls.forEach(control => {
                     const pid = control.get('product_id')?.value;
                     if (pid) {
+                        if (preserveCosts || ['Costo editado manualmente', 'Oferta del proveedor'].includes(this.costSource(control))) {
+                            missingCosts += 1;
+                            return;
+                        }
                         const variantId = control.get('variant_id')?.value;
                         const newCost = this.getCostFromPriceList(pid, variantId);
                         if (newCost !== null) {
@@ -398,13 +522,14 @@ export class PurchaseFormComponent implements OnInit {
                             const isVariantSpecificPrice = this.currentPriceList.items?.some(item =>
                                 item.product_id === pid && item.variant_id === variantId && !!variantId);
                             control.patchValue({ unit_cost: newCost + (!isVariantSpecificPrice ? (variant?.cost_extra || 0) : 0) });
+                            this.costSources.set(control, 'Lista de costos');
                         } else {
                             missingCosts += 1;
                         }
                     }
                 });
                 this.priceListNotice = missingCosts
-                    ? `Lista “${pl.name}” aplicada. ${missingCosts} línea(s) sin costo configurado conservan su costo manual.`
+                    ? `Lista “${pl.name}” aplicada. ${missingCosts} línea(s) conservan su costo actual por falta de precio o por tener un costo propio.`
                     : `Lista “${pl.name}” aplicada; actualizó los costos de las líneas existentes.`;
                 this.cdr.detectChanges();
             },

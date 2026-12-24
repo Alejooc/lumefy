@@ -15,6 +15,7 @@ class PurchaseOrderItem(BaseModel):
     
     quantity: Mapped[float] = mapped_column(Float, default=1.0)
     received_qty: Mapped[float] = mapped_column(Float, default=0.0)
+    returned_qty: Mapped[float] = mapped_column(Float, default=0.0)
     unit_cost: Mapped[float] = mapped_column(Float, default=0.0)
     subtotal: Mapped[float] = mapped_column(Float, default=0.0)
     

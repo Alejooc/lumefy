@@ -225,7 +225,7 @@ class StoreCollection(StoreCollectionBase):
 
 
 class StoreCollectionRuleBase(BaseModel):
-    field: Literal["title", "description", "vendor", "brand", "product_type", "category", "tag", "sku", "price", "inventory", "status", "variant_title"]
+    field: Literal["title", "description", "vendor", "supplier", "brand", "product_type", "category", "tag", "sku", "price", "inventory", "status", "variant_title"]
     operator: Literal["equals", "not_equals", "contains", "not_contains", "starts_with", "ends_with", "greater_than", "less_than", "greater_or_equal", "less_or_equal"]
     value: str = Field(default="", max_length=500)
     position: int = Field(default=0, ge=0, le=100)
@@ -905,6 +905,7 @@ class PublicPaymentIntentResponse(BaseModel):
     public_key: Optional[str] = None
     merchant_id: Optional[str] = None
     instructions: Optional[str] = None
+    purchase_tracking_token: Optional[str] = None
     metadata: dict = Field(default_factory=dict)
     provider_payload: dict = Field(default_factory=dict)
 
@@ -913,11 +914,19 @@ class PublicPurchaseReceiptRequest(BaseModel):
     token: str = Field(min_length=1, max_length=4096)
 
 
+class PublicPurchaseRecoveryItem(BaseModel):
+    slug: str
+    variant_id: Optional[UUID] = None
+    quantity: float
+
+
 class PublicPurchaseReceiptResponse(BaseModel):
     order_id: UUID
     status: str
     total: float
     currency: str
+    recovery_items: list[PublicPurchaseRecoveryItem] = Field(default_factory=list)
+    recovery_incomplete: bool = False
 
 
 class PublicPaymentStatusResponse(BaseModel):
@@ -988,6 +997,8 @@ class PublicStorefrontAccountOrder(BaseModel):
     order_code: str
     created_at: datetime
     status: str
+    payment_status: Optional[str] = None
+    delivered_at: Optional[datetime] = None
     title: str
     total: float
     currency: str
@@ -996,3 +1007,28 @@ class PublicStorefrontAccountOrder(BaseModel):
     shipping_state: Optional[str] = None
     shipping_country: Optional[str] = None
     shipping_postal_code: Optional[str] = None
+
+
+class PublicStorefrontAccountOrderLine(BaseModel):
+    product_name: str
+    variant_name: Optional[str] = None
+    sku: Optional[str] = None
+    quantity: float
+    unit_price: float
+    discount: float
+    total: float
+
+
+class PublicStorefrontAccountOrderPackage(BaseModel):
+    carrier: Optional[str] = None
+    service_level: Optional[str] = None
+    tracking_number: Optional[str] = None
+
+
+class PublicStorefrontAccountOrderDetail(PublicStorefrontAccountOrder):
+    lines: list[PublicStorefrontAccountOrderLine] = Field(default_factory=list)
+    subtotal: float = 0
+    shipping_amount: float = 0
+    tax: float = 0
+    discount: float = 0
+    packages: list[PublicStorefrontAccountOrderPackage] = Field(default_factory=list)

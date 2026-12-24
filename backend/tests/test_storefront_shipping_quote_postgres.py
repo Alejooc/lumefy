@@ -131,7 +131,11 @@ async def _run_quote_scenarios():
             params = parse_qs(urlsplit(result["resume_url"]).query)
             assert params["order_id"] == [str(sale_id)]
             assert params["storefront_id"] == [str(storefront_id)]
-            token = params["quote_resume_token"][0]
+            assert params["resume_quote"] == ["1"]
+            assert not ({"total", "order_code", "status", "payment_status", "quote_resume_token"} & params.keys())
+            assert "quote_resume_token" not in params
+            fragment = parse_qs(urlsplit(result["resume_url"]).fragment)
+            token = fragment["quote_resume_token"][0]
             _validate_shipping_quote_resume_token(token, order, sale)
             with pytest.raises(HTTPException) as invalid_token:
                 _validate_shipping_quote_resume_token("invalid", order, sale)

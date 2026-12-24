@@ -160,10 +160,9 @@ const Cart = ({ cartTemplate = {} }: { cartTemplate?: CartTemplateDocument | Rec
               onClick={previewMode ? handlePreviewSectionClick : undefined}
               style={{ display: headerSection.enabled ? undefined : "none", order: sectionOrder("cart_header") }}
             >
-              <Breadcrumb title={content.breadcrumb_title} pages={[content.breadcrumb_title]} />
-              <div className="flex flex-wrap items-center justify-between gap-5 px-1 pt-7.5">
-                <h2 className="font-medium text-dark text-2xl">{content.title}</h2>
-                {showClearAction ? (
+              <Breadcrumb title={content.title} pages={[content.breadcrumb_title]} />
+              <div className="flex flex-wrap items-center justify-end gap-5 px-1">
+                {showClearAction && hasRealItems && !previewMode ? (
                   <button className="text-blue transition hover:text-blue-dark" onClick={() => { if (!previewMode) dispatch(removeAllItemsFromCart()); }}>
                     {content.clear_cart_label}
                   </button>
@@ -178,9 +177,9 @@ const Cart = ({ cartTemplate = {} }: { cartTemplate?: CartTemplateDocument | Rec
               style={{ display: itemsSection.enabled && showFilledCart ? undefined : "none", order: sectionOrder("cart_items") }}
             >
               <div className="overflow-hidden rounded-[10px] bg-white shadow-1">
-                <div className="w-full overflow-x-auto md:overflow-visible">
-                  <div className="md:min-w-[1170px]">
-                    <div className="hidden items-center px-7.5 py-5.5 md:flex">
+                <div className="w-full min-w-0 max-w-full overflow-x-auto xl:overflow-visible">
+                  <div className="xl:min-w-[1170px]">
+                    <div className="hidden items-center px-7.5 py-5.5 xl:flex">
                       <div className="min-w-[400px]"><p className="text-dark">{content.product_label}</p></div>
                       <div className="min-w-[180px]"><p className="text-dark">{content.price_label}</p></div>
                       <div className="min-w-[275px]"><p className="text-dark">{content.quantity_label}</p></div>
@@ -208,7 +207,7 @@ const Cart = ({ cartTemplate = {} }: { cartTemplate?: CartTemplateDocument | Rec
               onClick={previewMode ? handlePreviewSectionClick : undefined}
               style={{ display: summarySection.enabled && showFilledCart ? undefined : "none", order: sectionOrder("cart_summary") }}
             >
-              <div className="flex flex-col items-end lg:flex-row">
+              <div className="flex flex-col items-end lg:flex-row lg:justify-end">
                 <OrderSummary
                   previewItems={previewMode ? displayedItems : undefined}
                   content={content}

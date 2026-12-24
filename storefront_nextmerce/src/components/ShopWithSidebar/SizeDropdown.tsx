@@ -21,8 +21,10 @@ const SizeDropdown = ({
       >
         <p className="text-dark">Talla</p>
         <button
-          onClick={() => setToggleDropdown(!toggleDropdown)}
-          aria-label="button for size dropdown"
+          type="button"
+          onClick={(event) => { event.stopPropagation(); setToggleDropdown(!toggleDropdown); }}
+          aria-label="Mostrar u ocultar tallas"
+          aria-expanded={toggleDropdown}
           className={`text-dark ease-out duration-200 ${
             toggleDropdown && "rotate-180"
           }`}
@@ -64,6 +66,7 @@ const SizeDropdown = ({
           <button
             key={size.value}
             type="button"
+            aria-pressed={size.isRefined}
             onClick={() => onSelect(size.value)}
             className={`cursor-pointer select-none flex items-center rounded-md text-custom-sm py-[5px] px-3.5 ${
               size.isRefined ? "bg-blue text-white" : "hover:bg-blue hover:text-white"

@@ -3,14 +3,16 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import Swal from 'sweetalert2';
 import { ApiService } from '../../../core/services/api.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { CategoryService } from '../../categories/category.service';
 import { ProductFormComponent } from './product-form.component';
 
 describe('ProductFormComponent recovery', () => {
   const api = {
-    get: vi.fn(() => of([])),
+    get: vi.fn((path?: string) => path ? of({}) : of([])),
     post: vi.fn(() => of({})),
     put: vi.fn(() => of({})),
+    patch: vi.fn(() => of({})),
     delete: vi.fn(() => of({}))
   };
   const router = { navigate: vi.fn() };
@@ -27,6 +29,7 @@ describe('ProductFormComponent recovery', () => {
       imports: [ProductFormComponent],
       providers: [
         { provide: ApiService, useValue: api },
+        { provide: AuthService, useValue: { currentCompanyValue: { currency: 'COP' } } },
         { provide: CategoryService, useValue: { getCategories: vi.fn(() => of([])) } },
         { provide: Router, useValue: router },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => null }, queryParamMap: { get: () => null } } } }
@@ -100,5 +103,111 @@ describe('ProductFormComponent recovery', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.activeTab).toBe('variants');
     expect(fixture.nativeElement.querySelector('#product-panel-variants')).not.toBeNull();
+  });
+
+  it('shows supplier offers in edit mode and submits a company-scoped product association', () => {
+    const fixture = TestBed.createComponent(ProductFormComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.productId = 'product-a';
+    fixture.componentInstance.isEditMode = true;
+    fixture.componentInstance.suppliers = [{ id: 'supplier-a', name: 'Distribuidora Norte' }];
+    fixture.componentInstance.offerSupplierId = 'supplier-a';
+    fixture.componentInstance.offerSku = 'N-160';
+    fixture.componentInstance.offerUnitCost = 12.5;
+
+    expect(fixture.componentInstance.isEditMode).toBe(true);
+    fixture.componentInstance.addSupplierOffer();
+    expect(api.post).toHaveBeenCalledWith('/supplier-product-links/', expect.objectContaining({
+      product_id: 'product-a', supplier_id: 'supplier-a', variant_id: null,
+      supplier_sku: 'N-160', unit_cost: 12.5, currency: 'COP', is_preferred: false
+    }));
+  });
+
+  it('requires an explicit currency for costs and preserves a selected foreign currency', () => {
+    const component = TestBed.createComponent(ProductFormComponent).componentInstance;
+    component.productId = 'product-a'; component.offerSupplierId = 'supplier-a';
+    component.offerUnitCost = 45000; component.offerCurrency = '';
+    component.addSupplierOffer();
+    expect(api.post).not.toHaveBeenCalled();
+    expect(component.offersError).toContain('moneda');
+    for (const currency of ['MXN', 'USD']) {
+      component.offerUnitCost = 45000; component.offerCurrency = currency;
+      component.addSupplierOffer();
+      expect(api.post).toHaveBeenLastCalledWith('/supplier-product-links/', expect.objectContaining({ currency, unit_cost: 45000 }));
+    }
+  });
+
+  it('edits an offer with its version and cancels without saving', () => {
+    const component = TestBed.createComponent(ProductFormComponent).componentInstance;
+    component.productId = 'p1';
+    const offer = { id: 'o1', product_id: 'p1', supplier_id: 's1', variant_id: 'v1', supplier_sku: 'N',
+      unit_cost: 10, currency: 'COP', minimum_order_quantity: 2, lead_time_days: 3, is_preferred: false, updated_at: '2026-01-01T00:00:00' };
+    component.editSupplierOffer(offer);
+    component.cancelOfferEdit();
+    expect(api.patch).not.toHaveBeenCalled();
+    component.editSupplierOffer(offer);
+    component.offerPreferred = true; component.offerUnitCost = 15;
+    component.addSupplierOffer();
+    expect(api.patch).toHaveBeenCalledWith('/supplier-product-links/o1', expect.objectContaining({
+      unit_cost: 15, currency: 'COP', is_preferred: true, minimum_order_quantity: 2,
+      lead_time_days: 3, expected_updated_at: '2026-01-01T00:00:00'
+    }));
+  });
+
+  it('prefills the supplier when opening product creation from a supplier profile', () => {
+    TestBed.overrideProvider(ActivatedRoute, { useValue: { snapshot: {
+      paramMap: { get: () => null },
+      queryParamMap: { get: (key: string) => ({ supplier_id: 'supplier-a', supplier_name: 'Distribuidora Norte' }[key] || null) }
+    } } });
+    api.get.mockReset().mockImplementation(() => of([{ id: 'supplier-a', name: 'Distribuidora Norte' }]));
+    const fixture = TestBed.createComponent(ProductFormComponent);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.form.get('supplier_id')?.value).toBe('supplier-a');
+    expect(fixture.componentInstance.contextSupplierName).toBe('Distribuidora Norte');
+    expect(fixture.nativeElement.textContent).toContain('Este producto se creará con');
+  });
+
+  it('opens the supplier offer tab with the selected supplier when editing from its profile', () => {
+    TestBed.overrideProvider(ActivatedRoute, { useValue: { snapshot: {
+      paramMap: { get: (key: string) => key === 'id' ? 'product-a' : null },
+      queryParamMap: { get: (key: string) => ({ supplier_id: 'supplier-a', supplier_name: 'Distribuidora Norte' }[key] || null) }
+    } } });
+    api.get.mockReset().mockImplementation((path?: string) => of(path?.startsWith('/products/')
+      ? { id: 'product-a', name: 'Producto', variants: [], images: [] }
+      : [{ id: 'supplier-a', name: 'Distribuidora Norte' }]));
+    const fixture = TestBed.createComponent(ProductFormComponent);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.activeTab).toBe('suppliers');
+    expect(fixture.componentInstance.offerSupplierId).toBe('supplier-a');
+  });
+
+  it('creates and selects a supplier without discarding the current product form', () => {
+    api.post.mockReturnValue(of({ id: 'supplier-new', name: 'Proveedor nuevo' }));
+    const fixture = TestBed.createComponent(ProductFormComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.form.patchValue({ name: 'Producto en edición' });
+    fixture.componentInstance.showQuickSupplierForm = true;
+    fixture.componentInstance.quickSupplierName = '  Proveedor nuevo  ';
+    fixture.componentInstance.createSupplierQuickly();
+    expect(api.post).toHaveBeenCalledWith('/suppliers', { name: 'Proveedor nuevo', email: undefined, phone: undefined });
+    expect(fixture.componentInstance.form.get('name')?.value).toBe('Producto en edición');
+    expect(fixture.componentInstance.offerSupplierId).toBe('supplier-new');
+    expect(fixture.componentInstance.showQuickSupplierForm).toBe(false);
+  });
+
+  it('offers only active saved variants when associating a supplier offer', () => {
+    const fixture = TestBed.createComponent(ProductFormComponent);
+    const component = fixture.componentInstance;
+    component.isEditMode = true;
+    component.addVariant();
+    component.variants.at(0).patchValue({ id: 'active-variant', name: 'Rojo', is_active: true });
+    component.addVariant();
+    component.variants.at(1).patchValue({ id: 'inactive-variant', name: 'Archivada', is_active: false });
+    component.setTab('suppliers');
+    fixture.detectChanges();
+
+    const options = Array.from(fixture.nativeElement.querySelectorAll('#offer-variant option')) as HTMLOptionElement[];
+    expect(options.map(option => option.value)).toContain('active-variant');
+    expect(options.map(option => option.value)).not.toContain('inactive-variant');
   });
 });

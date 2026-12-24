@@ -5,7 +5,6 @@ from __future__ import annotations
 import uuid
 from typing import Any, Awaitable, Callable
 
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.integration import IntegrationSource, IntegrationRecordLink
@@ -25,14 +24,8 @@ async def find_or_create_product(
     product = await db.get(Product, link.local_product_id) if link and link.local_product_id else None
     if product and product.company_id != source.company_id:
         product = None
-    if not product and sku:
-        product = (await db.execute(
-            select(Product).where(
-                Product.company_id == source.company_id,
-                Product.sku == sku,
-            ).limit(1)
-        )).scalars().first()
-
+    # Never infer product identity from SKU alone: external sources routinely
+    # reuse SKU values. A merge requires an explicit source record link.
     was_created = product is None
     if was_created:
         product = Product(id=uuid.uuid4(), company_id=source.company_id, name=name, sku=sku)

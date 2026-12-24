@@ -3,6 +3,17 @@
     <app-card cardClass="product-list-card" [showHeader]="false" aria-label="Catálogo de productos">
       <h1 class="product-list-heading">Productos</h1>
       <div class="product-action-toolbar" aria-label="Acciones de productos">
+        @if (selectedBrandId) {
+          <div class="alert alert-light border py-2 px-3 mb-2 d-flex flex-wrap align-items-center justify-content-between gap-2" role="status">
+            <span>Filtrando por marca: <strong>{{ selectedBrandName || 'Cargando marca…' }}</strong></span>
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="clearBrandFilter()">Quitar filtro</button>
+          </div>
+        }
+        @if (selectedSupplierId) {
+          <div class="alert alert-light border py-2 px-3 mb-2" role="status">
+            Elegiste un producto para asociar con <strong>{{ selectedSupplierName }}</strong>. Abre Editar y añade su referencia en Proveedores.
+          </div>
+        }
         <div class="product-action-row product-action-row-primary">
           @if (canManageInventory) {
           <div class="product-action-group">

@@ -57,7 +57,6 @@ function toTemplateProduct(product: PublicProduct): Product {
       inStock: variant.in_stock,
       stockQuantity: variant.stock_quantity ?? undefined,
     })),
-    reviews: 0,
     price: Number(compare || product.price),
     discountedPrice: Number(product.price),
     href: `/products/${encodeURIComponent(product.slug)}`,

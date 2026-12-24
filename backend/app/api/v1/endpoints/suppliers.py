@@ -30,6 +30,7 @@ async def _validate_supplier_price_list(db: AsyncSession, company_id: UUID, pric
         raise HTTPException(status_code=404, detail="Lista de costos no encontrada")
 
 @router.get("/", response_model=List[schemas.Supplier])
+@router.get("", response_model=List[schemas.Supplier], include_in_schema=False)
 async def read_suppliers(
     db: AsyncSession = Depends(get_db),
     skip: int = 0,
@@ -67,6 +68,7 @@ async def read_supplier(
 
 
 @router.post("/", response_model=schemas.Supplier)
+@router.post("", response_model=schemas.Supplier, include_in_schema=False)
 async def create_supplier(
     *,
     db: AsyncSession = Depends(get_db),

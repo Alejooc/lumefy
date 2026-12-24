@@ -12,6 +12,7 @@ def catalog():
     item = SimpleNamespace(id="p", created_at=10, is_featured=True, sort_order=2)
     contexts = {"p": {
         "collections": ["summer"], "available_sizes": ["M"], "available_colors": ["Rojo"],
+        "available_variant_facets": [(["M"], ["Rojo"])],
         "category_id": "cat", "brand_normalized": "marca", "product_type": "GOODS",
         "search_values": ["camisa"], "variant_search_values": ["rojo"], "unit_price": 20,
     }}
@@ -46,3 +47,11 @@ def test_search_stock_facets_and_sort(catalog):
     assert catalog_sort_key(item, product_contexts=contexts, sort="price-low") == (20, 10)
     assert catalog_sort_key(item, product_contexts=contexts, sort="price-high") == (-20, 10)
     assert catalog_sort_key(item, product_contexts=contexts, sort="best-selling") == (1, 2, 10)
+
+
+def test_color_and_size_must_belong_to_the_same_available_variant(catalog):
+    item, contexts, filters = catalog
+    contexts["p"].update(available_sizes=["M", "XL"], available_colors=["Rojo", "Azul"],
+                         available_variant_facets=[(["M"], ["Rojo"]), (["XL"], ["Azul"])])
+    assert matches_catalog_filters(item, product_contexts=contexts, filters=filters)
+    assert not matches_catalog_filters(item, product_contexts=contexts, filters=replace(filters, sizes=["xl"]))

@@ -1,1 +1,23 @@
-// Empty
+.purchase-line {
+  border: 1px solid var(--bs-border-color, #dce1e7);
+  border-radius: .65rem;
+  padding: .85rem;
+  margin-bottom: .65rem;
+
+  dl {
+    margin: .65rem 0 0;
+    display: grid;
+    gap: .3rem;
+  }
+
+  dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: .6rem;
+  }
+
+  dt { font-weight: 500; color: var(--bs-secondary-color, #586473); }
+  dd { margin: 0; text-align: end; font-variant-numeric: tabular-nums; }
+}
+
+.amount { font-variant-numeric: tabular-nums; white-space: nowrap; }

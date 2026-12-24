@@ -20,3 +20,4 @@ class ProductVariant(BaseModel):
 
     # Relationship back to product
     product = relationship("Product", back_populates="variants")
+    supplier_links = relationship("SupplierProductLink", back_populates="variant", cascade="all, delete-orphan")

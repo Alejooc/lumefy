@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, HostListener, Injector, OnInit, afterNextRender, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from 'src/app/core/services/auth.service';
@@ -11,6 +11,7 @@ import {
 } from 'src/app/core/services/app-marketplace.service';
 import { PermissionService } from 'src/app/core/services/permission.service';
 import { SweetAlertService } from 'src/app/theme/shared/services/sweet-alert.service';
+import { environment } from 'src/environments/environment';
 
 interface AppMarketMeta {
   eyebrow: string;
@@ -29,6 +30,23 @@ interface AppMarketMeta {
   styleUrl: './app-store.component.scss'
 })
 export class AppStoreComponent implements OnInit {
+  issuedCredentials: InstalledApp | null = null;
+  invitationCode = '';
+  redeeming = false;
+  redeemInvitation(): void {
+    if (!this.invitationCode.trim() || this.redeeming) return;
+    this.redeeming = true;
+    this.appService.redeemInvitation(this.invitationCode.trim()).subscribe({
+      next: () => {
+        this.invitationCode = ''; this.redeeming = false;
+        this.swal.success('Invitación aceptada'); this.reload();
+      },
+      error: () => {
+        this.redeeming = false;
+        this.swal.error('Invitación inválida', 'Comprueba el código o solicita una nueva invitación.');
+      }
+    });
+  }
   private appService = inject(AppMarketplaceService);
   private permissionService = inject(PermissionService);
   private authService = inject(AuthService);
@@ -96,11 +114,13 @@ export class AppStoreComponent implements OnInit {
   };
 
   loading = false;
+  loadError = '';
   catalog: AppCatalogItem[] = [];
   installedMap: Record<string, InstalledApp> = {};
-  installProgress: Record<string, number> = {};
   installingSlug: string | null = null;
   selectedApp: AppCatalogItem | null = null;
+  private detailTrigger: HTMLElement | null = null;
+  private readonly injector = inject(Injector);
   searchQuery = '';
   selectedCategory = 'Todas';
   viewMode: 'all' | 'installed' = 'all';
@@ -114,7 +134,7 @@ export class AppStoreComponent implements OnInit {
     const query = this.searchQuery.trim().toLowerCase();
     return this.catalog.filter((app) => {
       const matchesCategory = this.selectedCategory === 'Todas' || app.category === this.selectedCategory;
-      const matchesView = this.viewMode === 'all' || this.isInstalled(app.slug);
+      const matchesView = this.viewMode === 'all' || this.hasInstallation(app.slug);
       const searchable = [app.name, app.description, app.category, ...(app.capabilities || [])]
         .filter(Boolean)
         .join(' ')
@@ -123,12 +143,25 @@ export class AppStoreComponent implements OnInit {
     });
   }
 
+  get installationsOutsideCatalog(): InstalledApp[] {
+    if (this.viewMode !== 'installed' || this.selectedCategory !== 'Todas') return [];
+    const visible = new Set(this.catalog.map(app => app.slug));
+    const query = this.searchQuery.trim().toLowerCase();
+    return Object.values(this.installedMap).filter(install =>
+      !visible.has(install.slug) && [install.name, install.slug].some(value => value.toLowerCase().includes(query))
+    );
+  }
+
+  get resultCount(): number {
+    return this.filteredCatalog.length + this.installationsOutsideCatalog.length;
+  }
+
   get featuredApp(): AppCatalogItem | null {
     return this.catalog.find((app) => app.slug === 'eleganthome') || this.catalog[0] || null;
   }
 
   get installedCount(): number {
-    return Object.values(this.installedMap).filter((app) => app.is_enabled).length;
+    return Object.keys(this.installedMap).length;
   }
 
   ngOnInit(): void {
@@ -149,6 +182,7 @@ export class AppStoreComponent implements OnInit {
 
   reload(): void {
     this.loading = true;
+    this.loadError = '';
     this.appService.getCatalog().subscribe({
       next: (catalog) => {
         this.catalog = catalog;
@@ -162,13 +196,13 @@ export class AppStoreComponent implements OnInit {
           },
           error: () => {
             this.loading = false;
-            this.swal.error('Error', 'No se pudo cargar el estado de apps instaladas.');
+            this.loadError = 'No se pudo cargar el estado de las apps instaladas.';
           }
         });
       },
       error: () => {
         this.loading = false;
-        this.swal.error('Error', 'No se pudo cargar el catálogo de apps.');
+        this.loadError = 'No se pudo cargar el catálogo de apps.';
       }
     });
   }
@@ -177,12 +211,24 @@ export class AppStoreComponent implements OnInit {
     return !!this.installedMap[slug]?.is_enabled;
   }
 
+  hasInstallation(slug: string): boolean {
+    return !!this.installedMap[slug];
+  }
+
+  isPaused(slug: string): boolean {
+    return this.hasInstallation(slug) && !this.isInstalled(slug);
+  }
+  hasVersionChange(app: AppCatalogItem): boolean {
+    return this.isInstalled(app.slug) && this.installedMap[app.slug].installed_version !== app.version;
+  }
+
   selectCategory(category: string): void {
     this.selectedCategory = category;
     this.browseOpen = false;
   }
 
   setViewMode(mode: 'all' | 'installed'): void {
+    if (mode !== this.viewMode) this.selectedCategory = 'Todas';
     this.viewMode = mode;
   }
 
@@ -194,6 +240,21 @@ export class AppStoreComponent implements OnInit {
     this.router.navigate(['/apps/admin']);
   }
 
+  openConnections(): void {
+    const supplierId = this.route.snapshot.queryParamMap.get('default_supplier_id');
+    this.router.navigate(['/integrations'], {
+      queryParams: supplierId ? { default_supplier_id: supplierId } : undefined,
+    });
+  }
+
+  openDevelopers(): void {
+    this.router.navigate(['/apps/developers']);
+  }
+
+  assetUrl(url: string): string {
+    return url.startsWith('/api/v1/') ? environment.apiUrl.replace(/\/api\/v1\/?$/, '') + url : url;
+  }
+
   backToPanel(): void {
     this.router.navigate(['/dashboard/default']);
   }
@@ -202,18 +263,43 @@ export class AppStoreComponent implements OnInit {
     this.searchQuery = '';
   }
 
-  openDetails(app: AppCatalogItem): void {
+  openDetails(app: AppCatalogItem, event?: Event): void {
+    this.detailTrigger = (event?.target as HTMLElement | undefined)?.closest('.app-tile')?.querySelector('button') || document.activeElement as HTMLElement;
     this.selectedApp = app;
     this.browseOpen = false;
+    afterNextRender(() => document.querySelector<HTMLElement>('.detail-close')?.focus(), { injector: this.injector });
   }
 
   closeDetails(): void {
     this.selectedApp = null;
+    const trigger = this.detailTrigger;
+    this.detailTrigger = null;
+    afterNextRender(() => trigger?.focus(), { injector: this.injector });
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  onDetailKey(event: KeyboardEvent): void {
+    if (!this.selectedApp || document.querySelector('.swal2-container')) return;
+    if (event.key === 'Escape') { event.preventDefault(); this.closeDetails(); return; }
+    if (event.key !== 'Tab') return;
+    const elements = Array.from(document.querySelectorAll<HTMLElement>('.detail-drawer button:not([disabled]), .detail-drawer a[href], .detail-drawer input:not([disabled])'));
+    if (!elements.length) return;
+    if (event.shiftKey && document.activeElement === elements[0]) { event.preventDefault(); elements.at(-1)?.focus(); }
+    else if (!event.shiftKey && document.activeElement === elements.at(-1)) { event.preventDefault(); elements[0].focus(); }
   }
 
   openInstalled(slug: string): void {
+    this.router.navigateByUrl(this.setupDestination(slug));
+  }
+
+  private setupDestination(slug: string): string {
+    const supplierId = this.route.snapshot.queryParamMap.get('default_supplier_id');
     const app = this.catalog.find((item) => item.slug === slug);
-    this.router.navigateByUrl(app?.setup_url || `/apps/installed/${slug}`);
+    if (app?.connector_provider_key) {
+      return `/apps/installed/${encodeURIComponent(slug)}/connections` +
+        (supplierId ? `?default_supplier_id=${encodeURIComponent(supplierId)}` : '');
+    }
+    return app?.setup_url || this.installedMap[slug]?.setup_url || `/apps/installed/${encodeURIComponent(slug)}`;
   }
 
   async install(slug: string): Promise<void> {
@@ -221,10 +307,10 @@ export class AppStoreComponent implements OnInit {
     if (!app) return;
 
     const requestedScopes = app.requested_scopes || [];
-    const scopeText = requestedScopes.length > 0 ? requestedScopes.join(', ') : 'Sin permisos especiales';
+    const scopeText = requestedScopes.length > 0 ? requestedScopes.map(scope => this.scopeLabel(scope)).join(', ') : 'Sin permisos especiales';
     const confirmResult = await this.swal.confirm(
-      `Instalar ${app.name}`,
-      `La app solicita estos permisos: ${scopeText}`
+      `${this.hasVersionChange(app) ? 'Cambiar versión de' : 'Instalar'} ${app.name}`,
+      `${this.pricingLabel(app)}. La app solicita estos permisos: ${scopeText}`
     );
 
     if (!confirmResult?.isConfirmed) return;
@@ -233,46 +319,45 @@ export class AppStoreComponent implements OnInit {
       granted_scopes: requestedScopes,
       target_version: app.version
     };
-    this.installWithSimulation(slug, payload);
+    this.installAndWait(slug, payload);
   }
 
-  installWithSimulation(slug: string, payload: AppInstallRequest): void {
+  installAndWait(slug: string, payload: AppInstallRequest): void {
     if (this.installingSlug) return;
     this.installingSlug = slug;
-    this.installProgress[slug] = 0;
-
-    const timer = setInterval(() => {
-      const current = this.installProgress[slug] || 0;
-      if (current >= 90) {
-        clearInterval(timer);
-        this.appService.install(slug, payload).subscribe({
-          next: () => {
-            this.installProgress[slug] = 100;
-            setTimeout(() => {
-              this.installingSlug = null;
-              this.appService.notifyInstalledChanged();
-              this.swal.success('Instalación completa');
-              this.reload();
-              const destination = this.catalog.find((item) => item.slug === slug)?.setup_url || `/apps/installed/${slug}`;
-              this.router.navigateByUrl(destination);
-            }, 350);
-          },
-          error: (err) => {
-            clearInterval(timer);
-            this.installingSlug = null;
-            this.installProgress[slug] = 0;
-            this.swal.error('Error de instalación', err?.error?.detail || 'No se pudo instalar la app.');
-          }
-        });
-        return;
+    this.appService.install(slug, payload).subscribe({
+      next: (result) => {
+        this.installingSlug = null;
+        this.appService.notifyInstalledChanged();
+        this.swal.success('Instalación completa');
+        this.reload();
+        if (result.new_client_secret || result.new_webhook_secret) {
+          this.issuedCredentials = result;
+          return;
+        }
+        this.router.navigateByUrl(this.setupDestination(slug));
+      },
+      error: (err) => {
+        this.installingSlug = null;
+        this.swal.error('Error de instalación', err?.error?.detail || 'No se pudo instalar la app.');
       }
-      this.installProgress[slug] = current + 15;
-    }, 180);
+    });
   }
 
-  uninstall(slug: string): void {
+  finishCredentialSetup(): void {
+    const slug = this.issuedCredentials?.slug;
+    this.issuedCredentials = null;
+    if (slug) this.router.navigateByUrl(this.setupDestination(slug));
+  }
+
+  async uninstall(slug: string): Promise<void> {
+    const result = await this.swal.confirm('¿Desactivar la app?', this.catalog.some(app => app.slug === slug)
+      ? 'Se detendrán sus accesos para esta empresa. Podrás reactivarla desde Instaladas.'
+      : 'Se detendrán sus accesos para esta empresa. Mientras esté fuera del catálogo no podrás reactivarla.');
+    if (!result.isConfirmed) return;
     this.appService.uninstall(slug).subscribe({
       next: () => {
+        this.closeDetails();
         this.appService.notifyInstalledChanged();
         this.swal.success('App desactivada');
         this.reload();
@@ -281,6 +366,15 @@ export class AppStoreComponent implements OnInit {
         this.swal.error('Error', err?.error?.detail || 'No se pudo desactivar la app.');
       }
     });
+  }
+
+  scopeLabel(scope: string): string {
+    const labels: Record<string, string> = {
+      'products:read': 'Consultar productos del catálogo',
+      'sales:create': 'Crear ventas',
+      'inventory:read': 'Consultar inventario'
+    };
+    return labels[scope] ? `${labels[scope]} (${scope})` : scope;
   }
 
   pricingLabel(app: AppCatalogItem): string {

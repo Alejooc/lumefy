@@ -15,6 +15,7 @@ class IntegrationSourceCreate(BaseModel):
     auth_type: str = "bearer"
     credentials: dict[str, Any] = Field(default_factory=dict)
     configuration: dict[str, Any] = Field(default_factory=dict)
+    default_supplier_id: UUID | None = None
 
 
 class IntegrationSourceUpdate(BaseModel):
@@ -25,6 +26,7 @@ class IntegrationSourceUpdate(BaseModel):
     auth_type: str | None = None
     credentials: dict[str, Any] | None = None
     configuration: dict[str, Any] | None = None
+    default_supplier_id: UUID | None = None
     is_active: bool | None = None
 
 
@@ -34,6 +36,7 @@ class IntegrationSourceOut(BaseModel):
     id: UUID
     company_id: UUID | None
     app_install_id: UUID | None = None
+    default_supplier_id: UUID | None = None
     name: str
     provider_key: str
     source_type: str
@@ -102,6 +105,36 @@ class IntegrationPreflightOut(BaseModel):
     inventory: dict[str, Any] = Field(default_factory=dict)
 
 
+class IntegrationCatalogConflictOut(BaseModel):
+    external_id: str
+    sku: str | None = None
+    reason: str
+    homologation_allowed: bool = False
+
+
+class IntegrationCatalogPlanOut(BaseModel):
+    counts: dict[str, int]
+    field_states: dict[str, dict[str, int]] = Field(default_factory=dict)
+    received_count: int
+    not_returned_count: int | None = None
+    not_returned_external_ids: list[str] = Field(default_factory=list)
+    snapshot_complete: bool
+    detached_count: int = 0
+    conflicts: list[IntegrationCatalogConflictOut] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+    configuration_fingerprint: str
+
+
+class IntegrationCatalogPlanConfirm(BaseModel):
+    configuration_fingerprint: str = Field(min_length=64, max_length=64)
+
+
+class IntegrationCatalogHomologateIn(BaseModel):
+    external_id: str = Field(min_length=1, max_length=255)
+    external_sku: str | None = Field(default=None, max_length=255)
+    local_product_id: UUID
+
+
 class IntegrationMappingSuggestionOut(BaseModel):
     canonical: str
     source_path: str | None = None
@@ -111,6 +144,8 @@ class IntegrationMappingSuggestionOut(BaseModel):
     reason: str | None = None
     candidates: list[str] = Field(default_factory=list)
     attribute_keys: list[str] = Field(default_factory=list)
+    source_example: str | None = None
+    result_example: str | None = None
 
 
 class IntegrationMappingOut(BaseModel):

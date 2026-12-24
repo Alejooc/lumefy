@@ -17,6 +17,7 @@ from .inventory_transfer import InventoryTransfer, InventoryTransferLine, Invent
 from .client import Client
 from .client_activity import ClientActivity
 from .supplier import Supplier
+from .supplier_product_link import SupplierProductLink
 from .purchase import PurchaseOrder, PurchaseStatus
 from .pricelist import PriceList, PriceListType
 from .pricelist_item import PriceListItem
@@ -69,6 +70,7 @@ from .storefront_customer import StorefrontCustomerAccount
 from .storefront_newsletter import StorefrontNewsletterSubscription
 from .storefront_theme import StorefrontThemeDocument, StorefrontThemeRevision
 from .storefront_media import StorefrontMediaAsset
+from .developer_marketplace import DeveloperOrganization, DeveloperMembership, DeveloperApplication, DeveloperAppVersion, DeveloperAsset
 from .integration import (
     IntegrationSource,
     IntegrationSyncRun,
@@ -78,3 +80,4 @@ from .integration import (
     IntegrationProductPrice,
 )
 
+from .developer_marketplace import DeveloperAppInvitation

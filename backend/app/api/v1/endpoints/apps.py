@@ -2,6 +2,7 @@ import asyncio
 import json
 import re
 import uuid
+import hashlib
 from datetime import datetime, timedelta, timezone
 from typing import Any, List
 from urllib import error as urlerror
@@ -26,11 +27,14 @@ from app.core.database import get_db
 from app.core.permissions import PermissionChecker
 from app.core.plan_limits import PlanLimitChecker
 from app.models.app_definition import AppDefinition
+from app.models.developer_marketplace import DeveloperAppInvitation, DeveloperApplication, DeveloperAppVersion
 from app.models.app_install_event import AppInstallEvent
 from app.models.app_webhook_delivery import AppWebhookDelivery
 from app.models.app_tracking_delivery import AppTrackingDelivery
 from app.models.company_app_install import CompanyAppInstall
 from app.models.integration import IntegrationSource
+from app.services.app_lifecycle import pause_app_connections, revoke_install_credentials
+from app.services.integration_connectors import list_connectors
 from app.models.user import User
 from app.schemas import app_marketplace as schemas
 
@@ -56,6 +60,8 @@ def _unique(values: list[str]) -> list[str]:
 
 def _resolve_granted_scopes(app: AppDefinition, payload: schemas.AppInstallRequest) -> list[str]:
     requested_scopes = app.requested_scopes or []
+    if getattr(app, "publisher_name", None) and requested_scopes and not payload.granted_scopes:
+        raise HTTPException(422, "Acepta explícitamente los permisos de esta aplicación.")
     granted_scopes = payload.granted_scopes or requested_scopes
     if any(scope not in requested_scopes for scope in granted_scopes):
         raise HTTPException(status_code=422, detail="La aplicación solicitó permisos fuera de su configuración")
@@ -69,7 +75,8 @@ def _resolve_granted_scopes(app: AppDefinition, payload: schemas.AppInstallReque
 
 
 def _has_capability(app: AppDefinition, capability: str) -> bool:
-    return capability in (app.capabilities or [])
+    capabilities = app.capabilities or []
+    return capability in capabilities or (capability == "webhook_consumer" and "webhooks" in capabilities)
 
 
 def _require_capability(app: AppDefinition, capability: str, action_label: str) -> None:
@@ -88,6 +95,8 @@ def _serialize_install(
     install: CompanyAppInstall,
     app: AppDefinition,
     new_api_key: str | None = None,
+    new_client_secret: str | None = None,
+    new_webhook_secret: str | None = None,
 ) -> dict[str, Any]:
     public_settings = dict(install.settings or {})
     private_settings = install.private_settings or {}
@@ -113,6 +122,8 @@ def _serialize_install(
         "webhook_url": install.webhook_url,
         "billing_status": install.billing_status or "active",
         "new_api_key": new_api_key,
+        "new_client_secret": new_client_secret,
+        "new_webhook_secret": new_webhook_secret,
         "settings": public_settings,
         "installed_at": install.installed_at,
     }
@@ -138,15 +149,19 @@ async def _log_install_event(
 
 
 def _post_webhook_sync(endpoint: str, body: bytes, headers: dict[str, str]) -> tuple[bool, int | None, str | None]:
-    req = urlrequest.Request(endpoint, data=body, headers=headers, method="POST")
+    from app.services.integration_service import _SafeRedirectHandler, _origin, _validate_outbound_url, _validate_url_syntax
+
     try:
-        with urlrequest.urlopen(req, timeout=8) as response:
+        _validate_outbound_url(endpoint)
+        opener = urlrequest.build_opener(_SafeRedirectHandler(_origin(_validate_url_syntax(endpoint))))
+        req = urlrequest.Request(endpoint, data=body, headers=headers, method="POST")
+        with opener.open(req, timeout=8) as response:
             status_code = response.getcode()
             return 200 <= status_code < 300, status_code, None
     except urlerror.HTTPError as exc:
         return False, exc.code, f"http_error:{exc.code}"
-    except Exception as exc:  # pragma: no cover - defensive fallback
-        return False, None, str(exc)
+    except Exception:  # Do not persist credentials or internal network details in delivery logs.
+        return False, None, "webhook_delivery_failed"
 
 
 async def _dispatch_signed_webhook(
@@ -296,6 +311,31 @@ def ensure_superuser(user: User) -> None:
         raise HTTPException(status_code=403, detail="Solo super admin puede gestionar catalogo global de apps")
 
 
+def visible_app(company_id):
+    if not company_id:
+        return AppDefinition.is_listed.is_(True)
+    grants = select(DeveloperAppInvitation.definition_id).where(DeveloperAppInvitation.company_id == company_id)
+    return or_(AppDefinition.is_listed.is_(True), AppDefinition.id.in_(grants))
+
+
+@router.post("/invitations/redeem")
+async def redeem_invitation(payload: schemas.AppInvitationRedeem, db: AsyncSession = Depends(get_db),
+                            current_user: User = Depends(PermissionChecker("manage_company"))):
+    if not current_user.company_id:
+        raise HTTPException(400, "Se requiere una empresa")
+    digest = hashlib.sha256(payload.invitation.encode()).hexdigest()
+    invitation = await db.scalar(select(DeveloperAppInvitation).where(
+        DeveloperAppInvitation.token_hash == digest).with_for_update())
+    if not invitation or invitation.company_id or invitation.expires_at <= datetime.now(timezone.utc):
+        raise HTTPException(404, "Invitación inválida o vencida")
+    app = await db.get(AppDefinition, invitation.definition_id)
+    if not app or not app.is_active or app.is_listed:
+        raise HTTPException(404, "Aplicación privada no disponible")
+    invitation.company_id = current_user.company_id
+    await db.commit()
+    return {"slug": app.slug}
+
+
 @router.get("/catalog", response_model=List[schemas.AppCatalogItem])
 async def list_catalog(
     db: AsyncSession = Depends(get_db),
@@ -305,7 +345,7 @@ async def list_catalog(
 
     apps_result = await db.execute(
         select(AppDefinition)
-        .where(AppDefinition.is_active == True, AppDefinition.is_listed == True)
+        .where(AppDefinition.is_active.is_(True), visible_app(current_user.company_id))
         .order_by(AppDefinition.name.asc())
     )
     apps = apps_result.scalars().all()
@@ -318,6 +358,7 @@ async def list_catalog(
         installs = installs_result.scalars().all()
         installed_map = {str(i.app_id): i for i in installs}
 
+    connector_apps = {item["app_slug"]: item["provider_key"] for item in list_connectors() if item["app_slug"]}
     return [
         {
             "id": app.id,
@@ -334,8 +375,13 @@ async def list_catalog(
             "pricing_model": app.pricing_model or "free",
             "monthly_price": float(app.monthly_price or 0),
             "setup_url": app.setup_url,
+            "connector_provider_key": connector_apps.get(app.slug),
             "docs_url": app.docs_url,
             "support_url": app.support_url,
+            "publisher_name": app.publisher_name,
+            "privacy_url": app.privacy_url,
+            "icon_url": app.icon_url,
+            "screenshots": app.screenshots or [],
             "installed": str(app.id) in installed_map,
             "is_enabled": installed_map[str(app.id)].is_enabled if str(app.id) in installed_map else False,
             "config_schema": app.config_schema or {},
@@ -357,6 +403,9 @@ async def admin_list_catalog(
         .order_by(AppDefinition.name.asc())
     )
     apps = result.scalars().all()
+    managed_ids = set((await db.scalars(select(DeveloperApplication.definition_id).where(
+        DeveloperApplication.definition_id.is_not(None)
+    ))).all())
     return [
         {
             "id": app.id,
@@ -377,6 +426,7 @@ async def admin_list_catalog(
             "monthly_price": float(app.monthly_price or 0),
             "is_listed": app.is_listed,
             "is_active": app.is_active,
+            "developer_managed": app.id in managed_ids,
         }
         for app in apps
     ]
@@ -433,12 +483,67 @@ async def admin_update_app(
         raise HTTPException(status_code=404, detail="App no encontrada")
 
     update_data = payload.model_dump(exclude_unset=True)
+    if 'is_active' in update_data:
+        raise HTTPException(409, "Usa la acción de suspensión o reactivación con motivo")
+    developer_app = await db.scalar(select(DeveloperApplication).where(DeveloperApplication.definition_id == app.id))
+    if developer_app:
+        if set(update_data) - {'is_listed'}:
+            raise HTTPException(409, "Los cambios de la app requieren revisión de versión")
+        if update_data.get('is_listed'):
+            version = await db.scalar(select(DeveloperAppVersion).where(
+                DeveloperAppVersion.application_id == developer_app.id,
+                DeveloperAppVersion.version == app.version,
+                DeveloperAppVersion.status == 'PUBLISHED'))
+            if not version or version.manifest.get('distribution') != 'public':
+                raise HTTPException(409, "La distribución privada requiere invitación")
     for field, value in update_data.items():
         setattr(app, field, value)
 
     await db.commit()
     await db.refresh(app)
     return app
+
+
+@router.get('/admin/catalog/{slug}/impact')
+async def admin_app_impact(slug: str, db: AsyncSession = Depends(get_db),
+                           current_user: User = Depends(auth.get_current_user)):
+    ensure_superuser(current_user)
+    app = await db.scalar(select(AppDefinition).where(AppDefinition.slug == slug))
+    if not app:
+        raise HTTPException(404, 'App no encontrada')
+    installs = (await db.scalars(select(CompanyAppInstall).where(
+        CompanyAppInstall.app_id == app.id, CompanyAppInstall.is_enabled.is_(True)))).all()
+    return {'active_companies': len({i.company_id for i in installs})}
+
+
+@router.post('/admin/catalog/{slug}/lifecycle')
+async def admin_app_lifecycle(slug: str, body: schemas.AppLifecycleRequest, db: AsyncSession = Depends(get_db),
+                              current_user: User = Depends(auth.get_current_user)):
+    ensure_superuser(current_user)
+    if not body.confirmed or not body.reason.strip():
+        raise HTTPException(422, 'Confirma la acción e indica el motivo')
+    app = await db.scalar(select(AppDefinition).where(AppDefinition.slug == slug).with_for_update())
+    if not app:
+        raise HTTPException(404, 'App no encontrada')
+    if await db.scalar(select(DeveloperApplication.id).where(DeveloperApplication.definition_id == app.id)):
+        raise HTTPException(409, 'Gestiona el estado desde la revisión de versiones')
+    active = body.action == 'reactivate'
+    if app.is_active == active:
+        raise HTTPException(409, 'La app ya está en ese estado')
+    app.is_active = active
+    if not active:
+        installs = (await db.scalars(select(CompanyAppInstall).where(
+            CompanyAppInstall.app_id == app.id, CompanyAppInstall.is_enabled.is_(True)).with_for_update())).all()
+        for install in installs:
+            install.is_enabled = False
+            paused, cancelled = await pause_app_connections(db, app_install_id=install.id,
+                company_id=install.company_id, now=datetime.now(timezone.utc).replace(tzinfo=None))
+            revoke_install_credentials(install)
+            db.add(AppInstallEvent(company_id=install.company_id, app_id=app.id,
+                event_type='platform_suspended', triggered_by_user_id=current_user.id,
+                payload={'reason': body.reason, 'paused_connections': paused, 'cancelled_queued_runs': cancelled}))
+    await db.commit()
+    return {'is_active': app.is_active}
 
 
 @router.get("/installed", response_model=List[schemas.AppInstallOut])
@@ -845,13 +950,16 @@ async def install_app(
 
     await ensure_default_apps(db)
     app_result = await db.execute(
-        select(AppDefinition).where(AppDefinition.slug == slug, AppDefinition.is_active == True)
+        select(AppDefinition).where(AppDefinition.slug == slug, AppDefinition.is_active.is_(True),
+                                    visible_app(current_user.company_id))
     )
     app = app_result.scalar_one_or_none()
     if not app:
         raise HTTPException(status_code=404, detail="App no encontrada")
 
     granted_scopes = _resolve_granted_scopes(app, payload)
+    if payload.target_version and payload.target_version != app.version:
+        raise HTTPException(409, "La versión solicitada ya no está disponible. Revisa la ficha actual.")
     install_result = await db.execute(
         select(CompanyAppInstall).where(
             CompanyAppInstall.company_id == current_user.company_id,
@@ -859,9 +967,12 @@ async def install_app(
         )
     )
     install = install_result.scalar_one_or_none()
+    if install and install.is_enabled and install.installed_version == (payload.target_version or app.version):
+        raise HTTPException(409, "La aplicación ya está instalada")
     installed_version = payload.target_version or app.version
     generated_api_key: str | None = None
     generated_client_secret: str | None = None
+    generated_webhook_secret: str | None = None
 
     if install:
         install.is_enabled = True
@@ -873,7 +984,8 @@ async def install_app(
             install.api_key_hash = hash_api_key(generated_api_key)
         if not install.webhook_secret:
             if _has_capability(app, "webhook_consumer"):
-                install.webhook_secret = generate_webhook_secret()
+                generated_webhook_secret = generate_webhook_secret()
+                install.webhook_secret = generated_webhook_secret
         if (not install.oauth_client_id or not install.oauth_client_secret_hash) and _has_capability(app, "external_api"):
             generated_client_secret = generate_client_secret()
             install.oauth_client_id = install.oauth_client_id or generate_client_id()
@@ -885,7 +997,8 @@ async def install_app(
             db=db,
         )
         generated_api_key = generate_api_key()
-        generated_client_secret = generate_client_secret()
+        generated_client_secret = generate_client_secret() if _has_capability(app, "external_api") else None
+        generated_webhook_secret = generate_webhook_secret() if _has_capability(app, "webhook_consumer") else None
         install = CompanyAppInstall(
             company_id=current_user.company_id,
             app_id=app.id,
@@ -895,8 +1008,8 @@ async def install_app(
             api_key_prefix=api_key_prefix(generated_api_key),
             api_key_hash=hash_api_key(generated_api_key),
             oauth_client_id=generate_client_id() if _has_capability(app, "external_api") else None,
-            oauth_client_secret_hash=hash_api_key(generated_client_secret) if _has_capability(app, "external_api") else None,
-            webhook_secret=generate_webhook_secret() if _has_capability(app, "webhook_consumer") else None,
+            oauth_client_secret_hash=hash_api_key(generated_client_secret) if generated_client_secret else None,
+            webhook_secret=generated_webhook_secret,
             settings=app.default_config or {},
             installed_by_user_id=current_user.id,
         )
@@ -955,7 +1068,9 @@ async def install_app(
             payload=webhook_result,
         )
         await db.commit()
-    return _serialize_install(install, app, new_api_key=generated_api_key)
+    return _serialize_install(install, app, new_api_key=generated_api_key,
+                            new_client_secret=generated_client_secret,
+                            new_webhook_secret=generated_webhook_secret)
 
 
 @router.post("/uninstall/{slug}", response_model=schemas.AppInstallOut)
@@ -969,13 +1084,23 @@ async def uninstall_app(
 
     install, app = await _load_install_by_slug(db, current_user.company_id, slug)
     install.is_enabled = False
+    paused_connections, cancelled_runs = await pause_app_connections(
+        db,
+        app_install_id=install.id,
+        company_id=current_user.company_id,
+        now=datetime.utcnow(),
+    )
     await _log_install_event(
         db=db,
         company_id=current_user.company_id,
         app_id=app.id,
         event_type="uninstall",
         triggered_by_user_id=current_user.id,
-        payload={"installed_version": install.installed_version},
+        payload={
+            "installed_version": install.installed_version,
+            "paused_connections": paused_connections,
+            "cancelled_queued_runs": cancelled_runs,
+        },
     )
     await db.commit()
     await db.refresh(install)
@@ -998,6 +1123,11 @@ async def uninstall_app(
             payload=webhook_result,
         )
         await db.commit()
+    # App-issued credentials stop working even when the install record remains
+    # for audit/history and an explicit later reinstall.
+    revoke_install_credentials(install)
+    await db.commit()
+    await db.refresh(install)
     return _serialize_install(install, app)
 
 

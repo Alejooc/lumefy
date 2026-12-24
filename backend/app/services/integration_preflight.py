@@ -160,11 +160,41 @@ async def preflight_source(
         linked_count=len(linked_sample_ids),
     )
 
+    sample_skus = {
+        str(item.get("sku")).strip()
+        for item in valid_product_samples
+        if item.get("sku") not in (None, "")
+    }
+    cross_source_skus: set[str] = set()
+    if sample_skus and source.company_id is not None:
+        conflict_rows = await db.execute(
+            select(IntegrationRecordLink.external_sku)
+            .join(IntegrationSource, IntegrationSource.id == IntegrationRecordLink.source_id)
+            .where(
+                IntegrationSource.company_id == source.company_id,
+                IntegrationRecordLink.source_id != source.id,
+                IntegrationRecordLink.entity_type.in_(["product", "variant"]),
+                IntegrationRecordLink.external_sku.in_(sample_skus),
+                (IntegrationRecordLink.local_product_id.is_not(None)
+                 | IntegrationRecordLink.local_variant_id.is_not(None)),
+            )
+        )
+        cross_source_skus = {str(value).strip() for value in conflict_rows.scalars().all() if value}
+    add_check(
+        "catalog_identity_conflicts",
+        not cross_source_skus,
+        "Hay SKU vinculados por otra conexión de esta empresa; se requiere homologación explícita."
+        if cross_source_skus else "No se detectan SKU de la muestra vinculados por otras conexiones.",
+        severity="warning",
+        conflict_count=len(cross_source_skus),
+    )
+
     catalog_summary = {
         "endpoint_configured": bool(products_path),
         "sample_count": product_preview.get("received_count", 0),
         "mapped_count": len(valid_product_samples),
         "linked_count": len(linked_sample_ids),
+        "conflict_count": len(cross_source_skus),
     }
 
     inventory_summary = {

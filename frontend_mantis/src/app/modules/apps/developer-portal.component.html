@@ -1,0 +1,170 @@
+<main class="portal">
+  <a routerLink="/apps/store">← Tienda de apps</a>
+  <h1 class="mt-3">{{ reviewOnly ? 'Revisión de aplicaciones' : 'Portal de desarrolladores' }}</h1>
+  <p>{{ reviewOnly ? 'Revisa versiones enviadas y consulta su historial.' : 'Gestiona tu editor, prepara versiones y consulta la revisión de Lumefy.' }}</p>
+  @if (!reviewOnly) { <p class="small text-muted">La API externa permite los permisos aprobados de lectura y eventos. La importación de proveedores requiere un conector registrado por Lumefy.</p> }
+  @if (error) { <div class="alert alert-danger" role="alert">{{ error }}</div> }
+  @if (message) { <div class="alert alert-success" role="status">{{ message }}</div> }
+  @if (!reviewOnly) {
+  <section class="panel">
+    <h2>Editores</h2>
+    <label for="org">Organización</label>
+    <select id="org" class="form-select" [(ngModel)]="orgId" (ngModelChange)="selectOrg()">
+      <option value="">Selecciona un editor</option>
+      @for (org of orgs; track org.id) { <option [value]="org.id">{{ org.name }} · {{ org.role === 'OWNER' ? 'Propietario' : org.role === 'EDITOR' ? 'Editor' : 'Solo lectura' }}</option> }
+    </select>
+    <details class="mt-3"><summary>Administrar editor y colaboradores</summary>
+    <div class="fields mt-3">
+      <label>Nombre del nuevo editor<input class="form-control" [(ngModel)]="orgName" maxlength="120"></label>
+    </div>
+    <div class="actions"><button class="btn btn-primary" (click)="createOrg()" [disabled]="busy || orgName.trim().length < 2">Crear editor</button></div>
+    @if (orgId) {
+      <div class="fields mt-3">
+        <label>Correo del colaborador<input class="form-control" type="email" [(ngModel)]="email"></label>
+        <label>Acceso<select class="form-select" [(ngModel)]="role"><option value="EDITOR">Editar versiones</option><option value="VIEWER">Solo lectura</option></select></label>
+      </div>
+      <div class="actions"><button class="btn btn-outline-primary" (click)="invite()" [disabled]="busy || !email || !isOwner">Agregar colaborador</button></div>
+    }
+    </details>
+  </section>
+  @if (orgId) {
+    <section class="panel">
+      <h2>Aplicaciones</h2>
+      <label>Aplicación<select class="form-select" [(ngModel)]="appId" (ngModelChange)="selectApp()">
+        <option value="">Selecciona una aplicación</option>
+        @for (app of apps; track app.id) { <option [value]="app.id">{{ app.slug }}</option> }
+      </select></label>
+      <details class="mt-3"><summary>Crear aplicación</summary>
+      <div class="fields mt-3"><label>Identificador nuevo<input class="form-control" [(ngModel)]="slug" placeholder="mi-conector"></label></div>
+      <div class="actions"><button class="btn btn-outline-primary" (click)="createApp()" [disabled]="busy || !slug || !canEdit">Crear aplicación</button></div>
+      </details>
+    </section>
+  }
+  @if (appId) {
+    <section class="panel">
+      <h2>Versiones</h2>
+      <div class="actions"><button class="btn btn-outline-secondary" type="button" (click)="createInvitation()" [disabled]="busy || !canEdit">Crear invitación privada</button></div>
+      @if (invitation) {
+        <label class="mt-3">Código de un solo uso<input class="form-control" readonly [value]="invitation"></label>
+        <button class="btn btn-sm btn-outline-secondary mt-2" (click)="invitation = ''">Ocultar código</button>
+      }
+      @for (v of versions; track v.id) {
+        <div class="record">
+          <strong>{{ v.version }}</strong> · {{ statusLabel(v.status) }}
+          @if (canSandbox(v)) {
+            <div class="actions"><button class="btn btn-sm btn-outline-secondary" type="button"
+              (click)="openSandbox(v)" [disabled]="busy || !canEdit">Probar catálogo aislado</button></div>
+          }
+          @for (event of v.history; track $index) { <div class="small text-muted">{{ statusLabel(event.status) }} · {{ event.reason }}</div> }
+          @if (v.status === 'DRAFT') {
+            <div class="actions"><button class="btn btn-sm btn-outline-primary" (click)="edit(v)">Editar</button>
+              <button class="btn btn-sm btn-primary" (click)="submit(v)" [disabled]="busy">Enviar a revisión</button></div>
+          }
+          @if (v.status === 'CHANGES_REQUESTED' && canEdit) {
+            <button class="btn btn-sm btn-outline-primary mt-2" (click)="edit(v)">Corregir y preparar reenvío</button>
+          }
+          @if (v.status !== 'DRAFT' && canEdit) {
+            <button type="button" class="btn btn-sm btn-outline-secondary mt-2" (click)="copyDraft(v)">Crear nueva versión desde esta</button>
+          }
+        </div>
+      } @empty { <p class="text-muted">Todavía no hay versiones.</p> }
+      @if (sandbox) {
+        <div class="panel">
+          <h3 class="fs-6">Acceso temporal de prueba</h3>
+          <p>Catálogo sintético de solo lectura. El acceso vence en {{ sandbox.expires_in / 60 }} minutos.</p>
+          <label>Ruta de consulta<input class="form-control" readonly [value]="sandbox.catalog_path"></label>
+          <label class="mt-2">Token de prueba<input class="form-control" readonly
+            [type]="showSandboxToken ? 'text' : 'password'" [value]="sandbox.access_token"></label>
+          <div class="actions"><button class="btn btn-sm btn-outline-secondary" type="button"
+            (click)="showSandboxToken = !showSandboxToken">{{ showSandboxToken ? 'Ocultar token' : 'Mostrar token' }}</button>
+            <button class="btn btn-sm btn-outline-secondary" type="button"
+              (click)="sandbox = null; showSandboxToken = false">Cerrar acceso</button></div>
+        </div>
+      }
+      <div class="actions"><button class="btn btn-primary" (click)="newDraft()" [disabled]="!canEdit">Nuevo borrador</button>
+        <button class="btn btn-outline-secondary" (click)="downloadTemplate()">Descargar plantilla</button>
+        <label class="btn btn-outline-secondary">Importar manifiesto<input type="file" accept=".json,application/json" hidden (change)="importTemplate($event)"></label></div>
+      @if (draftOpen) {
+      <h3 class="mt-4">{{ editingId ? 'Editar borrador' : 'Nuevo borrador' }}</h3>
+      <p class="small text-muted">{{ selectedOrg?.name }} · {{ selectedApp?.slug }} · Borrador</p>
+      <form #draftForm="ngForm" (ngSubmit)="save()">
+        <div class="fields">
+          <label>Versión<input class="form-control" name="version" [(ngModel)]="version" required pattern="[0-9]+\.[0-9]+\.[0-9]+" [readonly]="!!editingId"></label>
+          <label>Nombre<input class="form-control" name="name" [(ngModel)]="manifest.name" required minlength="2"></label>
+          <label>Categoría<input class="form-control" name="category" [(ngModel)]="manifest.category"></label>
+          <label>Distribución<select class="form-select" name="distribution" [(ngModel)]="manifest.distribution"><option value="public">Pública</option><option value="private">Privada por invitación</option></select></label>
+          <label>Soporte HTTPS<input class="form-control" name="support" type="url" pattern="https://.+" [(ngModel)]="manifest.support_url" required></label>
+          <label>Privacidad HTTPS<input class="form-control" name="privacy" type="url" pattern="https://.+" [(ngModel)]="manifest.privacy_url" required></label>
+          <label>Documentación HTTPS<input class="form-control" name="docs" type="url" pattern="https://.+" [(ngModel)]="manifest.docs_url" required></label>
+          <label>Configuración HTTPS (opcional)<input class="form-control" name="setup" type="url" pattern="https://.+" [(ngModel)]="manifest.setup_url"></label>
+          <label>Eventos HTTPS (opcional)<input class="form-control" name="events" type="url" pattern="https://.+" [(ngModel)]="manifest.events_url"></label>
+        </div>
+        <label class="mt-3">Descripción<textarea class="form-control" name="description" [(ngModel)]="manifest.description" required minlength="10"></textarea></label>
+        <label class="mt-3">Evidencia de pruebas para revisión<textarea class="form-control" name="testEvidence" maxlength="4000" [(ngModel)]="manifest.test_evidence" placeholder="Describe las pruebas realizadas y sus resultados."></textarea></label>
+        <p class="small text-muted mt-2">Precio de publicación · Gratis</p>
+        <div class="fields mt-3">
+          <label>Subir icono<input class="form-control" type="file" accept="image/png,image/jpeg,image/webp,image/gif" (change)="uploadImage($event, 'icon')" [disabled]="busy || !canEdit"></label>
+          <label>Subir captura<input class="form-control" type="file" accept="image/png,image/jpeg,image/webp,image/gif" (change)="uploadImage($event, 'screenshot')" [disabled]="busy || !canEdit"></label>
+        </div>
+        @if (manifest.icon_url) { <div class="small text-muted">Icono: {{ manifest.icon_url }}</div> }
+        <label class="mt-3">Capturas HTTPS, una por línea<textarea class="form-control" name="screenshots" [(ngModel)]="screenshotsText"></textarea></label>
+        <fieldset class="mt-3"><legend class="fs-6">Permisos y capacidades</legend>
+          <label><input type="checkbox" [checked]="manifest.requested_scopes.includes('products:read')" (change)="toggle('requested_scopes', 'products:read', $any($event.target).checked)"> Leer catálogo</label>
+          <label><input type="checkbox" [checked]="manifest.capabilities.includes('external_api')" (change)="toggle('capabilities', 'external_api', $any($event.target).checked)"> API externa</label>
+          <label><input type="checkbox" [checked]="manifest.capabilities.includes('webhooks')" (change)="toggle('capabilities', 'webhooks', $any($event.target).checked)"> Eventos</label>
+        </fieldset>
+        <div class="panel"><strong>Vista previa de la ficha</strong><h4>{{ manifest.name || 'Nombre de la aplicación' }}</h4>
+          <p>{{ manifest.description || 'Descripción de la aplicación' }}</p>
+          <div>Editor · {{ selectedOrg?.name }}</div><div>Versión · {{ version }}</div>
+          <div>Precio · Gratis</div><div>Permisos · {{ manifest.requested_scopes.join(', ') || 'Sin permisos solicitados' }}</div>
+          <div>Distribución · {{ manifest.distribution === 'public' ? 'Pública' : 'Privada' }}</div></div>
+        @if (draftForm.invalid && draftForm.touched) { <p class="text-danger">Revisa los campos obligatorios y las direcciones HTTPS.</p> }
+        <button class="btn btn-primary mt-3" type="submit" [disabled]="busy || draftForm.invalid || !canEdit">Guardar borrador</button>
+        <button class="btn btn-outline-secondary mt-3 ms-2" type="button" (click)="resetDraft()">Cerrar borrador</button>
+      </form>
+      }
+    </section>
+  }
+  }
+  @if (admin && reviewOnly) {
+    <section class="panel">
+      <h2>Revisión de plataforma</h2>
+      <div class="actions" role="group" aria-label="Filtrar revisiones">
+        <button class="btn btn-sm" [class.btn-primary]="reviewView === 'pending'" (click)="reviewView = 'pending'">Pendientes</button>
+        <button class="btn btn-sm" [class.btn-primary]="reviewView === 'history'" (click)="reviewView = 'history'">Historial</button>
+      </div>
+      @for (v of visibleReviews; track v.id) {
+        <div class="record"><strong>{{ v.manifest['name'] }} · {{ v.version }}</strong> · {{ statusLabel(v.status) }}
+          <div class="small">Editor: {{ v.publisher }} · {{ v.app_slug }}</div>
+          <div class="small">Empresas con instalación activa · {{ v.active_companies || 0 }}</div>
+          <div class="small">{{ v.manifest['description'] }}</div>
+          <div class="small">Permisos: {{ v.manifest['requested_scopes'] }}</div>
+          @if (newScopes(v).length) { <div class="small text-warning">Permisos nuevos · {{ newScopes(v).join(', ') }}</div> }
+          <div class="small">Precio · {{ v.manifest['pricing_model'] === 'free' || !v.manifest['pricing_model'] ? 'Gratis' : v.manifest['pricing_model'] }}</div>
+          <details><summary>Evidencia de pruebas</summary><p class="small mb-0">{{ v.manifest['test_evidence'] || 'Sin evidencia adjunta' }}</p></details>
+          <div class="small">Soporte: {{ v.manifest['support_url'] }} · Privacidad: {{ v.manifest['privacy_url'] }}</div>
+          @if (changeKeys(v).length) {
+            <details><summary>Cambios respecto a la versión publicada</summary>
+              @for (key of changeKeys(v); track key) {
+                <div class="small">{{ key }}: {{ display(v.changes?.[key]?.before) }} → {{ display(v.changes?.[key]?.after) }}</div>
+              }
+            </details>
+          }
+          <div class="actions">
+            <label>Motivo para esta versión<input class="form-control" [(ngModel)]="reviewReasons[v.id]"></label>
+            @switch (v.status) {
+              @case ('SUBMITTED') { <button class="btn btn-sm btn-primary" (click)="review(v, 'review')">Iniciar revisión</button> }
+              @case ('IN_REVIEW') { <button class="btn btn-sm btn-outline-danger" (click)="review(v, 'request_changes')">Solicitar cambios</button>
+                <button class="btn btn-sm btn-primary" (click)="review(v, 'approve')">Aprobar</button> }
+              @case ('APPROVED') { <button class="btn btn-sm btn-primary" (click)="review(v, 'publish')">Publicar</button> }
+              @case ('PUBLISHED') { <button class="btn btn-sm btn-outline-danger" (click)="review(v, 'suspend')">Suspender</button>
+                <button class="btn btn-sm btn-outline-danger" (click)="review(v, 'withdraw')">Retirar</button>
+                <button class="btn btn-sm btn-outline-secondary" (click)="review(v, 'rollback')">Restaurar esta versión</button> }
+              @case ('SUSPENDED') { <button class="btn btn-sm btn-outline-danger" (click)="review(v, 'withdraw')">Retirar</button> }
+            }
+          </div>
+        </div>
+      } @empty { <p class="text-muted">No hay versiones enviadas.</p> }
+    </section>
+  }
+</main>

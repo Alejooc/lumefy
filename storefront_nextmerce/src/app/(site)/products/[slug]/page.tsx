@@ -64,10 +64,13 @@ export async function generateMetadata({
 
 const ProductDetailsPage = async ({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ variant?: string }>;
 }) => {
   const { slug } = await params;
+  const { variant } = await searchParams;
 
   try {
     const data = await loadShopDetailsViewModel(slug);
@@ -91,6 +94,7 @@ const ProductDetailsPage = async ({
           relatedItems={data.relatedItems}
           productTemplate={data.productTemplate}
           addiWidget={data.addiWidget}
+          initialVariantId={variant}
         />
       </main>
     );

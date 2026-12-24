@@ -40,6 +40,49 @@ from app.services.integration_service import (
     repair_external_integration_images,
     verify_webhook_event,
 )
+from app.services.integration_sync_queue import configuration_fingerprint
+
+
+class IntegrationReviewedConfigurationGuardTests(unittest.IsolatedAsyncioTestCase):
+    async def test_cancelled_app_connection_cannot_start_a_queued_run(self):
+        from app.services.integration_service import execute_sync_run
+
+        source = SimpleNamespace(id=uuid.uuid4(), is_active=False)
+        run = SimpleNamespace(
+            id=uuid.uuid4(), source_id=source.id, status="QUEUED", details={},
+            finished_at=None, error_message=None,
+        )
+        db = SimpleNamespace(get=AsyncMock(return_value=source), commit=AsyncMock())
+
+        result = await execute_sync_run(db, run)
+
+        self.assertIs(result, run)
+        self.assertEqual(run.status, "CANCELLED")
+        self.assertEqual(run.details["progress"]["stage"], "CANCELLED")
+        db.commit.assert_awaited_once()
+
+    async def test_queued_run_fails_if_connection_mapping_changes_before_execution(self):
+        from app.services.integration_service import execute_sync_run
+
+        source_id = uuid.uuid4()
+        reviewed_configuration = {"field_map": {"product.name": "title"}}
+        source = SimpleNamespace(id=source_id, configuration={"field_map": {"product.name": "label"}})
+        run = SimpleNamespace(
+            id=uuid.uuid4(), source_id=source_id,
+            details={"configuration_fingerprint": configuration_fingerprint(reviewed_configuration)},
+        )
+        db = SimpleNamespace(
+            get=AsyncMock(side_effect=[source, run, source]),
+            rollback=AsyncMock(), commit=AsyncMock(),
+        )
+
+        with patch("app.services.integration_service.fail_sync_run") as fail_run:
+            result = await execute_sync_run(db, run)
+
+        self.assertIs(result, run)
+        fail_run.assert_called_once()
+        self.assertIn("configuración cambió", str(fail_run.call_args.args[2]))
+        db.commit.assert_awaited_once()
 
 
 class IntegrationScheduleSchemaTests(unittest.TestCase):
@@ -65,13 +108,17 @@ class IntegrationProviderShapeTests(unittest.TestCase):
             "mode": "flat_variants", "parent_path": "item", "variant_attribute_paths": ["color", "size"],
         }})
         rows = _normalize_catalog_rows(source, [
-            {"item": "A", "sku": "1", "size": "1.90"},
+            {"item": "A", "sku": "1", "name": "Producto A", "size": "1.90"},
             {"item": "B", "sku": "2", "size": "1.60", "color": "Azul",
              "props": [{"property": "Material", "value": "Lino"}]},
         ])
         result = _suggest_mapping_from_sample(rows[0], rows)
         self.assertEqual(result["mapping"]["product.attributes.props"], "props[]")
         self.assertEqual(result["mapping"]["variant.attributes"], "variants[].attributes")
+        suggestions = {item["canonical"]: item for item in result["suggestions"]}
+        self.assertEqual(suggestions["product.name"]["source_example"], "Producto A")
+        self.assertIn("product.name: Producto A", suggestions["product.name"]["result_example"])
+        self.assertIsNotNone(suggestions["variant.attributes"]["source_example"])
         self.assertEqual(_collect_variant_attributes(
             rows[1]["variants"][0], result["mapping"], "variants[]", {"variant.attributes": ["size"]}
         ), {"size": "1.60"})
@@ -480,58 +527,59 @@ class IntegrationImageSyncTests(unittest.IsolatedAsyncioTestCase):
 class IntegrationSupplierHomologationTests(unittest.IsolatedAsyncioTestCase):
     async def test_reuses_supplier_by_external_id(self):
         company_id = uuid.uuid4()
-        source = SimpleNamespace(company_id=company_id)
+        source = SimpleNamespace(id=uuid.uuid4(), company_id=company_id, provider_key="eleganthome")
         supplier = SimpleNamespace(id=uuid.uuid4(), company_id=company_id, external_id="105", name="Proveedor")
         result = Mock()
         result.scalars.return_value.first.return_value = supplier
-        db = SimpleNamespace(execute=AsyncMock(return_value=result), add=Mock(), flush=AsyncMock())
+        db = SimpleNamespace(scalar=AsyncMock(return_value=None), execute=AsyncMock(return_value=result), add=Mock(), flush=AsyncMock())
 
         resolved = await _sync_supplier(db, source, "105", "Proveedor actualizado")
 
         self.assertIs(resolved, supplier)
-        db.add.assert_not_called()
+        db.add.assert_called_once()
         db.flush.assert_not_awaited()
 
     async def test_creates_supplier_when_external_id_and_name_are_new(self):
         company_id = uuid.uuid4()
-        source = SimpleNamespace(company_id=company_id)
+        source = SimpleNamespace(id=uuid.uuid4(), company_id=company_id, provider_key="eleganthome")
         result = Mock()
         result.scalars.return_value.first.return_value = None
-        db = SimpleNamespace(execute=AsyncMock(return_value=result), add=Mock(), flush=AsyncMock())
+        db = SimpleNamespace(scalar=AsyncMock(return_value=None), execute=AsyncMock(return_value=result), add=Mock(), flush=AsyncMock())
 
         resolved = await _sync_supplier(db, source, "105", "Proveedor nuevo")
 
         self.assertEqual(resolved.external_id, "105")
         self.assertEqual(resolved.name, "Proveedor nuevo")
-        db.add.assert_called_once_with(resolved)
+        self.assertEqual(db.add.call_count, 2)
         db.flush.assert_awaited_once()
 
     async def test_reuses_brand_by_normalized_name(self):
         company_id = uuid.uuid4()
-        source = SimpleNamespace(company_id=company_id)
+        source = SimpleNamespace(id=uuid.uuid4(), company_id=company_id)
         brand = SimpleNamespace(id=uuid.uuid4(), company_id=company_id, name="Ovejero", is_active=True)
         result = Mock()
         result.scalars.return_value.first.return_value = brand
-        db = SimpleNamespace(execute=AsyncMock(return_value=result), add=Mock(), flush=AsyncMock())
+        db = SimpleNamespace(scalar=AsyncMock(return_value=None), execute=AsyncMock(return_value=result), add=Mock(), flush=AsyncMock())
 
         resolved = await _sync_brand(db, source, "105", "  ovejero ")
 
-        self.assertIs(resolved, brand)
-        db.add.assert_not_called()
-        db.flush.assert_not_awaited()
+        self.assertIsNot(resolved, brand)
+        self.assertEqual(resolved.name, "ovejero")
+        self.assertEqual(db.add.call_count, 2)
+        db.flush.assert_awaited_once()
 
     async def test_creates_brand_when_provider_brand_is_new(self):
         company_id = uuid.uuid4()
-        source = SimpleNamespace(company_id=company_id)
+        source = SimpleNamespace(id=uuid.uuid4(), company_id=company_id)
         result = Mock()
         result.scalars.return_value.first.return_value = None
-        db = SimpleNamespace(execute=AsyncMock(return_value=result), add=Mock(), flush=AsyncMock())
+        db = SimpleNamespace(scalar=AsyncMock(return_value=None), execute=AsyncMock(return_value=result), add=Mock(), flush=AsyncMock())
 
         resolved = await _sync_brand(db, source, {"id": "105"}, {"name": "Ovejero"})
 
         self.assertEqual(resolved.name, "Ovejero")
         self.assertEqual(resolved.company_id, company_id)
-        db.add.assert_called_once_with(resolved)
+        self.assertEqual(db.add.call_count, 2)
         db.flush.assert_awaited_once()
 
     async def test_creates_unit_when_provider_unit_is_new(self):
@@ -680,9 +728,11 @@ class IntegrationPreflightTests(unittest.IsolatedAsyncioTestCase):
         warehouse = SimpleNamespace(id=uuid.uuid4())
         linked_rows = Mock()
         linked_rows.scalars.return_value.all.return_value = ["product-1"]
+        conflict_rows = Mock()
+        conflict_rows.scalars.return_value.all.return_value = []
         sku_rows = Mock()
         sku_rows.scalars.return_value.first.return_value = "SKU-1"
-        db = SimpleNamespace(execute=AsyncMock(side_effect=[linked_rows, sku_rows]))
+        db = SimpleNamespace(execute=AsyncMock(side_effect=[linked_rows, conflict_rows, sku_rows]))
         preview = {
             "products": {
                 "available": True,

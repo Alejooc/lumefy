@@ -28,6 +28,35 @@ interface SupplierStatementEntry {
     balance_after: number;
 }
 
+interface SupplierProductOffer {
+    id: string;
+    product_id: string;
+    product_name?: string | null;
+    variant_id?: string | null;
+    variant_name?: string | null;
+    supplier_sku?: string | null;
+    unit_cost?: number | null;
+    currency?: string | null;
+    is_preferred: boolean;
+}
+
+interface SupplierPurchaseSummary {
+    id: string;
+    status: string;
+    total_amount: number;
+    created_at: string;
+    reference_number?: string | null;
+}
+
+interface SupplierIntegrationSummary {
+    id: string;
+    name: string;
+    provider_key: string;
+    status: string;
+    last_synced_at?: string | null;
+    default_supplier_id?: string | null;
+}
+
 @Component({
     selector: 'app-supplier-view',
     standalone: true,
@@ -45,7 +74,18 @@ export class SupplierViewComponent implements OnInit {
     private supplierChanged = new Subject<void>();
 
     get canManageInventory() { return this.permissions.hasPermission('manage_inventory'); }
+    get canManageCompany() { return this.permissions.hasPermission('manage_company'); }
+    get canViewPurchases() { return this.permissions.hasPermission('view_inventory') || this.canManageInventory; }
     statement: SupplierStatement | null = null;
+    productOffers: SupplierProductOffer[] = [];
+    purchases: SupplierPurchaseSummary[] = [];
+    supplierConnections: SupplierIntegrationSummary[] = [];
+    isLoadingProducts = false;
+    isLoadingPurchases = false;
+    isLoadingConnections = false;
+    productOffersError = '';
+    purchasesError = '';
+    connectionsError = '';
     isLoading = true;
     supplierLoadError = "";
     supplierCanRetry = true;
@@ -87,13 +127,18 @@ export class SupplierViewComponent implements OnInit {
             this.supplierChanged.next();
             this.supplier = null;
             this.statement = null;
+            this.productOffers = [];
+            this.purchases = [];
+            this.supplierConnections = [];
             this.activeTab = 'general';
             this.showPaymentModal = false;
             this.isLoading = true;
             this.supplierId = params.get('id');
             if (this.supplierId) {
                 this.loadSupplier();
-                if (this.canManageInventory) this.loadStatement();
+                if (this.canManageInventory) { this.loadStatement(); this.loadProductOffers(); }
+                if (this.canViewPurchases) this.loadPurchases();
+                if (this.canManageCompany) this.loadSupplierConnections();
             } else {
                 this.router.navigate(['/purchasing/suppliers']);
             }
@@ -145,8 +190,72 @@ export class SupplierViewComponent implements OnInit {
         });
     }
 
+    loadProductOffers() {
+        if (!this.canManageInventory || !this.supplierId) return;
+        this.isLoadingProducts = true;
+        this.productOffersError = '';
+        this.api.get<SupplierProductOffer[]>(`/supplier-product-links/?supplier_id=${encodeURIComponent(this.supplierId)}`)
+            .pipe(takeUntil(this.supplierChanged), takeUntilDestroyed(this.destroyRef))
+            .subscribe({
+                next: offers => { this.productOffers = offers; this.isLoadingProducts = false; this.cdr.detectChanges(); },
+                error: () => { this.isLoadingProducts = false; this.productOffersError = 'No se pudieron cargar las referencias del proveedor.'; this.cdr.detectChanges(); }
+            });
+    }
+
+    loadPurchases(): void {
+        if (!this.canViewPurchases || !this.supplierId) return;
+        this.isLoadingPurchases = true;
+        this.purchasesError = '';
+        this.api.get<SupplierPurchaseSummary[]>(`/purchases/?supplier_id=${encodeURIComponent(this.supplierId)}&limit=100`)
+            .pipe(takeUntil(this.supplierChanged), takeUntilDestroyed(this.destroyRef))
+            .subscribe({
+                next: rows => { this.purchases = rows; this.isLoadingPurchases = false; this.cdr.detectChanges(); },
+                error: () => { this.isLoadingPurchases = false; this.purchasesError = 'No se pudieron cargar las compras de este proveedor.'; this.cdr.detectChanges(); }
+            });
+    }
+
+    loadSupplierConnections(): void {
+        if (!this.canManageCompany || !this.supplierId) return;
+        this.isLoadingConnections = true;
+        this.connectionsError = '';
+        this.api.get<SupplierIntegrationSummary[]>('/integrations/sources')
+            .pipe(takeUntil(this.supplierChanged), takeUntilDestroyed(this.destroyRef))
+            .subscribe({
+                next: sources => {
+                    this.supplierConnections = sources.filter(source => source.default_supplier_id === this.supplierId);
+                    this.isLoadingConnections = false;
+                    this.cdr.detectChanges();
+                },
+                error: () => { this.isLoadingConnections = false; this.connectionsError = 'No se pudieron cargar las conexiones de este proveedor.'; this.cdr.detectChanges(); }
+            });
+    }
+
     setTab(tab: string) {
         this.activeTab = tab;
+    }
+
+    get tabs(): { id: string; label: string }[] {
+        return [
+            { id: 'general', label: 'Información general' },
+            ...(this.canManageInventory ? [{ id: 'statement', label: 'Estado de cuenta' }, { id: 'products', label: 'Productos y referencias' }] : []),
+            ...(this.canViewPurchases ? [{ id: 'purchases', label: 'Compras' }] : []),
+            ...(this.canManageCompany ? [{ id: 'connections', label: 'Conexiones' }] : [])
+        ];
+    }
+
+    onTabKey(event: KeyboardEvent, index: number): void {
+        const count = this.tabs.length;
+        const next = event.key === 'ArrowRight' ? (index + 1) % count
+            : event.key === 'ArrowLeft' ? (index + count - 1) % count
+            : event.key === 'Home' ? 0 : event.key === 'End' ? count - 1 : -1;
+        if (next < 0) return;
+        event.preventDefault();
+        this.setTab(this.tabs[next].id);
+        document.getElementById('supplier-tab-' + this.tabs[next].id)?.focus();
+    }
+
+    connectionStatus(status: string): string {
+        return ({ CONNECTED: 'Conectada', DISABLED: 'Deshabilitada', ERROR: 'Con errores', DRAFT: 'Borrador' } as Record<string, string>)[status] || status;
     }
 
     get hasPendingPayment(): boolean { return !!this.supplierId && !!this.payments.get(this.supplierId); }

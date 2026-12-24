@@ -1,26 +1,31 @@
 <div class="integrations-page">
   <div class="page-header d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
     <div>
-      <h4 class="mb-1">ElegantHome</h4>
-      <p class="text-muted mb-0">Conecta ElegantHome para sincronizar productos, precios, inventario y órdenes con Lumefy.</p>
+      <h4 class="mb-1">Integraciones</h4>
+      <p class="text-muted mb-0">Conecta una API REST o configura el adaptador ElegantHome existente.</p>
     </div>
-    <button class="btn btn-primary" (click)="openCreate()">
+    @if (!showForm) { <button class="btn btn-primary" (click)="openCreate()">
       <i class="ti ti-plus me-1"></i> Nueva conexión
-    </button>
+    </button> }
   </div>
 
+  @if (contextAppSlug) { <p class="small text-muted">Conexiones de {{ contextAppSlug }}</p> }
+  @if (contextError) { <div class="alert alert-warning" role="alert">{{ contextError }}</div> }
+  @if (dependencyError) { <div class="alert alert-warning" role="alert">{{ dependencyError }}
+    <button type="button" class="btn btn-sm btn-outline-dark ms-2" (click)="loadDependencies()">Reintentar</button></div> }
+
   <div class="alert alert-info border-0 mb-4">
-    <strong>Una app, una conexión segura:</strong> actualiza el catálogo cuando cambien productos o precios y mueve el inventario manualmente o por intervalos. Las credenciales se almacenan cifradas y nunca se muestran en el panel.
+    <strong>Una conexión segura por cuenta:</strong> define el proveedor, endpoints y sincronización para esta empresa. Las credenciales se almacenan cifradas y nunca se muestran en el panel.
   </div>
 
   @if (showForm) {
     <div class="card mb-4 form-card">
       <div class="card-header d-flex justify-content-between align-items-center">
-        <h5 class="mb-0">{{ editingId ? 'Editar conexión' : 'Conectar ElegantHome' }}</h5>
-        <button class="btn btn-sm btn-outline-secondary" (click)="closeForm()">Cerrar</button>
+        <h5 class="mb-0">{{ editingId ? 'Editar conexión' : 'Nueva conexión' }}</h5>
+        <button class="btn btn-sm btn-outline-secondary" (click)="requestClose()">Cerrar</button>
       </div>
-      <div class="card-body">
-        <div class="form-tabs" role="tablist" aria-label="Configuración de ElegantHome">
+      <div class="card-body" (input)="draftTestResult = null" (change)="draftTestResult = null">
+        <div class="form-tabs" role="tablist" aria-label="Configuración de la integración">
           <button
             type="button"
             class="form-tab"
@@ -66,17 +71,59 @@
           <div class="form-tab-panel" id="integration-panel-connection" role="tabpanel" aria-labelledby="integration-tab-connection">
             <div class="form-panel-intro">
               <div class="eyebrow">Paso 1 · Compartido</div>
-              <h6>Conecta el proveedor</h6>
+              <h6>Define la conexión</h6>
               <p>Estos datos se usan para las dos sincronizaciones. El token se almacena cifrado y no vuelve a mostrarse.</p>
             </div>
             <div class="row g-3">
               <div class="col-md-6">
+                <label class="form-label" for="integration-provider">Conector</label>
+                  <select id="integration-provider" class="form-select" [(ngModel)]="form.provider_key" [disabled]="!!contextAppSlug && !editingId">
+                  @for (connector of connectors; track connector.provider_key) {
+                    <option [value]="connector.provider_key">{{ connector.name }} · v{{ connector.version }}</option>
+                  }
+                </select>
+                @if (selectedConnector; as connector) {
+                  <small class="text-muted d-block">Capacidades: {{ connector.capabilities.join(' · ') }}{{ connector.app_slug ? ' · Requiere instalación de app por empresa' : '' }}</small>
+                  <small class="text-muted d-block">Entidades: {{ connector.entities.join(' · ') }} · Auth: {{ connector.auth_types.join(' · ') }} · Paginación: {{ connector.pagination_modes.join(' · ') }}</small>
+                } @else {
+                  <small class="text-danger">No se cargó la lista de conectores. Reintenta antes de guardar.</small>
+                }
+              </div>
+              <div class="col-md-6">
                 <label class="form-label">Nombre de la conexión</label>
-                <input aria-label="Nombre de la conexión" class="form-control" [(ngModel)]="form.name" placeholder="Ej. Cuenta principal">
+              <input id="integration-name" aria-label="Nombre de la conexión" class="form-control" [(ngModel)]="form.name" placeholder="Ej. Cuenta principal">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="integration-default-supplier">Proveedor comercial predeterminado <span class="text-muted">(opcional)</span></label>
+                <select id="integration-default-supplier" class="form-select" [(ngModel)]="form.default_supplier_id">
+                  <option value="">Sin proveedor predeterminado</option>
+                  @for (supplier of suppliers; track supplier.id) { <option [value]="supplier.id">{{ supplier.name }}</option> }
+                </select>
+                @if (canCreateSupplier) {
+                  <div><button type="button" class="btn btn-sm btn-link px-0" (click)="quickSupplierOpen = !quickSupplierOpen">Crear proveedor</button></div>
+                }
+                @if (quickSupplierOpen) {
+                  <label class="form-label" for="quick-connection-supplier">Nombre del proveedor</label>
+                  <input id="quick-connection-supplier" class="form-control" [(ngModel)]="quickSupplierName">
+                  <button type="button" class="btn btn-sm btn-primary mt-2" (click)="createQuickSupplier()"
+                    [disabled]="quickSupplierBusy || quickSupplierName.trim().length < 2">Guardar proveedor</button>
+                }
+                <small class="text-muted">La conexión y el proveedor son registros distintos. Elegirlo no mezcla otras empresas.</small>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label" for="integration-currency">Moneda del catálogo <span class="text-muted">(si se conoce)</span></label>
+                <input id="integration-currency" class="form-control text-uppercase" [(ngModel)]="form.currency" maxlength="10" placeholder="COP">
+                <small class="text-muted">Sin código declarado, el precio externo no se usa para listas de venta.</small>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label" for="integration-price-age">Vigencia máxima de precios (minutos)</label>
+                <input id="integration-price-age" class="form-control" type="number" min="1" max="525600" step="1"
+                  [(ngModel)]="form.price_max_age_minutes" placeholder="Sin límite configurado">
+                <small class="text-muted">Las listas dejan de usar precios de esta fuente al vencer.</small>
               </div>
               <div class="col-md-6">
                 <label class="form-label">URL base</label>
-                <input aria-label="URL base" class="form-control" [(ngModel)]="form.base_url" placeholder="https://api.proveedor.com">
+                <input id="integration-base-url" aria-label="URL base" class="form-control" [(ngModel)]="form.base_url" placeholder="https://api.proveedor.com">
               </div>
               <div class="col-md-4">
                 <label class="form-label">Autenticación</label>
@@ -94,7 +141,28 @@
                 <label class="form-label">Header de API key</label>
                 <input aria-label="Header de API key" class="form-control" [(ngModel)]="form.api_key_header" placeholder="X-API-Key">
               </div>
+              <div class="col-12"><details class="border rounded p-3"><summary class="fw-semibold">Opciones avanzadas de órdenes y eventos</summary><div class="row g-3 mt-1">
               <div class="col-12"><h6 class="form-section-title mt-2">Creación de órdenes externas</h6></div>
+              @if (form.provider_key !== 'eleganthome') {
+                <div class="col-md-6">
+                  <label class="form-label">Uso de la conexión</label>
+                  <select class="form-select" [(ngModel)]="form.orders_mode">
+                    <option value="">Configuración anterior</option><option value="catalog">Solo catálogo</option><option value="inbound">Importar ventas externas</option>
+                    <option value="outbound">Preparar abastecimiento</option>
+                  </select>
+                </div>
+                @if (form.orders_mode === 'outbound') {
+                  <div class="col-md-6"><label class="form-label">Ruta de creación en pruebas</label>
+                    <input class="form-control" [(ngModel)]="form.orders_create_path" placeholder="/test/orders"></div>
+                  <div class="col-md-6"><label class="form-label">Ruta de seguimiento</label>
+                    <input class="form-control" [(ngModel)]="form.orders_status_path" placeholder="/test/orders/{id}"></div>
+                  <div class="col-12">
+                    <label class="me-3"><input type="checkbox" [(ngModel)]="form.orders_sandbox"> Entorno de pruebas</label>
+                    <label><input type="checkbox" [(ngModel)]="form.orders_idempotency"> El proveedor admite Idempotency-Key</label>
+                  </div>
+                }
+              }
+              @if (form.orders_mode === 'outbound') {
               <div class="col-md-3">
                 <label class="form-label">Código de estado</label>
                 <input aria-label="Código de estado" class="form-control" type="number" [(ngModel)]="form.orders_state" placeholder="Ej. 76">
@@ -111,6 +179,7 @@
                 <label class="form-label">Barrio <span class="text-muted">(opcional)</span></label>
                 <input class="form-control" [(ngModel)]="form.orders_neighborhood" placeholder="Centro">
               </div>
+              }
               <div class="col-12">
                 <div class="border rounded p-3 mt-2">
                   <div class="form-check form-switch mb-2">
@@ -164,12 +233,13 @@
                         <input aria-label="Eventos que actualizan catálogo" class="form-control" [(ngModel)]="form.webhook_catalog_events" placeholder="product.updated, price.updated">
                       </div>
                       <div class="col-12">
-                        <small class="text-muted">URL para registrar en ElegantHome: <code>/api/v1/integrations/sources/{{ editingId || 'ID_DE_CONEXION' }}/webhook</code></small>
+                        <small class="text-muted">URL para registrar en el sistema proveedor: <code>/api/v1/integrations/sources/{{ editingId || 'ID_DE_CONEXION' }}/webhook</code></small>
                       </div>
                     </div>
                   }
                 </div>
               </div>
+              </div></details></div>
             </div>
           </div>
         } @else if (activeFormTab === 'catalog') {
@@ -183,7 +253,7 @@
               <div class="col-12"><h6 class="form-section-title">Endpoint de productos</h6></div>
               <div class="col-md-6">
                 <label class="form-label">Endpoint de productos</label>
-                <input aria-label="Endpoint de productos" class="form-control" [(ngModel)]="form.products_path" placeholder="/products">
+                <input id="integration-products-path" aria-label="Endpoint de productos" class="form-control" [(ngModel)]="form.products_path" placeholder="/products">
               </div>
               <div class="col-md-6">
                 <label class="form-label">Ruta de datos de productos</label>
@@ -284,6 +354,14 @@
                 </div>
               </div>
 
+              <div class="col-12">
+                <div class="form-check form-switch border rounded p-3">
+                  <input class="form-check-input" type="checkbox" id="completeCatalogSnapshot" [(ngModel)]="form.catalog_snapshot_complete">
+                  <label class="form-check-label fw-semibold" for="completeCatalogSnapshot">El catálogo consultado representa todos los productos de esta conexión</label>
+                  <small class="text-muted d-block mt-1">Actívalo solo si el endpoint recorre el catálogo completo. Si queda apagado, la simulación no inferirá productos no devueltos ni posibles bajas.</small>
+                </div>
+              </div>
+
             </div>
           </div>
         } @else {
@@ -336,12 +414,23 @@
             </div>
           </div>
         }
-        <div class="d-flex justify-content-end gap-2 mt-4">
-          <button class="btn btn-outline-secondary" (click)="closeForm()">Cancelar</button>
+        <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
+          <button class="btn btn-outline-secondary" (click)="requestClose()">Cancelar</button>
+          <button class="btn btn-outline-primary" type="button" (click)="testDraft()" [disabled]="testingDraft || saving">
+            {{ testingDraft ? 'Probando conexión…' : 'Probar y continuar' }}
+          </button>
           <button class="btn btn-primary" (click)="save()" [disabled]="saving">
-            {{ saving ? 'Guardando...' : 'Guardar conexión' }}
+            {{ saving ? 'Guardando...' : editingId ? 'Guardar cambios' : 'Guardar borrador' }}
           </button>
         </div>
+        @if (draftTestResult) {
+          <div class="alert mt-3 mb-0" [ngClass]="draftTestResult.success ? 'alert-success' : 'alert-warning'" role="status">
+            <strong>{{ draftTestResult.success ? 'Conexión probada' : 'Prueba sin cambios guardados' }}</strong>
+            <div>{{ draftTestResult.message }}</div>
+            @if (draftTestResult.success) { <small>{{ draftTestResult.sample_count }} registros de ejemplo recibidos.</small> }
+            @if (!draftTestResult.success) { <small>El formulario conserva los datos para corregir y reintentar.</small> }
+          </div>
+        }
       </div>
     </div>
   }
@@ -364,19 +453,24 @@
             @for (warning of mappingDraft.warnings; track warning) { <div>{{ warning }}</div> }
           </div>
         }
-        <div class="table-responsive mapping-table">
-          <table class="table table-sm align-middle">
-            <thead><tr><th>Campo Lumefy</th><th>Campo detectado en la API</th><th>Confianza</th><th>Alternativas</th></tr></thead>
-            <tbody>
-              @for (suggestion of mappingDraft.suggestions; track suggestion.canonical) {
-                <tr>
-                  <td>
+        <div class="mapping-fields">
+              @for (suggestion of orderedSuggestions; track suggestion.canonical) {
+                <section class="mapping-field">
+                  <div>
                     <strong>{{ canonicalLabel(suggestion.canonical) }}</strong>
                     @if (suggestion.required) { <span class="badge bg-light-danger text-danger ms-1">Requerido</span> }
                     @if (suggestion.reason) { <div class="small text-muted">{{ suggestion.reason }}</div> }
-                  </td>
-                  <td>
-                    <input class="form-control form-control-sm" [(ngModel)]="mappingValues[suggestion.canonical]" [placeholder]="suggestion.source_path || 'No detectado'">
+                    <div [class]="'small ' + mappingConfidenceClass(suggestion.confidence)">Confianza {{ suggestion.confidence }}%</div>
+                  </div>
+                  <div>
+                    <label class="form-label small">Ruta de origen para {{ canonicalLabel(suggestion.canonical) }}
+                    <input class="form-control form-control-sm" [(ngModel)]="mappingValues[suggestion.canonical]" [placeholder]="suggestion.source_path || 'No detectado'"></label>
+                    @if (suggestion.source_example) {
+                      <div class="small mt-1 text-muted"><span class="fw-semibold">Origen:</span> {{ suggestion.source_example }}</div>
+                      @if (suggestion.result_example) {
+                        <div class="small text-success"><span class="fw-semibold">Resultado de ejemplo:</span> {{ suggestion.result_example }}</div>
+                      }
+                    }
                     @if (suggestion.kind === 'attributes' && suggestion.attribute_keys.length) {
                       <div class="mt-2 rounded border bg-light p-2">
                         <div class="small text-muted">Elige las propiedades que se sincronizarán. Las desmarcadas se quitarán del catálogo en la próxima sincronización.</div>
@@ -390,13 +484,10 @@
                         </div>
                       </div>
                     }
-                  </td>
-                  <td [class]="mappingConfidenceClass(suggestion.confidence)"><strong>{{ suggestion.confidence }}%</strong></td>
-                  <td class="small text-muted">{{ suggestion.candidates.join(', ') || '—' }}</td>
-                </tr>
+                    @if (suggestion.candidates.length) { <small class="text-muted">Alternativas · {{ suggestion.candidates.join(', ') }}</small> }
+                  </div>
+                </section>
               }
-            </tbody>
-          </table>
         </div>
         <div class="d-flex justify-content-end gap-2 mt-3">
           <button class="btn btn-outline-secondary" (click)="closeMapping()">Cancelar</button>
@@ -533,7 +624,7 @@
           </div>
         }
         <div class="row g-2 mb-3">
-          <div class="col-md-6"><div class="border rounded p-2 small">Catálogo: {{ preflightResult.catalog.sample_count }} muestras · {{ preflightResult.catalog.mapped_count }} utilizables · {{ preflightResult.catalog.linked_count }} vinculadas</div></div>
+          <div class="col-md-6"><div class="border rounded p-2 small">Catálogo: {{ preflightResult.catalog.sample_count }} muestras · {{ preflightResult.catalog.mapped_count }} utilizables · {{ preflightResult.catalog.linked_count }} vinculadas · {{ preflightResult.catalog.conflict_count }} posibles conflictos</div></div>
           <div class="col-md-6"><div class="border rounded p-2 small">Inventario: {{ preflightResult.inventory.endpoint_configured ? (preflightResult.inventory.sample_count + ' muestras') : 'sin endpoint configurado' }} · {{ preflightResult.inventory.mapped_count }} utilizables</div></div>
         </div>
         <div class="list-group list-group-flush">
@@ -548,13 +639,90 @@
     </div>
   }
 
+  @if (catalogPlan) {
+    <div class="card preview-card mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center gap-2">
+        <div>
+          <h5 class="mb-1">Simulación de catálogo: {{ catalogPlanSource?.name }}</h5>
+          <small class="text-muted">Consulta paginada de solo lectura · {{ catalogPlan.received_count }} registros recibidos</small>
+        </div>
+        <button class="btn btn-sm btn-outline-secondary" (click)="catalogPlan = null; catalogPlanSource = null">Cerrar</button>
+      </div>
+      <div class="card-body">
+        @if (catalogPlan.warnings.length) {
+          <div class="alert alert-warning py-2 small">
+            @for (warning of catalogPlan.warnings; track warning) { <div>{{ warning }}</div> }
+          </div>
+        }
+        <div class="row g-2 mb-3">
+          <div class="col-6 col-lg"><div class="border rounded p-2 small">Crear <strong>{{ catalogPlan.counts.create }}</strong></div></div>
+          <div class="col-6 col-lg"><div class="border rounded p-2 small">Actualizar <strong>{{ catalogPlan.counts.update }}</strong></div></div>
+          <div class="col-6 col-lg"><div class="border rounded p-2 small">Conservar <strong>{{ catalogPlan.counts.keep }}</strong></div></div>
+          <div class="col-6 col-lg"><div class="border rounded p-2 small">Conflictos <strong>{{ catalogPlan.counts.conflict }}</strong></div></div>
+          <div class="col-6 col-lg"><div class="border rounded p-2 small">Sin identificar <strong>{{ catalogPlan.counts.invalid }}</strong></div></div>
+          <div class="col-6 col-lg"><div class="border rounded p-2 small">Bajas explícitas <strong>{{ catalogPlan.counts.explicit_removal }}</strong></div></div>
+        </div>
+        <details class="mb-3">
+          <summary class="small fw-semibold">Presencia de campos mapeados</summary>
+          <div class="row g-2 mt-1">
+            @for (field of catalogPlan.field_states | keyvalue; track field.key) {
+              <div class="col-12 col-md-6 small text-break">
+                <strong>{{ field.key }}</strong> · valores {{ field.value.value }} · ausentes {{ field.value.absent }} · nulos {{ field.value.null }} · omitidos en mapping {{ field.value.omitted }} · excluidos {{ field.value.excluded }}
+              </div>
+            }
+          </div>
+        </details>
+        @if (catalogPlan.snapshot_complete) {
+          <p class="small text-muted">No devueltos por el proveedor: {{ catalogPlan.not_returned_count }}. Lumefy conserva sus vínculos e historial; esta simulación no desvincula registros.</p>
+        } @else {
+          <p class="small text-muted">No se pueden determinar bajas porque la conexión no declara un snapshot completo. Los vínculos e historial se conservarán.</p>
+        }
+        <p class="small text-muted">Desvinculaciones: {{ catalogPlan.detached_count }}. No se eliminan vínculos automáticamente.</p>
+        @if (catalogPlan.conflicts.length) {
+          <div class="list-group list-group-flush mb-3">
+            @for (conflict of catalogPlan.conflicts; track $index) {
+              <div class="list-group-item px-0 small text-break">
+                <div><strong>ID {{ conflict.external_id }}</strong> · SKU {{ conflict.sku || 'sin SKU' }} · {{ conflict.reason }}</div>
+                  @if (conflict.homologation_allowed) {
+                  <div class="d-flex flex-column flex-sm-row gap-2 mt-2">
+                  <input class="form-control form-control-sm" [(ngModel)]="homologationQueries[conflict.external_id]" placeholder="Buscar producto local por nombre o SKU" [attr.aria-label]="'Producto local para ' + conflict.external_id">
+                  <button class="btn btn-sm btn-outline-primary flex-shrink-0" (click)="searchHomologationCandidate(conflict.external_id)" [disabled]="homologationLoadingId === conflict.external_id || (homologationQueries[conflict.external_id] || '').trim().length < 2">
+                    {{ homologationLoadingId === conflict.external_id ? 'Buscando...' : 'Buscar producto' }}
+                  </button>
+                </div>
+                @if (homologationResults[conflict.external_id]?.length) {
+                  <div class="d-flex flex-column gap-1 mt-2">
+                    @for (product of homologationResults[conflict.external_id]; track product.id) {
+                      <button class="btn btn-sm btn-light text-start text-break" (click)="homologateConflict(conflict, product)" [disabled]="homologatingExternalId === conflict.external_id">
+                        {{ homologatingExternalId === conflict.external_id ? 'Guardando...' : 'Homologar con ' + product.name + (product.sku ? ' · ' + product.sku : '') }}
+                      </button>
+                    }
+                  </div>
+                } @else if (homologationResults[conflict.external_id]) {
+                  <small class="text-muted d-block mt-2">No hay productos locales coincidentes. La sincronización no elegirá uno automáticamente.</small>
+                }
+                  } @else {
+                    <small class="text-warning-emphasis d-block mt-2">Revisa los duplicados en la respuesta del proveedor antes de homologar.</small>
+                  }
+              </div>
+            }
+          </div>
+        }
+        <button class="btn btn-primary" (click)="confirmCatalogPlan()" [disabled]="confirmingCatalogPlan || !catalogPlanSource?.is_active || isSyncActive(catalogPlanSource!, 'CATALOG')">
+          {{ confirmingCatalogPlan ? 'Encolando...' : 'Confirmar sincronización de catálogo' }}
+        </button>
+        <small class="d-block mt-2 text-muted">La cola volverá a validar que la configuración revisada no haya cambiado.</small>
+      </div>
+    </div>
+  }
+
   @if (loading) {
     <div class="text-center py-5"><div class="spinner-border text-primary"></div></div>
   } @else if (sources.length === 0) {
     <div class="card empty-state"><div class="card-body text-center py-5">
       <i class="ti ti-plug-connected empty-icon"></i>
       <h5 class="mt-3">Aún no tienes conexiones</h5>
-      <p class="text-muted">Conecta ElegantHome para comenzar a sincronizar productos e inventario.</p>
+      <p class="text-muted">Conecta un proveedor REST para comenzar a sincronizar productos e inventario.</p>
       <button class="btn btn-primary" (click)="openCreate()">Crear primera conexión</button>
     </div></div>
   } @else {
@@ -582,14 +750,20 @@
                   {{ mappingRunningId === source.id ? 'Detectando campos...' : mappingStatus(source) }}
                 </button>
                 <button class="btn btn-sm btn-outline-dark" (click)="preview(source)" [disabled]="previewingId === source.id">
-                  {{ previewingId === source.id ? 'Cargando muestra...' : 'Ver previa / debug' }}
+                  {{ previewingId === source.id ? 'Cargando muestra...' : 'Ver muestra' }}
                 </button>
                 <button class="btn btn-sm btn-outline-warning" (click)="preflight(source)" [disabled]="preflightId === source.id">
                   {{ preflightId === source.id ? 'Validando...' : 'Validar compatibilidad' }}
                 </button>
+                <button class="btn btn-sm btn-outline-info" (click)="simulateCatalog(source)" [disabled]="catalogPlanId === source.id || !source.is_active">
+                  {{ catalogPlanId === source.id ? 'Simulando catálogo...' : 'Simular catálogo' }}
+                </button>
                 <button class="btn btn-sm btn-outline-secondary" (click)="openEdit(source)">Editar</button>
-                <button class="btn btn-sm btn-outline-danger" (click)="disable(source)" [disabled]="!source.is_active">Desactivar</button>
-                <button class="btn btn-sm btn-outline-success" (click)="enable(source)" [disabled]="source.is_active">Activar</button>
+                @if (source.is_active) {
+                  <button class="btn btn-sm btn-outline-danger" (click)="disable(source)">Desactivar</button>
+                } @else {
+                  <button class="btn btn-sm btn-outline-success" (click)="enable(source)">Activar</button>
+                }
               </div>
 
               <div class="sync-grid mt-4">
@@ -641,7 +815,7 @@
                     </small>
                     <button class="btn btn-sm btn-dark" (click)="syncCatalog(source)" [disabled]="!source.is_active">
                       <i class="ti ti-refresh me-1"></i>
-                      {{ isSyncActive(source, 'CATALOG') ? 'Procesando' : 'Actualizar catálogo' }}
+                      {{ isSyncActive(source, 'CATALOG') ? 'Procesando' : 'Revisar y actualizar catálogo' }}
                     </button>
                   </div>
                 </section>
@@ -737,7 +911,7 @@
                       <span class="run-state">{{ syncStatus(source, 'ORDERS') }}</span>
                     }
                   </div>
-                  <p class="sync-description">Consulta las órdenes de ElegantHome y crea ventas internas sin duplicarlas.</p>
+                  <p class="sync-description">Consulta las órdenes del proveedor y crea ventas internas sin duplicarlas.</p>
                   @if (syncProgress(source, 'ORDERS'); as progress) {
                     <div class="sync-progress" [class.progress-complete]="progress.percent >= 100">
                       <div class="sync-progress-heading">
@@ -762,6 +936,7 @@
                   }
                   <div class="sync-lane-footer">
                     <small class="text-muted">Las órdenes sin SKU homologado quedan pendientes.</small>
+                    <button class="btn btn-sm btn-outline-secondary" (click)="reviewOrders(source)">Revisar pendientes</button>
                     <button class="btn btn-sm btn-outline-primary" (click)="syncOrders(source)" [disabled]="!source.is_active">
                       <i class="ti ti-download me-1"></i>
                       {{ isSyncActive(source, 'ORDERS') ? 'Procesando' : 'Importar órdenes' }}

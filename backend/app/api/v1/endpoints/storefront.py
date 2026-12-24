@@ -47,6 +47,7 @@ from app.models.category import Category
 from app.models.inventory import Inventory
 from app.models.inventory_movement import InventoryMovement, MovementType
 from app.models.sale import Payment, Sale, SaleItem, SaleStatus
+from app.models.logistics import SalePackage
 from app.models.product import Product
 from app.models.product_image import ProductImage
 from app.models.product_variant import ProductVariant
@@ -427,15 +428,10 @@ async def quote_storefront_shipping(
     resume_query = urlencode({
         'order_id': str(sale.id),
         'storefront_id': str(storefront_order.storefront_id),
-        'order_code': str(sale.id)[:8].upper(),
-        'status': sale.status.value,
-        'total': f'{total:.2f}',
-        'currency': storefront_order.currency,
+        'resume_quote': '1',
         'payment_provider': storefront_order.payment_provider,
-        'payment_status': 'quoted',
-        'quote_resume_token': resume_token,
     })
-    resume_url = f"{storefront_base}/checkout/success?{resume_query}"
+    resume_url = f"{storefront_base}/checkout/success?{resume_query}#quote_resume_token={quote(resume_token, safe='')}"
     db.add_all((sale, storefront_order))
     await db.commit()
     email_sent = await _send_storefront_shipping_quote_email(storefront_order, resume_url)
@@ -4375,6 +4371,8 @@ async def read_public_storefront_account_orders(
                 order_code=str(sale.id).split("-")[0].upper(),
                 created_at=sale.created_at,
                 status=_map_sale_status_to_order_status(sale.status),
+                payment_status=storefront_order.payment_status,
+                delivered_at=sale.delivered_at,
                 title=first_title,
                 total=float(sale.total or 0.0),
                 currency=storefront.currency,
@@ -4407,6 +4405,8 @@ async def read_public_storefront_account_orders(
                 order_code=str(sale.id).split("-")[0].upper(),
                 created_at=sale.created_at,
                 status=_map_sale_status_to_order_status(sale.status),
+                payment_status=None,
+                delivered_at=sale.delivered_at,
                 title=first_title,
                 total=float(sale.total or 0.0),
                 currency=storefront.currency,
@@ -4420,6 +4420,124 @@ async def read_public_storefront_account_orders(
 
     orders.sort(key=lambda order: order.created_at, reverse=True)
     return orders
+
+
+@router.get(
+    "/public/{storefront_id}/account/orders/{sale_id}",
+    response_model=schemas.PublicStorefrontAccountOrderDetail,
+)
+async def read_public_storefront_account_order_detail(
+    storefront_id: uuid.UUID,
+    sale_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+    current_account: StorefrontCustomerAccount = Depends(auth.get_current_storefront_customer),
+) -> Any:
+    storefront, account = await _get_current_storefront_customer(storefront_id, db, current_account)
+    storefront_order_result = await db.execute(
+        select(StorefrontOrder)
+        .options(
+            selectinload(StorefrontOrder.sale)
+            .selectinload(Sale.items)
+            .selectinload(SaleItem.product),
+            selectinload(StorefrontOrder.sale)
+            .selectinload(Sale.items)
+            .selectinload(SaleItem.variant),
+        )
+        .where(
+            StorefrontOrder.sale_id == sale_id,
+            StorefrontOrder.storefront_id == storefront.id,
+            StorefrontOrder.company_id == storefront.company_id,
+            StorefrontOrder.is_active == True,
+            or_(
+                StorefrontOrder.customer_account_id == account.id,
+                StorefrontOrder.customer_email == account.email.lower(),
+            ),
+        )
+    )
+    storefront_order = storefront_order_result.scalar_one_or_none()
+    if storefront_order:
+        sale = storefront_order.sale
+        payment_status = storefront_order.payment_status
+        currency = storefront_order.currency or storefront.currency
+        shipping_line1 = storefront_order.shipping_line1
+        shipping_city = storefront_order.shipping_city
+        shipping_state = storefront_order.shipping_state
+        shipping_country = storefront_order.shipping_country
+        shipping_postal_code = storefront_order.shipping_postal_code
+    else:
+        legacy_result = await db.execute(
+            select(Sale)
+            .options(
+                selectinload(Sale.items).selectinload(SaleItem.product),
+                selectinload(Sale.items).selectinload(SaleItem.variant),
+            )
+            .where(
+                Sale.id == sale_id,
+                Sale.company_id == storefront.company_id,
+                Sale.notes.ilike(f"%storefront_id={storefront.id}%"),
+                Sale.notes.ilike(f"%<{account.email.lower()}>%"),
+                Sale.is_active == True,
+            )
+        )
+        sale = legacy_result.scalar_one_or_none()
+        if not sale:
+            raise HTTPException(status_code=404, detail="Order not found")
+        payment_status = None
+        currency = storefront.currency
+        shipping_line1 = _extract_note_value(sale.notes, "address")
+        shipping_city = _extract_note_value(sale.notes, "city")
+        shipping_state = _extract_note_value(sale.notes, "state")
+        shipping_country = _extract_note_value(sale.notes, "country")
+        shipping_postal_code = _extract_note_value(sale.notes, "postal_code")
+
+    if not sale:
+        raise HTTPException(status_code=404, detail="Order not found")
+    package_result = await db.execute(
+        select(SalePackage)
+        .where(SalePackage.sale_id == sale.id, SalePackage.is_active == True)
+        .order_by(SalePackage.created_at.asc())
+    )
+    packages = package_result.scalars().all()
+    return schemas.PublicStorefrontAccountOrderDetail(
+        order_id=sale.id,
+        order_code=str(sale.id).split("-")[0].upper(),
+        created_at=sale.created_at,
+        status=_map_sale_status_to_order_status(sale.status),
+        payment_status=payment_status,
+        delivered_at=sale.delivered_at,
+        title=(sale.items[0].product.name if sale.items and sale.items[0].product else "Order"),
+        total=float(sale.total or 0),
+        currency=currency,
+        shipping_line1=shipping_line1,
+        shipping_city=shipping_city,
+        shipping_state=shipping_state,
+        shipping_country=shipping_country,
+        shipping_postal_code=shipping_postal_code,
+        lines=[
+            schemas.PublicStorefrontAccountOrderLine(
+                product_name=item.product.name if item.product else "Product",
+                variant_name=item.variant.name if item.variant else None,
+                sku=item.variant.sku if item.variant else None,
+                quantity=float(item.quantity or 0),
+                unit_price=float(item.price or 0),
+                discount=float(item.discount or 0),
+                total=float(item.total or 0),
+            )
+            for item in sale.items
+        ],
+        subtotal=float(sale.subtotal or 0),
+        shipping_amount=float(sale.shipping_cost or 0),
+        tax=float(sale.tax or 0),
+        discount=float(sale.discount or 0),
+        packages=[
+            schemas.PublicStorefrontAccountOrderPackage(
+                carrier=package.carrier,
+                service_level=package.service_level,
+                tracking_number=package.tracking_number,
+            )
+            for package in packages
+        ],
+    )
 
 
 @router.post("/public/{storefront_id}/contact", response_model=schemas.Msg)
@@ -4877,6 +4995,11 @@ async def read_public_products(
         catalog_stock_map,
         extract_available_facets=_available_variant_facets,
     )
+    for item in published_products:
+        product_contexts[item.id]["unit_price"] = _public_product_starting_price(
+            item, item.product, pricing_by_product.get(item.product_id),
+            promotion_context.by_published_product.get(item.id), catalog_stock_map,
+        )
 
     filters = CatalogFilters(
         search=normalized_search, collections=selected_collections, categories=selected_categories,
@@ -4920,6 +5043,7 @@ async def read_public_products(
         (item.slug for item in collections),
         matches_filters,
         include_facets=include_facets,
+        filters=filters,
     )
     collection_counts = facets.collection
     category_names = facets.category_names
@@ -5327,8 +5451,10 @@ async def create_public_payment_intent(
         raise HTTPException(status_code=409, detail="This order can no longer start a payment")
     if current_payment_status in REJECTED_PAYMENT_STATUSES or storefront_order.sale.status == SaleStatus.CANCELLED:
         raise HTTPException(status_code=409, detail="This order has expired or its payment was rejected")
+    quote_resume_authorized = False
     if storefront_order.quote_resume_required:
         _validate_shipping_quote_resume_token(payload.quote_resume_token, storefront_order, storefront_order.sale)
+        quote_resume_authorized = True
         if not await _reserve_storefront_sale(db, storefront_order.sale):
             raise HTTPException(status_code=409, detail="No hay inventario disponible para continuar con esta cotización.")
         if current_payment_status == "quoted":
@@ -5556,6 +5682,10 @@ async def create_public_payment_intent(
         public_key=gateway.public_key,
         merchant_id=gateway.merchant_id,
         instructions=instructions,
+        purchase_tracking_token=(
+            create_purchase_tracking_token(storefront.id, storefront_order.sale_id)
+            if quote_resume_authorized else None
+        ),
         metadata=metadata,
         provider_payload=provider_payload,
     )
@@ -5571,7 +5701,9 @@ async def read_public_purchase_receipt(
     sale_id = verify_purchase_tracking_token(payload.token, storefront_id)
     await _get_public_storefront_by_id(db, storefront_id)
     order = await db.scalar(
-        select(StorefrontOrder).options(selectinload(StorefrontOrder.sale)).where(
+        select(StorefrontOrder).options(
+            selectinload(StorefrontOrder.sale).selectinload(Sale.items),
+        ).where(
             StorefrontOrder.storefront_id == storefront_id,
             StorefrontOrder.sale_id == sale_id,
             StorefrontOrder.is_active == True,
@@ -5579,9 +5711,34 @@ async def read_public_purchase_receipt(
     )
     if not order or not order.sale:
         raise HTTPException(status_code=404, detail="Pedido no disponible.")
+    recovery_items = []
+    if (order.payment_status or "").lower() in REJECTED_PAYMENT_STATUSES and order.sale.items:
+        product_ids = {item.product_id for item in order.sale.items}
+        published = (await db.scalars(
+            select(PublishedProduct).where(
+                PublishedProduct.storefront_id == storefront_id,
+                PublishedProduct.product_id.in_(product_ids),
+                PublishedProduct.is_active == True,
+                PublishedProduct.is_published == True,
+            )
+        )).all()
+        published_by_product = {item.product_id: item for item in published}
+        recovery_items = [
+            schemas.PublicPurchaseRecoveryItem(
+                slug=published_by_product[item.product_id].slug,
+                variant_id=item.variant_id,
+                quantity=float(item.quantity or 1),
+            )
+            for item in order.sale.items if item.product_id in published_by_product
+        ]
     return schemas.PublicPurchaseReceiptResponse(
         order_id=order.sale_id, status=order.payment_status,
         total=float(order.sale.total or 0), currency=order.currency,
+        recovery_items=recovery_items,
+        recovery_incomplete=(
+            (order.payment_status or "").lower() in REJECTED_PAYMENT_STATUSES
+            and len(recovery_items) != len(order.sale.items or [])
+        ),
     )
 
 

@@ -7,11 +7,54 @@ import { PurchaseReceiptAttempts } from '../../../core/services/purchase-receipt
 import { describe, expect, it, vi } from 'vitest';
 
 import { InvoiceService } from '../../../core/services/invoice.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { PermissionService } from '../../../core/services/permission.service';
 import { PurchaseOrder, PurchaseService } from '../../../core/services/purchase.service';
 import { PurchaseViewComponent } from './purchase-view.component';
 
 describe('PurchaseViewComponent route request ordering', () => {
+  it('formats amounts and dates using the company context', () => {
+    TestBed.configureTestingModule({ providers: [
+      { provide: ActivatedRoute, useValue: {} }, { provide: Router, useValue: {} },
+      { provide: PurchaseService, useValue: {} }, { provide: InvoiceService, useValue: {} },
+      { provide: PermissionService, useValue: {} },
+      { provide: AuthService, useValue: { currentCompanyValue: { currency: 'COP', timezone: 'America/Bogota' } } },
+      { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } }
+    ] });
+    const component = TestBed.runInInjectionContext(() => new PurchaseViewComponent());
+    expect(component.formatAmount(45000)).toContain('COP');
+    expect(component.formatDate('2026-12-01T02:00:00Z')).toContain('2026');
+    expect(component.formatDate('invalid')).toBe('No especificada');
+    expect(component.getReturnableQty({ received_qty: 3, returned_qty: 2 })).toBe(1);
+  });
+  it('submits a supplier return with an idempotency key and updates purchase quantities', async () => {
+    const updated = { id: 'purchase-return', items: [{ id: 'line', received_qty: 3, returned_qty: 1 }] } as unknown as PurchaseOrder;
+    const returnPurchase = vi.fn(() => of(updated));
+    const alert = vi.spyOn(Swal, 'fire').mockResolvedValue({ isConfirmed: true } as never);
+    TestBed.configureTestingModule({ providers: [
+      { provide: ActivatedRoute, useValue: {} }, { provide: Router, useValue: {} },
+      { provide: PurchaseService, useValue: { returnPurchase } }, { provide: InvoiceService, useValue: {} },
+      { provide: PermissionService, useValue: { hasPermission: () => true } },
+      { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } }
+    ] });
+    try {
+      const component = TestBed.runInInjectionContext(() => new PurchaseViewComponent());
+      component.currentPurchaseId = 'purchase-return';
+      component.purchase = { id: 'purchase-return' } as PurchaseOrder;
+      component.returnReason = 'Empaque dañado';
+      component.returnQuantities = { line: 1 };
+      component.confirmReturn();
+      await Promise.resolve();
+      expect(returnPurchase).toHaveBeenCalledWith('purchase-return', 'Empaque dañado', [
+        { item_id: 'line', qty_returned: 1, lot_number: undefined, serial_numbers: undefined }
+      ], expect.any(String));
+      expect(component.purchase).toBe(updated);
+      expect(component.returnMode).toBe(false);
+    } finally {
+      alert.mockRestore();
+    }
+  });
+
   it('retries the stored receipt payload and key after a network failure', () => {
     const attempts = new PurchaseReceiptAttempts();
     const attempt = attempts.start('receipt-test', [{ item_id: 'line', qty_received: 2 }]);

@@ -191,6 +191,11 @@
                               <i class="ti ti-upload text-primary"></i> Crear orden en ElegantHome
                             </button>
                           }
+                          @if (canManageCompany && ['CONFIRMED', 'PICKING', 'PACKING'].includes(sale.status)) {
+                            <button ngbDropdownItem (click)="prepareSupplierOrder(sale)">
+                              <i class="ti ti-package-export text-primary"></i> Preparar abastecimiento
+                            </button>
+                          }
                           <!-- PDF Options -->
                           <button ngbDropdownItem (click)="downloadPdf(sale.id, sale.status === 'QUOTE' ? 'quote' : 'invoice')">
                             <i class="ti ti-file-text text-primary"></i> {{ sale.status === 'QUOTE' ? 'Ver cotización' : 'Ver factura' }}

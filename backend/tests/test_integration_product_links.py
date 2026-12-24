@@ -45,7 +45,7 @@ class IntegrationProductLinkTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertIsNone(result)
 
-    async def test_sku_fallback_query_is_scoped_to_source_company(self):
+    async def test_matching_company_sku_without_source_link_is_not_homologated(self):
         tenant_id = uuid.uuid4()
         source = SimpleNamespace(id=uuid.uuid4(), company_id=tenant_id)
         result_rows = Mock()
@@ -62,9 +62,7 @@ class IntegrationProductLinkTests(unittest.IsolatedAsyncioTestCase):
         )
 
         self.assertIsNone(result)
-        statement = db.execute.await_args.args[0]
-        self.assertIn("products.company_id", str(statement))
-        self.assertIn(tenant_id, statement.compile().params.values())
+        db.execute.assert_not_awaited()
 
 
 if __name__ == "__main__":

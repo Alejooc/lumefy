@@ -1,9 +1,11 @@
 from io import BytesIO
+from urllib.error import HTTPError
+from unittest.mock import Mock
 
 import pytest
 
 from app.services.integration_errors import IntegrationRequestError
-from app.services.integration_http import read_limited, retry_delay
+from app.services.integration_http import read_limited, request_json_sync, retry_delay
 
 
 def test_retry_delay_uses_exponential_backoff_and_caps_provider_value():
@@ -33,3 +35,31 @@ def test_read_limited_rejects_malformed_content_length():
     response.headers = {"Content-Length": "unknown"}
     with pytest.raises(IntegrationRequestError, match="tamaño de respuesta inválido"):
         read_limited(response, limit=10, too_large_message="too big")
+
+
+def test_request_json_retries_transient_provider_error_and_recovers_without_sleeping():
+    response = BytesIO(b'{"data": [{"id": "late-product"}]}')
+    response.__enter__ = lambda: response
+    response.__exit__ = lambda *_args: False
+    response.getcode = lambda: 200
+    response.headers = {}
+    opener = Mock()
+    opener.open.side_effect = [
+        HTTPError("https://provider.test/products", 502, "bad gateway", {}, BytesIO(b"temporary")),
+        response,
+    ]
+    sleep = Mock()
+
+    status, payload = request_json_sync(
+        "https://provider.test/products", {}, method="GET", json_body=None,
+        validate_outbound_url=lambda _url: None, validate_url_syntax=lambda value: value,
+        origin=lambda _url: "https://provider.test", request_factory=lambda *args, **kwargs: (args, kwargs),
+        opener_factory=lambda *_args: opener, redirect_handler_factory=lambda _origin: object(),
+        retry_delay_fn=lambda _attempt, _retry_after=None: 0, read_limited_fn=read_limited,
+        retry_attempts=1, request_timeout=1, max_response_bytes=1024, sleep=sleep,
+    )
+
+    assert status == 200
+    assert payload == {"data": [{"id": "late-product"}]}
+    assert opener.open.call_count == 2
+    sleep.assert_called_once_with(0)

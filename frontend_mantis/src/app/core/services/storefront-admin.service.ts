@@ -415,6 +415,7 @@ export type CollectionRuleField =
   | 'title'
   | 'description'
   | 'vendor'
+  | 'supplier'
   | 'brand'
   | 'product_type'
   | 'category'

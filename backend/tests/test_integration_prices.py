@@ -55,6 +55,17 @@ async def _exercise(url):
             assert (snapshots[0].external_price, snapshots[0].external_cost, snapshots[0].currency) == (80, 40, "COP")
             assert snapshots[0].company_id == source.company_id
             assert product.price == 100
+        source_without_currency = SimpleNamespace(id=uuid4(), company_id=source.company_id, configuration={})
+        async with sessions.begin() as db:
+            await upsert_external_price_snapshot(
+                db, source_without_currency, entity_type="product", external_id="unknown-currency",
+                product=product, variant=None, external_price=90, external_cost=None,
+            )
+        async with sessions() as db:
+            snapshot = await db.scalar(select(IntegrationProductPrice).where(
+                IntegrationProductPrice.external_id == "unknown-currency"
+            ))
+            assert snapshot.currency is None
         event.remove(engine.sync_engine, "before_cursor_execute", count_query)
     finally:
         async with engine.begin() as conn:

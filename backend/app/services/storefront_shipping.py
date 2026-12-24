@@ -217,13 +217,13 @@ async def calculate_shipping(
 
         destination_type = (rule.destination_type or "global").lower()
         if destination_type == "department":
-            if not (address_state == _key(rule.state_name) or address_state_code == _key(rule.state_code)):
+            if not ((address_state and address_state == _key(rule.state_name)) or (address_state_code and address_state_code == _key(rule.state_code))):
                 continue
         elif destination_type == "city":
-            if not (address_city == _key(rule.city_name) or address_city_code == _key(rule.city_code)):
+            if not ((address_city and address_city == _key(rule.city_name)) or (address_city_code and address_city_code == _key(rule.city_code))):
                 continue
             if rule.state_code or rule.state_name:
-                if not (address_state == _key(rule.state_name) or address_state_code == _key(rule.state_code)):
+                if not ((address_state and address_state == _key(rule.state_name)) or (address_state_code and address_state_code == _key(rule.state_code))):
                     continue
         elif destination_type != "global":
             continue

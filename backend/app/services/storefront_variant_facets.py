@@ -118,14 +118,14 @@ def _extract_variant_facets(variants: list[ProductVariant] | None) -> tuple[list
     return sizes, colors
 
 
-def _available_variant_facets(
+def available_catalog_variants(
     product: Product,
     variant_stock: dict[uuid.UUID, float],
     product_stock: float = 0.0,
-) -> tuple[list[str], list[str]]:
-    variants = product.variants or []
+) -> list[ProductVariant]:
+    variants = getattr(product, "variants", None) or []
     if not product.track_inventory:
-        return _extract_variant_facets(variants)
+        return variants
 
     if variant_stock:
         available_variants = [
@@ -139,7 +139,13 @@ def _available_variant_facets(
         available_variants = variants
     else:
         available_variants = []
-    return _extract_variant_facets(available_variants)
+    return available_variants
+
+
+def _available_variant_facets(
+    product: Product, variant_stock: dict[uuid.UUID, float], product_stock: float = 0.0,
+) -> tuple[list[str], list[str]]:
+    return _extract_variant_facets(available_catalog_variants(product, variant_stock, product_stock))
 
 
 def _variant_attribute(variant: ProductVariant, *keys: str) -> str | None:

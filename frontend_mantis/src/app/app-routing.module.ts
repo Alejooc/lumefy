@@ -141,7 +141,7 @@ const routes: Routes = [
       {
         path: 'purchasing',
         canActivate: [TenantGuard, PermissionGuard],
-        data: { requiredPermission: 'view_inventory' },
+        data: { requiredAnyPermission: ['view_inventory', 'view_products'] },
         loadChildren: () => import('./modules/purchasing/purchasing.module').then(m => m.PurchasingModule)
       },
       {
@@ -219,18 +219,23 @@ const routes: Routes = [
       },
       {
         path: 'integrations',
-        redirectTo: 'apps/installed/eleganthome/connections',
-        pathMatch: 'full'
+        canActivate: [TenantGuard, PermissionGuard],
+        data: { requiredPermission: 'manage_company' },
+        loadComponent: () => import('./modules/integrations/integration-list.component').then((c) => c.IntegrationListComponent)
       },
       {
         path: 'access-denied',
         loadComponent: () => import('./core/access-denied.component').then((c) => c.AccessDeniedComponent)
       },
       {
-        path: 'apps/installed/eleganthome/connections',
+        path: 'apps/installed/:slug/connections',
         canActivate: [TenantGuard, PermissionGuard, AppAccessGuard],
-        data: { appSlug: 'eleganthome', requiredPermission: 'manage_company' },
+        data: { requiredPermission: 'manage_company' },
         loadComponent: () => import('./modules/integrations/integration-list.component').then((c) => c.IntegrationListComponent)
+      },
+      {
+        path: 'apps/developers',
+        loadComponent: () => import('./modules/apps/developer-portal.component').then((c) => c.DeveloperPortalComponent)
       },
       {
         path: 'apps/admin',

@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import os
+import hashlib
+import json
 import uuid
 from datetime import datetime, timedelta
 from typing import Any
@@ -17,6 +19,12 @@ class IntegrationSyncConflict(Exception):
 
 
 STALE_SYNC_MINUTES = max(10, int(os.getenv("INTEGRATION_SYNC_STALE_MINUTES", "60")))
+
+
+def configuration_fingerprint(configuration: dict[str, Any] | None) -> str:
+    """Stable, secret-free identity for the reviewed connection configuration."""
+    canonical = json.dumps(configuration or {}, sort_keys=True, separators=(",", ":"), default=str)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
 async def enqueue_sync(
@@ -72,7 +80,7 @@ async def enqueue_sync(
         inventory_processed=0,
         inventory_updated=0,
         items_failed=0,
-        details={},
+        details={"configuration_fingerprint": configuration_fingerprint(source.configuration)},
     )
     if not commit:
         # Keep the caller's event and run in the same transaction. A concurrent

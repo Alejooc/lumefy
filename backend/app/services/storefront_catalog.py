@@ -52,11 +52,13 @@ def serialize_public_product(
     )
     base_price = pricing.base_price if pricing else float(product.price or 0)
     stock_map = stock_map or {}
+    has_variant_stock = any((product.id, variant.id) in stock_map for variant in product.variants or [])
+    shared_stock = max(0.0, safe_float(stock_map.get((product.id, None), 0.0))) if not has_variant_stock else 0.0
     variants: list[schemas.PublicProductVariant] = []
     for variant in product.variants or []:
         regular_variant_price = _published_unit_price(published_product, product, variant, pricing)
         variant_price, _variant_discount = apply_promotion(regular_variant_price, promotion)
-        variant_stock = max(0.0, safe_float(stock_map.get((product.id, variant.id), 0.0)))
+        variant_stock = max(0.0, safe_float(stock_map.get((product.id, variant.id), shared_stock)))
         variant_compare_at = (
             float(published_product.compare_at_price)
             if published_product.compare_at_price is not None
@@ -84,8 +86,10 @@ def serialize_public_product(
                 stock_quantity=variant_stock if product.track_inventory else None,
             )
         )
+    sellable_variants = [variant for variant in product.variants or []
+                         if not product.track_inventory or safe_float(stock_map.get((product.id, variant.id), shared_stock)) > 0]
     regular_product_price = min(
-        (_published_unit_price(published_product, product, variant, pricing) for variant in product.variants or []),
+        (_published_unit_price(published_product, product, variant, pricing) for variant in sellable_variants or product.variants or []),
         default=_published_unit_price(published_product, product, None, pricing),
     )
     price, _product_discount = apply_promotion(regular_product_price, promotion)
@@ -111,7 +115,7 @@ def serialize_public_product(
         gallery = gallery[:2]
     available_sizes, available_colors = _extract_variant_facets(product.variants or [])
     is_tracked = bool(product.track_inventory)
-    if variants:
+    if variants and has_variant_stock:
         available_stock = sum(float(variant.stock_quantity or 0) for variant in variants) if is_tracked else None
     else:
         available_stock = max(0.0, safe_float(stock_map.get((product.id, None), 0.0))) if is_tracked else None
@@ -154,14 +158,20 @@ def public_product_starting_price(
     product: Product,
     pricing: ProductPricing | None = None,
     promotion: StorefrontPromotion | None = None,
+    stock_map: dict[tuple[uuid.UUID, uuid.UUID | None], float] | None = None,
 ) -> float:
     """Return the lowest sellable variant price used by catalog filters/sort."""
     base_price = pricing.base_price if pricing else float(product.price or 0)
     if not product.variants:
         regular_price = _published_unit_price(published_product, product, None, pricing)
         return apply_promotion(regular_price, promotion)[0]
+    variants = product.variants
+    if stock_map is not None and product.track_inventory:
+        has_variant_stock = any((product.id, variant.id) in stock_map for variant in variants)
+        shared_stock = 0 if has_variant_stock else stock_map.get((product.id, None), 0)
+        variants = [variant for variant in variants if stock_map.get((product.id, variant.id), shared_stock) > 0] or variants
     prices = [
         apply_promotion(_published_unit_price(published_product, product, variant, pricing), promotion)[0]
-        for variant in product.variants
+        for variant in variants
     ]
     return min(prices, default=safe_float(published_product.price_override, base_price))

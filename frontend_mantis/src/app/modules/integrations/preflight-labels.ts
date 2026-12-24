@@ -8,6 +8,7 @@ const PREFLIGHT_LABELS: Record<string, string> = {
   catalog_response: 'Respuesta del catálogo',
   catalog_mapping: 'Mapeo del catálogo',
   catalog_links: 'Vínculos del catálogo',
+  catalog_identity_conflicts: 'Posibles conflictos de SKU',
   inventory_location: 'Ubicación del inventario',
   inventory_catalog_dependency: 'Catálogo requerido para el inventario',
   inventory_batch: 'Consulta de inventario por lotes',

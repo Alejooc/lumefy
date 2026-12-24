@@ -50,11 +50,11 @@ const OrderSummary = ({
               </div>
 
               {cartItems.map((item, key) => (
-                <div key={key} className="flex items-center justify-between py-5 border-b border-gray-3">
-                  <div>
-                    <p className="text-dark">{item.title}</p>
+                <div key={`${item.id}-${key}`} className="flex items-start justify-between gap-6 py-5 border-b border-gray-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="break-words text-dark">{item.title}</p>
                   </div>
-                  <div>
+                  <div className="shrink-0">
                     <p className="text-dark text-right">
                       {format(item.discountedPrice * item.quantity)}
                     </p>
@@ -64,7 +64,8 @@ const OrderSummary = ({
             </>
           ) : null}
 
-          {/* <!-- total --> */}
+          <p className="pt-4 text-sm text-dark-4">Precios finales y envío se confirman al continuar al pago.</p>
+          {/* <!-- subtotal; delivery and any applicable taxes are confirmed during checkout --> */}
           <div className="flex items-center justify-between pt-5">
             <div>
               <p className="font-medium text-lg text-dark">{content?.total_label || "Total"}</p>

@@ -1,5 +1,7 @@
 # Plan de App Store e integraciones instalables de Lumefy
 
+**Plan vigente.** Continuar con el [tablero PM01–PM15](lumefy-proveedores-y-marketplace.md) y el [objetivo ODD](LUMEFY-ODD.md). Esta página conserva el diseño y el historial de ElegantHome. El nuevo tablero organiza proveedores, marcas, relaciones de compra, conectores reutilizables y publicación de apps de terceros.
+
 ## Estado de la decisión
 
 Lumefy evolucionará el módulo visible de **Orígenes externos** hacia un sistema de aplicaciones instalables similar al App Store de Shopify.
@@ -13,7 +15,7 @@ La infraestructura actual de `IntegrationSource` no se eliminará. Se conservar�
 - [x] ElegantHome registrado como app de primera parte en el catálogo.
 - [x] `IntegrationSource` enlazable con la instalación de una app mediante `app_install_id`.
 - [x] Las conexiones nuevas de ElegantHome requieren que la app esté instalada y activa.
-- [x] Las conexiones heredadas de `custom_rest` se adoptan automáticamente al instalar ElegantHome.
+- [x] La instalación adopta fuentes heredadas sin instalación asociada de la empresa que se identifican como ElegantHome o como `custom_rest` con la coincidencia de dominio heredada. Revisar la homologación en PM05 antes de incorporar otros proveedores.
 - [x] La navegación de usuario dejó de mostrar Orígenes externos como módulo independiente.
 - [x] La ruta anterior `/integrations` redirige a la configuración de conexiones de ElegantHome.
 - [x] La sincronización actual de productos e inventario quedó accesible desde la app ElegantHome.

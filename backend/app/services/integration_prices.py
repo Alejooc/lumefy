@@ -44,5 +44,6 @@ async def upsert_external_price_snapshot(
     snapshot.variant_id = variant.id if variant else None
     snapshot.external_price = external_price
     snapshot.external_cost = external_cost
-    snapshot.currency = str((source.configuration or {}).get("currency") or "COP").upper()
+    configured_currency = (source.configuration or {}).get("currency")
+    snapshot.currency = str(configured_currency).strip().upper() if configured_currency else None
     snapshot.synced_at = datetime.utcnow()

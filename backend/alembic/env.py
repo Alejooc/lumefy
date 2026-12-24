@@ -34,6 +34,7 @@ from app.models.return_order import ReturnOrder, ReturnOrderItem
 from app.models.client import Client
 from app.models.audit import AuditLog
 from app.models.supplier import Supplier
+from app.models.supplier_product_link import SupplierProductLink
 from app.models.purchase import PurchaseOrder
 from app.models.purchase_item import PurchaseOrderItem
 from app.models.pricelist import PriceList

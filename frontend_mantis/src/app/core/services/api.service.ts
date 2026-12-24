@@ -77,6 +77,10 @@ export class ApiService {
         return this.http.put<T>(`${environment.apiUrl}${path}`, body, { headers: this.getHeaders(isFormData) });
     }
 
+    patch<T>(path: string, body: unknown): Observable<T> {
+        return this.http.patch<T>(`${environment.apiUrl}${path}`, body, { headers: this.getHeaders() });
+    }
+
     delete<T>(path: string): Observable<T> {
         return this.http.delete<T>(`${environment.apiUrl}${path}`, { headers: this.getHeaders() });
     }

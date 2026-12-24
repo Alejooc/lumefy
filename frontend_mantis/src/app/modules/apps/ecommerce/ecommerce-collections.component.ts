@@ -8,6 +8,7 @@ import { PermissionService } from 'src/app/core/services/permission.service';
 import {
   PublishedProduct,
   CollectionRulesPreviewProduct,
+  CollectionRulesPreviewResponse,
   CollectionRuleField,
   CollectionRuleOperator,
   StoreCollection,
@@ -53,6 +54,9 @@ export class EcommerceCollectionsComponent implements OnInit, OnDestroy {
   rulePreviewExcludedCount = 0;
   rulePreviewProducts: CollectionRulesPreviewProduct[] = [];
   rulePreviewError = '';
+  legacyConversionLoading = false;
+  legacyConversionError = '';
+  legacyConversionComparison: { index: number; target: 'supplier' | 'brand'; before: CollectionRulesPreviewResponse; after: CollectionRulesPreviewResponse } | null = null;
   private rulePreviewTimer: ReturnType<typeof setTimeout> | null = null;
   private rulePreviewRequestId = 0;
   viewMode: 'list' | 'detail' = 'list';
@@ -66,7 +70,7 @@ export class EcommerceCollectionsComponent implements OnInit, OnDestroy {
   readonly ruleFields: Array<{ value: CollectionRuleField; label: string; description: string }> = [
     { value: 'title', label: 'Título', description: 'Nombre visible del producto' },
     { value: 'description', label: 'Descripción', description: 'Descripción del producto' },
-    { value: 'vendor', label: 'Proveedor', description: 'Proveedor o marca asociada' },
+    { value: 'supplier', label: 'Proveedor', description: 'Proveedor de abastecimiento asociado' },
     { value: 'brand', label: 'Marca', description: 'Marca del producto' },
     { value: 'product_type', label: 'Tipo de producto', description: 'Tipo configurado en el catálogo' },
     { value: 'category', label: 'Categoría', description: 'Categoría del producto' },
@@ -76,6 +80,10 @@ export class EcommerceCollectionsComponent implements OnInit, OnDestroy {
     { value: 'inventory', label: 'Inventario', description: 'Existencias disponibles' },
     { value: 'status', label: 'Estado', description: 'Activo o borrador' },
     { value: 'variant_title', label: 'Título de variante', description: 'Nombre de una variante' }
+  ];
+  readonly existingRuleFields = [
+    ...this.ruleFields,
+    { value: 'vendor' as const, label: 'Proveedor o marca (heredado)', description: 'Compatibilidad con reglas guardadas antes de separar proveedor y marca' },
   ];
   assignment = { publishedProductId: '', sortOrder: 0 };
   availableSearch = '';
@@ -461,7 +469,44 @@ export class EcommerceCollectionsComponent implements OnInit, OnDestroy {
   }
 
   onRuleChanged(): void {
+    this.legacyConversionComparison = null;
     this.scheduleRulePreview();
+  }
+
+  previewLegacyRuleConversion(index: number, target: 'supplier' | 'brand'): void {
+    if (!this.selectedStorefrontId || this.rules[index]?.field !== 'vendor') return;
+    const currentRules = this.rules.map((rule, position) => ({ ...rule, position }));
+    const proposedRules = currentRules.map((rule, ruleIndex) => ruleIndex === index ? { ...rule, field: target } : rule);
+    const base = {
+      storefront_id: this.selectedStorefrontId,
+      collection_id: this.selectedCollectionId || undefined,
+      rule_match: this.form.rule_match || 'all',
+    };
+    this.legacyConversionLoading = true;
+    this.legacyConversionError = '';
+    this.legacyConversionComparison = null;
+    forkJoin({
+      before: this.storefrontService.previewCollectionRules({ ...base, rules: currentRules }),
+      after: this.storefrontService.previewCollectionRules({ ...base, rules: proposedRules }),
+    }).subscribe({
+      next: ({ before, after }) => {
+        this.legacyConversionLoading = false;
+        this.legacyConversionComparison = { index, target, before, after };
+      },
+      error: (err) => {
+        this.legacyConversionLoading = false;
+        this.legacyConversionError = err?.error?.detail || 'No se pudo comparar la regla. No se guardaron cambios.';
+      },
+    });
+  }
+
+  confirmLegacyRuleConversion(): void {
+    const comparison = this.legacyConversionComparison;
+    if (!comparison || this.rules[comparison.index]?.field !== 'vendor') return;
+    this.rules = this.rules.map((rule, index) => index === comparison.index ? { ...rule, field: comparison.target } : rule);
+    this.legacyConversionComparison = null;
+    this.legacyConversionError = '';
+    this.scheduleRulePreview(0);
   }
 
   refreshRulePreview(): void {

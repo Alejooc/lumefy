@@ -126,6 +126,8 @@ export type PublicStorefrontAccountOrder = {
   order_code: string;
   created_at: string;
   status: string;
+  payment_status?: string | null;
+  delivered_at?: string | null;
   title: string;
   total: number;
   currency: string;
@@ -134,6 +136,15 @@ export type PublicStorefrontAccountOrder = {
   shipping_state?: string | null;
   shipping_country?: string | null;
   shipping_postal_code?: string | null;
+};
+
+export type PublicStorefrontAccountOrderDetail = PublicStorefrontAccountOrder & {
+  subtotal: number;
+  shipping_amount: number;
+  tax: number;
+  discount: number;
+  lines: Array<{ product_name: string; variant_name?: string | null; sku?: string | null; quantity: number; unit_price: number; discount: number; total: number }>;
+  packages: Array<{ carrier?: string | null; service_level?: string | null; tracking_number?: string | null }>;
 };
 
 export type PublicShippingDestination = {
@@ -356,8 +367,8 @@ export type CheckoutCreateOrderResponse = {
 
 export type PaymentIntentRequest = {
   provider: string;
-  amount: number;
-  currency: string;
+  amount?: number;
+  currency?: string;
   order_id?: string | null;
   quote_resume_token?: string | null;
   customer_email?: string | null;
@@ -378,6 +389,7 @@ export type PaymentIntentResponse = {
   public_key?: string | null;
   merchant_id?: string | null;
   instructions?: string | null;
+  purchase_tracking_token?: string | null;
   metadata: Record<string, unknown>;
   provider_payload: Record<string, unknown>;
 };
@@ -399,4 +411,6 @@ export type PublicPurchaseReceipt = {
   status: string;
   total: number;
   currency: string;
+  recovery_items?: Array<{ slug: string; variant_id?: string | null; quantity: number }>;
+  recovery_incomplete?: boolean;
 };

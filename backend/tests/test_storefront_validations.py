@@ -4,6 +4,9 @@ import hashlib
 import hmac
 from types import SimpleNamespace
 from uuid import uuid4
+from unittest.mock import AsyncMock, patch
+from datetime import datetime
+import pytest
 
 from fastapi import HTTPException
 from pydantic import ValidationError
@@ -25,6 +28,7 @@ from app.api.v1.endpoints.storefront import (
     _serialize_public_product,
     _validate_addi_checkout_amount,
     _validate_payment_gateway_provider,
+    read_public_storefront_account_order_detail,
 )
 from app.schemas.storefront import (
     PublicCheckoutCustomer,
@@ -38,14 +42,54 @@ from app.models.sale import SaleStatus
 from app.models.inventory_movement import InventoryMovement, MovementType
 
 
+@pytest.mark.asyncio
+async def test_account_order_detail_returns_lines_and_packages_for_scoped_order():
+    storefront_id, sale_id, account_id, company_id = uuid4(), uuid4(), uuid4(), uuid4()
+    product = SimpleNamespace(name="Mouse QA")
+    variant = SimpleNamespace(name="Negro / M", sku="MOU-QA")
+    sale = SimpleNamespace(
+        id=sale_id, status=SaleStatus.DELIVERED, created_at=datetime(2026, 12, 22),
+        delivered_at=None, total=125, subtotal=110, shipping_cost=15, tax=0, discount=0,
+        items=[SimpleNamespace(product=product, variant=variant, quantity=2, price=55, discount=0, total=110)],
+    )
+    storefront_order = SimpleNamespace(
+        sale=sale, payment_status="approved", currency="COP", shipping_line1="Calle QA 1",
+        shipping_city="Ciudad QA", shipping_state=None, shipping_country="CO", shipping_postal_code=None,
+    )
+    packages = [SimpleNamespace(carrier="Transportista QA", service_level="Estándar", tracking_number="GUIA-QA")]
+    db = SimpleNamespace(execute=AsyncMock(side_effect=[
+        SimpleNamespace(scalar_one_or_none=lambda: storefront_order),
+        SimpleNamespace(scalars=lambda: SimpleNamespace(all=lambda: packages)),
+    ]))
+    storefront = SimpleNamespace(id=storefront_id, company_id=company_id, currency="USD")
+    account = SimpleNamespace(id=account_id, email="cliente@example.test")
+    with patch("app.api.v1.endpoints.storefront._get_current_storefront_customer", new=AsyncMock(return_value=(storefront, account))):
+        detail = await read_public_storefront_account_order_detail(storefront_id, sale_id, db, account)
+
+    assert detail.order_id == sale_id
+    assert detail.currency == "COP"
+    assert [(line.product_name, line.variant_name, line.sku, line.quantity, line.total) for line in detail.lines] == [
+        ("Mouse QA", "Negro / M", "MOU-QA", 2, 110),
+    ]
+    assert [(package.carrier, package.tracking_number) for package in detail.packages] == [("Transportista QA", "GUIA-QA")]
+    statement = str(db.execute.await_args_list[0].args[0])
+    assert "storefront_orders.storefront_id" in statement
+    assert "storefront_orders.customer_account_id" in statement
+
+
 class StorefrontValidationTests(unittest.TestCase):
     def test_sale_status_maps_to_customer_order_status(self):
         cases = {
+            SaleStatus.QUOTE: "quote",
+            SaleStatus.DRAFT: "draft",
             SaleStatus.DELIVERED: "delivered",
-            SaleStatus.COMPLETED: "delivered",
-            SaleStatus.CANCELLED: "on-hold",
-            SaleStatus.CONFIRMED: "processing",
-            "cancelled": "on-hold",
+            SaleStatus.COMPLETED: "completed",
+            SaleStatus.CANCELLED: "cancelled",
+            SaleStatus.CONFIRMED: "confirmed",
+            SaleStatus.PICKING: "picking",
+            SaleStatus.PACKING: "packing",
+            SaleStatus.DISPATCHED: "shipped",
+            "cancelled": "cancelled",
         }
         for sale_status, expected in cases.items():
             with self.subTest(status=sale_status):

@@ -32,3 +32,18 @@ def test_catalog_projection_keeps_zero_stock_unavailable():
                                 price_override=None, compare_at_price=None, slug="producto", is_featured=False)
     result = serialize_public_product(published, product, {(product.id, None): -2})
     assert result.stock_quantity == 0 and not result.in_stock
+
+
+def test_starting_price_excludes_sold_out_variants_and_supports_shared_stock():
+    variants = [SimpleNamespace(id=uuid4(), name=name, sku=name, attributes={}, price=price, price_extra=0)
+                for name, price in [("Rojo M", 10), ("Azul XL", 30)]]
+    product = SimpleNamespace(id=uuid4(), name="Producto", description=None, price=10, image_url=None,
+                              images=[], variants=variants, track_inventory=True, category=None, brand=None, product_type="STORABLE")
+    published = SimpleNamespace(id=uuid4(), product=product, custom_title=None, custom_description=None,
+                                price_override=None, compare_at_price=None, slug="producto", is_featured=False)
+    stock = {(product.id, variants[0].id): 0, (product.id, variants[1].id): 2}
+    assert serialize_public_product(published, product, stock).price == 30
+    assert public_product_starting_price(published, product, stock_map=stock) == 30
+    shared = {(product.id, None): 2}
+    result = serialize_public_product(published, product, shared)
+    assert result.price == 10 and result.stock_quantity == 2 and all(variant.in_stock for variant in result.variants)

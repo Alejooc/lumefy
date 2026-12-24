@@ -111,6 +111,27 @@ export const cart = createSlice({
           : Math.min(requestedQuantity, existingItem.stockQuantity);
       }
     },
+    mergeRecoveredItems: (state, action: PayloadAction<CartItem[]>) => {
+      for (const recovered of action.payload) {
+        const existing = state.items.find((item) =>
+          item.publishedProductId === recovered.publishedProductId && item.variantId === recovered.variantId,
+        );
+        if (!existing) {
+          state.items.push(recovered);
+          continue;
+        }
+        const combinedQuantity = existing.quantity + recovered.quantity;
+        existing.title = recovered.title;
+        existing.price = recovered.price;
+        existing.discountedPrice = recovered.discountedPrice;
+        existing.imgs = recovered.imgs;
+        existing.inStock = recovered.inStock;
+        existing.stockQuantity = recovered.stockQuantity;
+        existing.quantity = recovered.stockQuantity === undefined
+          ? combinedQuantity
+          : Math.min(combinedQuantity, recovered.stockQuantity);
+      }
+    },
 
     removeAllItemsFromCart: (state) => {
       state.items = [];
@@ -130,6 +151,7 @@ export const selectTotalPrice = createSelector([selectCartItems], (items) => {
 export const {
   hydrateCart,
   addItemToCart,
+  mergeRecoveredItems,
   removeItemFromCart,
   updateCartItemQuantity,
   removeAllItemsFromCart,

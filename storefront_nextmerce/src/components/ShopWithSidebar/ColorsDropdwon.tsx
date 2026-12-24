@@ -55,7 +55,9 @@ const ColorsDropdwon = ({
       >
         <p className="text-dark">Colores</p>
         <button
-          aria-label="button for colors dropdown"
+          type="button"
+          aria-label="Mostrar u ocultar colores"
+          aria-expanded={toggleDropdown}
           className={`text-dark ease-out duration-200 ${
             toggleDropdown && "rotate-180"
           }`}
@@ -100,11 +102,11 @@ const ColorsDropdwon = ({
             key={key}
             htmlFor={inputId}
             title={`${color.value} (${color.products})`}
-            className="cursor-pointer select-none flex items-center"
+            className="cursor-pointer select-none flex items-center rounded focus-within:ring-2 focus-within:ring-blue"
           >
             <div className="relative">
               <input
-                type="radio"
+                type="checkbox"
                 name="color"
                 id={inputId}
                 aria-label={`Filtrar por color ${color.value}`}
@@ -124,6 +126,7 @@ const ColorsDropdwon = ({
                 ></span>
               </div>
             </div>
+            <span className="ml-1 text-sm text-dark">{color.value}</span>
           </label>
           );
         })}

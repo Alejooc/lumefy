@@ -14,6 +14,7 @@ from app.schemas import unit_of_measure as schemas
 router = APIRouter()
 
 @router.get("/", response_model=List[schemas.UnitOfMeasure])
+@router.get("", response_model=List[schemas.UnitOfMeasure], include_in_schema=False)
 async def list_units(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(PermissionChecker("view_products")),
@@ -26,6 +27,7 @@ async def list_units(
     return result.scalars().all()
 
 @router.post("/", response_model=schemas.UnitOfMeasure)
+@router.post("", response_model=schemas.UnitOfMeasure, include_in_schema=False)
 async def create_unit(
     *,
     db: AsyncSession = Depends(get_db),
