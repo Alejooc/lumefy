@@ -1,0 +1,386 @@
+[
+  {
+    "path": "/products",
+    "width": 360,
+    "title": "Productos",
+    "overflow": false
+  },
+  {
+    "path": "/products",
+    "width": 768,
+    "title": "Productos",
+    "overflow": false
+  },
+  {
+    "path": "/products",
+    "width": 1440,
+    "title": "Productos",
+    "overflow": false
+  },
+  {
+    "path": "/products",
+    "width": 720,
+    "title": "Productos",
+    "overflow": false
+  },
+  {
+    "path": "/products/create",
+    "width": 360,
+    "title": "Nuevo producto",
+    "overflow": false
+  },
+  {
+    "path": "/products/create",
+    "width": 768,
+    "title": "Nuevo producto",
+    "overflow": false
+  },
+  {
+    "path": "/products/create",
+    "width": 1440,
+    "title": "Nuevo producto",
+    "overflow": false
+  },
+  {
+    "path": "/products/create",
+    "width": 720,
+    "title": "Nuevo producto",
+    "overflow": false
+  },
+  {
+    "path": "/products/edit/product-qa",
+    "width": 360,
+    "title": "Editar producto",
+    "overflow": false
+  },
+  {
+    "path": "/products/edit/product-qa",
+    "width": 768,
+    "title": "Editar producto",
+    "overflow": false
+  },
+  {
+    "path": "/products/edit/product-qa",
+    "width": 1440,
+    "title": "Editar producto",
+    "overflow": false
+  },
+  {
+    "path": "/products/edit/product-qa",
+    "width": 720,
+    "title": "Editar producto",
+    "overflow": false
+  },
+  {
+    "path": "/products/import",
+    "width": 360,
+    "title": "Importar productos",
+    "overflow": false
+  },
+  {
+    "path": "/products/import",
+    "width": 768,
+    "title": "Importar productos",
+    "overflow": false
+  },
+  {
+    "path": "/products/import",
+    "width": 1440,
+    "title": "Importar productos",
+    "overflow": false
+  },
+  {
+    "path": "/products/import",
+    "width": 720,
+    "title": "Importar productos",
+    "overflow": false
+  },
+  {
+    "path": "/categories",
+    "width": 360,
+    "title": "Categorías",
+    "overflow": false
+  },
+  {
+    "path": "/categories",
+    "width": 768,
+    "title": "Categorías",
+    "overflow": false
+  },
+  {
+    "path": "/categories",
+    "width": 1440,
+    "title": "Categorías",
+    "overflow": false
+  },
+  {
+    "path": "/categories",
+    "width": 720,
+    "title": "Categorías",
+    "overflow": false
+  },
+  {
+    "path": "/categories/create",
+    "width": 360,
+    "title": "Nueva categoría",
+    "overflow": false
+  },
+  {
+    "path": "/categories/create",
+    "width": 768,
+    "title": "Nueva categoría",
+    "overflow": false
+  },
+  {
+    "path": "/categories/create",
+    "width": 1440,
+    "title": "Nueva categoría",
+    "overflow": false
+  },
+  {
+    "path": "/categories/create",
+    "width": 720,
+    "title": "Nueva categoría",
+    "overflow": false
+  },
+  {
+    "path": "/brands",
+    "width": 360,
+    "title": "Marcas",
+    "overflow": false
+  },
+  {
+    "path": "/brands",
+    "width": 768,
+    "title": "Marcas",
+    "overflow": false
+  },
+  {
+    "path": "/brands",
+    "width": 1440,
+    "title": "Marcas",
+    "overflow": false
+  },
+  {
+    "path": "/brands",
+    "width": 720,
+    "title": "Marcas",
+    "overflow": false
+  },
+  {
+    "path": "/purchasing/suppliers",
+    "width": 360,
+    "title": "Proveedores",
+    "overflow": false
+  },
+  {
+    "path": "/purchasing/suppliers",
+    "width": 768,
+    "title": "Proveedores",
+    "overflow": false
+  },
+  {
+    "path": "/purchasing/suppliers",
+    "width": 1440,
+    "title": "Proveedores",
+    "overflow": false
+  },
+  {
+    "path": "/purchasing/suppliers",
+    "width": 720,
+    "title": "Proveedores",
+    "overflow": false
+  },
+  {
+    "path": "/purchasing/suppliers/add",
+    "width": 360,
+    "title": "Nuevo proveedor",
+    "overflow": false
+  },
+  {
+    "path": "/purchasing/suppliers/add",
+    "width": 768,
+    "title": "Nuevo proveedor",
+    "overflow": false
+  },
+  {
+    "path": "/purchasing/suppliers/add",
+    "width": 1440,
+    "title": "Nuevo proveedor",
+    "overflow": false
+  },
+  {
+    "path": "/purchasing/suppliers/add",
+    "width": 720,
+    "title": "Nuevo proveedor",
+    "overflow": false
+  },
+  {
+    "path": "/purchasing/suppliers/view/supplier-qa",
+    "width": 360,
+    "title": "Detalle de proveedor",
+    "overflow": false
+  },
+  {
+    "path": "/purchasing/suppliers/view/supplier-qa",
+    "width": 768,
+    "title": "Detalle de proveedor",
+    "overflow": false
+  },
+  {
+    "path": "/purchasing/suppliers/view/supplier-qa",
+    "width": 1440,
+    "title": "Detalle de proveedor",
+    "overflow": false
+  },
+  {
+    "path": "/purchasing/suppliers/view/supplier-qa",
+    "width": 720,
+    "title": "Detalle de proveedor",
+    "overflow": false
+  },
+  {
+    "path": "/purchasing/orders",
+    "width": 360,
+    "title": "Órdenes de compra",
+    "overflow": false
+  },
+  {
+    "path": "/purchasing/orders",
+    "width": 768,
+    "title": "Órdenes de compra",
+    "overflow": false
+  },
+  {
+    "path": "/purchasing/orders",
+    "width": 1440,
+    "title": "Órdenes de compra",
+    "overflow": false
+  },
+  {
+    "path": "/purchasing/orders",
+    "width": 720,
+    "title": "Órdenes de compra",
+    "overflow": false
+  },
+  {
+    "path": "/purchasing/orders/add",
+    "width": 360,
+    "title": "Orden de compra",
+    "overflow": false
+  },
+  {
+    "path": "/purchasing/orders/add",
+    "width": 768,
+    "title": "Orden de compra",
+    "overflow": false
+  },
+  {
+    "path": "/purchasing/orders/add",
+    "width": 1440,
+    "title": "Orden de compra",
+    "overflow": false
+  },
+  {
+    "path": "/purchasing/orders/add",
+    "width": 720,
+    "title": "Orden de compra",
+    "overflow": false
+  },
+  {
+    "path": "/purchasing/orders/view/purchase-qa",
+    "width": 360,
+    "title": "Detalle de compra",
+    "overflow": false
+  },
+  {
+    "path": "/purchasing/orders/view/purchase-qa",
+    "width": 768,
+    "title": "Detalle de compra",
+    "overflow": false
+  },
+  {
+    "path": "/purchasing/orders/view/purchase-qa",
+    "width": 1440,
+    "title": "Detalle de compra",
+    "overflow": false
+  },
+  {
+    "path": "/purchasing/orders/view/purchase-qa",
+    "width": 720,
+    "title": "Detalle de compra",
+    "overflow": false
+  },
+  {
+    "path": "/purchasing/requests",
+    "width": 360,
+    "title": "Solicitudes de compra",
+    "overflow": false
+  },
+  {
+    "path": "/purchasing/requests",
+    "width": 768,
+    "title": "Solicitudes de compra",
+    "overflow": false
+  },
+  {
+    "path": "/purchasing/requests",
+    "width": 1440,
+    "title": "Solicitudes de compra",
+    "overflow": false
+  },
+  {
+    "path": "/purchasing/requests",
+    "width": 720,
+    "title": "Solicitudes de compra",
+    "overflow": false
+  },
+  {
+    "path": "/purchasing/pricelists",
+    "width": 360,
+    "title": "Listas de precios",
+    "overflow": false
+  },
+  {
+    "path": "/purchasing/pricelists",
+    "width": 768,
+    "title": "Listas de precios",
+    "overflow": false
+  },
+  {
+    "path": "/purchasing/pricelists",
+    "width": 1440,
+    "title": "Listas de precios",
+    "overflow": false
+  },
+  {
+    "path": "/purchasing/pricelists",
+    "width": 720,
+    "title": "Listas de precios",
+    "overflow": false
+  },
+  {
+    "path": "/purchasing/pricelists/add",
+    "width": 360,
+    "title": "Nueva lista de precios",
+    "overflow": false
+  },
+  {
+    "path": "/purchasing/pricelists/add",
+    "width": 768,
+    "title": "Nueva lista de precios",
+    "overflow": false
+  },
+  {
+    "path": "/purchasing/pricelists/add",
+    "width": 1440,
+    "title": "Nueva lista de precios",
+    "overflow": false
+  },
+  {
+    "path": "/purchasing/pricelists/add",
+    "width": 720,
+    "title": "Nueva lista de precios",
+    "overflow": false
+  }
+]

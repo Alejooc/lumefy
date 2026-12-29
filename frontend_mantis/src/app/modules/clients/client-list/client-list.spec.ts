@@ -27,6 +27,21 @@ describe('ClientListComponent', () => {
     expect(ClientListComponent).toBeDefined();
   });
 
+  it('clears empty search and status filters without offering a duplicate creation action', () => {
+    const fixture = TestBed.createComponent(ClientListComponent);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    component.searchQuery = 'Ana';
+    component.selectedStatus = 'inactive';
+    component.pageSkip = 100;
+    component.clearFilters();
+    fixture.detectChanges();
+    expect(clientService.getClients).toHaveBeenLastCalledWith({ skip: 0, limit: 100 }, true);
+    expect(component.searchQuery).toBe('');
+    expect(component.selectedStatus).toBe('');
+    expect(fixture.nativeElement.textContent).not.toContain('Crear primer cliente');
+  });
+
   it('requests the next and previous 100-client pages without losing filters', () => {
     const fixture = TestBed.createComponent(ClientListComponent);
     fixture.detectChanges();
@@ -36,11 +51,11 @@ describe('ClientListComponent', () => {
     component.canLoadMore = true;
 
     component.nextPage();
-    expect(clientService.getClients).toHaveBeenLastCalledWith({ q: 'Ana', status: 'active', skip: 100, limit: 100 });
+    expect(clientService.getClients).toHaveBeenLastCalledWith({ q: 'Ana', status: 'active', skip: 100, limit: 100 }, true);
     expect(component.pageSkip).toBe(100);
 
     component.previousPage();
-    expect(clientService.getClients).toHaveBeenLastCalledWith({ q: 'Ana', status: 'active', skip: 0, limit: 100 });
+    expect(clientService.getClients).toHaveBeenLastCalledWith({ q: 'Ana', status: 'active', skip: 0, limit: 100 }, true);
     expect(component.pageSkip).toBe(0);
   });
 

@@ -1,3 +1,5 @@
+import { PanelActionDirective } from '../../../theme/shared/components/panel-action.directive';
+import { PanelTableDirective } from '../../../theme/shared/components/panel-table.directive';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
@@ -16,6 +18,7 @@ import {
 import { MonthlyBarChartComponent } from 'src/app/theme/shared/apexchart/monthly-bar-chart/monthly-bar-chart.component';
 import { IncomeOverviewChartComponent } from 'src/app/theme/shared/apexchart/income-overview-chart/income-overview-chart.component';
 import { CardComponent } from 'src/app/theme/shared/components/card/card.component';
+import { PanelHeaderComponent } from 'src/app/theme/shared/components/panel-header.component';
 import { PermissionService } from 'src/app/core/services/permission.service';
 import { AuthService } from 'src/app/core/services/auth.service';
 import { IconDirective, IconService } from '@ant-design/icons-angular';
@@ -26,7 +29,8 @@ type OnboardingStep = { id: string; done: boolean; title?: string; route?: strin
 
 @Component({
   selector: 'app-default',
-  imports: [
+  imports: [PanelActionDirective, PanelTableDirective,
+    PanelHeaderComponent,
     CommonModule,
     RouterModule,
     CardComponent,
@@ -161,7 +165,11 @@ export class DefaultComponent implements OnInit {
   monthlySalesData: ChartData | null = null;
   incomeOverviewData: ChartData | null = null;
   isLoading = true;
+  refreshing = false;
+  private hasLoaded = false;
   errorMessage = '';
+  filterError = '';
+  private dashboardRequest = 0;
   dateFrom = '';
   dateTo = '';
   period: 'today' | 'week' | 'custom' = 'today';
@@ -223,7 +231,9 @@ export class DefaultComponent implements OnInit {
   }
 
   loadDashboard(): void {
-    this.isLoading = true;
+    const request = ++this.dashboardRequest;
+    this.isLoading = !this.hasLoaded;
+    this.refreshing = this.hasLoaded;
     this.errorMessage = '';
     const filters: DashboardFilters = {};
     if (this.dateFrom) filters.date_from = this.dateFrom;
@@ -232,6 +242,9 @@ export class DefaultComponent implements OnInit {
 
     this.dashboardService.getStats(filters).subscribe({
       next: (stats) => {
+        if (request !== this.dashboardRequest) return;
+        this.hasLoaded = true;
+        this.refreshing = false;
         this.AnalyticEcommerce = stats.cards;
         this.recentOrder = stats.recent_orders;
         this.transaction = stats.transactions;
@@ -242,6 +255,8 @@ export class DefaultComponent implements OnInit {
         this.cdr.detectChanges();
       },
       error: (error) => {
+        if (request !== this.dashboardRequest) return;
+        this.refreshing = false;
         console.error('Error fetching dashboard stats', error);
         this.errorMessage = 'No pudimos cargar los datos de tu negocio.';
         this.isLoading = false;
@@ -251,14 +266,22 @@ export class DefaultComponent implements OnInit {
   }
 
   applyFilters(): void {
+    this.filterError = '';
+    if (!this.dateFrom || !this.dateTo || this.dateFrom > this.dateTo) {
+      this.filterError = 'Selecciona un intervalo válido. La fecha inicial debe ser anterior o igual a la final.';
+      return;
+    }
     this.loadDashboard();
   }
 
   setPeriod(period: 'today' | 'week' | 'custom', reload = true): void {
+    this.filterError = '';
     this.period = period;
     if (period === 'custom') return;
     const timezone = this.authService.currentCompanyValue?.timezone || 'America/Bogota';
-    const todayParts = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    const parts = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+    const part = (type: Intl.DateTimeFormatPartTypes) => parts.find(item => item.type === type)?.value;
+    const todayParts = `${part('year')}-${part('month')}-${part('day')}`;
     const today = new Date(`${todayParts}T12:00:00Z`);
     const start = new Date(today);
     if (period === 'week') start.setUTCDate(today.getUTCDate() - ((today.getUTCDay() + 6) % 7));

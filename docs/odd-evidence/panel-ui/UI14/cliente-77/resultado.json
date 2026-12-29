@@ -1,0 +1,15 @@
+{
+  "verified": true,
+  "keyboard": true,
+  "returnFilters": true,
+  "activityFailureAndRetry": true,
+  "paymentCancelled": true,
+  "salesPagination": true,
+  "salesReturn": true,
+  "salesReads": 5,
+  "widths": [
+    360,
+    768,
+    1440
+  ]
+}

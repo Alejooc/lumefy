@@ -1,17 +1,16 @@
+<app-panel-header class="d-print-none" heading="Mi perfil"></app-panel-header>
 <div class="row">
   <div class="col-md-12">
     <div class="card">
-      <div class="card-header">
-        <h5>Mi Perfil</h5>
-      </div>
       <div class="card-body">
         @if (user$ | async; as user) {
-          <div class="row align-items-center">
-            <div class="col-md-3 text-center">
-              <img src="assets/images/user/avatar-2.jpg" alt="User-Profile-Image"
-                class="img-fluid rounded-circle" style="width: 150px;">
+          @let company = company$ | async;
+          <div class="row align-items-center profile-summary">
+            <div class="col-md-3 text-center profile-avatar">
+              <img src="assets/images/user/avatar-2.jpg" alt=""
+                class="img-fluid rounded-circle">
                 <div class="mt-3">
-                  <span class="badge bg-primary">{{ user.role?.name }}</span>
+                  <span class="badge bg-primary">{{ user.is_superuser ? 'Superadministrador' : (user.role?.name || 'Sin rol asignado') }}</span>
                 </div>
               </div>
               <div class="col-md-9">
@@ -21,26 +20,21 @@
                   <div class="row">
                     <div class="col-md-6 mb-3">
                       <label class="fw-bold">Empresa:</label>
-                      <div class="text-muted">{{ user.company?.name || 'N/A' }}</div>
+                      <div class="text-muted">{{ company?.name || user.company?.name || (user.is_superuser ? 'Plataforma Lumefy' : 'Sin empresa asignada') }}</div>
                     </div>
                     <div class="col-md-6 mb-3">
                       <label class="fw-bold">Sucursal:</label>
-                      <div class="text-muted">{{ user.branch_id || 'N/A' }}</div>
-                      <!-- Todo: resolve branch name -->
+                      <div class="text-muted">{{ branchName || (user.branch_id ? 'Sucursal asignada' : 'Sin sucursal asignada') }}</div>
                     </div>
                     <div class="col-md-6 mb-3">
                       <label class="fw-bold">Estado:</label>
-                      <span class="badge" [ngClass]="user.is_active ? 'bg-success' : 'bg-danger'">
-                        {{ user.is_active ? 'Activo' : 'Inactivo' }}
+                      <span class="badge" [ngClass]="(user.is_active === null || user.is_active === undefined) ? 'bg-secondary' : user.is_active ? 'bg-success' : 'bg-danger'">
+                        {{ (user.is_active === null || user.is_active === undefined) ? 'Sin información' : user.is_active ? 'Activo' : 'Inactivo' }}
                       </span>
-                    </div>
-                    <div class="col-md-6 mb-3">
-                      <label class="fw-bold">ID:</label>
-                      <div class="text-muted"><small>{{ user.id }}</small></div>
                     </div>
                   </div>
                   <div class="mt-4">
-                    <button class="btn btn-primary" [routerLink]="['/profile/edit']">
+                    <button class="btn" appPanelAction="primary" [routerLink]="['/profile/edit']">
                       <i class="ti ti-edit"></i> Editar Perfil
                     </button>
                   </div>
@@ -53,13 +47,21 @@
                             <h5 class="mb-1">Protección de la cuenta dueña</h5>
                             <p class="text-muted mb-0">Usa una aplicación autenticadora para proteger el acceso de superadministrador.</p>
                           </div>
-                          @if (mfaStatus?.enabled) {
+                          @if (mfaStatusLoading) {
+                            <span role="status" class="text-muted">Consultando MFA…</span>
+                          } @else if (mfaStatusError) {
+                            <span class="text-danger" role="alert">{{ mfaStatusError }}</span>
+                          } @else if (mfaStatus?.enabled) {
                             <span class="badge bg-success">MFA activo</span>
-                          } @else {
+                          } @else if (mfaStatus) {
                             <span class="badge bg-warning text-dark">MFA pendiente</span>
                           }
                         </div>
 
+                        @if (mfaStatusError) {
+                          <button type="button" class="btn mt-3" appPanelAction="secondary" (click)="loadMfaStatus()">Reintentar</button>
+                        }
+                        @if (mfaStatus && !mfaStatusLoading && !mfaStatusError) {
                         @if (mfaStatus?.enabled) {
                           <div class="alert alert-success mt-3 mb-3">
                             MFA está activo. Quedan {{ mfaStatus?.recovery_codes_remaining }} códigos de recuperación.
@@ -80,10 +82,11 @@
                           <label class="form-label" for="enable-mfa-code">Código de confirmación</label>
                           <div class="input-group mb-3">
                             <input id="enable-mfa-code" class="form-control" inputmode="numeric" [(ngModel)]="mfaCode" placeholder="123456" />
-                            <button type="button" class="btn btn-primary" [disabled]="mfaLoading || !mfaCode" (click)="enableMfa()">Activar MFA</button>
+                            <button type="button" class="btn" appPanelAction="primary" [disabled]="mfaLoading || !mfaCode" (click)="enableMfa()">Activar MFA</button>
                           </div>
+                          <button type="button" class="btn mb-3" appPanelAction="secondary" (click)="mfaSetup = null; mfaCode = ''">Cancelar configuración</button>
                         } @else {
-                          <button type="button" class="btn btn-primary mt-3" [disabled]="mfaLoading" (click)="startMfaSetup()">Configurar MFA</button>
+                          <button type="button" class="btn mt-3" appPanelAction="primary" [disabled]="mfaLoading" (click)="startMfaSetup()">Configurar MFA</button>
                         }
 
                         @if (recoveryCodes.length) {
@@ -92,7 +95,8 @@
                             <code class="d-block mt-2">{{ recoveryCodes.join(' · ') }}</code>
                           </div>
                         }
-                        <button type="button" class="btn btn-link px-0 mt-3" [disabled]="mfaLoading" (click)="revokeSessions()">Revocar todas las sesiones</button>
+                        <button type="button" class="btn px-0 mt-3" appPanelAction="quiet" [disabled]="mfaLoading" (click)="revokeSessions()">Revocar todas las sesiones</button>
+                        }
                       </div>
                     </div>
                   }

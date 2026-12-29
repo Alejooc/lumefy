@@ -1,4 +1,8 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { PanelTableDirective } from '../../../theme/shared/components/panel-table.directive';
+import { PanelFormDirective } from '../../../theme/shared/components/panel-form.directive';
+import { PanelActionDirective } from '../../../theme/shared/components/panel-action.directive';
+import { PanelHeaderComponent } from '../../../theme/shared/components/panel-header.component';
+import { Component, HostListener, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AbstractControl, FormBuilder, FormGroup, FormArray, ReactiveFormsModule, FormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule, ActivatedRoute } from '@angular/router';
@@ -11,7 +15,7 @@ import { ApiService } from '../../../core/services/api.service';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { AuthService } from '../../../core/services/auth.service';
 import { PermissionService } from '../../../core/services/permission.service';
-import Swal from 'sweetalert2';
+import Swal from 'src/app/theme/shared/services/panel-alert';
 import { Subject, of } from 'rxjs';
 import { catchError, debounceTime, distinctUntilChanged, finalize, switchMap } from 'rxjs/operators';
 
@@ -48,7 +52,7 @@ interface PurchaseFormItemValue {
 @Component({
     selector: 'app-purchase-form',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterModule, NgSelectModule],
+    imports: [PanelTableDirective, PanelFormDirective, PanelActionDirective, PanelHeaderComponent, CommonModule, ReactiveFormsModule, FormsModule, RouterModule, NgSelectModule],
     templateUrl: './purchase-form.component.html',
     styleUrls: ['./purchase-form.component.scss']
 })
@@ -59,6 +63,10 @@ export class PurchaseFormComponent implements OnInit {
     suppliers: Supplier[] = [];
     products: Product[] = [];
     searchableItems: SearchablePurchaseItem[] = []; // Unified list of products and variants
+    private readonly productSearchTerms = new Subject<string>();
+    productSearchLoading = false;
+    productSearchError = false;
+    private lastProductSearch = '';
     selectedSearchItem: SearchablePurchaseItem | null = null; // Bound to ng-select
 
     currentPriceList: PriceList | null = null;
@@ -104,7 +112,7 @@ export class PurchaseFormComponent implements OnInit {
 
     constructor() {
         this.purchaseForm = this.fb.group({
-            supplier_id: ['', Validators.required],
+            supplier_id: [null, Validators.required],
             branch_id: ['', Validators.required],
             price_list_id: [''],
             payment_method: ['CASH', Validators.required],
@@ -120,6 +128,21 @@ export class PurchaseFormComponent implements OnInit {
         return this.purchaseForm.get('items') as FormArray;
     }
 
+    async canDeactivate(): Promise<boolean> {
+        if (this.loading) return false;
+        if (!this.purchaseForm.dirty) return true;
+        const result = await Swal.fire({
+            title: 'Hay una compra sin guardar', text: 'Si sales, perderás los cambios de esta compra.',
+            icon: 'warning', showCancelButton: true, confirmButtonText: 'Descartar cambios', cancelButtonText: 'Seguir editando'
+        });
+        return result.isConfirmed;
+    }
+
+    @HostListener('window:beforeunload', ['$event'])
+    protectDraft(event: BeforeUnloadEvent): void {
+        if (this.purchaseForm.dirty || this.loading) { event.preventDefault(); event.returnValue = ''; }
+    }
+
     getSupplierName(supplierId: string): string {
         return this.suppliers.find(supplier => supplier.id === supplierId)?.name || 'Seleccionado';
     }
@@ -131,6 +154,25 @@ export class PurchaseFormComponent implements OnInit {
     private route = inject(ActivatedRoute);
 
     ngOnInit() {
+        this.productSearchTerms.pipe(
+            debounceTime(250), distinctUntilChanged(),
+            switchMap(term => {
+                this.productSearchLoading = true;
+                this.productSearchError = false;
+                return this.productService.getProducts(term, 0, 100, true).pipe(
+                    catchError(() => { this.productSearchError = true; return of(null); }),
+                    finalize(() => { this.productSearchLoading = false; })
+                );
+            })
+        ).subscribe(products => {
+            if (products) {
+                const selectedIds = new Set(this.items.controls.map(row => row.get('product_id')?.value));
+                const selected = this.products.filter(product => selectedIds.has(product.id));
+                this.products = [...selected.filter(product => !products.some(p => p.id === product.id)), ...products];
+                this.prepareSearchableItems();
+            }
+            this.cdr.markForCheck();
+        });
         this.loading = true;
 
         this.supplierSearchTerms.pipe(
@@ -165,6 +207,11 @@ export class PurchaseFormComponent implements OnInit {
 
     searchSuppliers(term: string): void {
         this.supplierSearchTerms.next(term || '');
+    }
+
+    searchProducts(term: string): void {
+        this.lastProductSearch = term || '';
+        this.productSearchTerms.next(this.lastProductSearch);
     }
 
     loadDependencies() {
@@ -270,6 +317,7 @@ export class PurchaseFormComponent implements OnInit {
         });
 
         this.items.push(itemGroup);
+        this.items.markAsDirty();
     }
 
     onProductSelect(item: SearchablePurchaseItem, index: number) {
@@ -385,7 +433,7 @@ export class PurchaseFormComponent implements OnInit {
 
     // ... (rest of methods like loadBranches, loadPriceLists, etc. can stay or be simplified)
 
-    handleSupplierChange(supplierId: string) {
+    handleSupplierChange(supplierId: string | null) {
         this.supplierOffers = [];
         this.applySupplierOfferSearchAliases();
         this.supplierChangeNotice = this.items.controls.some(control => !!control.get('product_id')?.value)
@@ -554,6 +602,7 @@ export class PurchaseFormComponent implements OnInit {
 
     removeItem(index: number) {
         this.items.removeAt(index);
+        this.items.markAsDirty();
     }
 
     get totalAmount() {
@@ -575,6 +624,7 @@ export class PurchaseFormComponent implements OnInit {
     }
 
     onSubmit() {
+        if (this.loading) return;
         if (!this.catalogsReady) {
             this.error = 'No se puede guardar la compra hasta que proveedores, productos y sucursales se hayan cargado correctamente.';
             return;
@@ -638,6 +688,7 @@ export class PurchaseFormComponent implements OnInit {
         this.purchaseService.createPurchase(payload).subscribe({
             next: () => {
                 this.loading = false;
+                this.purchaseForm.markAsPristine();
                 this.cdr.detectChanges();
                 Swal.fire('Creada', 'Orden de compra creada exitosamente.', 'success').then(() => {
                     this.router.navigate(['/purchasing/orders']);

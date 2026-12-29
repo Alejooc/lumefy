@@ -4,6 +4,7 @@ import { Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ApiService } from '../../../core/services/api.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { ExportService } from '../../../core/services/export.service';
 import { PermissionService } from '../../../core/services/permission.service';
 import { InventoryItem, InventoryService, InventoryValuation, ReplenishmentSuggestion } from '../inventory.service';
@@ -51,6 +52,7 @@ describe('InventoryListComponent filter request ordering', () => {
       providers: [
         { provide: InventoryService, useValue: inventoryService },
         { provide: ApiService, useValue: {} },
+        { provide: AuthService, useValue: { currentCompanyValue: { currency: 'COP' } } },
         { provide: ChangeDetectorRef, useValue: { detectChanges: () => undefined } },
         { provide: ExportService, useValue: {} },
         { provide: PermissionService, useValue: { hasPermission: () => false } }
@@ -63,8 +65,8 @@ describe('InventoryListComponent filter request ordering', () => {
     component.selectedBranchId = 'branch-b';
     component.loadInventory();
 
-    expect(inventoryService.getInventory).toHaveBeenNthCalledWith(1, 'branch-a', undefined, undefined, true);
-    expect(inventoryService.getInventory).toHaveBeenNthCalledWith(2, 'branch-b', undefined, undefined, true);
+    expect(inventoryService.getInventory).toHaveBeenNthCalledWith(1, 'branch-a', undefined, undefined, true, '', 0, 51);
+    expect(inventoryService.getInventory).toHaveBeenNthCalledWith(2, 'branch-b', undefined, undefined, true, '', 0, 51);
 
     const currentItem = { id: 'branch-b-item' } as InventoryItem;
     const staleItem = { id: 'branch-a-item' } as InventoryItem;
@@ -80,5 +82,14 @@ describe('InventoryListComponent filter request ordering', () => {
     expect(component.replenishmentSuggestions).toHaveLength(1);
     expect(component.replenishmentSuggestions[0].product_id).toBe('branch-b-product');
     expect(component.isLoading).toBe(false);
+    component.searchInventory('SKU-51');
+    component.loadInventory(false);
+    expect(inventoryService.getInventory).toHaveBeenLastCalledWith('branch-b', undefined, undefined, true, 'SKU-51', 0, 51);
+    inventoryResponses[2].next(Array.from({ length: 51 }, (_, index) => ({ id: String(index) } as InventoryItem)));
+    expect(component.list.rows).toHaveLength(50);
+    expect(component.list.hasNext).toBe(true);
+    component.changeInventoryPage(1);
+    expect(inventoryService.getInventory).toHaveBeenLastCalledWith('branch-b', undefined, undefined, true, 'SKU-51', 50, 51);
+    component.ngOnDestroy();
   });
 });

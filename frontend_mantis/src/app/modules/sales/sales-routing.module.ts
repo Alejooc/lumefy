@@ -10,9 +10,9 @@ const routes: Routes = [
         path: '',
         children: [
             { path: '', component: SalesListComponent },
-            { path: 'quote', canActivate: [PermissionGuard], data: { requiredPermission: 'create_sales' }, component: SalesFormComponent },
-            { path: 'order', canActivate: [PermissionGuard], data: { requiredPermission: 'create_sales' }, component: SalesFormComponent },
-            { path: 'edit/:id', canActivate: [PermissionGuard], data: { requiredPermission: 'manage_sales' }, component: SalesFormComponent },
+            { path: 'quote', canActivate: [PermissionGuard], data: { requiredPermission: 'create_sales' }, component: SalesFormComponent, canDeactivate: [(component: SalesFormComponent) => component.canDeactivate()] },
+            { path: 'order', canActivate: [PermissionGuard], data: { requiredPermission: 'create_sales' }, component: SalesFormComponent, canDeactivate: [(component: SalesFormComponent) => component.canDeactivate()] },
+            { path: 'edit/:id', canActivate: [PermissionGuard], data: { requiredPermission: 'manage_sales' }, component: SalesFormComponent, canDeactivate: [(component: SalesFormComponent) => component.canDeactivate()] },
             { path: 'view/:id', component: SalesViewComponent }
         ]
     }

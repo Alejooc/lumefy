@@ -1,0 +1,99 @@
+{
+  "verified": true,
+  "results": [
+    {
+      "path": "/logistics/picking/print/sale-qa",
+      "role": "ADMINISTRADOR",
+      "allowed": true,
+      "print": true,
+      "noSearch": true
+    },
+    {
+      "path": "/logistics/picking/print/sale-qa",
+      "role": "GERENCIA",
+      "allowed": true,
+      "print": true,
+      "noSearch": true
+    },
+    {
+      "path": "/logistics/picking/print/sale-qa",
+      "role": "CAJA",
+      "allowed": false
+    },
+    {
+      "path": "/logistics/picking/print/sale-qa",
+      "role": "SUPERVISOR",
+      "allowed": true,
+      "print": true,
+      "noSearch": true
+    },
+    {
+      "path": "/logistics/picking/print/sale-qa",
+      "role": "LOGISTICA",
+      "allowed": true,
+      "print": true,
+      "noSearch": true
+    },
+    {
+      "path": "/logistics/picking/print/sale-qa",
+      "role": "INVENTARIO_COMPRAS",
+      "allowed": false
+    },
+    {
+      "path": "/logistics/picking/print/sale-qa",
+      "role": "REPORTES",
+      "allowed": false
+    },
+    {
+      "path": "/logistics/picking/print/sale-qa",
+      "role": "SIN_PERMISOS",
+      "allowed": false
+    },
+    {
+      "path": "/inventory/picking/print/sale-qa",
+      "role": "ADMINISTRADOR",
+      "allowed": true,
+      "print": true,
+      "noSearch": true
+    },
+    {
+      "path": "/inventory/picking/print/sale-qa",
+      "role": "GERENCIA",
+      "allowed": true,
+      "print": true,
+      "noSearch": true
+    },
+    {
+      "path": "/inventory/picking/print/sale-qa",
+      "role": "CAJA",
+      "allowed": false
+    },
+    {
+      "path": "/inventory/picking/print/sale-qa",
+      "role": "SUPERVISOR",
+      "allowed": false
+    },
+    {
+      "path": "/inventory/picking/print/sale-qa",
+      "role": "LOGISTICA",
+      "allowed": true,
+      "print": true,
+      "noSearch": true
+    },
+    {
+      "path": "/inventory/picking/print/sale-qa",
+      "role": "INVENTARIO_COMPRAS",
+      "allowed": false
+    },
+    {
+      "path": "/inventory/picking/print/sale-qa",
+      "role": "REPORTES",
+      "allowed": false
+    },
+    {
+      "path": "/inventory/picking/print/sale-qa",
+      "role": "SIN_PERMISOS",
+      "allowed": false
+    }
+  ]
+}

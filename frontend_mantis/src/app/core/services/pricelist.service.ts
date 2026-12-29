@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiService } from './api.service';
@@ -57,6 +57,7 @@ export interface PriceListPayload {
     rounding_step?: number;
     min_margin_percent?: number | null;
     source_rules?: PriceListSourceRulePayload[];
+    items?: { product_id: string; variant_id?: string | null; min_quantity: number; price: number | null }[];
 }
 
 export interface PriceListItemPayload {
@@ -75,16 +76,23 @@ export class PriceListService {
 
     private apiUrl = `${environment.apiUrl}/pricelists`;
 
-    getPriceLists(type?: 'SALE' | 'PURCHASE'): Observable<PriceList[]> {
+    getPriceLists(type?: 'SALE' | 'PURCHASE', suppressError = false): Observable<PriceList[]> {
         let url = this.apiUrl;
         if (type) {
             url += `?type=${type}`;
         }
-        return this.http.get<PriceList[]>(url);
+        return this.http.get<PriceList[]>(url, { headers: suppressError ? { 'X-Suppress-Error': 'true' } : undefined });
     }
 
-    getPriceList(id: string): Observable<PriceList> {
-        return this.http.get<PriceList>(`${this.apiUrl}/${id}`);
+    getPriceList(id: string, suppressError = false): Observable<PriceList> {
+        return this.http.get<PriceList>(`${this.apiUrl}/${id}`, { headers: suppressError ? { 'X-Suppress-Error': 'true' } : undefined });
+    }
+
+    searchPriceLists(search: string, type: string, skip: number, limit: number): Observable<PriceList[]> {
+        let params = new HttpParams().set('skip', skip).set('limit', limit);
+        if (search.trim()) params = params.set('search', search.trim());
+        if (type) params = params.set('type', type);
+        return this.http.get<PriceList[]>(this.apiUrl, { params });
     }
 
     createPriceList(priceList: PriceListPayload): Observable<PriceList> {

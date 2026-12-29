@@ -1,62 +1,57 @@
-<div class="row">
-  <div class="col-sm-12">
-    <div class="card">
-      <div class="card-header">
-        <h5>Picking / Preparación de Pedidos</h5>
-      </div>
-      <div class="card-body">
-        <div class="table-responsive">
-          <table class="table table-hover">
-            <thead>
-              <tr>
-                <th>Orden #</th>
-                <th>Cliente</th>
-                <th>Fecha Confirmación</th>
-                <th>Items</th>
-                <th>Ubicación (Ref)</th>
-                <th>Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (task of tasks; track task.id) {
-                <tr>
-                  <td>{{ task.sale.id | slice:0:8 }}</td>
-                  <td>{{ task.sale.client_name }}</td>
-                  <td>{{ task.created_at | date:'short' }}</td>
-                  <td>{{ task.sale.item_count }} items</td>
-                  <td><span class="badge bg-secondary">{{ task.warehouse_name }}</span></td>
-                  <td>
-                    <button class="btn btn-info btn-sm me-2" [routerLink]="['/sales/view', task.sale_id]">
-                      <i class="ti ti-list"></i> Ver
-                    </button>
-                    @if (task.status === 'OPEN') {
-                    <button class="btn btn-primary btn-sm me-2" (click)="startTask(task)">
-                      <i class="ti ti-player-play"></i> Iniciar
-                    </button>
-                    } @else {
-                    <button class="btn btn-success btn-sm me-2" (click)="completeTask(task)">
-                      <i class="ti ti-check"></i> Finalizar
-                    </button>
-                    }
-                  </td>
-                </tr>
-              }
-              @if (tasks.length === 0 && !loading) {
-                <tr>
-                  <td colspan="6" class="text-center">No hay pedidos pendientes de preparacion.</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-        @if (loading) {
-          <div class="text-center mt-3">
-            <div class="spinner-border text-primary" role="status">
-              <span class="visually-hidden">Cargando...</span>
-            </div>
-          </div>
-        }
-      </div>
+<app-panel-header heading="Preparación de pedidos"></app-panel-header>
+<div class="card"><div class="card-body">
+  <label for="picking-task-search" class="form-label">Buscar pedido, cliente o bodega</label>
+  <input id="picking-task-search" type="search" class="form-control mb-3" maxlength="120"
+    [value]="query" (input)="search($any($event.target).value)">
+  @if (error) {
+    <div class="alert alert-warning" role="alert">{{ error }}
+      <button type="button" class="btn" appPanelAction="quiet" (click)="loadTasks()">Reintentar</button>
     </div>
-  </div>
-</div>
+  } @else if (loading) {
+    <p role="status">Cargando pedidos…</p>
+  } @else {
+    <div class="d-grid gap-3 d-md-none">
+      @for (task of tasks; track task.id) {
+        <article class="border rounded p-3">
+          <strong>Pedido {{ task.sale.id | slice:0:8 }}</strong>
+          <p class="mb-2">{{ task.sale.client_name }} · {{ task.sale.item_count }} artículos</p>
+          <p class="text-muted small">{{ task.warehouse_name }} · {{ task.created_at | date:'short' }}</p>
+          <div class="d-flex flex-wrap gap-2">
+            <a class="btn" appPanelAction="secondary" [routerLink]="['/sales/view',task.sale_id]">Ver pedido</a>
+            @if (task.status === 'IN_PROGRESS') {
+              <a class="btn" appPanelAction="secondary" [routerLink]="['/logistics/picking',task.sale_id]">Registrar unidades</a>
+            }
+            <button class="btn" appPanelAction="primary" [disabled]="busy" (click)="updateTask(task,task.status === 'OPEN' ? 'start' : 'complete')">
+              {{ task.status === 'OPEN' ? 'Iniciar' : 'Finalizar' }}
+            </button>
+          </div>
+        </article>
+      }
+    </div>
+    <div class="table-responsive d-none d-md-block" tabindex="0" role="region" aria-label="Preparación de pedidos">
+      <table appPanelTable class="table table-hover">
+        <thead><tr><th>Pedido</th><th>Cliente</th><th>Fecha</th><th>Artículos</th><th>Bodega</th><th>Acciones</th></tr></thead>
+        <tbody>
+          @for (task of tasks; track task.id) {
+            <tr><td>{{ task.sale.id | slice:0:8 }}</td><td>{{ task.sale.client_name }}</td>
+              <td>{{ task.created_at | date:'short' }}</td><td>{{ task.sale.item_count }}</td><td>{{ task.warehouse_name }}</td>
+              <td><a class="btn me-2" appPanelAction="secondary" [routerLink]="['/sales/view',task.sale_id]">Ver pedido</a>
+                @if (task.status === 'IN_PROGRESS') {
+                  <a class="btn me-2" appPanelAction="secondary" [routerLink]="['/logistics/picking',task.sale_id]">Registrar unidades</a>
+                }
+                <button class="btn" appPanelAction="primary" [disabled]="busy" (click)="updateTask(task,task.status === 'OPEN' ? 'start' : 'complete')">
+                  {{ task.status === 'OPEN' ? 'Iniciar' : 'Finalizar' }}
+                </button>
+              </td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (!tasks.length) { <p class="text-muted">{{ query ? 'Sin coincidencias.' : 'No hay pedidos pendientes de preparación.' }}</p> }
+    @if (hasNext || page > 0) {
+      <app-panel-pagination [page]="page" [count]="tasks.length" [hasNext]="hasNext" [busy]="loading || busy"
+        noun="pedidos en esta página" singularNoun="pedido en esta página"
+        (previous)="changePage(page-1)" (nextPage)="changePage(page+1)" />
+    }
+  }
+</div></div>

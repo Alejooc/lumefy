@@ -255,13 +255,13 @@ export class IntegrationService {
   }
 
   simulateCatalogPlan(id: string): Observable<IntegrationCatalogPlan> {
-    return this.api.post<IntegrationCatalogPlan>(`/integrations/sources/${id}/catalog-plan`, {});
+    return this.api.post<IntegrationCatalogPlan>(`/integrations/sources/${id}/catalog-plan`, {}, undefined, true);
   }
 
   confirmCatalogPlan(id: string, configurationFingerprint: string): Observable<IntegrationSyncRun> {
     return this.api.post<IntegrationSyncRun>(`/integrations/sources/${id}/catalog-plan/confirm`, {
       configuration_fingerprint: configurationFingerprint
-    });
+    }, undefined, true);
   }
 
   searchCatalogHomologationCandidates(

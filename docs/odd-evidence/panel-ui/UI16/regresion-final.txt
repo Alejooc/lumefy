@@ -1,0 +1,56 @@
+Regresión integrada local · ejecución final5
+
+PASS: perfil propio de plataforma actualizado sin habilitar edición de otros usuarios
+PASS M13: CRUD de usuarios y roles coincide con permisos acumulados y aísla usuarios de otro tenant
+PASS: historial de pedidos del cliente paginado y aislado por empresa
+PASS: traslado draft→dispatch→recepción parcial→final, stock por bodega, etiquetas e aislamiento entre empresas
+PASS M02 solo lectura: lista, ficha, estado y actividad visibles; edición, interacción y exportación denegadas en UI/API.
+PASS: M03/B5 variantes, precios/stock 1/3, edición, publicación pública, archivo/restauración y cambios pendientes
+PASS: M02 alta de cliente, duplicado cancelable/conservable, confirmación explícita, búsqueda y ficha CRM
+PASS M13: perfil de empresa guardó y recuperó correo, identificación fiscal y zona horaria con fecha local protegida de desplazamiento UTC.
+PASS M11: sesión de preview creada; iframe montado en http://tienda-integrada.localhost:3100/ (689×480 px).
+PASS M11: Chrome cargó el documento preview (200) en http://tienda-integrada.localhost:3100/.
+PASS M11 móvil: estructura y canvas alternan a ancho completo en 360 px.
+PASS M12: periodo local, ventas, producto, categoría, rotación e inventario contrastados; resumen financiero y CSV con moneda.
+PASS M08 API: dos parciales sobre la misma línea, replay idempotente, exceso rechazado y stock reintegrado una vez por unidad.
+PASS: UI de traslados crea, despacha y recibe con stock conciliado
+PASS M04: toma visual guardó conteo y aplicó ajuste ADJ a la bodega/stock correcto
+PASS M05: proveedor con lista, búsqueda por SKU largo, costo/descuento netos, borrador UI y recepción parcial/final conciliaron stock y costo.
+PASS M05: alta prioriza proveedor, destino y costos; fechas/pago/referencia/notas quedan agrupados y conservados.
+PASS M10: Chrome creó BOM y orden, reservó, produjo, canceló y concilió coste/stock sin duplicados
+PASS: view_products consulta su catálogo; creación y ruta manage_inventory permanecen denegadas.
+PASS: view_sales consulta ventas/devoluciones; la UI oculta acciones, la ruta de alta se deniega y las operaciones de escritura responden 403
+PASS: traslado denegado por API a ventas (403), por URL a ventas y lector (403)
+PASS M07 venta: búsqueda por cliente, venta confirmada seleccionada; evidencia responsive guardada.
+PASS M07 compra: búsqueda por proveedor, compra recibida seleccionada; evidencia responsive guardada.
+PASS M06: Chrome abrió/cerró caja, cobró, mostró comprobante y respetó permiso sin vista de ventas
+PASS M08 UI: búsqueda y selección de venta POS, cantidad/importe, motivo obligatorio, cancelar sin POST y doble confirmación con un único POST.
+PASS M03 API: paginación con 101 productos y búsqueda exacta del SKU 101 sin pérdidas.
+PASS: login, categoría y aislamiento entre empresas; Angular/API/PostgreSQL muestran solo facturas SALE al rol de ventas.
+PASS: el rol de inventario recibe y muestra solo facturas PURCHASE.
+PASS: ventas no abre inventario/Ecommerce e inventario no abre ventas por URL directa.
+PASS: ventas y compras reales aparecen en sus listados Angular para el rol correspondiente.
+PASS: lector con view_storefront ve Ecommerce por rutas antigua/canónica y no cambia ajustes por URL/API.
+PASS: perfil personalizado Caja (create_sales + pos_access) abre POS, pero no la lista de ventas.
+PASS: el cajero personalizado abre caja, cobra una vez, reintenta sin duplicar y concilia el cierre.
+PASS: perfil personalizado de inventario recibe 403 de API POS y denegación por URL directa.
+PASS: venta preparada, despachada, entregada y devuelta; Angular muestra la devolución aprobada.
+PASS: ventas registra el reembolso manual sintético desde el detalle; repetirlo conserva estado y referencia.
+PASS: desinstalar Ecommerce bloquea su ruta directa para el usuario de catálogo.
+
+Backend PostgreSQL temporal · ejecución final4
+645 passed, 4545 warnings, 31 subtests passed in 59.05s
+
+Angular · ejecución final11
+ Test Files  112 passed (112)
+      Tests  378 passed (378)
+   Duration  13.22s (transform 20.65s, setup 22.27s, import 77.68s, tests 20.07s, environment 414.28s)
+All files pass linting.
+Build Angular completado.
+
+Última compilación · validación de cierre
+Angular: 112 archivos y 378 pruebas aprobadas. Lint y build aprobados.
+API, PostgreSQL temporal y storefront local: scripts/verify_integrated_panel.ps1 -SkipBuild -TestPostgres, salida 0.
+Chrome: 135 rutas a 360, 768 y 1440 px, además de reflujo a 720 px y zoom real al 200 %.
+Controles táctiles: 46 rutas señaladas revisadas, cero hallazgos en el alcance del verificador.
+Catálogo sintético: 120 opciones, respuestas obsoletas descartadas y selección de la última opción.

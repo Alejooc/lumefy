@@ -1,15 +1,21 @@
+<app-panel-header class="d-print-none" heading="Estadísticas de base de datos"></app-panel-header>
 <div class="row">
   <div class="col-sm-12">
     <div class="card">
       <div class="card-header d-flex justify-content-between align-items-center">
         <h5>Inspector de Base de Datos</h5>
-        <button class="btn btn-sm btn-primary" (click)="loadStats()" [disabled]="loading">
+        <button class="btn" appPanelAction="primary" (click)="loadStats()" [disabled]="loading">
           <i class="ti ti-refresh" [class.icon-spin]="loading"></i> Refrescar
         </button>
       </div>
       <div class="card-body p-0">
-        <div class="table-responsive">
-          <table class="table table-hover mb-0">
+        @if (loadError) {
+          <div class="alert alert-danger m-3" role="alert">{{ loadError }}
+            <button type="button" class="btn" appPanelAction="secondary" (click)="loadStats()">Reintentar</button>
+          </div>
+        }
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Tabla de estadísticas de base de datos">
+          <table appPanelTable class="table table-hover mb-0">
             <thead>
               <tr>
                 <th>Tabla</th>
@@ -29,7 +35,7 @@
                   <td class="align-middle">
                     <div class="progress" style="height: 6px;">
                       <div class="progress-bar bg-primary" role="progressbar"
-                        [style.width.%]="getPercent(table.total_size_bytes)" aria-valuenow="25"
+                        [style.width.%]="getPercent(table.total_size_bytes)" [attr.aria-valuenow]="getPercent(table.total_size_bytes)" [attr.aria-label]="'Tamaño relativo de ' + table.table_name"
                       aria-valuemin="0" aria-valuemax="100"></div>
                     </div>
                   </td>
@@ -41,6 +47,9 @@
                     <div class="spinner-border text-primary" role="status"></div>
                   </td>
                 </tr>
+              }
+              @if (!loading && !loadError && stats.length === 0) {
+                <tr><td colspan="4" class="text-center text-muted py-4">No hay estadísticas disponibles.</td></tr>
               }
             </tbody>
           </table>

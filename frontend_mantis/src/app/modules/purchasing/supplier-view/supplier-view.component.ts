@@ -1,3 +1,7 @@
+import { PanelTableDirective } from '../../../theme/shared/components/panel-table.directive';
+import { PanelActionDirective } from '../../../theme/shared/components/panel-action.directive';
+import { PanelHeaderComponent } from '../../../theme/shared/components/panel-header.component';
+import { PanelPaginationComponent } from '../../../theme/shared/components/panel-pagination.component';
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RequestFeedbackComponent } from '../../../theme/shared/components/request-feedback/request-feedback.component';
@@ -8,6 +12,7 @@ import { choosePaymentRecovery } from '../../../core/services/payment-recovery';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { SweetAlertService } from '../../../theme/shared/services/sweet-alert.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { formatCompanyDate } from '../../../core/utils/company-date';
 import { Supplier } from '../../../core/services/supplier.service';
 import { PermissionService } from '../../../core/services/permission.service';
 import { DestroyRef } from '@angular/core';
@@ -60,7 +65,7 @@ interface SupplierIntegrationSummary {
 @Component({
     selector: 'app-supplier-view',
     standalone: true,
-    imports: [CommonModule, RouterModule, ReactiveFormsModule, RequestFeedbackComponent],
+    imports: [PanelTableDirective, PanelActionDirective, PanelHeaderComponent, PanelPaginationComponent, CommonModule, RouterModule, ReactiveFormsModule, RequestFeedbackComponent],
     templateUrl: './supplier-view.component.html',
     styleUrls: ['./supplier-view.component.scss']
 })
@@ -79,6 +84,16 @@ export class SupplierViewComponent implements OnInit {
     statement: SupplierStatement | null = null;
     productOffers: SupplierProductOffer[] = [];
     purchases: SupplierPurchaseSummary[] = [];
+    statementSearch = '';
+    offerSearch = '';
+    statementPage = 0;
+    offerPage = 0;
+    readonly detailPageSize = 50;
+    hasNextStatement = false;
+    hasNextOffers = false;
+    purchasePage = 0;
+    readonly purchasePageSize = 50;
+    hasNextPurchases = false;
     supplierConnections: SupplierIntegrationSummary[] = [];
     isLoadingProducts = false;
     isLoadingPurchases = false;
@@ -92,6 +107,7 @@ export class SupplierViewComponent implements OnInit {
     isLoadingStatement = false;
     statementLoadError = '';
     isSubmittingPayment = false;
+    paymentError = '';
     activeTab = 'general';
 
     currencySymbol = '$';
@@ -111,7 +127,7 @@ export class SupplierViewComponent implements OnInit {
         this.paymentForm = this.fb.group({
             amount: [null, [Validators.required, Validators.min(0.01)]],
             reference_id: [''],
-            description: ['Abono a proveedor', [Validators.required]]
+            description: ['Abono a proveedor', [Validators.required, Validators.minLength(3), Validators.maxLength(160)]]
         });
     }
 
@@ -129,6 +145,14 @@ export class SupplierViewComponent implements OnInit {
             this.statement = null;
             this.productOffers = [];
             this.purchases = [];
+            this.statementSearch = '';
+            this.offerSearch = '';
+            this.statementPage = 0;
+            this.offerPage = 0;
+            this.hasNextStatement = false;
+            this.hasNextOffers = false;
+            this.purchasePage = 0;
+            this.hasNextPurchases = false;
             this.supplierConnections = [];
             this.activeTab = 'general';
             this.showPaymentModal = false;
@@ -174,11 +198,12 @@ export class SupplierViewComponent implements OnInit {
         this.statement = null;
         this.isLoadingStatement = true;
         this.statementLoadError = '';
-        this.api.get<SupplierStatement>(`/suppliers/${this.supplierId}/statement`).pipe(
+        this.api.get<SupplierStatement>(`/suppliers/${this.supplierId}/statement?skip=${this.statementPage * this.detailPageSize}&limit=${this.detailPageSize + 1}&search=${encodeURIComponent(this.statementSearch)}`, undefined, true).pipe(
             takeUntil(this.supplierChanged), takeUntilDestroyed(this.destroyRef)
         ).subscribe({
             next: (data) => {
-                this.statement = data;
+                this.hasNextStatement = data.entries.length > this.detailPageSize;
+                this.statement = { ...data, entries: data.entries.slice(0, this.detailPageSize) };
                 this.isLoadingStatement = false;
                 this.cdr.detectChanges();
             },
@@ -194,24 +219,79 @@ export class SupplierViewComponent implements OnInit {
         if (!this.canManageInventory || !this.supplierId) return;
         this.isLoadingProducts = true;
         this.productOffersError = '';
-        this.api.get<SupplierProductOffer[]>(`/supplier-product-links/?supplier_id=${encodeURIComponent(this.supplierId)}`)
+        this.api.get<SupplierProductOffer[]>(`/supplier-product-links/?supplier_id=${encodeURIComponent(this.supplierId)}&skip=${this.offerPage * this.detailPageSize}&limit=${this.detailPageSize + 1}&search=${encodeURIComponent(this.offerSearch)}`, undefined, true)
             .pipe(takeUntil(this.supplierChanged), takeUntilDestroyed(this.destroyRef))
             .subscribe({
-                next: offers => { this.productOffers = offers; this.isLoadingProducts = false; this.cdr.detectChanges(); },
+                next: offers => {
+                    this.hasNextOffers = offers.length > this.detailPageSize;
+                    this.productOffers = offers.slice(0, this.detailPageSize);
+                    this.isLoadingProducts = false;
+                    this.cdr.detectChanges();
+                },
                 error: () => { this.isLoadingProducts = false; this.productOffersError = 'No se pudieron cargar las referencias del proveedor.'; this.cdr.detectChanges(); }
             });
+    }
+
+    searchStatement(event: Event, value: string): void {
+        event.preventDefault();
+        this.statementSearch = value.trim();
+        this.statementPage = 0;
+        this.loadStatement();
+    }
+
+    searchOffers(event: Event, value: string): void {
+        event.preventDefault();
+        this.offerSearch = value.trim();
+        this.offerPage = 0;
+        this.loadProductOffers();
+    }
+
+    formatEntryDate(value: string): string {
+        return formatCompanyDate(value, this.auth.currentCompanyValue?.timezone || 'America/Bogota');
+    }
+
+    entryType(type: string): string {
+        return ({ CHARGE: 'Cargo', PAYMENT: 'Abono', REFUND: 'Reembolso', ADJUSTMENT: 'Ajuste' } as Record<string, string>)[type] || type;
+    }
+
+    changeStatementPage(page: number): void {
+        if (this.isLoadingStatement || page < 0 || (page > this.statementPage && !this.hasNextStatement)) return;
+        this.statementPage = page;
+        this.loadStatement();
+    }
+
+    changeOfferPage(page: number): void {
+        if (this.isLoadingProducts || page < 0 || (page > this.offerPage && !this.hasNextOffers)) return;
+        this.offerPage = page;
+        this.loadProductOffers();
     }
 
     loadPurchases(): void {
         if (!this.canViewPurchases || !this.supplierId) return;
         this.isLoadingPurchases = true;
         this.purchasesError = '';
-        this.api.get<SupplierPurchaseSummary[]>(`/purchases/?supplier_id=${encodeURIComponent(this.supplierId)}&limit=100`)
+        this.api.get<SupplierPurchaseSummary[]>(`/purchases/?supplier_id=${encodeURIComponent(this.supplierId)}&skip=${this.purchasePage * this.purchasePageSize}&limit=${this.purchasePageSize + 1}`, undefined, true)
             .pipe(takeUntil(this.supplierChanged), takeUntilDestroyed(this.destroyRef))
             .subscribe({
-                next: rows => { this.purchases = rows; this.isLoadingPurchases = false; this.cdr.detectChanges(); },
+                next: rows => {
+                    this.hasNextPurchases = rows.length > this.purchasePageSize;
+                    this.purchases = rows.slice(0, this.purchasePageSize);
+                    this.isLoadingPurchases = false;
+                    this.cdr.detectChanges();
+                },
                 error: () => { this.isLoadingPurchases = false; this.purchasesError = 'No se pudieron cargar las compras de este proveedor.'; this.cdr.detectChanges(); }
             });
+    }
+
+    changePurchasePage(page: number): void {
+        if (this.isLoadingPurchases || page < 0 || (page > this.purchasePage && !this.hasNextPurchases)) return;
+        this.purchasePage = page;
+        this.loadPurchases();
+    }
+
+    purchaseStatus(status: string): string {
+        return ({ DRAFT: 'Borrador', VALIDATION: 'Validación', CONFIRMED: 'Confirmada',
+            PARTIAL: 'Recepción parcial', RECEIVED: 'Recibida', CANCELLED: 'Cancelada' } as Record<string, string>)[status] || status;
     }
 
     loadSupplierConnections(): void {
@@ -279,6 +359,9 @@ export class SupplierViewComponent implements OnInit {
         if (this.hasPendingPayment) { void this.recoverPayment(); return; }
         if (!this.canManageInventory || !this.statement || this.statement.current_balance <= 0 || this.isSubmittingPayment) return;
         this.paymentModalTrigger = event?.currentTarget instanceof HTMLElement ? event.currentTarget : null;
+        this.paymentError = '';
+        this.paymentForm.get('amount')?.setValidators([Validators.required, Validators.min(0.01), Validators.max(this.statement.current_balance)]);
+        this.paymentForm.get('reference_id')?.setValidators([Validators.maxLength(80)]);
         this.paymentForm.reset({
             amount: this.statement?.current_balance > 0 ? this.statement.current_balance : null,
             description: 'Abono a proveedor',
@@ -326,7 +409,14 @@ export class SupplierViewComponent implements OnInit {
         if (!this.canManageInventory || !this.showPaymentModal || !this.statement || this.paymentForm.invalid || this.isSubmittingPayment) return;
 
         this.isSubmittingPayment = true;
-        const paymentData = this.paymentForm.value;
+        const paymentData = { ...this.paymentForm.value, description: String(this.paymentForm.value.description || '').trim(),
+            reference_id: String(this.paymentForm.value.reference_id || '').trim() };
+        if (paymentData.description.length < 3) {
+            this.isSubmittingPayment = false;
+            this.paymentError = 'La descripción debe contener al menos 3 caracteres.';
+            return;
+        }
+        this.paymentError = '';
 
         const paidId = this.supplierId;
         if (!paidId) { this.isSubmittingPayment = false; return; }
@@ -335,7 +425,7 @@ export class SupplierViewComponent implements OnInit {
 
     private sendPayment(paidId: string, attempt: PaymentAttempt<AccountPaymentPayload>): void {
         this.isSubmittingPayment = true;
-        this.api.post(`/suppliers/${paidId}/payments`, attempt.payload, attempt.key).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        this.api.post(`/suppliers/${paidId}/payments`, attempt.payload, attempt.key, true).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
             next: () => {
                 this.payments.confirmed(paidId);
                 this.sweetAlert.success('Abono registrado', 'El abono al proveedor se registró correctamente.');
@@ -344,14 +434,21 @@ export class SupplierViewComponent implements OnInit {
                 this.closePaymentModal();
                 this.cdr.detectChanges();
 
-                // Reload data
+                this.statementPage = 0;
+                this.statementSearch = '';
                 this.loadStatement();
             },
-            error: (err: { error?: { detail?: string } }) => {
+            error: (err: { status?: number; error?: { detail?: string } }) => {
                 this.isSubmittingPayment = false;
-                this.closePaymentModal();
+                if ([400, 403, 404, 422].includes(err.status || 0)) {
+                    this.payments.confirmed(paidId);
+                    this.paymentError = typeof err.error?.detail === 'string' ? err.error.detail : 'Revisa los datos del abono.';
+                    this.showPaymentModal = true;
+                } else {
+                    this.closePaymentModal();
+                    this.sweetAlert.error('Respuesta sin confirmar', 'Revisa el pago pendiente antes de registrar otro abono.');
+                }
                 this.cdr.detectChanges();
-                this.sweetAlert.error('Error', err.error?.detail || 'No se pudo registrar el abono.');
             }
         });
     }

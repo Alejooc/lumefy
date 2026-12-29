@@ -1,0 +1,189 @@
+{
+  "verified": true,
+  "results": [
+    {
+      "role": "ADMINISTRADOR",
+      "checked": [
+        {
+          "path": "/sales/quote",
+          "allowed": true,
+          "productSearch": true,
+          "notes": true
+        },
+        {
+          "path": "/sales/order",
+          "allowed": true,
+          "productSearch": true,
+          "notes": true
+        },
+        {
+          "path": "/sales/edit/venta-qa-00",
+          "allowed": true,
+          "productSearch": true,
+          "notes": true
+        }
+      ]
+    },
+    {
+      "role": "GERENCIA",
+      "checked": [
+        {
+          "path": "/sales/quote",
+          "allowed": true,
+          "productSearch": true,
+          "notes": true
+        },
+        {
+          "path": "/sales/order",
+          "allowed": true,
+          "productSearch": true,
+          "notes": true
+        },
+        {
+          "path": "/sales/edit/venta-qa-00",
+          "allowed": true,
+          "productSearch": true,
+          "notes": true
+        }
+      ]
+    },
+    {
+      "role": "CAJA",
+      "checked": [
+        {
+          "path": "/sales/quote",
+          "allowed": true,
+          "productSearch": true,
+          "notes": true
+        },
+        {
+          "path": "/sales/order",
+          "allowed": true,
+          "productSearch": true,
+          "notes": true
+        },
+        {
+          "path": "/sales/edit/venta-qa-00",
+          "allowed": false,
+          "productSearch": false,
+          "notes": false
+        }
+      ]
+    },
+    {
+      "role": "SUPERVISOR",
+      "checked": [
+        {
+          "path": "/sales/quote",
+          "allowed": true,
+          "productSearch": true,
+          "notes": true
+        },
+        {
+          "path": "/sales/order",
+          "allowed": true,
+          "productSearch": true,
+          "notes": true
+        },
+        {
+          "path": "/sales/edit/venta-qa-00",
+          "allowed": true,
+          "productSearch": true,
+          "notes": true
+        }
+      ]
+    },
+    {
+      "role": "LOGISTICA",
+      "checked": [
+        {
+          "path": "/sales/quote",
+          "allowed": false,
+          "productSearch": false,
+          "notes": false
+        },
+        {
+          "path": "/sales/order",
+          "allowed": false,
+          "productSearch": false,
+          "notes": false
+        },
+        {
+          "path": "/sales/edit/venta-qa-00",
+          "allowed": true,
+          "productSearch": true,
+          "notes": true
+        }
+      ]
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "checked": [
+        {
+          "path": "/sales/quote",
+          "allowed": false,
+          "productSearch": false,
+          "notes": false
+        },
+        {
+          "path": "/sales/order",
+          "allowed": false,
+          "productSearch": false,
+          "notes": false
+        },
+        {
+          "path": "/sales/edit/venta-qa-00",
+          "allowed": false,
+          "productSearch": false,
+          "notes": false
+        }
+      ]
+    },
+    {
+      "role": "REPORTES",
+      "checked": [
+        {
+          "path": "/sales/quote",
+          "allowed": false,
+          "productSearch": false,
+          "notes": false
+        },
+        {
+          "path": "/sales/order",
+          "allowed": false,
+          "productSearch": false,
+          "notes": false
+        },
+        {
+          "path": "/sales/edit/venta-qa-00",
+          "allowed": false,
+          "productSearch": false,
+          "notes": false
+        }
+      ]
+    },
+    {
+      "role": "SIN_PERMISOS",
+      "checked": [
+        {
+          "path": "/sales/quote",
+          "allowed": false,
+          "productSearch": false,
+          "notes": false
+        },
+        {
+          "path": "/sales/order",
+          "allowed": false,
+          "productSearch": false,
+          "notes": false
+        },
+        {
+          "path": "/sales/edit/venta-qa-00",
+          "allowed": false,
+          "productSearch": false,
+          "notes": false
+        }
+      ]
+    }
+  ]
+}

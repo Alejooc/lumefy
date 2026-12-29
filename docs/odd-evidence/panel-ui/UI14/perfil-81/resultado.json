@@ -1,0 +1,8 @@
+{
+  "verified": true,
+  "cancelGuard": true,
+  "saveRetry": true,
+  "passwordValidation": true,
+  "passwordLogout": true,
+  "writes": 3
+}

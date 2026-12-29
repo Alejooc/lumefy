@@ -1,6 +1,7 @@
 <!-- Vertical Layout -->
 <li class="nav-item coded-hasmenu" [routerLinkActive]="['active']">
-  <a [routerLinkActive]="['active']" href="javascript:" class="nav-link" (click)="navCollapse($event)">
+  <a [routerLinkActive]="['active']" href="#" role="button" aria-expanded="false" class="nav-link"
+    (click)="navCollapse($event)" (keydown.space)="navCollapse($event)">
     <ng-container *ngTemplateOutlet="itemContent"></ng-container>
   </a>
   <ng-container *ngTemplateOutlet="subMenuContent"></ng-container>

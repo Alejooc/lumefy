@@ -1,3 +1,4 @@
+<app-panel-header class="d-print-none" heading="Editor de colección"></app-panel-header>
 <div class="collection-editor-shell" [class.collection-editor-shell--sidebar-collapsed]="!sidebarOpen">
   <header class="collection-editor-topbar">
     <div class="collection-editor-topbar__left">
@@ -5,6 +6,9 @@
         <i class="ti ti-arrow-left"></i>
       </a>
       <div class="collection-editor-tool-divider"></div>
+      <button class="collection-editor-tool-button" type="button" [class.is-active]="!sidebarOpen" (click)="toggleSidebar()" aria-label="Alternar vista previa" title="Vista previa">
+        <i class="ti ti-eye" aria-hidden="true"></i>
+      </button>
       <button class="collection-editor-tool-button" type="button" [class.is-active]="sidebarMode === 'sections'" (click)="showSections()" aria-label="Estructura de la página" title="Secciones">
         <i class="ti ti-layout-list"></i>
       </button>
@@ -18,7 +22,7 @@
         <strong>{{ storefront?.name || 'Tienda' }}</strong>
         <span class="collection-editor-status"><i></i> {{ dirty ? 'Sin guardar' : 'Guardado' }}</span>
       </div>
-      <app-ecommerce-editor-page-picker [activePage]="isSearchTemplate ? 'search' : 'collection'" [hasUnsavedChanges]="dirty" />
+      <app-ecommerce-editor-page-picker [activePage]="isSearchTemplate ? 'search' : 'collection'" />
     </div>
 
     <div class="collection-editor-topbar__right">
@@ -28,7 +32,7 @@
         <button type="button" [class.is-active]="previewViewport === 'mobile'" (click)="setViewport('mobile')" aria-label="Vista móvil"><i class="ti ti-device-mobile"></i></button>
       </div>
       <button class="collection-editor-select-button" type="button" [class.is-active]="selectionMode" (click)="toggleSelectionMode()" aria-label="Seleccionar elementos en la vista previa" title="Seleccionar elemento">
-        <i class="ti ti-pointer"></i>
+        <i class="ti ti-click"></i>
       </button>
       <button class="collection-editor-save-button" type="button" [disabled]="saving || publishing || !theme || !dirty" (click)="saveDraft()" aria-label="Guardar cambios" title="Guardar cambios">
         <i class="ti ti-device-floppy"></i>
@@ -38,20 +42,24 @@
     </div>
   </header>
 
+  @if (errorMessage && theme) {
+    <div class="alert alert-warning" role="alert">{{ errorMessage }}</div>
+  }
   <main class="collection-editor-workspace">
     @if (sidebarOpen) {
       <aside class="collection-editor-sidebar">
         @if (loading) {
           <div class="collection-editor-loading"><span class="spinner-border spinner-border-sm"></span><p>Cargando editor…</p></div>
-        } @else if (errorMessage) {
-          <div class="collection-editor-error"><i class="ti ti-alert-circle"></i><p>{{ errorMessage }}</p></div>
+        } @else if (errorMessage && !theme) {
+          <div class="collection-editor-error" role="alert"><i class="ti ti-alert-circle"></i><p>{{ errorMessage }}</p>
+            <button type="button" class="btn btn-outline-primary" (click)="retryLoad()">Reintentar</button></div>
         } @else {
           @if (sidebarMode === 'sections' || sidebarMode === 'add') {
             <div class="collection-editor-sidebar-heading">
               <div><span class="collection-editor-kicker">Página</span><h4>{{ templateTitle }}</h4><p>{{ templateDescription }}</p></div>
               <span class="collection-editor-count">{{ sectionCountLabel }}</span>
             </div>
-            @if (!isSearchTemplate) { <label class="collection-editor-select-field"><span>Colección de ejemplo</span><select class="form-select" [(ngModel)]="selectedCollectionId" (ngModelChange)="onCollectionChange()"><option value="">Sin colecciones disponibles</option>@for (collection of collections; track collection.id) {<option [value]="collection.id">{{ collection.name }}</option>}</select></label> }
+            @if (!isSearchTemplate) { @if (collections.length > 8) { <label class="collection-editor-select-field"><span>Buscar colección de ejemplo</span><input class="form-control" type="search" [(ngModel)]="collectionSearch" placeholder="Nombre o identificador" /></label> } <label class="collection-editor-select-field"><span>Colección de ejemplo</span><select class="form-select" [(ngModel)]="selectedCollectionId" (ngModelChange)="onCollectionChange()"><option value="">Sin colecciones disponibles</option>@for (collection of filteredCollections; track collection.id) {<option [value]="collection.id">{{ collection.name }}</option>}</select></label> }
             <div class="collection-editor-section-label"><span>Estructura</span><button type="button" (click)="openAddSections()" [disabled]="!canAddSection || !availableComponents.length"><i class="ti ti-plus"></i> Añadir sección</button></div>
             <div class="collection-editor-section-list" cdkDropList (cdkDropListDropped)="drop($event)">
               @for (section of document.sections; track section.id) {
@@ -59,7 +67,7 @@
                   <span class="collection-editor-drag" cdkDragHandle><i class="ti ti-grip-vertical"></i></span>
                   <span class="collection-editor-section-icon"><i [class]="componentIcon(section.type)"></i></span>
                   <span class="collection-editor-section-copy"><strong>{{ sectionLabel(section) }}</strong><small>{{ section.enabled ? 'Visible' : 'Oculta' }}</small></span>
-                  <label class="collection-editor-switch" (click)="$event.stopPropagation()"><input type="checkbox" [checked]="section.enabled" (change)="toggleSection(section, $event)" /><span></span></label>
+                  <label class="collection-editor-switch" (click)="$event.stopPropagation()"><input type="checkbox" [attr.aria-label]="'Mostrar ' + sectionLabel(section)" [checked]="section.enabled" (change)="toggleSection(section, $event)" /><span></span></label>
                   <button class="collection-editor-more" type="button" (click)="removeSection(section, $event)" [attr.aria-label]="'Eliminar ' + sectionLabel(section)"><i class="ti ti-trash"></i></button>
                 </div>
               }
@@ -80,7 +88,7 @@
           @if (sidebarMode === 'section' && selectedSection) {
             <div class="collection-editor-inspector-header"><div><span class="collection-editor-kicker">Sección</span><h4>{{ sectionLabel(selectedSection) }}</h4><p>Configura qué se muestra en esta zona.</p></div><button type="button" class="collection-editor-icon-button" (click)="showSections()" aria-label="Volver"><i class="ti ti-arrow-left"></i></button></div>
             <div class="collection-editor-inspector-scroll">
-              <div class="collection-editor-visibility-card"><div><strong>Mostrar sección</strong><small>{{ selectedSection.enabled ? 'Visible para tus clientes' : 'Oculta en la tienda' }}</small></div><label class="collection-editor-switch"><input type="checkbox" [checked]="selectedSection.enabled" (change)="toggleSection(selectedSection, $event)" /><span></span></label></div>
+              <div class="collection-editor-visibility-card"><div><strong>Mostrar sección</strong><small>{{ selectedSection.enabled ? 'Visible para tus clientes' : 'Oculta en la tienda' }}</small></div><label class="collection-editor-switch"><input type="checkbox" aria-label="Mostrar sección seleccionada" [checked]="selectedSection.enabled" (change)="toggleSection(selectedSection, $event)" /><span></span></label></div>
               @if (selectedSection.type === 'collection_header' || selectedSection.type === 'search_header') {<div class="collection-editor-form-section"><div class="collection-editor-field-heading"><strong>Encabezado</strong><span>Presentación</span></div><label class="collection-editor-check"><input type="checkbox" [checked]="getSectionSetting('show_description', true)" (change)="updateSectionSetting('show_description', $any($event.target).checked)" /><span>Mostrar descripción</span></label><label class="collection-editor-field"><span>Alineación</span><select class="form-select" [ngModel]="getSectionSetting('alignment', 'left')" (ngModelChange)="updateSectionSetting('alignment', $event)"><option value="left">A la izquierda</option><option value="center">Centrada</option></select></label></div>}
               @else if (selectedSection.type === 'collection_filters' || selectedSection.type === 'search_filters') {<div class="collection-editor-form-section"><div class="collection-editor-field-heading"><strong>Filtros y orden</strong><span>Navegación</span></div><label class="collection-editor-check"><input type="checkbox" [checked]="getSectionSetting('show_sort', true)" (change)="updateSectionSetting('show_sort', $any($event.target).checked)" /><span>Mostrar ordenamiento</span></label><label class="collection-editor-check"><input type="checkbox" [checked]="getSectionSetting('show_active_filters', true)" (change)="updateSectionSetting('show_active_filters', $any($event.target).checked)" /><span>Mostrar filtros activos</span></label><label class="collection-editor-check"><input type="checkbox" [checked]="getSectionSetting('show_mobile_button', true)" (change)="updateSectionSetting('show_mobile_button', $any($event.target).checked)" /><span>Mostrar botón de filtros en móvil</span></label></div>}
               @else {<div class="collection-editor-form-section"><div class="collection-editor-field-heading"><strong>Grilla</strong><span>Productos</span></div><label class="collection-editor-field"><span>Columnas en escritorio</span><input class="form-control" type="number" min="2" max="4" step="1" [ngModel]="getSectionSetting('columns', 3)" (ngModelChange)="updateSectionSetting('columns', $event)" /></label><label class="collection-editor-check"><input type="checkbox" [checked]="getSectionSetting('show_count', true)" (change)="updateSectionSetting('show_count', $any($event.target).checked)" /><span>Mostrar cantidad de productos</span></label><label class="collection-editor-check"><input type="checkbox" [checked]="getSectionSetting('show_layout_toggle', true)" (change)="updateSectionSetting('show_layout_toggle', $any($event.target).checked)" /><span>Permitir cambiar vista grilla/lista</span></label></div>}
@@ -93,7 +101,7 @@
 
     <section class="collection-editor-preview-area">
       @if (!safePreviewUrl) {
-        <div class="collection-editor-preview-empty"><i [class]="isSearchTemplate ? 'ti ti-search' : 'ti ti-layout-dashboard'"></i><h4>Prepara tu página de {{ templateTitle.toLowerCase() }}</h4><p>{{ isSearchTemplate ? 'La vista previa mostrará los resultados del catálogo.' : 'Selecciona una colección visible para abrir la vista previa.' }}</p></div>
+        <div class="collection-editor-preview-empty"><i [class]="isSearchTemplate ? 'ti ti-search' : 'ti ti-layout-grid'"></i><h4>Prepara tu página de {{ templateTitle.toLowerCase() }}</h4><p>{{ isSearchTemplate ? 'La vista previa mostrará los resultados del catálogo.' : 'Selecciona una colección visible para abrir la vista previa.' }}</p></div>
       } @else {
         <div class="collection-editor-preview-frame" [class.is-tablet]="previewViewport === 'tablet'" [class.is-mobile]="previewViewport === 'mobile'"><iframe #previewFrame [src]="safePreviewUrl" [title]="'Vista previa de ' + templateTitle.toLowerCase()" (load)="onPreviewLoad()"></iframe></div>
       }

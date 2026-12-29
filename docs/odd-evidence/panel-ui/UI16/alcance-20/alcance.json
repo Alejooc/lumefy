@@ -1,0 +1,121 @@
+[
+  {
+    "path": "/users/roles",
+    "sizes": [
+      {
+        "width": 360,
+        "unreachable": []
+      },
+      {
+        "width": 768,
+        "unreachable": []
+      },
+      {
+        "width": 1440,
+        "unreachable": []
+      }
+    ]
+  },
+  {
+    "path": "/commerce/design/collection",
+    "sizes": [
+      {
+        "width": 360,
+        "unreachable": []
+      },
+      {
+        "width": 768,
+        "unreachable": []
+      },
+      {
+        "width": 1440,
+        "unreachable": []
+      }
+    ]
+  },
+  {
+    "path": "/commerce/design/search",
+    "sizes": [
+      {
+        "width": 360,
+        "unreachable": []
+      },
+      {
+        "width": 768,
+        "unreachable": []
+      },
+      {
+        "width": 1440,
+        "unreachable": []
+      }
+    ]
+  },
+  {
+    "path": "/commerce/design",
+    "sizes": [
+      {
+        "width": 360,
+        "unreachable": []
+      },
+      {
+        "width": 768,
+        "unreachable": []
+      },
+      {
+        "width": 1440,
+        "unreachable": []
+      }
+    ]
+  },
+  {
+    "path": "/apps/ecommerce/design/collection",
+    "sizes": [
+      {
+        "width": 360,
+        "unreachable": []
+      },
+      {
+        "width": 768,
+        "unreachable": []
+      },
+      {
+        "width": 1440,
+        "unreachable": []
+      }
+    ]
+  },
+  {
+    "path": "/apps/ecommerce/design/search",
+    "sizes": [
+      {
+        "width": 360,
+        "unreachable": []
+      },
+      {
+        "width": 768,
+        "unreachable": []
+      },
+      {
+        "width": 1440,
+        "unreachable": []
+      }
+    ]
+  },
+  {
+    "path": "/apps/ecommerce/design",
+    "sizes": [
+      {
+        "width": 360,
+        "unreachable": []
+      },
+      {
+        "width": 768,
+        "unreachable": []
+      },
+      {
+        "width": 1440,
+        "unreachable": []
+      }
+    ]
+  }
+]

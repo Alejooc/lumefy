@@ -1,0 +1,42 @@
+[
+  {
+    "path": "/commerce/payments",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "edit": true,
+    "discard": true,
+    "retry": true,
+    "secretPreserved": true,
+    "createCancel": true
+  },
+  {
+    "path": "/commerce/payments",
+    "role": "GERENCIA",
+    "verified": true,
+    "edit": true,
+    "discard": true,
+    "retry": true,
+    "secretPreserved": true,
+    "createCancel": true
+  },
+  {
+    "path": "/apps/ecommerce/payments",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "edit": true,
+    "discard": true,
+    "retry": true,
+    "secretPreserved": true,
+    "createCancel": true
+  },
+  {
+    "path": "/apps/ecommerce/payments",
+    "role": "GERENCIA",
+    "verified": true,
+    "edit": true,
+    "discard": true,
+    "retry": true,
+    "secretPreserved": true,
+    "createCancel": true
+  }
+]

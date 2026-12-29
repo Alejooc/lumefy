@@ -1,7 +1,7 @@
+<app-panel-header class="d-print-none" heading="SEO"></app-panel-header>
 <div class="ecommerce-section">
   <div class="section-header d-flex justify-content-between align-items-start flex-wrap gap-3">
     <div>
-      <h4 class="mb-1">SEO</h4>
       <p class="text-muted mb-0">Centraliza la configuracion SEO del storefront sin mezclarla con identidad ni dominios.</p>
     </div>
     @if (storefronts.length > 0) {
@@ -27,7 +27,7 @@
           </div>
           <div class="seo-overview__meta">
             <span class="settings-pill">{{ form.index_storefront ? 'Indexable' : 'No indexable' }}</span>
-            <button class="btn btn-primary" type="button" (click)="openEditor()">Editar SEO</button>
+            <button class="btn" appPanelAction="primary" type="button" (click)="openEditor()">Editar SEO</button>
           </div>
         </div>
 
@@ -48,7 +48,7 @@
                   <h5 class="mb-1">Metadatos de {{ storefront.name }}</h5>
                   <small class="text-muted">Los cambios se aplican al storefront al guardar.</small>
                 </div>
-                <button class="btn btn-outline-secondary btn-sm" type="button" (click)="closeEditor()" [disabled]="saving">Cerrar</button>
+                <button class="btn" appPanelAction="secondary" type="button" (click)="closeEditor()" [disabled]="saving">Cerrar</button>
               </div>
               <div class="seo-editor__body">
                 <div class="row g-3 seo-fields">
@@ -70,8 +70,8 @@
                   <div class="col-12">
                     <div class="settings-switch-grid">
                       <div class="form-check form-switch">
-                        <input class="form-check-input" type="checkbox" [(ngModel)]="form.index_storefront" />
-                        <label class="form-check-label">Permitir indexación en buscadores</label>
+                        <input id="ecommerce-form-index_storefront" class="form-check-input" type="checkbox" [(ngModel)]="form.index_storefront" />
+                <label class="form-check-label" for="ecommerce-form-index_storefront">Permitir indexación en buscadores</label>
                         <small class="form-hint d-block mt-1">Déjalo apagado mientras la tienda esté en pruebas privadas.</small>
                       </div>
                     </div>
@@ -79,8 +79,8 @@
                 </div>
               </div>
               <div class="seo-editor__footer">
-                <button class="btn btn-outline-secondary" type="button" (click)="closeEditor()" [disabled]="saving">Cancelar</button>
-                <button class="btn btn-primary" type="button" (click)="save()" [disabled]="saving">{{ saving ? 'Guardando...' : 'Guardar SEO' }}</button>
+                <button class="btn" appPanelAction="secondary" type="button" (click)="closeEditor()" [disabled]="saving">Cancelar</button>
+                <button class="btn" appPanelAction="primary" type="button" (click)="save()" [disabled]="saving">{{ saving ? 'Guardando...' : 'Guardar SEO' }}</button>
               </div>
             </div>
           </div>

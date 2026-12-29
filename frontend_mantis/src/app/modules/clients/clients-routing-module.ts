@@ -1,3 +1,4 @@
+import { panelUnsavedGuard } from '../../theme/shared/components/panel-unsaved.guard';
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { ClientListComponent } from './client-list/client-list';
@@ -15,12 +16,14 @@ const routes: Routes = [
     path: 'new',
     canActivate: [PermissionGuard],
     data: { requiredPermission: 'manage_clients' },
+    canDeactivate: [panelUnsavedGuard],
     component: ClientFormComponent
   },
   {
     path: 'edit/:id',
     canActivate: [PermissionGuard],
     data: { requiredPermission: 'manage_clients' },
+    canDeactivate: [panelUnsavedGuard],
     component: ClientFormComponent
   },
   {

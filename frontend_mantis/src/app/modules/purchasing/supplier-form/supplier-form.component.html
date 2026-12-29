@@ -1,20 +1,25 @@
+<app-panel-header [heading]="isEditMode ? 'Editar proveedor' : 'Nuevo proveedor'"></app-panel-header>
 <div class="row">
   <div class="col-sm-12">
     <div class="card">
-      <div class="card-header">
-        <h5>{{ isEditMode ? 'Editar Proveedor' : 'Agregar Proveedor' }}</h5>
-      </div>
+
       <div class="card-body">
-        <form [formGroup]="supplierForm" (ngSubmit)="onSubmit()">
+        <form appPanelForm [formGroup]="supplierForm" (ngSubmit)="onSubmit()">
 
           @if (error) {
-            <div class="alert alert-danger">{{ error }}</div>
+            <div class="alert alert-danger" role="alert">{{ error }}
+              @if (supplierId) { <button type="button" appPanelAction="secondary" (click)="loadSupplier(supplierId)">Reintentar</button> }
+            </div>
           }
 
-          <div class="row mb-3">
+          @if (loadingSupplier) { <p role="status">Cargando proveedor…</p> }
+          @if (saveError) { <div class="alert alert-danger" role="alert">{{ saveError }}</div> }
+          <section appPanelSection>
+          <h2 class="h5 mb-3">Identificación y contacto</h2>
+          <div class="row g-3 mb-3">
             <div class="col-md-6">
-              <label class="form-label">Nombre</label>
-              <input aria-label="Nombre" type="text" class="form-control" formControlName="name"
+              <label for="panel-supplier-form-name" class="form-label">Nombre</label>
+              <input id="panel-supplier-form-name" aria-label="Nombre" type="text" class="form-control" formControlName="name"
                 [class.is-invalid]="supplierForm.get('name')?.invalid && supplierForm.get('name')?.touched">
                 @if (supplierForm.get('name')?.invalid && supplierForm.get('name')?.touched) {
                   <div
@@ -24,49 +29,55 @@
                 }
               </div>
               <div class="col-md-6">
-                <label class="form-label">NIT / RUT / Tax ID</label>
-                <input aria-label="NIT / RUT / Tax ID" type="text" class="form-control" formControlName="tax_id">
+                <label for="panel-supplier-form-tax_id" class="form-label">NIT / RUT / Tax ID</label>
+                <input id="panel-supplier-form-tax_id" aria-label="NIT / RUT / Tax ID" type="text" class="form-control" formControlName="tax_id">
               </div>
             </div>
 
-            <div class="row mb-3">
+            <div class="row g-3 mb-3">
               <div class="col-md-6">
-                <label class="form-label">Lista de Precios Predeterminada</label>
-                <select aria-label="Lista de Precios Predeterminada" class="form-select" formControlName="price_list_id">
-                  <option [value]="null">Ninguna</option>
-                  @for (pl of priceLists; track pl) {
-                    <option [value]="pl.id">{{ pl.name }} ({{ pl.currency }})
-                    </option>
-                  }
-                </select>
-                <small class="text-muted">Se usará automáticamente en las órdenes de compra.</small>
-              </div>
-            </div>
-
-            <div class="row mb-3">
-              <div class="col-md-6">
-                <label class="form-label">Email</label>
-                <input aria-label="Email" type="email" class="form-control" formControlName="email">
+                <label for="panel-supplier-form-email" class="form-label">Correo electrónico</label>
+                <input id="panel-supplier-form-email" aria-label="Correo electrónico" type="email" class="form-control" formControlName="email"
+                  [class.is-invalid]="supplierForm.get('email')?.invalid && supplierForm.get('email')?.touched">
+                @if (supplierForm.get('email')?.invalid && supplierForm.get('email')?.touched) {
+                  <div class="invalid-feedback">Introduce un correo electrónico válido.</div>
+                }
               </div>
               <div class="col-md-6">
-                <label class="form-label">Teléfono</label>
-                <input aria-label="Teléfono" type="text" class="form-control" formControlName="phone">
+                <label for="panel-supplier-form-phone" class="form-label">Teléfono</label>
+                <input id="panel-supplier-form-phone" aria-label="Teléfono" type="text" class="form-control" formControlName="phone">
               </div>
             </div>
 
             <div class="mb-3">
-              <label class="form-label">Dirección</label>
-              <textarea aria-label="Dirección" class="form-control" formControlName="address" rows="3"></textarea>
+              <label for="panel-supplier-form-address" class="form-label">Dirección</label>
+              <textarea id="panel-supplier-form-address" aria-label="Dirección" class="form-control" formControlName="address" rows="3"></textarea>
             </div>
 
-            <div class="d-flex justify-content-end">
-              <button type="button" class="btn btn-secondary me-2"
+          </section>
+          <section appPanelSection>
+            <h2 class="h5 mb-3">Condiciones de compra</h2>
+            @if (loadingCosts) { <p role="status">Cargando listas de costos…</p> }
+            @if (priceListError) {
+              <div class="alert alert-warning" role="alert">{{ priceListError }}
+                <button type="button" appPanelAction="secondary" (click)="loadPriceLists()">Reintentar listas</button>
+              </div>
+            }
+            <label for="panel-supplier-form-price_list_id" class="form-label">Lista de costos predeterminada</label>
+            <select id="panel-supplier-form-price_list_id" class="form-select" formControlName="price_list_id">
+              <option [ngValue]="null">Ninguna</option>
+              @for (pl of priceLists; track pl.id) { <option [value]="pl.id">{{ pl.name }} ({{ pl.currency }})</option> }
+            </select>
+            <small class="text-muted">Se usará automáticamente en las órdenes de compra.</small>
+          </section>
+            <div class="panel-form-actions panel-actions">
+              <button type="button" class="btn me-2" appPanelAction="secondary"
               [routerLink]="['/purchasing/suppliers']">Cancelar</button>
-              <button type="submit" class="btn btn-primary" [disabled]="loading || supplierForm.invalid">
+              <button type="submit" class="btn" appPanelAction="primary" [disabled]="loading || loadingSupplier || loadingCosts || !!error || !!priceListError">
                 @if (loading) {
                   <span class="spinner-border spinner-border-sm me-1"></span>
                 }
-                {{ isEditMode ? 'Actualizar' : 'Crear' }}
+                {{ isEditMode ? 'Actualizar proveedor' : 'Crear proveedor' }}
               </button>
             </div>
           </form>

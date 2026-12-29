@@ -1,9 +1,11 @@
-from typing import Any, List
-from fastapi import APIRouter, Depends, HTTPException
+from typing import Annotated, Any, List
+from uuid import UUID
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import or_, select
 
 from app.core.database import get_db
+from app.core.text_search import accent_insensitive_contains
 from app.models.brand import Brand
 from app.models.product import Product
 from app.models.user import User
@@ -16,6 +18,9 @@ router = APIRouter()
 @router.get("/", response_model=List[schemas.Brand])
 @router.get("", response_model=List[schemas.Brand], include_in_schema=False)
 async def list_brands(
+    search: Annotated[str | None, Query(max_length=120)] = None,
+    skip: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int | None, Query(ge=1, le=200)] = None,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(PermissionChecker("view_products")),
 ) -> Any:
@@ -23,8 +28,26 @@ async def list_brands(
         Brand.company_id == current_user.company_id,
         Brand.is_active == True
     )
+    if search and search.strip():
+        query = query.where(or_(accent_insensitive_contains(Brand.name, search), accent_insensitive_contains(Brand.description, search)))
+    query = query.order_by(Brand.name, Brand.id).offset(skip)
+    if limit is not None:
+        query = query.limit(limit)
     result = await db.execute(query)
     return result.scalars().all()
+
+@router.get("/{brand_id}", response_model=schemas.Brand)
+async def read_brand(
+    brand_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(PermissionChecker("view_products")),
+) -> Any:
+    brand = await db.scalar(select(Brand).where(
+        Brand.id == brand_id, Brand.company_id == current_user.company_id, Brand.is_active.is_(True)
+    ))
+    if not brand:
+        raise HTTPException(status_code=404, detail="Marca no encontrada")
+    return brand
 
 @router.post("/", response_model=schemas.Brand)
 @router.post("", response_model=schemas.Brand, include_in_schema=False)

@@ -1,0 +1,20 @@
+[
+  {
+    "path": "/apps/developers?section=review",
+    "role": "PLATAFORMA",
+    "allowed": true,
+    "actual": "/apps/developers?section=review",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/developers?section=review",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied?forbidden=manage_saas",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  }
+]

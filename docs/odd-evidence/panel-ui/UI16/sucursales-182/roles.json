@@ -1,0 +1,54 @@
+[
+  {
+    "path": "/management/branches",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "search": true,
+    "pagination": true,
+    "edit": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/management/branches",
+    "role": "GERENCIA",
+    "verified": true,
+    "search": true,
+    "pagination": true,
+    "edit": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/branches",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "search": true,
+    "pagination": true,
+    "edit": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/branches",
+    "role": "GERENCIA",
+    "verified": true,
+    "search": true,
+    "pagination": true,
+    "edit": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  }
+]

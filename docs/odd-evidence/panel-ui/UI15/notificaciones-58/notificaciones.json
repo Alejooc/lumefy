@@ -1,0 +1,32 @@
+{
+  "cancelledWrites": 0,
+  "attempts": 3,
+  "persisted": 2,
+  "draftRetained": true,
+  "history": [
+    {
+      "target_all": true,
+      "user_id": null,
+      "title": "Aviso QA",
+      "message": "Mensaje sintético para revisión.",
+      "type": "info",
+      "link": "",
+      "id": "notice-qa-2",
+      "created_at": "2026-12-01T15:00:00Z",
+      "target_name": "Plataforma QA",
+      "target_count": 2
+    },
+    {
+      "target_all": false,
+      "user_id": "user-qa",
+      "title": "Aviso individual QA",
+      "message": "Mensaje individual sintético.",
+      "type": "info",
+      "link": "",
+      "id": "notice-qa-3",
+      "created_at": "2026-12-01T15:00:00Z",
+      "target_name": "Usuario QA",
+      "target_count": 1
+    }
+  ]
+}

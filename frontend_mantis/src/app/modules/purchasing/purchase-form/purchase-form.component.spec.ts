@@ -18,6 +18,27 @@ import { PurchaseFormComponent } from './purchase-form.component';
 import Swal from 'sweetalert2';
 
 describe('PurchaseFormComponent catalog readiness', () => {
+  it('protects added lines when leaving and allows navigation after saving', async () => {
+    TestBed.configureTestingModule({ providers: [
+      { provide: SupplierService, useValue: {} }, { provide: ProductService, useValue: {} },
+      { provide: BranchService, useValue: {} }, { provide: PriceListService, useValue: {} },
+      { provide: PurchaseService, useValue: {} }, { provide: ApiService, useValue: {} },
+      { provide: AuthService, useValue: {} }, { provide: PermissionService, useValue: {} },
+      { provide: ActivatedRoute, useValue: {} }, { provide: Router, useValue: {} },
+      { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } }
+    ] });
+    const component = TestBed.runInInjectionContext(() => new PurchaseFormComponent());
+    const dialog = vi.spyOn(Swal, 'fire').mockResolvedValue({ isConfirmed: false } as never);
+    try {
+      component.loading = false;
+      expect(await component.canDeactivate()).toBe(true);
+      component.addItem();
+      expect(component.purchaseForm.dirty).toBe(true);
+      expect(await component.canDeactivate()).toBe(false);
+      component.purchaseForm.markAsPristine();
+      expect(await component.canDeactivate()).toBe(true);
+    } finally { dialog.mockRestore(); }
+  });
   it('associates an out-of-catalog variant only on confirmation without changing purchase cost', async () => {
     const post = vi.fn().mockReturnValue(of({ id: 'link', supplier_id: 's1', product_id: 'p1', variant_id: 'v1', supplier_sku: 'EXT' }));
     TestBed.configureTestingModule({ providers: [

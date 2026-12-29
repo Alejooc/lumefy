@@ -1,0 +1,50 @@
+[
+  {
+    "role": "ADMINISTRADOR",
+    "manage": true,
+    "verified": true,
+    "noSearch": true,
+    "confirmation": true,
+    "delivery": true
+  },
+  {
+    "role": "GERENCIA",
+    "manage": true,
+    "verified": true,
+    "noSearch": true,
+    "confirmation": true,
+    "delivery": true
+  },
+  {
+    "role": "CAJA",
+    "manage": false,
+    "verified": true,
+    "noSearch": true,
+    "confirmation": false,
+    "delivery": false
+  },
+  {
+    "role": "SUPERVISOR",
+    "manage": true,
+    "verified": true,
+    "noSearch": true,
+    "confirmation": true,
+    "delivery": true
+  },
+  {
+    "role": "LOGISTICA",
+    "manage": true,
+    "verified": true,
+    "noSearch": true,
+    "confirmation": true,
+    "delivery": true
+  },
+  {
+    "role": "REPORTES",
+    "manage": false,
+    "verified": true,
+    "noSearch": true,
+    "confirmation": false,
+    "delivery": false
+  }
+]

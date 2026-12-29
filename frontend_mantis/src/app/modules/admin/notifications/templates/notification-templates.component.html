@@ -1,10 +1,11 @@
+<app-panel-header class="d-print-none" heading="Plantillas de notificación"></app-panel-header>
 <div class="row">
   <div class="col-sm-12">
     <div class="card">
       <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
         <h5 class="mb-0">Plantillas de Notificaciones</h5>
         @if (!loading && !loadError && templates.length > 0) {
-          <button class="btn btn-primary btn-sm" (click)="createTemplate(editModal)">
+          <button class="btn" appPanelAction="primary" (click)="createTemplate(editModal)">
             <i class="ti ti-plus"></i> Nueva Plantilla
           </button>
         }
@@ -21,11 +22,17 @@
           <div class="text-center py-4" role="status">
             <h6>No hay plantillas todavía</h6>
             <p class="text-muted mb-3">Crea una plantilla para personalizar los mensajes de la plataforma.</p>
-            <button class="btn btn-primary btn-sm" type="button" (click)="createTemplate(editModal)">Crear primera plantilla</button>
+            <button class="btn" appPanelAction="primary" type="button" (click)="createTemplate(editModal)">Crear primera plantilla</button>
           </div>
         } @else {
-        <div class="table-responsive">
-          <table class="table table-hover notification-template-table">
+        <div class="panel-toolbar"><div class="panel-search">
+          <label class="form-label" for="template-search">Buscar plantilla</label>
+          <input id="template-search" type="search" class="form-control" placeholder="Nombre, código o tipo"
+            [ngModel]="list.query" (ngModelChange)="list.search($event)">
+        </div></div>
+        @if (!list.count) { <p role="status" class="text-muted">No hay plantillas que coincidan.</p> }
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Tabla de plantillas de notificación">
+          <table appPanelTable class="table table-hover notification-template-table">
             <thead>
               <tr>
                 <th>Nombre</th>
@@ -36,7 +43,7 @@
               </tr>
             </thead>
             <tbody>
-              @for (t of templates; track t) {
+              @for (t of list.rows; track t.id) {
                 <tr class="notification-template-row">
                   <td data-label="Nombre">{{ t.name }}</td>
                   <td data-label="Código"><span class="badge bg-light-primary text-primary">{{ t.code }}</span></td>
@@ -65,6 +72,10 @@
               </tbody>
             </table>
           </div>
+          @if (list.count > list.pageSize || list.page > 0) {
+            <app-panel-pagination [page]="list.page" [count]="list.count" [hasNext]="list.hasNext"
+              noun="plantillas" singularNoun="plantilla" (previous)="list.previous()" (nextPage)="list.next()" />
+          }
         }
       </div>
     </div>
@@ -72,47 +83,53 @@
 
   <ng-template #editModal let-modal>
     <div class="modal-header">
-      <h4 class="modal-title">{{ selectedTemplate.id ? 'Editar' : 'Crear' }} Plantilla: {{ selectedTemplate.code }}
+      <h4 class="modal-title" id="notification-template-modal-title">{{ selectedTemplate.id ? 'Editar' : 'Crear' }} Plantilla: {{ selectedTemplate.code }}
       </h4>
-      <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+      <button type="button" class="btn-close" aria-label="Cerrar" [disabled]="saving" (click)="modal.dismiss()"></button>
     </div>
     <div class="modal-body">
-      <form>
+      <form id="notification-template-form" #templateForm="ngForm" #templateElement (ngSubmit)="saveTemplate(templateForm, templateElement)">
         <div class="mb-3">
-          <label class="form-label">Nombre</label>
-          <input aria-label="Nombre" type="text" class="form-control" [(ngModel)]="selectedTemplate.name" name="name" required>
+          <label class="form-label required" for="template-name">Nombre</label>
+          <input id="template-name" type="text" class="form-control" [(ngModel)]="selectedTemplate.name" name="name" required>
+          @if (templateForm.submitted && templateForm.controls['name']?.invalid) { <small class="text-danger" role="alert">Escribe el nombre.</small> }
         </div>
         <div class="mb-3">
-          <label class="form-label">Código (Único)</label>
-          <input aria-label="Código (Único)" type="text" class="form-control" [(ngModel)]="selectedTemplate.code" name="code"
+          <label class="form-label required" for="template-code">Código único</label>
+          <input id="template-code" type="text" class="form-control" [(ngModel)]="selectedTemplate.code" name="code"
             [disabled]="selectedTemplate.id" required>
+            @if (templateForm.submitted && templateForm.controls['code']?.invalid) { <small class="text-danger" role="alert">Escribe el código.</small> }
             <small class="text-muted">Ej: NEW_SALE. Usado por el sistema para identificar el evento.</small>
           </div>
           <div class="mb-3">
-            <label class="form-label">Título (Soporta variables como &#123;order_id&#125;)</label>
-            <input aria-label="Título (Soporta variables como {order_id})" type="text" class="form-control" [(ngModel)]="selectedTemplate.title_template" name="title"
+            <label class="form-label required" for="template-title">Título</label>
+            <input id="template-title" type="text" class="form-control" [(ngModel)]="selectedTemplate.title_template" name="title"
               required>
+            @if (templateForm.submitted && templateForm.controls['title']?.invalid) { <small class="text-danger" role="alert">Escribe el título.</small> }
+            <small class="text-muted">Admite variables como &#123;order_id&#125;.</small>
             </div>
             <div class="mb-3">
-              <label class="form-label">Mensaje (Cuerpo)</label>
-              <textarea aria-label="Mensaje (Cuerpo)" class="form-control" rows="4" [(ngModel)]="selectedTemplate.body_template" name="body"
+              <label class="form-label required" for="template-body">Mensaje</label>
+              <textarea id="template-body" class="form-control" rows="4" [(ngModel)]="selectedTemplate.body_template" name="body"
               required></textarea>
+              @if (templateForm.submitted && templateForm.controls['body']?.invalid) { <small class="text-danger" role="alert">Escribe el mensaje.</small> }
               <small class="text-muted">Variables disponibles dependen del trigger (ej. &#123;user_name&#125;,
               &#123;amount&#125;)</small>
             </div>
             <div class="mb-3">
-              <label class="form-label">Tipo de Notificación</label>
-              <select aria-label="Tipo de Notificación" class="form-select" [(ngModel)]="selectedTemplate.type" name="type">
+              <label class="form-label" for="template-type">Tipo de notificación</label>
+              <select id="template-type" class="form-select" [(ngModel)]="selectedTemplate.type" name="type">
                 <option value="info">Info</option>
                 <option value="success">Success</option>
                 <option value="warning">Warning</option>
                 <option value="danger">Danger</option>
               </select>
             </div>
+            @if (saveError) { <div class="alert alert-danger" role="alert" tabindex="-1">{{ saveError }}</div> }
           </form>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" (click)="modal.dismiss()">Cancelar</button>
-          <button type="button" class="btn btn-primary" (click)="saveTemplate()">Guardar Cambios</button>
+          <button type="button" class="btn" appPanelAction="secondary" [disabled]="saving" (click)="modal.dismiss()">Cancelar</button>
+          <button type="submit" form="notification-template-form" class="btn" appPanelAction="primary" [disabled]="saving">{{ saving ? 'Guardando…' : 'Guardar cambios' }}</button>
         </div>
       </ng-template>

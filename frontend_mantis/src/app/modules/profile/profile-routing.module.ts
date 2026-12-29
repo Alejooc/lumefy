@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { ProfileViewComponent } from './profile-view/profile-view.component';
 import { ProfileEditComponent } from './profile-edit/profile-edit.component';
+import { panelUnsavedGuard } from '../../theme/shared/components/panel-unsaved.guard';
 
 const routes: Routes = [
     {
@@ -15,6 +16,7 @@ const routes: Routes = [
     },
     {
         path: 'edit',
+        canDeactivate: [panelUnsavedGuard],
         component: ProfileEditComponent
     }
 ];

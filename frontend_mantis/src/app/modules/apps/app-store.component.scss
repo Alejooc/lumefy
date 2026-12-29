@@ -99,4 +99,12 @@
 @media (max-width: 600px) {
   .market-intro { align-items: flex-start; flex-direction: column; }
   .detail-drawer { height: 100dvh; }
+  .market-shell button { min-height: 44px; }
+}
+.market-intro > app-panel-header { flex: 1 1 auto; width: 100%; min-width: 0; }
+
+@media (max-width: 767.98px) {
+  .market-search input { min-height: 44px; }
+  .tile-open { width: 44px; height: 44px; }
+  .search-clear, .account-chip { min-width: 44px; min-height: 44px; }
 }

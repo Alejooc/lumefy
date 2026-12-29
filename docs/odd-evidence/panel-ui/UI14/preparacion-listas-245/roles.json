@@ -1,0 +1,120 @@
+{
+  "verified": true,
+  "results": [
+    {
+      "path": "/logistics/picking",
+      "role": "ADMINISTRADOR",
+      "allowed": true,
+      "search": true,
+      "pagination": true,
+      "start": true,
+      "complete": true,
+      "cancel": true
+    },
+    {
+      "path": "/logistics/picking",
+      "role": "GERENCIA",
+      "allowed": true,
+      "search": true,
+      "pagination": true,
+      "start": true,
+      "complete": true,
+      "cancel": true
+    },
+    {
+      "path": "/logistics/picking",
+      "role": "CAJA",
+      "allowed": false
+    },
+    {
+      "path": "/logistics/picking",
+      "role": "SUPERVISOR",
+      "allowed": true,
+      "search": true,
+      "pagination": true,
+      "start": true,
+      "complete": true,
+      "cancel": true
+    },
+    {
+      "path": "/logistics/picking",
+      "role": "LOGISTICA",
+      "allowed": true,
+      "search": true,
+      "pagination": true,
+      "start": true,
+      "complete": true,
+      "cancel": true
+    },
+    {
+      "path": "/logistics/picking",
+      "role": "INVENTARIO_COMPRAS",
+      "allowed": false
+    },
+    {
+      "path": "/logistics/picking",
+      "role": "REPORTES",
+      "allowed": false
+    },
+    {
+      "path": "/logistics/picking",
+      "role": "SIN_PERMISOS",
+      "allowed": false
+    },
+    {
+      "path": "/inventory/picking",
+      "role": "ADMINISTRADOR",
+      "allowed": true,
+      "search": true,
+      "pagination": true,
+      "start": true,
+      "complete": true,
+      "cancel": true
+    },
+    {
+      "path": "/inventory/picking",
+      "role": "GERENCIA",
+      "allowed": true,
+      "search": true,
+      "pagination": true,
+      "start": true,
+      "complete": true,
+      "cancel": true
+    },
+    {
+      "path": "/inventory/picking",
+      "role": "CAJA",
+      "allowed": false
+    },
+    {
+      "path": "/inventory/picking",
+      "role": "SUPERVISOR",
+      "allowed": false
+    },
+    {
+      "path": "/inventory/picking",
+      "role": "LOGISTICA",
+      "allowed": true,
+      "search": true,
+      "pagination": true,
+      "start": true,
+      "complete": true,
+      "cancel": true
+    },
+    {
+      "path": "/inventory/picking",
+      "role": "INVENTARIO_COMPRAS",
+      "allowed": false
+    },
+    {
+      "path": "/inventory/picking",
+      "role": "REPORTES",
+      "allowed": false
+    },
+    {
+      "path": "/inventory/picking",
+      "role": "SIN_PERMISOS",
+      "allowed": false
+    }
+  ]
+}

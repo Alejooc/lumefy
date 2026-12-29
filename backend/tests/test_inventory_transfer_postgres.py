@@ -15,8 +15,9 @@ from sqlalchemy import func, select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from app.api.v1.endpoints.inventory import list_inventory_transfers, receive_inventory_transfer
+from app.api.v1.endpoints.inventory import _inventory_search, list_inventory_transfers, receive_inventory_transfer
 from app.models.inventory import Inventory
+from app.models.branch import Branch
 from app.models.inventory_movement import InventoryMovement
 from app.models.inventory_transfer import InventoryTransfer, InventoryTransferLine, InventoryTransferStatus
 from app.schemas.inventory_transfer import InventoryTransferReceive, InventoryTransferReceiveLine
@@ -36,6 +37,28 @@ def test_postgres_concurrent_receipts_apply_once():
 
 def test_postgres_transfer_list_resolves_tenant_scoped_display_names():
     asyncio.run(_run_transfer_list_resolves_tenant_scoped_display_names())
+
+
+def test_postgres_inventory_search_scopes_variants_and_pages():
+    async def run():
+        async with _transfer_db() as ctx:
+            variant = uuid.uuid4()
+            async with ctx.sessions() as db:
+                await db.execute(text("ALTER TABLE products ADD COLUMN sku varchar, ADD COLUMN barcode varchar"))
+                await db.execute(text("CREATE TABLE product_variants (id uuid PRIMARY KEY, name varchar, sku varchar, barcode varchar)"))
+                await db.execute(text("INSERT INTO product_variants VALUES (:id, 'Azul', 'VAR-51', '123456')"), {"id": variant})
+                await db.execute(text("UPDATE inventory SET variant_id=:variant, batch_number='LOTE-51' WHERE product_id=:product"),
+                                 {"variant": variant, "product": ctx.product_ids[0]})
+                await db.commit()
+                base = select(Inventory.id).join(Branch, Inventory.branch_id == Branch.id).where(Branch.company_id == ctx.company_id)
+                assert len((await db.execute(_inventory_search(base, "VAR-51"))).all()) == 1
+                assert len((await db.execute(_inventory_search(base, "123456"))).all()) == 1
+                assert len((await db.execute(_inventory_search(base, "LOTE-51"))).all()) == 1
+                assert len((await db.execute(_inventory_search(base, "%"))).all()) == 0
+                assert len((await db.execute(base.order_by(Inventory.id).offset(1).limit(1))).all()) == 1
+                foreign = select(Inventory.id).join(Branch, Inventory.branch_id == Branch.id).where(Branch.company_id == uuid.uuid4())
+                assert not (await db.execute(_inventory_search(foreign, "VAR-51"))).all()
+    asyncio.run(run())
 
 
 async def _run_transfer_list_resolves_tenant_scoped_display_names():

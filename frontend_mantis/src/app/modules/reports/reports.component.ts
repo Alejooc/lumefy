@@ -190,6 +190,7 @@ export class ReportsComponent implements OnInit {
 
     isLoading = false;
     reportLoadErrors: string[] = [];
+    filterError = '';
     private loadGeneration = 0;
     currencySymbol = '$';
     companyTimezone = 'America/Bogota';
@@ -318,20 +319,20 @@ export class ReportsComponent implements OnInit {
     }
 
     private getCompanyToday(): string {
-        try {
-            return new Intl.DateTimeFormat('en-CA', {
-                timeZone: this.companyTimezone,
-                year: 'numeric', month: '2-digit', day: '2-digit'
-            }).format(new Date());
-        } catch {
-            return new Intl.DateTimeFormat('en-CA', {
-                timeZone: 'America/Bogota',
-                year: 'numeric', month: '2-digit', day: '2-digit'
-            }).format(new Date());
-        }
+        const date = (timeZone: string) => {
+            const parts = new Intl.DateTimeFormat('en-CA', { timeZone, year:'numeric', month:'2-digit', day:'2-digit' }).formatToParts(new Date());
+            const part = (type: Intl.DateTimeFormatPartTypes) => parts.find(p => p.type === type)?.value;
+            return `${part('year')}-${part('month')}-${part('day')}`;
+        };
+        try { return date(this.companyTimezone); } catch { return date('America/Bogota'); }
     }
 
     loadData() {
+        if (this.filterDays === 'custom' && (!this.filterStartDate || !this.filterEndDate || this.filterStartDate > this.filterEndDate)) {
+            this.filterError = 'Selecciona un intervalo válido con fecha inicial y final.';
+            return;
+        }
+        this.filterError = '';
         const generation = ++this.loadGeneration;
         this.reportLoadErrors = [];
         this.isLoading = true;
@@ -457,6 +458,7 @@ export class ReportsComponent implements OnInit {
     }
 
     exportToCSV(type: string) {
+        if (this.isLoading || this.reportLoadErrors.length || this.filterError) return;
         let columns: string[] = [];
         let rows: Array<Array<string | number>> = [];
         let filename = '';

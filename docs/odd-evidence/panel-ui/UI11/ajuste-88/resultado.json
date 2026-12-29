@@ -1,0 +1,11 @@
+{
+  "verified": true,
+  "signedAdjustment": true,
+  "retryPreservesValues": true,
+  "writes": 2,
+  "widths": [
+    360,
+    768,
+    1440
+  ]
+}

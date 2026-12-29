@@ -1,0 +1,10 @@
+{
+  "verified": true,
+  "keyboard": true,
+  "returnFilters": true,
+  "widths": [
+    360,
+    768,
+    1440
+  ]
+}

@@ -1,11 +1,13 @@
+<app-panel-header [heading]="isEditMode ? 'Editar lista de precios' : 'Nueva lista de precios'"></app-panel-header>
 <div class="row">
   <div class="col-sm-12">
     <div class="card">
-      <div class="card-header">
-        <h5>{{ isEditMode ? 'Editar' : 'Nueva' }} Lista de Precios</h5>
-      </div>
+
       <div class="card-body">
-        <form [formGroup]="priceListForm" (ngSubmit)="onSubmit()">
+        @if (loadError) { <div class="alert alert-danger" role="alert">{{ loadError }}
+          <button type="button" class="btn ms-2" appPanelAction="secondary" (click)="retryLoad()">Reintentar</button></div> }
+        @if (isEditMode && !recordLoaded && loading) { <p role="status">Cargando lista de precios…</p> }
+        <form appPanelForm [formGroup]="priceListForm" (ngSubmit)="onSubmit()">
 
           @if (error) {
             <div class="alert alert-danger">{{ error }}</div>
@@ -13,20 +15,20 @@
 
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Nombre</label>
-              <input aria-label="Nombre" type="text" class="form-control" formControlName="name"
+              <label for="panel-pricelist-form-name" class="form-label">Nombre</label>
+              <input id="panel-pricelist-form-name" aria-label="Nombre" type="text" class="form-control" formControlName="name"
                 [class.is-invalid]="priceListForm.get('name')?.invalid && priceListForm.get('name')?.touched">
               </div>
               <div class="col-md-3">
-                <label class="form-label">Tipo</label>
-                <select aria-label="Tipo" class="form-select" formControlName="type">
+                <label for="panel-pricelist-form-type" class="form-label">Tipo</label>
+                <select id="panel-pricelist-form-type" aria-label="Tipo" class="form-select" formControlName="type">
                   <option value="SALE">Venta (Clientes)</option>
                   <option value="PURCHASE">Compra (Proveedores)</option>
                 </select>
               </div>
               <div class="col-md-3">
-                <label class="form-label">Moneda</label>
-                <select aria-label="Moneda" class="form-select" formControlName="currency">
+                <label for="panel-pricelist-form-currency" class="form-label">Moneda</label>
+                <select id="panel-pricelist-form-currency" aria-label="Moneda" class="form-select" formControlName="currency">
                   <option value="USD">USD</option>
                   <option value="EUR">EUR</option>
                   <option value="COP">COP</option>
@@ -37,8 +39,8 @@
 
             <div class="row g-3 mb-3">
               <div class="col-md-3">
-                <label class="form-label">Base del cálculo</label>
-                <select aria-label="Base del cálculo" class="form-select" formControlName="base_source">
+                <label for="panel-pricelist-form-base_source" class="form-label">Base del cálculo</label>
+                <select id="panel-pricelist-form-base_source" aria-label="Base del cálculo" class="form-select" formControlName="base_source">
                   <option value="INTERNAL_PRICE">Precio interno</option>
                   <option value="INTERNAL_COST">Costo interno</option>
                   <option value="EXTERNAL_PRICE">Precio del proveedor</option>
@@ -46,36 +48,36 @@
                 </select>
               </div>
               <div class="col-md-3">
-                <label class="form-label">Regla</label>
-                <select aria-label="Regla" class="form-select" formControlName="pricing_mode">
+                <label for="panel-pricelist-form-pricing_mode" class="form-label">Regla</label>
+                <select id="panel-pricelist-form-pricing_mode" aria-label="Regla" class="form-select" formControlName="pricing_mode">
                   <option value="FIXED">Precios fijos / manuales</option>
                   <option value="MARKUP_PERCENT">Aumento porcentual</option>
                   <option value="MARKUP_AMOUNT">Aumento por valor</option>
                 </select>
               </div>
               <div class="col-md-3">
-                <label class="form-label">Ajuste global</label>
-                <input aria-label="Ajuste global" type="number" class="form-control" formControlName="adjustment_value" min="-1000000" step="0.01">
+                <label for="panel-pricelist-form-adjustment_value" class="form-label">Ajuste global</label>
+                <input id="panel-pricelist-form-adjustment_value" aria-label="Ajuste global" type="number" class="form-control" formControlName="adjustment_value" min="-1000000" step="0.01">
               </div>
               <div class="col-md-3">
-                <label class="form-label">Tipo de redondeo</label>
-                <select aria-label="Tipo de redondeo" class="form-select" formControlName="rounding_mode">
+                <label for="panel-pricelist-form-rounding_mode" class="form-label">Tipo de redondeo</label>
+                <select id="panel-pricelist-form-rounding_mode" aria-label="Tipo de redondeo" class="form-select" formControlName="rounding_mode">
                   <option value="NEAREST">Múltiplo más cercano</option>
                   <option value="ENDING_900">Terminar en 900</option>
                 </select>
               </div>
               <div class="col-md-3">
-                <label class="form-label">Redondear a</label>
-                <input aria-label="Redondear a" type="number" class="form-control" formControlName="rounding_step" min="0" step="100">
+                <label for="panel-pricelist-form-rounding_step" class="form-label">Redondear a</label>
+                <input id="panel-pricelist-form-rounding_step" aria-label="Redondear a" type="number" class="form-control" formControlName="rounding_step" min="0" step="100">
                 <small class="text-muted">Solo aplica con “Múltiplo más cercano”.</small>
               </div>
               <div class="col-md-3">
-                <label class="form-label">Margen mínimo (%)</label>
-                <input aria-label="Margen mínimo (%)" type="number" class="form-control" formControlName="min_margin_percent" min="0" step="0.1">
+                <label for="panel-pricelist-form-min_margin_percent" class="form-label">Margen mínimo (%)</label>
+                <input id="panel-pricelist-form-min_margin_percent" aria-label="Margen mínimo (%)" type="number" class="form-control" formControlName="min_margin_percent" min="0" step="0.1">
               </div>
               <div class="col-md-9">
-                <label class="form-label">Origen predeterminado</label>
-                <select aria-label="Origen predeterminado" class="form-select" formControlName="source_id">
+                <label for="panel-pricelist-form-source_id" class="form-label">Origen predeterminado</label>
+                <select id="panel-pricelist-form-source_id" aria-label="Origen predeterminado" class="form-select" formControlName="source_id">
                   <option [ngValue]="null">Sin origen externo</option>
                   @for (source of sources; track source.id) {
                     <option [value]="source.id">{{ source.name }}</option>
@@ -115,13 +117,13 @@
                     <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
                       <div class="source-rule-card__title">Proveedor {{ i + 1 }}</div>
                       <button type="button" class="btn btn-sm btn-light text-danger" (click)="removeSourceRule(i)" title="Quitar regla">
-                        <i class="ti ti-trash"></i>
+                        <i class="ti ti-trash" aria-hidden="true"></i><span class="visually-hidden">Quitar regla</span>
                       </button>
                     </div>
                     <div class="row g-3">
                       <div class="col-md-4">
                         <label class="form-label small">Origen / proveedor</label>
-                        <select aria-label="Origen / proveedor" class="form-select" [(ngModel)]="rule.source_id" [ngModelOptions]="{standalone: true}">
+                        <select aria-label="Origen / proveedor" class="form-select" [(ngModel)]="rule.source_id" (ngModelChange)="markDraftChanged()" [ngModelOptions]="{standalone: true}">
                           <option value="">Seleccionar origen</option>
                           @for (source of sources; track source.id) {
                             <option [value]="source.id">{{ source.name }}</option>
@@ -130,7 +132,7 @@
                       </div>
                       <div class="col-md-4">
                         <label class="form-label small">Base del cálculo</label>
-                        <select aria-label="Base del cálculo" class="form-select" [(ngModel)]="rule.base_source" [ngModelOptions]="{standalone: true}">
+                        <select aria-label="Base del cálculo" class="form-select" [(ngModel)]="rule.base_source" (ngModelChange)="markDraftChanged()" [ngModelOptions]="{standalone: true}">
                           <option value="EXTERNAL_PRICE">Precio del proveedor</option>
                           <option value="EXTERNAL_COST">Costo del proveedor</option>
                           <option value="INTERNAL_PRICE">Precio interno</option>
@@ -139,7 +141,7 @@
                       </div>
                       <div class="col-md-4">
                         <label class="form-label small">Regla</label>
-                        <select aria-label="Regla" class="form-select" [(ngModel)]="rule.pricing_mode" [ngModelOptions]="{standalone: true}">
+                        <select aria-label="Regla" class="form-select" [(ngModel)]="rule.pricing_mode" (ngModelChange)="markDraftChanged()" [ngModelOptions]="{standalone: true}">
                           <option value="MARKUP_PERCENT">Aumento porcentual</option>
                           <option value="MARKUP_AMOUNT">Aumento por valor</option>
                           <option value="FIXED">Precio interno</option>
@@ -148,25 +150,25 @@
                       <div class="col-md-4">
                         <label class="form-label small">Ajuste</label>
                         <div class="input-group">
-                          <input type="number" class="form-control" [(ngModel)]="rule.adjustment_value" [ngModelOptions]="{standalone: true}" step="0.01">
+                          <input type="number" class="form-control" [(ngModel)]="rule.adjustment_value" (ngModelChange)="markDraftChanged()" [ngModelOptions]="{standalone: true}" step="0.01">
                           <span class="input-group-text">{{ rule.pricing_mode === 'MARKUP_PERCENT' ? '%' : '$' }}</span>
                         </div>
                       </div>
                       <div class="col-md-4">
                         <label class="form-label small">Tipo de redondeo</label>
-                        <select aria-label="Tipo de redondeo" class="form-select" [(ngModel)]="rule.rounding_mode" [ngModelOptions]="{standalone: true}">
+                        <select aria-label="Tipo de redondeo" class="form-select" [(ngModel)]="rule.rounding_mode" (ngModelChange)="markDraftChanged()" [ngModelOptions]="{standalone: true}">
                           <option value="NEAREST">Múltiplo más cercano</option>
                           <option value="ENDING_900">Terminar en 900</option>
                         </select>
                       </div>
                       <div class="col-md-4">
                         <label class="form-label small">Redondear a</label>
-                        <input aria-label="Redondear a" type="number" class="form-control" [(ngModel)]="rule.rounding_step" [ngModelOptions]="{standalone: true}" min="0" step="100">
+                        <input aria-label="Redondear a" type="number" class="form-control" [(ngModel)]="rule.rounding_step" (ngModelChange)="markDraftChanged()" [ngModelOptions]="{standalone: true}" min="0" step="100">
                         <small class="text-muted">Solo aplica con múltiplo.</small>
                       </div>
                       <div class="col-md-4">
                         <label class="form-label small">Margen mínimo (%)</label>
-                        <input aria-label="Margen mínimo (%)" type="number" class="form-control" [(ngModel)]="rule.min_margin_percent" [ngModelOptions]="{standalone: true}" min="0" step="0.1" placeholder="Opcional">
+                        <input aria-label="Margen mínimo (%)" type="number" class="form-control" [(ngModel)]="rule.min_margin_percent" (ngModelChange)="markDraftChanged()" [ngModelOptions]="{standalone: true}" min="0" step="0.1" placeholder="Opcional">
                       </div>
                     </div>
                   </div>
@@ -177,26 +179,32 @@
             <hr>
               <div class="d-flex justify-content-between align-items-center mb-3">
                 <h6>Items (Reglas de Precio)</h6>
-                <button type="button" class="btn btn-primary btn-sm" (click)="addItem()">
+                <button type="button" class="btn" appPanelAction="primary" (click)="addItem()">
                   <i class="ti ti-plus"></i> Agregar excepción
                 </button>
               </div>
 
+              @if (productRestoreError) { <div class="alert alert-warning" role="alert">
+                No se pudieron recuperar algunos productos de esta lista.
+                <button type="button" class="btn ms-2" appPanelAction="secondary" (click)="retryRestoreProducts()">Reintentar</button>
+              </div> }
               <div formArrayName="items">
                 @for (item of items.controls; track item; let i = $index) {
-                  <div [formGroupName]="i" class="row mb-2 align-items-end border-bottom pb-2">
+                  <div [formGroupName]="i" class="row g-2 mb-3 align-items-end border-bottom pb-3">
                     <div class="col-md-3">
-                      @if (i===0) { <label class="form-label small">Producto</label> }
-                      <select class="form-select" formControlName="product_id">
-                        <option value="">Seleccionar producto</option>
-                        @for (p of products; track p.id) {
-                          <option [value]="p.id">{{ p.name }}</option>
-                        }
-                      </select>
+                      <label class="form-label small" [attr.for]="'price-product-' + i">Producto {{ i + 1 }}</label>
+                      <ng-select [items]="products" bindLabel="name" bindValue="id" [labelForId]="'price-product-' + i"
+                        [typeahead]="productTerms" [searchFn]="remoteProductMatch" [minTermLength]="0" [loading]="productSearching" [readonly]="!!item.get('id')?.value"
+                        formControlName="product_id" (change)="productChanged(item, $event)"
+                        placeholder="Buscar nombre o SKU" [notFoundText]="productSearchError ? 'Error de búsqueda. Vuelve a escribir.' : 'Sin coincidencias'">
+                      </ng-select>
+                      @if (item.get('id')?.value) { <small class="text-muted">Para cambiar el producto, quita esta excepción y agrega otra.</small> }
+                      @if (productSearchError) { <div class="text-danger small" role="alert">Error de búsqueda.
+                        <button type="button" class="btn btn-sm" appPanelAction="secondary" (click)="retryProductSearch()">Reintentar</button></div> }
                     </div>
                     <div class="col-md-3">
-                      @if (i===0) { <label class="form-label small">Variante (opcional)</label> }
-                      <select class="form-select" formControlName="variant_id">
+                      <label class="form-label small" [attr.for]="'price-variant-' + i">Variante (opcional)</label>
+                      <select [id]="'price-variant-' + i" class="form-select" formControlName="variant_id" [attr.aria-label]="'Variante de producto ' + (i + 1)" [attr.disabled]="item.get('id')?.value ? '' : null">
                         <option [ngValue]="null">Todas / producto</option>
                         @for (variant of variantsFor(item.get('product_id')?.value); track variant.id) {
                           <option [value]="variant.id">{{ variant.name }}{{ variant.sku ? ' · ' + variant.sku : '' }}</option>
@@ -204,16 +212,16 @@
                       </select>
                     </div>
                     <div class="col-md-2">
-                      @if (i===0) { <label class="form-label small">Cant. mínima</label> }
-                      <input type="number" class="form-control" formControlName="min_quantity" min="0">
+                      <label class="form-label small" [attr.for]="'price-quantity-' + i">Cantidad mínima</label>
+                      <input [id]="'price-quantity-' + i" type="number" class="form-control" formControlName="min_quantity" [attr.aria-label]="'Cantidad mínima ' + (i + 1)" min="0">
                     </div>
                     <div class="col-md-2">
-                      @if (i===0) { <label class="form-label small">Precio manual</label> }
-                      <input type="number" class="form-control" formControlName="price" min="0" placeholder="Usar regla">
+                      <label class="form-label small" [attr.for]="'price-amount-' + i">Precio manual</label>
+                      <input [id]="'price-amount-' + i" type="number" class="form-control" formControlName="price" [attr.aria-label]="'Precio manual ' + (i + 1)" min="0" placeholder="Usar regla">
                     </div>
                     <div class="col-md-2 text-end">
-                      <button type="button" class="btn btn-outline-danger btn-sm" (click)="removeItem(i)" title="Quitar excepción">
-                        <i class="ti ti-trash"></i>
+                      <button type="button" class="btn btn-outline-danger btn-sm" (click)="removeItem(i)" title="Quitar excepción" [attr.aria-label]="'Quitar excepción ' + (i + 1)">
+                        <i class="ti ti-trash" aria-hidden="true"></i><span class="visually-hidden">Quitar excepción</span>
                       </button>
                     </div>
                   </div>
@@ -251,7 +259,7 @@
                         </div>
                       </div>
                       <div class="col-md-2">
-                        <button type="button" class="btn btn-primary w-100" [disabled]="loading" (click)="applyGlobalAdjustment()">Aplicar</button>
+                        <button type="button" class="btn w-100" appPanelAction="primary" [panelActionBusy]="loading" [disabled]="loading || importing || (isEditMode && !recordLoaded)" (click)="applyGlobalAdjustment()">Aplicar</button>
                       </div>
                     </div>
                   </div>
@@ -275,10 +283,10 @@
                 }
               }
 
-              <div class="d-flex justify-content-end mt-4">
-                <button type="button" class="btn btn-secondary me-2"
+              <div appPanelFormActions class="mt-4">
+                <button type="button" class="btn me-2" appPanelAction="secondary"
                 [routerLink]="['/purchasing/pricelists']">Cancelar</button>
-                <button type="submit" class="btn btn-primary" [disabled]="loading || priceListForm.invalid">
+                <button type="submit" class="btn" appPanelAction="primary" [panelActionBusy]="loading" [disabled]="loading || importing || (isEditMode && !recordLoaded)">
                   @if (loading) {
                     <span class="spinner-border spinner-border-sm me-1"></span>
                   }

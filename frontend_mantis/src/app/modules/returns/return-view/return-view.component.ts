@@ -1,17 +1,21 @@
+import { PanelTableDirective } from '../../../theme/shared/components/panel-table.directive';
+import { PanelActionDirective } from '../../../theme/shared/components/panel-action.directive';
+import { PanelHeaderComponent } from '../../../theme/shared/components/panel-header.component';
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
-// Triggering Angular recompilation
 import { CommonModule } from '@angular/common';
-import { RouterModule, ActivatedRoute } from '@angular/router';
+import { RouterModule, ActivatedRoute, Router } from '@angular/router';
 import { ReturnService, ReturnOrder } from '../../../core/services/return.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { formatCompanyDate } from '../../../core/utils/company-date';
 import { PermissionService } from '../../../core/services/permission.service';
 import { RequestFeedbackComponent } from '../../../theme/shared/components/request-feedback/request-feedback.component';
-import Swal from 'sweetalert2';
+import Swal from 'src/app/theme/shared/services/panel-alert';
+import { returnListUrl } from '../return-list-url';
 
 @Component({
     selector: 'app-return-view',
     standalone: true,
-    imports: [CommonModule, RouterModule, RequestFeedbackComponent],
+    imports: [PanelTableDirective, PanelActionDirective, PanelHeaderComponent, CommonModule, RouterModule, RequestFeedbackComponent],
     templateUrl: './return-view.component.html'
 })
 export class ReturnViewComponent implements OnInit {
@@ -22,10 +26,19 @@ export class ReturnViewComponent implements OnInit {
     private returnId: string | null = null;
 
     private route = inject(ActivatedRoute);
+    private router = inject(Router, { optional: true });
+
+    backToReturns(): void {
+        void this.router?.navigateByUrl(returnListUrl(this.route.snapshot?.queryParamMap.get('returnTo')));
+    }
     private returnService = inject(ReturnService);
     private cdr = inject(ChangeDetectorRef);
     private auth = inject(AuthService);
     private permissions = inject(PermissionService);
+    formatDate(value: string | null | undefined): string {
+        return formatCompanyDate(value, this.auth.currentCompanyValue?.timezone || 'America/Bogota');
+    }
+
     get canManageSales() { return this.permissions.hasPermission('manage_sales'); }
 
     ngOnInit() {
@@ -67,7 +80,7 @@ export class ReturnViewComponent implements OnInit {
     }
 
     approveReturn(ret: ReturnOrder) {
-        if (!this.canManageSales) return;
+        if (!this.canManageSales || this.loading) return;
         Swal.fire({
             title: 'Aprobar Devolución',
             text: `¿Aprobar esta devolución por ${this.formatCurrency(ret.total_refund)}? El inventario será restaurado.`,
@@ -96,7 +109,7 @@ export class ReturnViewComponent implements OnInit {
     }
 
     rejectReturn(ret: ReturnOrder) {
-        if (!this.canManageSales) return;
+        if (!this.canManageSales || this.loading) return;
         Swal.fire({
             title: 'Rechazar Devolución',
             text: '¿Estás seguro de rechazar esta devolución?',
@@ -125,7 +138,7 @@ export class ReturnViewComponent implements OnInit {
     }
 
     registerRefund(ret: ReturnOrder) {
-        if (!this.canManageSales) return;
+        if (!this.canManageSales || this.loading) return;
         Swal.fire({
             title: 'Registrar reembolso manual',
             text: `La devolución aprobada es por ${this.formatCurrency(ret.total_refund)}. Escribe la referencia de la transferencia o reverso realizado.`,
@@ -174,6 +187,7 @@ export class ReturnViewComponent implements OnInit {
     }
 
     formatCurrency(value: number): string {
+        if (value === null || value === undefined || !Number.isFinite(Number(value))) return '—';
         const currency = this.auth.currentCompanyValue?.currency || this.auth.currentUserValue?.company?.currency || 'USD';
         return new Intl.NumberFormat('es-CO', { style: 'currency', currency, minimumFractionDigits: 0 }).format(value);
     }

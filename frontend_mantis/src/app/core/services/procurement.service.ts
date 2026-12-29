@@ -13,7 +13,11 @@ export class ProcurementService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = `${environment.apiUrl}/procurement`;
 
-  listRequests(): Observable<PurchaseRequest[]> { return this.http.get<PurchaseRequest[]>(`${this.apiUrl}/requests`); }
+  listRequests(search = '', status = '', skip = 0, limit?: number): Observable<PurchaseRequest[]> {
+    const params: Record<string, string | number> = { search, status, skip };
+    if (limit !== undefined) params['limit'] = limit;
+    return this.http.get<PurchaseRequest[]>(`${this.apiUrl}/requests`, { params, headers: { 'X-Suppress-Error': 'true' } });
+  }
   createRequest(payload: { branch_id: string; priority: string; notes?: string; items: Array<{ product_id: string; quantity: number }> }): Observable<PurchaseRequest> { return this.http.post<PurchaseRequest>(`${this.apiUrl}/requests`, payload); }
   updateRequestStatus(id: string, status: string): Observable<PurchaseRequest> { return this.http.put<PurchaseRequest>(`${this.apiUrl}/requests/${id}/status`, { status }); }
   createQuote(requestId: string, payload: { supplier_id: string; reference_number?: string; items: Array<{ product_id: string; quantity: number; unit_cost: number }> }): Observable<SupplierQuote> { return this.http.post<SupplierQuote>(`${this.apiUrl}/requests/${requestId}/quotes`, payload); }

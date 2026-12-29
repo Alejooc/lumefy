@@ -3,7 +3,7 @@
     @let activeCompany = (currentCompany$ | async) || user.company;
     <li class="pc-h-item scope-indicator" [attr.aria-label]="user.is_superuser ? 'Espacio de trabajo: administración global' : 'Espacio de trabajo de ' + (activeCompany?.name || 'tu empresa') + (user.role?.name ? ', rol ' + user.role?.name : '')">
       @if (user.is_superuser) {
-        <span class="scope-chip scope-global" title="Administración global"><i class="ti ti-world" aria-hidden="true"></i><span>Administración global</span></span>
+        <span class="scope-chip scope-global" title="Administración global"><i class="ti ti-world" aria-hidden="true"></i><span class="scope-full">Administración global</span><span class="scope-short">SaaS</span></span>
       } @else if (activeCompany; as company) {
         <span class="scope-chip" [title]="company.name + (user.role?.name ? ' · ' + user.role?.name : '')">
           <i class="ti ti-building-store" aria-hidden="true"></i>
@@ -74,9 +74,9 @@
     </div>
   </li>
   <li class="dropdown pc-h-item header-user-profile" ngbDropdown>
-    <a href="javascript:" class="pc-head-link dropdown-toggle arrow-none me-0" ngbDropdownToggle>
+    <a href="javascript:" class="pc-head-link dropdown-toggle arrow-none me-0" aria-label="Perfil de usuario" ngbDropdownToggle>
       <img src="assets/images/user/avatar-2.jpg" alt="user-image" class="user-avatar me-2" />
-      <span class="f-w-600">{{ (currentUser$ | async)?.full_name }}</span>
+      <span class="f-w-600 profile-name">{{ (currentUser$ | async)?.full_name }}</span>
     </a>
     <div class="dropdown-menu dropdown-user-profile dropdown-menu-end pc-h-dropdown" ngbDropdownMenu>
       <div class="dropdown-header">

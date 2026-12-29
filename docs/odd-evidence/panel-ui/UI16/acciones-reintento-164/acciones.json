@@ -1,0 +1,141 @@
+[
+  {
+    "path": "/apps/store",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [],
+    "errors": [
+      "Ruta no cargada: /apps/store"
+    ]
+  },
+  {
+    "path": "/apps/installed/:slug",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [],
+    "errors": [
+      "Ruta no cargada: /apps/installed/native-qa"
+    ]
+  },
+  {
+    "path": "/apps/installed/:slug",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [],
+    "errors": [
+      "Ruta no cargada: /apps/installed/native-qa"
+    ]
+  },
+  {
+    "path": "/access-denied",
+    "role": "ADMINISTRADOR",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/profile",
+        "label": "Volver a una sección autorizada · Mi perfil",
+        "reached": true
+      }
+    ],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/access-denied",
+    "role": "GERENCIA",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/profile",
+        "label": "Volver a una sección autorizada · Mi perfil",
+        "reached": true
+      }
+    ],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/access-denied",
+    "role": "CAJA",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/profile",
+        "label": "Volver a una sección autorizada · Mi perfil",
+        "reached": true
+      }
+    ],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/access-denied",
+    "role": "SUPERVISOR",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/profile",
+        "label": "Volver a una sección autorizada · Mi perfil",
+        "reached": true
+      }
+    ],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/access-denied",
+    "role": "LOGISTICA",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/profile",
+        "label": "Volver a una sección autorizada · Mi perfil",
+        "reached": true
+      }
+    ],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/access-denied",
+    "role": "INVENTARIO_COMPRAS",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/profile",
+        "label": "Volver a una sección autorizada · Mi perfil",
+        "reached": true
+      }
+    ],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/access-denied",
+    "role": "REPORTES",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/profile",
+        "label": "Volver a una sección autorizada · Mi perfil",
+        "reached": true
+      }
+    ],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/access-denied",
+    "role": "SIN_PERMISOS",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/profile",
+        "label": "Volver a una sección autorizada · Mi perfil",
+        "reached": true
+      }
+    ],
+    "other": [],
+    "errors": []
+  }
+]

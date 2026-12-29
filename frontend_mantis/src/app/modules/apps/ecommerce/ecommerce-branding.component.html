@@ -1,3 +1,4 @@
+<app-panel-header class="d-print-none" heading="Identidad de tienda"></app-panel-header>
 <div class="ecommerce-section">
   <div class="section-header d-flex justify-content-between align-items-start flex-wrap gap-3">
     <div>
@@ -31,22 +32,22 @@
             <span>{{ (footerForm.payment_methods || []).length }} medios de pago</span>
           </div>
           <div class="home-editor-intro__actions">
-            <button class="btn btn-outline-secondary" type="button" (click)="loadStorefronts()" [disabled]="loading">Actualizar</button>
-            <button class="btn btn-primary" type="button" (click)="openEditor()">Editar identidad</button>
+            <button class="btn" appPanelAction="secondary" type="button" (click)="loadStorefronts()" [disabled]="loading">Actualizar</button>
+            <button class="btn" appPanelAction="primary" type="button" (click)="openEditor()">Editar identidad</button>
           </div>
         </div>
 
         @if (editing) {
           <div class="modal-backdrop-soft" (click)="closeEditor()"></div>
           <div class="collection-modal home-editor-modal" role="dialog" aria-modal="true" aria-label="Editar identidad de la tienda" tabindex="-1" appAccessibleDialog (closeRequested)="closeEditor()">
-            <div class="card collection-modal__card home-editor-modal__card" (click)="$event.stopPropagation()">
+            <div class="card collection-modal__card home-editor-modal__card branding-editor" (click)="$event.stopPropagation()">
               <div class="home-editor-modal__header">
                 <div>
                   <span class="settings-hero__eyebrow">Editor de identidad</span>
                   <h5 class="mb-1">{{ storefront.name }}</h5>
                   <small class="text-muted">Los cambios se aplican al storefront al guardar.</small>
                 </div>
-                <button class="btn btn-outline-secondary btn-sm" type="button" (click)="closeEditor()" [disabled]="saving">Cerrar</button>
+                <button class="btn" appPanelAction="secondary" type="button" (click)="closeEditor()" [disabled]="saving">Cerrar</button>
               </div>
               <div class="home-editor-modal__body">
         <div class="settings-block__header">
@@ -63,12 +64,12 @@
             <div class="input-group">
               <input class="form-control" type="url" [(ngModel)]="brandingForm.logo_url"
                 placeholder="https://.../logo.png" aria-label="URL pública del logo" />
-              <button class="btn btn-outline-primary" type="button" (click)="logoFileInput.click()"
+              <button class="btn" appPanelAction="secondary" type="button" (click)="logoFileInput.click()"
                 [disabled]="uploadingLogo">
                 <i class="ti ti-upload"></i>
                 {{ uploadingLogo ? 'Subiendo...' : 'Subir imagen' }}
               </button>
-              <button class="btn btn-outline-secondary" type="button" (click)="clearLogo()"
+              <button class="btn" appPanelAction="secondary" type="button" (click)="clearLogo()"
                 [disabled]="uploadingLogo || !brandingForm.logo_url" title="Quitar logo">
                 <i class="ti ti-x"></i>
               </button>
@@ -202,22 +203,22 @@
           <div class="col-md-4">
             <label class="form-label d-block">Mostrar redes</label>
             <div class="form-check form-switch mt-2">
-              <input class="form-check-input" type="checkbox" [(ngModel)]="footerForm.show_social_links" />
-              <label class="form-check-label">Mostrar iconos sociales</label>
+              <input id="ecommerce-footerForm-show_social_links" class="form-check-input" type="checkbox" [(ngModel)]="footerForm.show_social_links" />
+                <label class="form-check-label" for="ecommerce-footerForm-show_social_links">Mostrar iconos sociales</label>
             </div>
           </div>
           <div class="col-md-4">
             <label class="form-label d-block">Mostrar apps</label>
             <div class="form-check form-switch mt-2">
-              <input class="form-check-input" type="checkbox" [(ngModel)]="footerForm.show_app_downloads" />
-              <label class="form-check-label">Mostrar bloque App Store / Google Play</label>
+              <input id="ecommerce-footerForm-show_app_downloads" class="form-check-input" type="checkbox" [(ngModel)]="footerForm.show_app_downloads" />
+                <label class="form-check-label" for="ecommerce-footerForm-show_app_downloads">Mostrar bloque App Store / Google Play</label>
             </div>
           </div>
           <div class="col-md-4">
             <label class="form-label d-block">Mostrar pagos</label>
             <div class="form-check form-switch mt-2">
-              <input class="form-check-input" type="checkbox" [(ngModel)]="footerForm.show_payment_methods" />
-              <label class="form-check-label">Mostrar metodos de pago</label>
+              <input id="ecommerce-footerForm-show_payment_methods" class="form-check-input" type="checkbox" [(ngModel)]="footerForm.show_payment_methods" />
+                <label class="form-check-label" for="ecommerce-footerForm-show_payment_methods">Mostrar metodos de pago</label>
             </div>
           </div>
         </div>
@@ -260,7 +261,7 @@
           <div class="col-12 col-xl-6">
             <div class="d-flex justify-content-between align-items-center mb-2">
               <strong>Account links</strong>
-              <button class="btn btn-outline-primary btn-sm" type="button" (click)="addFooterLink('account_links')">Agregar</button>
+              <button class="btn" appPanelAction="secondary" type="button" (click)="addFooterLink('account_links')">Agregar</button>
             </div>
             @for (link of footerForm.account_links || []; track $index; let i = $index) {
               <div class="border rounded p-3 mb-2">
@@ -282,7 +283,7 @@
           <div class="col-12 col-xl-6">
             <div class="d-flex justify-content-between align-items-center mb-2">
               <strong>Quick links</strong>
-              <button class="btn btn-outline-primary btn-sm" type="button" (click)="addFooterLink('quick_links')">Agregar</button>
+              <button class="btn" appPanelAction="secondary" type="button" (click)="addFooterLink('quick_links')">Agregar</button>
             </div>
             @for (link of footerForm.quick_links || []; track $index; let i = $index) {
               <div class="border rounded p-3 mb-2">
@@ -307,7 +308,7 @@
             <h5 class="mb-1">Metodos de pago</h5>
             <small class="text-muted">Configura los logos del pie. Puedes usar rutas internas del storefront o URLs publicas.</small>
           </div>
-          <button class="btn btn-outline-primary btn-sm" type="button" (click)="addPaymentMethod()">Agregar metodo</button>
+          <button class="btn" appPanelAction="secondary" type="button" (click)="addPaymentMethod()">Agregar metodo</button>
         </div>
 
         @if ((footerForm.payment_methods || []).length === 0) {
@@ -349,7 +350,7 @@
             <h5 class="mb-1">Promos globales</h5>
             <small class="text-muted">Banners de marca reutilizables. El home puede usar sus propios banners si se configuran en el modulo Home.</small>
           </div>
-          <button class="btn btn-outline-primary btn-sm" type="button" (click)="addPromoBanner()">Agregar promo</button>
+          <button class="btn" appPanelAction="secondary" type="button" (click)="addPromoBanner()">Agregar promo</button>
         </div>
 
         @if ((brandingForm.promo_banners || []).length === 0) {
@@ -408,8 +409,8 @@
 
               </div>
               <div class="home-editor-modal__footer">
-                <button class="btn btn-outline-secondary" type="button" (click)="closeEditor()" [disabled]="saving">Cancelar</button>
-                <button class="btn btn-primary" type="button" (click)="save()" [disabled]="saving">{{ saving ? 'Guardando...' : 'Guardar cambios' }}</button>
+                <button class="btn" appPanelAction="secondary" type="button" (click)="closeEditor()" [disabled]="saving">Cancelar</button>
+                <button class="btn" appPanelAction="primary" type="button" (click)="save()" [disabled]="saving">{{ saving ? 'Guardando...' : 'Guardar cambios' }}</button>
               </div>
             </div>
           </div>

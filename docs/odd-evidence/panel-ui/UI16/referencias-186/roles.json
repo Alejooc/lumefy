@@ -1,0 +1,110 @@
+[
+  {
+    "path": "/brands",
+    "role": "GERENCIA",
+    "manage": true,
+    "verified": true,
+    "created": true,
+    "edited": true,
+    "cancelDelete": true,
+    "deleted": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/units-of-measure",
+    "role": "GERENCIA",
+    "manage": true,
+    "verified": true,
+    "created": true,
+    "edited": true,
+    "cancelDelete": true,
+    "deleted": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/brands",
+    "role": "CAJA",
+    "manage": false,
+    "verified": true,
+    "readOnly": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/units-of-measure",
+    "role": "CAJA",
+    "manage": false,
+    "verified": true,
+    "readOnly": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/brands",
+    "role": "SUPERVISOR",
+    "manage": false,
+    "verified": true,
+    "readOnly": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/units-of-measure",
+    "role": "SUPERVISOR",
+    "manage": false,
+    "verified": true,
+    "readOnly": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/brands",
+    "role": "INVENTARIO_COMPRAS",
+    "manage": true,
+    "verified": true,
+    "created": true,
+    "edited": true,
+    "cancelDelete": true,
+    "deleted": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/units-of-measure",
+    "role": "INVENTARIO_COMPRAS",
+    "manage": true,
+    "verified": true,
+    "created": true,
+    "edited": true,
+    "cancelDelete": true,
+    "deleted": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  }
+]

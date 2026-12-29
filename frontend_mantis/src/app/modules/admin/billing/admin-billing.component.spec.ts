@@ -96,7 +96,7 @@ describe('AdminBillingComponent portfolio loading', () => {
 
     component.saveRecord();
 
-    expect(component.errorMessage).toBe('El importe debe ser mayor que cero.');
+    expect(component.formError).toBe('El importe debe ser mayor que cero.');
     expect(component.saving).toBe(false);
   });
 

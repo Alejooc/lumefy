@@ -72,16 +72,19 @@ export class ApiService {
         });
     }
 
-    put<T>(path: string, body: unknown = {}): Observable<T> {
+    put<T>(path: string, body: unknown = {}, suppressError = false): Observable<T> {
         const isFormData = body instanceof FormData;
-        return this.http.put<T>(`${environment.apiUrl}${path}`, body, { headers: this.getHeaders(isFormData) });
+        let headers = this.getHeaders(isFormData);
+        if (suppressError) headers = headers.set('X-Suppress-Error', 'true');
+        return this.http.put<T>(`${environment.apiUrl}${path}`, body, { headers });
     }
 
     patch<T>(path: string, body: unknown): Observable<T> {
         return this.http.patch<T>(`${environment.apiUrl}${path}`, body, { headers: this.getHeaders() });
     }
 
-    delete<T>(path: string): Observable<T> {
-        return this.http.delete<T>(`${environment.apiUrl}${path}`, { headers: this.getHeaders() });
+    delete<T>(path: string, suppressError = false): Observable<T> {
+        const headers = suppressError ? this.getHeaders().set('X-Suppress-Error', 'true') : this.getHeaders();
+        return this.http.delete<T>(`${environment.apiUrl}${path}`, { headers });
     }
 }

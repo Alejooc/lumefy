@@ -1,0 +1,55 @@
+{
+  "verified": true,
+  "results": [
+    {
+      "role": "ADMINISTRADOR",
+      "allowed": true,
+      "manage": true,
+      "search": true,
+      "returnFilter": true
+    },
+    {
+      "role": "GERENCIA",
+      "allowed": true,
+      "manage": true,
+      "search": true,
+      "returnFilter": true
+    },
+    {
+      "role": "CAJA",
+      "allowed": true,
+      "manage": false,
+      "search": true,
+      "returnFilter": true
+    },
+    {
+      "role": "SUPERVISOR",
+      "allowed": true,
+      "manage": true,
+      "search": true,
+      "returnFilter": true
+    },
+    {
+      "role": "LOGISTICA",
+      "allowed": true,
+      "manage": true,
+      "search": true,
+      "returnFilter": true
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "allowed": false
+    },
+    {
+      "role": "REPORTES",
+      "allowed": true,
+      "manage": false,
+      "search": true,
+      "returnFilter": true
+    },
+    {
+      "role": "SIN_PERMISOS",
+      "allowed": false
+    }
+  ]
+}

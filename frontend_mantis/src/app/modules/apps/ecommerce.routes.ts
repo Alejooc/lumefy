@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { panelUnsavedGuard } from '../../theme/shared/components/panel-unsaved.guard';
 import { PermissionGuard } from '../../core/permission.guard';
 
 export const routes: Routes = [
@@ -38,36 +39,42 @@ export const routes: Routes = [
       },
       {
         path: 'design/product',
+        canDeactivate: [panelUnsavedGuard],
         canActivate: [PermissionGuard],
         data: { requiredPermission: 'manage_storefront_content' },
         loadComponent: () => import('./ecommerce/ecommerce-product-template-editor.component').then((c) => c.EcommerceProductTemplateEditorComponent)
       },
       {
         path: 'design/collection',
+        canDeactivate: [panelUnsavedGuard],
         canActivate: [PermissionGuard],
         data: { requiredPermission: 'manage_storefront_content' },
         loadComponent: () => import('./ecommerce/ecommerce-collection-template-editor.component').then((c) => c.EcommerceCollectionTemplateEditorComponent)
       },
       {
         path: 'design/search',
+        canDeactivate: [panelUnsavedGuard],
         canActivate: [PermissionGuard],
         data: { requiredPermission: 'manage_storefront_content', templateKey: 'search' },
         loadComponent: () => import('./ecommerce/ecommerce-collection-template-editor.component').then((c) => c.EcommerceCollectionTemplateEditorComponent)
       },
       {
         path: 'design/cart',
+        canDeactivate: [panelUnsavedGuard],
         canActivate: [PermissionGuard],
         data: { requiredPermission: 'manage_storefront_content' },
         loadComponent: () => import('./ecommerce/ecommerce-cart-template-editor.component').then((c) => c.EcommerceCartTemplateEditorComponent)
       },
       {
         path: 'design/pages',
+        canDeactivate: [panelUnsavedGuard],
         canActivate: [PermissionGuard],
         data: { requiredPermission: 'manage_storefront_content' },
         loadComponent: () => import('./ecommerce/ecommerce-pages-template-editor.component').then((c) => c.EcommercePagesTemplateEditorComponent)
       },
       {
         path: 'design',
+        canDeactivate: [panelUnsavedGuard],
         canActivate: [PermissionGuard],
         data: { requiredPermission: 'manage_storefront_content' },
         loadComponent: () => import('./ecommerce/ecommerce-visual-editor.component').then((c) => c.EcommerceVisualEditorComponent)

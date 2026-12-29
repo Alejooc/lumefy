@@ -40,7 +40,7 @@ describe('EcommerceProductsComponent', () => {
     component.selectedIds.add('p-1');
     await component.publishSelected();
 
-    expect(service.getEcommercePublishableProducts).toHaveBeenCalledWith('store-1');
+    expect(service.getEcommercePublishableProducts).toHaveBeenCalledWith('store-1', { search: '', skip: 0, limit: 26 });
     expect(service.publishProductsToStorefront).toHaveBeenCalledWith('store-1', ['p-1']);
     expect(component.products).toEqual(products);
   });

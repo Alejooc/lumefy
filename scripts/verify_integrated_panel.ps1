@@ -1,5 +1,5 @@
 # Verify the built Angular panel against the real API and disposable PostgreSQL.
-param([switch]$SkipBuild)
+param([switch]$SkipBuild, [switch]$TestPostgres)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $container = $null
@@ -10,7 +10,7 @@ $storefrontLogs = @()
 $previous = @{}
 $names = @('DATABASE_URL','POSTGRES_SERVER','POSTGRES_PORT','POSTGRES_USER','POSTGRES_PASSWORD',
            'POSTGRES_DB','SECRET_KEY','FIRST_SUPERUSER','FIRST_SUPERUSER_PASSWORD',
-           'ENVIRONMENT','SQL_ECHO','LUMEFY_QA_API_ORIGIN','LUMEFY_QA_DISABLE_RATE_LIMIT',
+           'ENVIRONMENT','SQL_ECHO','MAIL_DELIVERY_ENABLED','LUMEFY_TEST_DATABASE_URL','LUMEFY_QA_API_ORIGIN','LUMEFY_QA_DISABLE_RATE_LIMIT',
            'PLATFORM_STOREFRONT_DOMAIN','INTERNAL_API_URL','NEXT_PUBLIC_API_URL',
            'NEXT_PUBLIC_PLATFORM_STOREFRONT_DOMAIN','NEXT_PUBLIC_STOREFRONT_ID','PORT','HOSTNAME')
 foreach ($name in $names) { $previous[$name] = [Environment]::GetEnvironmentVariable($name, 'Process') }
@@ -47,11 +47,18 @@ try {
     $env:FIRST_SUPERUSER = 'platform@example.com'
     $env:FIRST_SUPERUSER_PASSWORD = [guid]::NewGuid().ToString('N')
     $env:ENVIRONMENT = 'development'
+    $env:MAIL_DELIVERY_ENABLED = 'false'
     $env:LUMEFY_QA_DISABLE_RATE_LIMIT = '1'
     $env:SQL_ECHO = 'false'
     if ($env:LUMEFY_QA_START_STOREFRONT -eq '1') { $env:PLATFORM_STOREFRONT_DOMAIN = 'localhost:3100' }
     Push-Location (Join-Path $root 'backend')
     try {
+        if ($TestPostgres) {
+            $env:LUMEFY_TEST_DATABASE_URL = $env:DATABASE_URL
+            .\.venv\Scripts\python.exe -m pytest tests/test_commercial_http_postgres.py -q
+            if ($LASTEXITCODE -ne 0) { throw 'Falló la prueba HTTP con PostgreSQL temporal' }
+        }
+
         $migrationStdout = [System.IO.Path]::GetTempFileName()
         $migrationStderr = [System.IO.Path]::GetTempFileName()
         try {

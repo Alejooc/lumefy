@@ -1,0 +1,161 @@
+[
+  {
+    "path": "/users/roles",
+    "sizes": [
+      {
+        "width": 360,
+        "unreachable": []
+      },
+      {
+        "width": 768,
+        "unreachable": []
+      },
+      {
+        "width": 1440,
+        "unreachable": []
+      }
+    ]
+  },
+  {
+    "path": "/commerce/design/collection",
+    "sizes": [
+      {
+        "width": 360,
+        "unreachable": []
+      },
+      {
+        "width": 768,
+        "unreachable": []
+      },
+      {
+        "width": 1440,
+        "unreachable": []
+      }
+    ]
+  },
+  {
+    "path": "/commerce/design/search",
+    "sizes": [
+      {
+        "width": 360,
+        "unreachable": []
+      },
+      {
+        "width": 768,
+        "unreachable": []
+      },
+      {
+        "width": 1440,
+        "unreachable": []
+      }
+    ]
+  },
+  {
+    "path": "/commerce/design",
+    "sizes": [
+      {
+        "width": 360,
+        "unreachable": []
+      },
+      {
+        "width": 768,
+        "unreachable": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "hit": false,
+            "target": "<button _ngcontent-ng-c844442186=\"\" type=\"button\"><i _ngcontent-ng-c844442186=\"\" class=\"ti ti-history\"></i>Historial de versiones</button>",
+            "width": 204,
+            "height": 44,
+            "blocker": "<div _ngcontent-ng-c844442186=\"\" class=\"visual-editor-rail-group__title\"><strong _ngcontent-ng-c844442186=\"\">Encabezado</strong><span _ngcontent-ng-c844442186=\"\">Global</span></div>"
+          }
+        ]
+      },
+      {
+        "width": 1440,
+        "unreachable": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "hit": false,
+            "target": "<button _ngcontent-ng-c844442186=\"\" type=\"button\"><i _ngcontent-ng-c844442186=\"\" class=\"ti ti-history\"></i>Historial de versiones</button>",
+            "width": 204,
+            "height": 38,
+            "blocker": "<div _ngcontent-ng-c844442186=\"\" class=\"visual-editor-preview-empty\"><div _ngcontent-ng-c844442186=\"\" class=\"visual-editor-preview-empty__icon\">✦</div><strong _ngcontent-ng-c844442186=\"\">Vista en vivo no disponible</strong><span _ngcontent-ng-c844442"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "/apps/ecommerce/design/collection",
+    "sizes": [
+      {
+        "width": 360,
+        "unreachable": []
+      },
+      {
+        "width": 768,
+        "unreachable": []
+      },
+      {
+        "width": 1440,
+        "unreachable": []
+      }
+    ]
+  },
+  {
+    "path": "/apps/ecommerce/design/search",
+    "sizes": [
+      {
+        "width": 360,
+        "unreachable": []
+      },
+      {
+        "width": 768,
+        "unreachable": []
+      },
+      {
+        "width": 1440,
+        "unreachable": []
+      }
+    ]
+  },
+  {
+    "path": "/apps/ecommerce/design",
+    "sizes": [
+      {
+        "width": 360,
+        "unreachable": []
+      },
+      {
+        "width": 768,
+        "unreachable": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "hit": false,
+            "target": "<button _ngcontent-ng-c844442186=\"\" type=\"button\"><i _ngcontent-ng-c844442186=\"\" class=\"ti ti-history\"></i>Historial de versiones</button>",
+            "width": 204,
+            "height": 44,
+            "blocker": "<div _ngcontent-ng-c844442186=\"\" class=\"visual-editor-rail-group__title\"><strong _ngcontent-ng-c844442186=\"\">Encabezado</strong><span _ngcontent-ng-c844442186=\"\">Global</span></div>"
+          }
+        ]
+      },
+      {
+        "width": 1440,
+        "unreachable": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "hit": false,
+            "target": "<button _ngcontent-ng-c844442186=\"\" type=\"button\"><i _ngcontent-ng-c844442186=\"\" class=\"ti ti-history\"></i>Historial de versiones</button>",
+            "width": 204,
+            "height": 38,
+            "blocker": "<div _ngcontent-ng-c844442186=\"\" class=\"visual-editor-preview-empty\"><div _ngcontent-ng-c844442186=\"\" class=\"visual-editor-preview-empty__icon\">✦</div><strong _ngcontent-ng-c844442186=\"\">Vista en vivo no disponible</strong><span _ngcontent-ng-c844442"
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { PermissionService } from '../../../core/services/permission.service';
@@ -8,6 +8,39 @@ import { SweetAlertService } from '../../../theme/shared/services/sweet-alert.se
 import { InventoryWarehousesComponent } from './inventory-warehouses.component';
 
 describe('InventoryWarehousesComponent permissions', () => {
+  it('ignores locations returned for a previously selected warehouse', () => {
+    const first = new Subject<unknown[]>(), second = new Subject<unknown[]>();
+    const get = vi.fn().mockReturnValueOnce(first).mockReturnValueOnce(second);
+    TestBed.configureTestingModule({ providers: [
+      { provide: ApiService, useValue: { get } },
+      { provide: PermissionService, useValue: { hasPermission: () => true } },
+      { provide: SweetAlertService, useValue: {} }
+    ] });
+    const component = TestBed.runInInjectionContext(() => new InventoryWarehousesComponent());
+    component.selectWarehouse('first');
+    component.selectWarehouse('second');
+    first.next([{ id: 'old', name: 'Anterior' }]);
+    expect(component.loading).toBe(true);
+    expect(component.locations).toEqual([]);
+    second.next([{ id: 'new', name: 'Actual' }]);
+    expect(component.locationList.rows.map(row => row.id)).toEqual(['new']);
+    expect(component.loading).toBe(false);
+  });
+
+  it('retains the warehouse draft after a failed save', () => {
+    const post = vi.fn().mockReturnValue(throwError(() => ({ error: { detail: 'Código duplicado' } })));
+    TestBed.configureTestingModule({ providers: [
+      { provide: ApiService, useValue: { post } },
+      { provide: PermissionService, useValue: { hasPermission: () => true } },
+      { provide: SweetAlertService, useValue: {} }
+    ] });
+    const component = TestBed.runInInjectionContext(() => new InventoryWarehousesComponent());
+    component.warehouseForm = { branch_id: 'branch', name: 'Bodega', code: 'B1', is_default: false, allows_ecommerce: true };
+    component.saveWarehouse();
+    expect(component.modalError).toBe('Código duplicado');
+    expect(component.warehouseForm.name).toBe('Bodega');
+    expect(component.saving).toBe(false);
+  });
   it('announces the dialogs and traps, closes, and restores keyboard focus', async () => {
     await TestBed.configureTestingModule({
       imports: [InventoryWarehousesComponent],

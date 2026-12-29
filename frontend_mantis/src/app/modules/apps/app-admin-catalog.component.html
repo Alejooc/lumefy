@@ -1,54 +1,66 @@
 <div class="admin-apps-page">
-  <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap mb-3">
-    <div>
-      <h4 class="mb-1">Catalogo Global de Apps</h4>
-      <p class="text-muted mb-0">Gestiona visibilidad y disponibilidad de las aplicaciones.</p>
-      <a class="btn btn-outline-primary btn-sm mt-2" routerLink="/apps/developers" [queryParams]="{section: 'review'}">Revisión de versiones e historial</a>
-    </div>
-    <button class="btn btn-outline-secondary btn-sm" (click)="reload()" [disabled]="loading">Actualizar</button>
-  </div>
+  <app-panel-header heading="Catálogo de apps" description="Controla qué apps pueden encontrar las empresas y cuáles pueden seguir usando.">
+    <button type="button" class="btn" appPanelAction="secondary" (click)="reload()" [disabled]="loading">
+      <i class="ti ti-refresh" aria-hidden="true"></i> Actualizar
+    </button>
+    <a class="btn" appPanelAction="primary" routerLink="/apps/developers" [queryParams]="{section: 'review'}">Revisar versiones</a>
+  </app-panel-header>
 
-  <details class="card mb-3">
-    <summary class="card-header">Alta avanzada de app interna</summary>
+  <details appPanelSection class="card mb-3">
+    <summary class="card-header">Registrar una app interna</summary>
     <div class="card-body">
-      <h6 class="mb-3">Nueva app</h6>
-      <form [formGroup]="appForm" (ngSubmit)="createApp()">
+      <form [formGroup]="appForm" (ngSubmit)="createApp()" novalidate>
+        @if (createError) { <div class="alert alert-danger" role="alert">{{ createError }}</div> }
+        @if (createNotice) { <div class="alert alert-success" role="status">{{ createNotice }}</div> }
+        <h2 class="h5 mb-3">Datos de la app</h2>
         <div class="row g-3">
-          <div class="col-md-4">
-            <label class="form-label">Slug</label>
-            <input aria-label="Slug" class="form-control" formControlName="slug" placeholder="catalog-sync-api" />
-          </div>
-          <div class="col-md-4">
-            <label class="form-label">Nombre</label>
-            <input aria-label="Nombre" class="form-control" formControlName="name" />
-          </div>
-          <div class="col-md-4">
-            <label class="form-label">Version</label>
-            <input aria-label="Version" class="form-control" formControlName="version" />
+          <div class="col-md-6">
+            <label class="form-label" for="app-name">Nombre *</label>
+            <input id="app-name" class="form-control" formControlName="name" required [attr.aria-invalid]="appForm.controls.name.touched && appForm.controls.name.invalid" [attr.aria-describedby]="appForm.controls.name.touched && appForm.controls.name.invalid ? 'app-name-error' : null" />
+            @if (appForm.controls.name.touched && appForm.controls.name.invalid) {
+              <p class="text-danger small mt-1 mb-0" id="app-name-error" role="alert">Indica un nombre de hasta 120 caracteres.</p>
+            }
           </div>
           <div class="col-md-6">
-            <label class="form-label">Descripcion</label>
-            <input aria-label="Descripcion" class="form-control" formControlName="description" />
-          </div>
-          <div class="col-md-3">
-            <label class="form-label">Categoria</label>
-            <input aria-label="Categoria" class="form-control" formControlName="category" />
-          </div>
-          <div class="col-md-3">
-            <label class="form-label">Icon</label>
-            <input aria-label="Icon" class="form-control" formControlName="icon" />
+            <label class="form-label" for="app-slug">Identificador *</label>
+            <input id="app-slug" class="form-control" formControlName="slug" placeholder="catalog-sync-api" required [attr.aria-invalid]="appForm.controls.slug.touched && appForm.controls.slug.invalid" [attr.aria-describedby]="appForm.controls.slug.touched && appForm.controls.slug.invalid ? 'app-slug-error' : null" />
+            @if (appForm.controls.slug.touched && appForm.controls.slug.invalid) {
+              <p class="text-danger small mt-1 mb-0" id="app-slug-error" role="alert">Indica un identificador de hasta 80 caracteres.</p>
+            }
           </div>
           <div class="col-md-6">
-            <label class="form-label">Config schema (JSON)</label>
-            <textarea aria-label="Config schema (JSON)" class="form-control json-editor" rows="6" formControlName="config_schema"></textarea>
+            <label class="form-label" for="app-version">Versión *</label>
+            <input id="app-version" class="form-control" formControlName="version" required [attr.aria-invalid]="appForm.controls.version.touched && appForm.controls.version.invalid" [attr.aria-describedby]="appForm.controls.version.touched && appForm.controls.version.invalid ? 'app-version-error' : null" />
+            @if (appForm.controls.version.touched && appForm.controls.version.invalid) {
+              <p class="text-danger small mt-1 mb-0" id="app-version-error" role="alert">Indica la versión de la app.</p>
+            }
           </div>
           <div class="col-md-6">
-            <label class="form-label">Config default (JSON)</label>
-            <textarea aria-label="Config default (JSON)" class="form-control json-editor" rows="6" formControlName="default_config"></textarea>
+            <label class="form-label" for="app-category">Categoría</label>
+            <input id="app-category" class="form-control" formControlName="category" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="app-icon">Icono</label>
+            <input id="app-icon" class="form-control" formControlName="icon" />
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="app-description">Descripción</label>
+            <input id="app-description" class="form-control" formControlName="description" />
           </div>
         </div>
-        <div class="mt-3 d-flex justify-content-end">
-          <button class="btn btn-primary" type="submit">Crear app</button>
+        <h2 class="h5 mt-4 mb-3">Configuración técnica</h2>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="app-config_schema">Esquema de configuración (JSON)</label>
+            <textarea id="app-config_schema" class="form-control json-editor" rows="6" formControlName="config_schema"></textarea>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="app-default_config">Valores iniciales (JSON)</label>
+            <textarea id="app-default_config" class="form-control json-editor" rows="6" formControlName="default_config"></textarea>
+          </div>
+        </div>
+        <div appPanelFormActions class="mt-4">
+          <button class="btn" appPanelAction="primary" type="submit" [disabled]="saving">{{ saving ? 'Creando…' : 'Crear app' }}</button>
         </div>
       </form>
     </div>
@@ -56,20 +68,39 @@
 
   <div class="card">
     <div class="card-body">
-      <h6 class="mb-3">Apps registradas</h6>
+      <h2 class="h5 mb-3">Apps registradas</h2>
+      <div appPanelToolbar>
+        <div class="panel-search">
+          <label for="admin-app-search" class="form-label">Buscar app</label>
+          <div class="input-group" role="search" aria-label="Buscar apps registradas">
+            <input id="admin-app-search" type="search" class="form-control" placeholder="Nombre, identificador o versión"
+              [value]="searchTerm" (input)="searchTerm = $any($event.target).value">
+            @if (searchTerm) {
+              <button type="button" class="btn" appPanelAction="secondary" (click)="searchTerm = ''">Limpiar</button>
+            }
+          </div>
+        </div>
+      </div>
+      @if (loadError) {
+        <div class="alert alert-danger" role="alert">{{ loadError }}
+          <button type="button" class="btn" appPanelAction="secondary" (click)="reload()">Reintentar</button>
+        </div>
+      }
+      @if (loading) { <p role="status" class="text-muted">Cargando apps…</p> }
+      @if (!loading && !loadError) {
       <div class="table-responsive">
-        <table class="table align-middle">
+        <table appPanelTable class="table align-middle">
           <thead>
             <tr>
               <th>App</th>
-              <th>Slug</th>
-              <th>Version</th>
+              <th>Identificador</th>
+              <th>Versión</th>
               <th>Estado</th>
               <th class="text-end">Acciones</th>
             </tr>
           </thead>
           <tbody>
-            @for (app of apps; track app) {
+            @for (app of filteredApps; track app.slug) {
               <tr>
                 <td data-label="App">{{ app.name }}</td>
                 <td data-label="Identificador"><code>{{ app.slug }}</code></td>
@@ -79,16 +110,22 @@
                   <span class="badge ms-1" [class.bg-success]="app.is_active" [class.bg-danger]="!app.is_active">{{ app.is_active ? 'Operativa' : 'Suspendida' }}</span>
                 </td>
                 <td class="text-end" data-label="Acciones">
-                  <button class="btn btn-sm btn-outline-primary" (click)="toggleListed(app)">{{ app.is_listed ? 'Ocultar del catálogo' : 'Mostrar en catálogo' }}</button>
+                  <div class="panel-actions">
+                  <button class="btn" appPanelAction="secondary" [disabled]="pendingSlugs.has(app.slug)" (click)="toggleListed(app)">{{ app.is_listed ? 'Ocultar del catálogo' : 'Mostrar en catálogo' }}</button>
                   @if (!app.developer_managed) {
-                    <button class="btn btn-sm btn-outline-danger ms-1" (click)="changeLifecycle(app)">{{ app.is_active ? 'Suspender' : 'Reactivar' }}</button>
-                  } @else { <a class="btn btn-sm btn-outline-secondary ms-1" routerLink="/apps/developers">Gestionar versión</a> }
+                    <button [appPanelAction]="app.is_active ? 'danger' : 'secondary'" [disabled]="pendingSlugs.has(app.slug)" class="btn" (click)="changeLifecycle(app)">{{ app.is_active ? 'Suspender' : 'Reactivar' }}</button>
+                  } @else { <a class="btn" appPanelAction="secondary" routerLink="/apps/developers">Gestionar versión</a> }
+                  </div>
                 </td>
               </tr>
+            }
+            @if (!filteredApps.length) {
+              <tr><td colspan="5">{{ searchTerm ? 'No hay apps que coincidan con la búsqueda.' : 'No hay apps registradas.' }}</td></tr>
             }
           </tbody>
         </table>
       </div>
+      }
     </div>
   </div>
 </div>

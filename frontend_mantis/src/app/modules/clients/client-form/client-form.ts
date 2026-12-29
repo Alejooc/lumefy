@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ClientService } from '../client.service';
@@ -13,7 +13,7 @@ import { PriceList, PriceListService } from '../../../core/services/pricelist.se
   styleUrls: ['./client-form.scss'],
   standalone: false
 })
-export class ClientFormComponent implements OnInit {
+export class ClientFormComponent implements OnInit, OnDestroy {
   private readonly taxIdPattern = /^[A-Za-z0-9 ./-]+$/;
   private readonly phonePattern = /^[0-9()+\- ]+$/;
   private fb = inject(FormBuilder);
@@ -28,6 +28,9 @@ export class ClientFormComponent implements OnInit {
   isEdit = false;
   id: string | null = null;
   isLoading = false;
+  recordLoaded = true;
+  loadError = '';
+  private loadRequest = 0;
   priceLists: PriceList[] = [];
   canAssignPriceList = false;
   priceListLoadError = '';
@@ -74,22 +77,40 @@ export class ClientFormComponent implements OnInit {
   }
 
   loadClient(id: string) {
+    const request = ++this.loadRequest;
     this.isLoading = true;
-    this.clientService.getClient(id).subscribe({
+    this.recordLoaded = false;
+    this.loadError = '';
+    this.clientService.getClient(id, true).subscribe({
       next: (client) => {
+        if (request !== this.loadRequest || id !== this.id) return;
         // Ensure tags are handled correctly if they arrive as object
         this.form.patchValue(client);
+        this.form.markAsPristine();
+        this.recordLoaded = true;
         this.isLoading = false;
       },
-      error: (err) => {
-        console.error(err);
-        this.swal.error('Error al cargar cliente');
-        this.router.navigate(['/clients']);
+      error: () => {
+        if (request !== this.loadRequest || id !== this.id) return;
+        this.isLoading = false;
+        this.loadError = 'No se pudieron cargar los datos del cliente.';
       }
     });
   }
 
+  retryLoad(): void { if (this.id) this.loadClient(this.id); }
+  ngOnDestroy(): void { this.loadRequest++; }
+
+  get isSaving(): boolean { return this.isLoading; }
+  hasUnsavedChanges(): boolean { return this.form.dirty; }
+
+  @HostListener('window:beforeunload', ['$event'])
+  beforeUnload(event: BeforeUnloadEvent): void {
+    if (this.form.dirty || this.isLoading) { event.preventDefault(); event.returnValue = ''; }
+  }
+
   onSubmit() {
+    if (this.isLoading || (this.isEdit && !this.recordLoaded)) return;
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -136,6 +157,8 @@ export class ClientFormComponent implements OnInit {
     if (this.isEdit && this.id) {
       this.clientService.updateClient(this.id, clientData).subscribe({
         next: () => {
+          this.isLoading = false;
+          this.form.markAsPristine();
           this.swal.success('Cliente actualizado');
           this.router.navigate(['/clients'], { queryParams: this.returnQueryParams });
         },
@@ -148,6 +171,8 @@ export class ClientFormComponent implements OnInit {
     } else {
       this.clientService.createClient(clientData).subscribe({
         next: () => {
+          this.isLoading = false;
+          this.form.markAsPristine();
           this.swal.success('Cliente creado');
           this.router.navigate(['/clients'], { queryParams: this.returnQueryParams });
         },

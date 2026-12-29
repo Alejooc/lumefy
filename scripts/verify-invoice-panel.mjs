@@ -7,7 +7,7 @@ import { basename, dirname, extname, join, resolve, sep } from 'node:path';
 import { auditPanelRoutes, auditRoleRoutes } from './panel-route-audit.mjs';
 
 const auditMode = !!(process.env.PANEL_ROUTE_AUDIT || process.env.PANEL_ROLE_AUDIT);
-const root = resolve('frontend_mantis/dist');
+const root = resolve(process.env.LUMEFY_ANGULAR_DIST || 'frontend_mantis/dist');
 const profile = await mkdtemp(join(tmpdir(), 'lumefy-panel-'));
 const chrome = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 let failNext = !auditMode;
@@ -374,9 +374,9 @@ try {
   if (process.env.PANEL_DEBUG) console.error('Verificando facturas');
   if (!process.env.PANEL_B1_ONLY) {
   for (const [permissions, expected] of [
-    [{ manage_sales: true }, ['Factura de venta']],
-    [{ manage_inventory: true }, ['Factura de compra']],
-    [{ manage_sales: true, manage_inventory: true }, ['Factura de venta', 'Factura de compra']]
+    [{ manage_sales: true }, ['Venta confirmada']],
+    [{ manage_inventory: true }, ['Compra recibida']],
+    [{ manage_sales: true, manage_inventory: true }, ['Venta confirmada', 'Compra recibida']]
   ]) {
     const user = { id: 'user', company_id: 'company', email: 'demo@example.test', full_name: 'Demo',
       role: { permissions }, company: { id: 'company', currency: 'COP' } };
@@ -391,20 +391,24 @@ try {
     for (let i = 0; i < 60; i++) {
       await sleep(500);
       options = await evaluate(`Array.from(document.querySelectorAll('#invoiceSourceType option')).map(o => o.textContent.trim())`);
-      if (options?.length) break;
+      if (options?.length || (expected.length === 1 && await evaluate(`!!document.querySelector('#invoiceSourceId')`))) break;
     }
-    if (JSON.stringify(options) !== JSON.stringify(expected)) throw new Error(`Opciones inesperadas: ${JSON.stringify(options)}`);
-    if (await evaluate(`!!document.querySelector('[role=alert] button')`)) {
-      await evaluate(`document.querySelector('[role=alert] button').click()`);
-      await sleep(1000);
+    const visibleExpected = expected.length === 1 ? [] : expected;
+    if (JSON.stringify(options) !== JSON.stringify(visibleExpected)) throw new Error(`Opciones inesperadas: ${JSON.stringify(options)}`);
+    for (let i = 0; i < 60; i++) {
+      if (await evaluate(`document.body.innerText.includes('Aún no hay facturas')`)) break;
+      if (await evaluate(`!!document.querySelector('app-request-feedback [role=alert] button')`)) {
+        await evaluate(`document.querySelector('app-request-feedback [role=alert] button').click()`);
+      }
+      await sleep(250);
     }
-    const checks = await evaluate(`({ labels: !!document.querySelector('label[for=invoiceSourceType]'),
+    const checks = await evaluate(`({ labels: !!document.querySelector('label[for=invoiceSourceId]'),
       overflow: document.documentElement.scrollWidth > innerWidth + 1,
       empty: document.body.innerText.includes('Aún no hay facturas') })`);
-    await evaluate(`document.querySelector('#invoiceSourceType').focus()`);
+    await evaluate(`document.querySelector('${expected.length > 1 ? '#invoiceSourceType' : '#invoiceSourceId'}').focus()`);
     await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
     await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
-    checks.keyboard = await evaluate(`document.activeElement?.id === 'invoiceSourceId'`);
+    checks.keyboard = await evaluate(`${expected.length > 1 ? "document.activeElement?.id === 'invoiceSourceId'" : "document.activeElement?.textContent.includes('Buscar documentos')"}`);
     checks.contrast = await evaluate(`(() => {
       const s = getComputedStyle(document.querySelector('button.btn-primary'));
       const luminance = color => {
@@ -460,6 +464,7 @@ try {
 
   const salesUser = { id: 'user', company_id: 'company', email: 'demo@example.test', full_name: 'Demo',
     role: { permissions: { view_sales: true, create_sales: true } }, company: { id: 'company', currency: 'COP', timezone: 'America/Bogota' } };
+  failNextSales = true;
   await send('Page.addScriptToEvaluateOnNewDocument', { source: `
     localStorage.setItem('currentUser', ${JSON.stringify(JSON.stringify(salesUser))});
     localStorage.setItem('currentCompany', ${JSON.stringify(JSON.stringify(salesUser.company))});
@@ -549,12 +554,13 @@ try {
     formReady = await evaluate(`!!document.querySelector('#salePaymentMethod')`);
   }
   const formChecks = await evaluate(`({ labels: !!document.querySelector('label[for=saleBranch]') &&
-    !!document.querySelector('label[for=saleClient]') && !!document.querySelector('label[for=salePaymentMethod]'),
+    !document.querySelector('label[for=saleClient]') && !!document.querySelector('label[for=salePaymentMethod]'),
     overflow: document.documentElement.scrollWidth > innerWidth + 1 })`);
   if (!formReady || !formChecks.labels || formChecks.overflow) throw new Error('Formulario de venta incompleto');
   await checkViewports();
   results.push({ formReady, ...formChecks });
   const inventoryUser = { ...salesUser, role: { permissions: { view_inventory: true } } };
+  failNextInventory = true;
   await send('Page.addScriptToEvaluateOnNewDocument', { source: `
     localStorage.setItem('currentUser', ${JSON.stringify(JSON.stringify(inventoryUser))});
   ` });
@@ -697,8 +703,10 @@ try {
   if (!returnEmpty) throw new Error('Devoluciones no reintentó');
   await checkViewports();
   await send('Page.navigate', { url: origin + '/returns/new?sale_id=demo-return-sale' });
-  await waitFor(`!!document.querySelector('tbody input[type=checkbox]')`);
-  await evaluate(`document.querySelector('tbody input[type=checkbox]').click()`);
+  await waitFor(`!!document.querySelector('.return-item-cards input[aria-label]')`);
+  await evaluate(`document.querySelector('.return-item-cards input[aria-label]').click();
+    const reason = document.querySelector('#return-reason'); reason.value = 'Producto defectuoso';
+    reason.dispatchEvent(new Event('change', { bubbles: true }))`);
   await waitFor(`[...document.querySelectorAll('button')].some(b => b.textContent.includes('Crear Devolución') && !b.disabled)`);
   await clickText('Crear Devolución');
   await waitFor(`!!document.querySelector('.swal2-confirm')`);

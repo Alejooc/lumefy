@@ -1,0 +1,12 @@
+{
+  "verified": true,
+  "stay": true,
+  "discard": true,
+  "loadRetry": true,
+  "rolesRetry": true,
+  "widths": [
+    360,
+    768,
+    1440
+  ]
+}

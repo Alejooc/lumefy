@@ -50,29 +50,26 @@ export class NavCollapseComponent {
       if (parent.classList.contains('coded-hasmenu')) {
         parent.classList.add('coded-trigger');
         parent.classList.add('active');
+        parent.querySelector(':scope > a')?.setAttribute('aria-expanded', 'true');
       }
       parent = parent.parentElement;
     }
   }
 
   // Method to handle the collapse of the navigation menu
-  navCollapse(e: MouseEvent) {
+  navCollapse(e: Event) {
+    e.preventDefault();
     if (this.item().url) {
       this.router.navigateByUrl(this.item().url);
     }
 
-    let parent = e.target as HTMLElement;
-
-    if (parent?.tagName === 'SPAN') {
-      parent = parent.parentElement!;
-    }
-
-    parent = (parent as HTMLElement).parentElement!;
+    const parent = (e.currentTarget as HTMLElement).parentElement!;
 
     const sections = document.querySelectorAll('.coded-hasmenu');
     for (let i = 0; i < sections.length; i++) {
       if (sections[i] !== parent) {
         sections[i].classList.remove('coded-trigger');
+        sections[i].querySelector(':scope > a')?.setAttribute('aria-expanded', 'false');
       }
     }
 
@@ -90,6 +87,9 @@ export class NavCollapseComponent {
       } while (pre_parent.classList.contains('coded-submenu'));
     }
     parent.classList.toggle('coded-trigger');
+    sections.forEach(section => {
+      section.querySelector(':scope > a')?.setAttribute('aria-expanded', String(section.classList.contains('coded-trigger')));
+    });
   }
 
   // for Compact Menu

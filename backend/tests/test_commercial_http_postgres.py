@@ -130,7 +130,7 @@ async def request(app, method, url, token, body=None, *, form=False, idempotency
     status = next(m["status"] for m in messages if m["type"] == "http.response.start")
     payload = b"".join(m.get("body", b"") for m in messages if m["type"] == "http.response.body")
     response_headers = dict(next(m for m in messages if m["type"] == "http.response.start").get("headers", []))
-    if response_headers.get(b"content-type", b"").startswith(b"application/pdf"):
+    if response_headers.get(b"content-type", b"").startswith((b"application/pdf", b"text/csv", b"application/vnd.openxmlformats")):
         return status, {"content": payload, "headers": response_headers}
     return status, json.loads(payload)
 
@@ -194,6 +194,9 @@ async def exercise(url):
         async with sessions() as db:
             yield db
 
+    from app.core.config import settings
+    previous_mail_delivery = settings.MAIL_DELIVERY_ENABLED
+    settings.MAIL_DELIVERY_ENABLED = False
     app.dependency_overrides[get_db] = database
     company, other, role, branch, foreign_branch, warehouse, product, foreign_product, pos_app, foreign_role = (uuid4() for _ in range(10))
     second_warehouse, zero_cost_product = uuid4(), uuid4()
@@ -229,7 +232,7 @@ async def exercise(url):
                              permissions={"create_sales": True, "view_sales": True, "manage_sales": True, "manage_clients": True,
                                           "view_reports": True, "manage_company": True, "view_inventory": True, "view_products": True,
                                           "pos_access": True, "manage_inventory": True}),
-                        Role(id=foreign_role, name="Ventas ajena", company_id=other, permissions={"manage_sales": True, "view_sales": True}),
+                        Role(id=foreign_role, name="Ventas ajena", company_id=other, permissions={"manage_sales": True, "view_sales": True, "view_products": True}),
                         User(email="foreign-editor@example.com", hashed_password=get_password_hash("test-password"),
                              company_id=other, role_id=foreign_role),
                         AppDefinition(id=pos_app, slug="pos_module", name="POS"),
@@ -261,6 +264,16 @@ async def exercise(url):
         }, form=True)
         assert code == 200, login
         token = login["access_token"]
+        code, branch_detail = await request(app, "GET", f"/branches/{branch}", token)
+        assert code == 200 and branch_detail["id"] == str(branch)
+        code, _ = await request(app, "GET", f"/branches/{foreign_branch}", token)
+        assert code == 404
+        code, branch_search = await request(app, "GET", "/branches/?search=A&limit=1", token)
+        assert code == 200 and [item["id"] for item in branch_search] == [str(branch)]
+        code, branch_search = await request(app, "GET", "/branches/?search=B&limit=1", token)
+        assert code == 200 and branch_search == []
+        code, branch_page = await request(app, "GET", "/branches/?skip=1&limit=1", token)
+        assert code == 200 and branch_page == []
         # PM02: multiple supplier offers stay attached to one catalog product,
         # while variant offers and legacy supplier_id remain company-scoped.
         local_supplier, second_supplier, foreign_supplier, supplier_product = uuid4(), uuid4(), uuid4(), uuid4()
@@ -303,6 +316,31 @@ async def exercise(url):
         assert code == 200 and quick_supplier["name"] == "Proveedor alta directa PM03", quick_supplier
         code, company_brands = await request(app, "GET", "/brands", token)
         assert code == 200 and isinstance(company_brands, list), company_brands
+        from app.models.brand import Brand
+        from app.models.category import Category
+        from app.models.unit_of_measure import UnitOfMeasure
+        async with sessions.begin() as db:
+            db.add_all([Brand(company_id=company, name="Marca Ágil QA"), Brand(company_id=company, name="Marca Azul QA"),
+                        Brand(company_id=other, name="Marca Ágil ajena"),
+                        UnitOfMeasure(company_id=company, name="Kilógramo QA", abbreviation="kg"),
+                        UnitOfMeasure(company_id=other, name="Kilógramo ajeno", abbreviation="kg"),
+                        Category(company_id=company, name="Categoría Ágil QA"),
+                        Category(company_id=other, name="Categoría Ágil ajena")])
+        code, brands_page = await request(app, "GET", "/brands?search=marca%20agil&limit=1", token)
+        assert code == 200 and [row["name"] for row in brands_page] == ["Marca Ágil QA"], brands_page
+        code, brand_detail = await request(app, "GET", "/brands/" + brands_page[0]["id"], token)
+        assert code == 200 and brand_detail["id"] == brands_page[0]["id"]
+        other_token = create_access_token({"sub": "foreign-editor@example.com", "auth_version": 0})
+        other_code, _ = await request(app, "GET", "/brands/" + brands_page[0]["id"], other_token)
+        assert other_code == 404
+        code, units_page = await request(app, "GET", "/units-of-measure?search=kilogramo&limit=1", token)
+        assert code == 200 and [row["name"] for row in units_page] == ["Kilógramo QA"], units_page
+        code, categories_page = await request(app, "GET", "/categories?search=categoria%20agil&limit=1", token)
+        assert code == 200 and [row["name"] for row in categories_page] == ["Categoría Ágil QA"], categories_page
+        code, invalid_categories = await request(app, "GET", "/categories?skip=-1", token)
+        assert code == 422, invalid_categories
+        code, invalid_page = await request(app, "GET", "/brands?limit=201", token)
+        assert code == 422, invalid_page
         for endpoint in ("/categories", "/units-of-measure", "/products"):
             code, payload = await request(app, "GET", endpoint, token)
             assert code == 200 and isinstance(payload, list), (endpoint, code, payload)
@@ -381,6 +419,23 @@ async def exercise(url):
         code, offers = await request(app, "GET", f"/supplier-product-links/?product_id={supplier_product}", token)
         assert code == 200 and len(offers) == 3, offers
         assert {offer["supplier_id"] for offer in offers} == {str(local_supplier), str(second_supplier)}
+        code, offer_page = await request(app, "GET", f"/supplier-product-links/?product_id={supplier_product}&skip=1&limit=1", token)
+        assert code == 200 and [r["id"] for r in offer_page] == [offers[1]["id"]], offer_page
+        async with sessions.begin() as db:
+            db.add_all([AccountLedger(company_id=company, partner_id=local_supplier, partner_type=PartnerType.SUPPLIER,
+                                      type=LedgerType.CHARGE, amount=10, balance_after=10 * (i + 1), description=f"Cargo QA {i}")
+                        for i in range(3)])
+        code, statement_first = await request(app, "GET", f"/suppliers/{local_supplier}/statement?skip=0&limit=1", token)
+        code2, statement_next = await request(app, "GET", f"/suppliers/{local_supplier}/statement?skip=1&limit=1", token)
+        assert code == code2 == 200 and len(statement_first["entries"]) == len(statement_next["entries"]) == 1
+        assert statement_first["entries"][0]["id"] != statement_next["entries"][0]["id"]
+        code, found_entries = await request(app, "GET", f"/suppliers/{local_supplier}/statement?search=Cargo%20QA%201", token)
+        assert code == 200 and [e["description"] for e in found_entries["entries"]] == ["Cargo QA 1"]
+        code, found_offers = await request(app, "GET", f"/supplier-product-links/?product_id={supplier_product}&search=S-V160", token)
+        assert code == 200 and [o["id"] for o in found_offers] == [variant_offer["id"]]
+        code, _ = await request(app, "GET", f"/suppliers/{foreign_supplier}/statement?limit=1", token)
+        assert code == 404
+
         async with sessions() as db:
             assert await db.scalar(select(Product.supplier_id).where(Product.id == supplier_product)) == local_supplier
         code, promoted_offer = await request(app, "PATCH", f"/supplier-product-links/{second_offer['id']}", token, {
@@ -439,6 +494,11 @@ async def exercise(url):
             foreign_client_id = foreign_client.id
         code, client = await request(app, "POST", "/clients/", token, {"name": "Cliente local"})
         assert code == 200, client
+        code, client_export = await request(app, "GET", "/clients/export?format=csv&q=Cliente%20local", token)
+        assert code == 200 and b"Cliente local" in client_export["content"]
+        assert b"Cliente ajeno" not in client_export["content"]
+        code, empty_client_export = await request(app, "GET", "/clients/export?format=csv&q=SinCoincidenciasQA", token)
+        assert code == 200 and b"Cliente local" not in empty_client_export["content"]
         local_price_list = uuid4()
         priced_variant_product, priced_variant_id = uuid4(), uuid4()
         async with sessions.begin() as db:
@@ -815,6 +875,18 @@ async def exercise(url):
         code, created_company = await request(app, "POST", "/admin/companies", platform_token, onboarding)
         assert code == 200, created_company
         new_id = created_company["company"]["id"]
+        code, matching = await request(app, "GET", "/admin/companies?search=Empresa%20nueva&limit=1", platform_token)
+        assert code == 200 and len(matching) == 1 and matching[0]["id"] == new_id, matching
+        code, company_detail = await request(app, "GET", f"/admin/companies/{new_id}", platform_token)
+        assert code == 200 and company_detail["id"] == new_id, company_detail
+        code, first_page = await request(app, "GET", "/admin/companies?skip=0&limit=1", platform_token)
+        code2, second_page = await request(app, "GET", "/admin/companies?skip=1&limit=1", platform_token)
+        assert code == code2 == 200 and len(first_page) == len(second_page) == 1
+        assert first_page[0]["id"] != second_page[0]["id"]
+        code, _ = await request(app, "GET", f"/admin/companies/{new_id}", token)
+        assert code == 403
+        code, _ = await request(app, "GET", f"/admin/companies/{uuid4()}", platform_token)
+        assert code == 404
         code, _ = await request(app, "POST", "/admin/companies", platform_token, onboarding)
         assert code == 400
         code, new_login = await request(app, "POST", "/login/access-token", "", {
@@ -924,6 +996,12 @@ async def exercise(url):
         assert code == 200 and all(item["status"] == "CONFIRMED" for item in ineligible_sources), ineligible_sources
         code, _ = await request(app, "GET", "/purchases/?status=NOT_A_STATUS", token)
         assert code == 400
+        code, export = await request(app, "GET", "/purchases/export?format=csv&status=RECEIVED&search=Proveedor%20local", token)
+        assert code == 200 and b"Proveedor local" in export["content"]
+        code, empty_export = await request(app, "GET", "/purchases/export?format=csv&search=SinCoincidenciasQA", token)
+        assert code == 200 and b"Proveedor local" not in empty_export["content"]
+        code, _ = await request(app, "GET", "/purchases/export?format=csv&status=NOT_A_STATUS", token)
+        assert code == 400
         async with sessions() as db:
             assert await db.scalar(select(Inventory.quantity).where(Inventory.variant_id == variant_id,
                                                                     Inventory.warehouse_id == warehouse)) == 4
@@ -977,6 +1055,12 @@ async def exercise(url):
                                 idempotency_key=return_key)
         assert code == 409
         return_id = returns[0][1]["id"]
+        code, matched_returns = await request(app, "GET", "/returns?search=defectuoso&skip=0&limit=1", token)
+        assert code == 200 and [r["id"] for r in matched_returns] == [return_id], matched_returns
+        code, accent_returns = await request(app, "GET", "/returns?search=def%C3%A9ctuoso&limit=1", token)
+        assert code == 200 and [r["id"] for r in accent_returns] == [return_id], accent_returns
+        code, empty_returns = await request(app, "GET", "/returns?search=sin-coincidencia&limit=1", token)
+        assert code == 200 and empty_returns == []
         approvals = await asyncio.gather(*(request(app, "POST", f"/returns/{return_id}/approve", token)
                                           for _ in range(2)))
         assert sorted(code for code, _ in approvals) == [200, 400], approvals
@@ -1237,6 +1321,13 @@ async def exercise(url):
         })
         assert code == 201, purchase_request
         request_id = purchase_request["id"]
+        code, found_requests = await request(app, "GET", f"/procurement/requests?search={request_id}&limit=1", token)
+        assert code == 200 and len(found_requests) == 1 and found_requests[0]["id"] == request_id
+        assert found_requests[0]["items"][0]["product"]["id"] == str(product)
+        code, empty_requests = await request(app, "GET", "/procurement/requests?search=%25%25", token)
+        assert code == 200 and not empty_requests
+        code, _ = await request(app, "GET", "/procurement/requests?status=INVALID", token)
+        assert code == 400
         for status in ("SUBMITTED", "APPROVED"):
             code, _ = await request(app, "PUT", f"/procurement/requests/{request_id}/status", token, {"status": status})
             assert code == 200
@@ -1302,6 +1393,11 @@ async def exercise(url):
             "name": "Comercio nuevo", "is_enabled": True, "fulfillment_warehouse_id": branches[0]["id"]
         })
         assert code == 200, store
+        code, candidates = await request(app, "GET", f"/products/ecommerce-publishable?storefront_id={store['id']}&search=INICIAL&limit=26", new_token)
+        assert code == 200 and len(candidates) == 1 and candidates[0]["id"] == new_product["id"]
+        assert candidates[0]["is_published"] is False
+        code, _ = await request(app, "GET", f"/products/ecommerce-publishable?storefront_id={store['id']}&limit=26", token)
+        assert code == 404
         code, publication = await request(app, "POST", "/storefront/published-products", new_token, {
             "storefront_id": store["id"], "product_id": new_product["id"], "slug": "producto-inicial"
         })
@@ -1468,6 +1564,12 @@ async def exercise(url):
             "storefront_id": store["id"], "code": "BIENVENIDA", "value": 10
         })
         assert code == 200, coupon
+        code, found_coupons = await request(app, "GET", f"/coupons/?storefront_id={store['id']}&search=BIENV&enabled=true&skip=0&limit=26", new_token)
+        assert code == 200 and [item["id"] for item in found_coupons] == [coupon["id"]]
+        code, no_coupons = await request(app, "GET", f"/coupons/?storefront_id={store['id']}&search=BIENV&enabled=false", new_token)
+        assert code == 200 and no_coupons == []
+        code, foreign_coupons = await request(app, "GET", f"/coupons/?storefront_id={store['id']}&search=BIENV", token)
+        assert code == 200 and foreign_coupons == []
         code, _ = await request(app, "POST", "/coupons/", token, {
             "storefront_id": store["id"], "code": "AJENO", "value": 10
         })
@@ -1479,6 +1581,20 @@ async def exercise(url):
         assert code == 200, promotion
         code, promotions = await request(app, "GET", f"/promotions/?storefront_id={store['id']}", new_token)
         assert code == 200 and any(item["id"] == promotion["id"] for item in promotions)
+        code, filtered = await request(app, "GET", f"/promotions/?storefront_id={store['id']}&search=inicial&enabled=true&limit=26", new_token)
+        assert code == 200 and [item["id"] for item in filtered] == [promotion["id"]]
+        code, filtered = await request(app, "GET", f"/promotions/?storefront_id={store['id']}&enabled=false&limit=26", new_token)
+        assert code == 200 and not any(item["id"] == promotion["id"] for item in filtered)
+        code, foreign_promotions = await request(app, "GET", f"/promotions/?storefront_id={store['id']}&limit=26", token)
+        assert code in (403, 404) or (code == 200 and foreign_promotions == [])
+        code, collection = await request(app, "POST", "/storefront/collections", new_token, {
+            "storefront_id": store["id"], "name": "Colección QA", "slug": "coleccion-qa"
+        })
+        assert code == 200, collection
+        code, filtered = await request(app, "GET", f"/storefront/collections?storefront_id={store['id']}&search=coleccion-qa&limit=26", new_token)
+        assert code == 200 and [item["id"] for item in filtered] == [collection["id"]]
+        code, foreign_collections = await request(app, "GET", f"/storefront/collections?storefront_id={store['id']}&limit=26", token)
+        assert code == 200 and foreign_collections == []
         code, invoice_client = await request(app, "POST", "/clients/", new_token, {"name": "Cliente de facturación"})
         assert code == 200, invoice_client
         invoice_sales = []
@@ -1663,6 +1779,7 @@ async def exercise(url):
             from pm_connected_pilot import run_pilot
             await run_pilot(app, sessions, request, new_token, store["id"], new_branch, branches[0]["id"])
     finally:
+        settings.MAIL_DELIVERY_ENABLED = previous_mail_delivery
         async with engine.begin() as conn:
             await conn.execute(text(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE'))
         await engine.dispose()

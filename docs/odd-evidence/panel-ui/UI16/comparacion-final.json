@@ -1,0 +1,6212 @@
+[
+  {
+    "path": "/apps/store",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/bae8fd5db58a-360.png",
+        "after": "cierre-final/../cierre-ultima-build/bae8fd5db58a-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/bae8fd5db58a-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/bae8fd5db58a-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/bae8fd5db58a-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/apps/installed/:slug",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/bad2c583194a-360.png",
+        "after": "cierre-final/../cierre-ultima-build/bad2c583194a-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/bad2c583194a-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/bad2c583194a-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/bad2c583194a-1440.png",
+        "identical": true,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/pos",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/f3d570c9636b-360.png",
+        "after": "cierre-final/../cierre-ultima-build/f3d570c9636b-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/f3d570c9636b-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/f3d570c9636b-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/f3d570c9636b-1440.png",
+        "identical": true,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/dashboard/default",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/4c2263c7fc20-360.png",
+        "after": "cierre-final/../cierre-ultima-build/4c2263c7fc20-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/4c2263c7fc20-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/4c2263c7fc20-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/4c2263c7fc20-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/management/branches",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/9e1505e89fab-360.png",
+        "after": "cierre-final/../cierre-ultima-build/9e1505e89fab-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/9e1505e89fab-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/9e1505e89fab-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/9e1505e89fab-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/management/branches/create",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/babc31f3c4a6-360.png",
+        "after": "cierre-final/../cierre-ultima-build/babc31f3c4a6-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/babc31f3c4a6-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/babc31f3c4a6-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/babc31f3c4a6-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/management/branches/edit/:id",
+    "sameFixtureUrl": false,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/4d7f040b0c34-360.png",
+        "after": "cierre-final/../cierre-ultima-build/4d7f040b0c34-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/4d7f040b0c34-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/4d7f040b0c34-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/4d7f040b0c34-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/branches",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/b146b11f63da-360.png",
+        "after": "cierre-final/../cierre-ultima-build/b146b11f63da-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/b146b11f63da-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/b146b11f63da-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/b146b11f63da-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/branches/create",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/e4313eeb4760-360.png",
+        "after": "cierre-final/../cierre-ultima-build/e4313eeb4760-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/e4313eeb4760-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/e4313eeb4760-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/e4313eeb4760-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/branches/edit/:id",
+    "sameFixtureUrl": false,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/1907536e4e1e-360.png",
+        "after": "cierre-final/../cierre-ultima-build/1907536e4e1e-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/1907536e4e1e-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/1907536e4e1e-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/1907536e4e1e-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/products",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/d66ca189b1e7-360.png",
+        "after": "cierre-final/../cierre-ultima-build/d66ca189b1e7-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/d66ca189b1e7-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/d66ca189b1e7-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/d66ca189b1e7-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/products/create",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/f425e96e754c-360.png",
+        "after": "cierre-final/../cierre-ultima-build/f425e96e754c-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/f425e96e754c-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/f425e96e754c-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/f425e96e754c-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/products/edit/:id",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/a110a356baf0-360.png",
+        "after": "cierre-final/../cierre-ultima-build/a110a356baf0-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/a110a356baf0-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/a110a356baf0-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/a110a356baf0-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/products/import",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/b0d052176843-360.png",
+        "after": "cierre-final/../cierre-ultima-build/b0d052176843-360.png",
+        "identical": true,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/b0d052176843-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/b0d052176843-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/b0d052176843-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/categories",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/f91e624d89c9-360.png",
+        "after": "cierre-final/../cierre-ultima-build/f91e624d89c9-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/f91e624d89c9-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/f91e624d89c9-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/f91e624d89c9-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/categories/create",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/b691d8be3458-360.png",
+        "after": "cierre-final/../cierre-ultima-build/b691d8be3458-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/b691d8be3458-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/b691d8be3458-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/b691d8be3458-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/categories/edit/:id",
+    "sameFixtureUrl": false,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/662900d1ce12-360.png",
+        "after": "cierre-final/../cierre-ultima-build/662900d1ce12-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/662900d1ce12-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/662900d1ce12-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/662900d1ce12-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/inventory",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/63fbca3170c2-360.png",
+        "after": "cierre-final/../cierre-ultima-build/63fbca3170c2-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/63fbca3170c2-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/63fbca3170c2-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/63fbca3170c2-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/inventory/lots",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/eec3c23c7d97-360.png",
+        "after": "cierre-final/../cierre-ultima-build/eec3c23c7d97-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/eec3c23c7d97-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/eec3c23c7d97-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/eec3c23c7d97-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/inventory/warehouses",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/3d1b71ec31a6-360.png",
+        "after": "cierre-final/../cierre-ultima-build/3d1b71ec31a6-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/3d1b71ec31a6-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/3d1b71ec31a6-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/3d1b71ec31a6-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/inventory/movement",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/a5ade28fc9fc-360.png",
+        "after": "cierre-final/../cierre-ultima-build/a5ade28fc9fc-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 3,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/a5ade28fc9fc-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 3,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/a5ade28fc9fc-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/a5ade28fc9fc-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 3,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 3,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/inventory/transfers",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/133b2863b9ef-360.png",
+        "after": "cierre-final/../cierre-ultima-build/133b2863b9ef-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/133b2863b9ef-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/133b2863b9ef-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/133b2863b9ef-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/inventory/history/:productId",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/ac46cf1c4eb5-360.png",
+        "after": "cierre-final/../cierre-ultima-build/ac46cf1c4eb5-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/ac46cf1c4eb5-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/ac46cf1c4eb5-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/ac46cf1c4eb5-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/inventory/picking",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/2c90798def6c-360.png",
+        "after": "cierre-final/../cierre-ultima-build/2c90798def6c-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/2c90798def6c-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/2c90798def6c-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/2c90798def6c-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/inventory/picking/print/:id",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/722d78c86a63-360.png",
+        "after": "cierre-final/../cierre-ultima-build/722d78c86a63-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/722d78c86a63-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/722d78c86a63-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/722d78c86a63-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/inventory/stock-take",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/9bb57ec00396-360.png",
+        "after": "cierre-final/../cierre-ultima-build/9bb57ec00396-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/9bb57ec00396-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/9bb57ec00396-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/9bb57ec00396-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/inventory/stock-take/:id",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/bfe1d51b4665-360.png",
+        "after": "cierre-final/../cierre-ultima-build/bfe1d51b4665-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 2,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/bfe1d51b4665-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 2,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/bfe1d51b4665-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/bfe1d51b4665-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 2,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 2,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/inventory/logistics-board",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/ee4dc60ba740-360.png",
+        "after": "cierre-final/../cierre-ultima-build/ee4dc60ba740-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/ee4dc60ba740-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/ee4dc60ba740-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/ee4dc60ba740-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/reports",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/420499c21ee0-360.png",
+        "after": "cierre-final/../cierre-ultima-build/420499c21ee0-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/420499c21ee0-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/420499c21ee0-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/420499c21ee0-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/clients",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/fc61159bd2e0-360.png",
+        "after": "cierre-final/../cierre-ultima-build/fc61159bd2e0-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/fc61159bd2e0-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/fc61159bd2e0-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/fc61159bd2e0-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/clients/new",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/4575a4495927-360.png",
+        "after": "cierre-final/../cierre-ultima-build/4575a4495927-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/4575a4495927-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/4575a4495927-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/4575a4495927-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/clients/edit/:id",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/c35b635c24af-360.png",
+        "after": "cierre-final/../cierre-ultima-build/c35b635c24af-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/c35b635c24af-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/c35b635c24af-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/c35b635c24af-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/clients/view/:id",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/4e2975c452b4-360.png",
+        "after": "cierre-final/../cierre-ultima-build/4e2975c452b4-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/4e2975c452b4-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/4e2975c452b4-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/4e2975c452b4-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/crm",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/1839ac3c719c-360.png",
+        "after": "cierre-final/../cierre-ultima-build/1839ac3c719c-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/1839ac3c719c-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/1839ac3c719c-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/1839ac3c719c-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/manufacturing",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/45fe027033be-360.png",
+        "after": "cierre-final/../cierre-ultima-build/45fe027033be-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/45fe027033be-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/45fe027033be-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/45fe027033be-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/users",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/954dac294d87-360.png",
+        "after": "cierre-final/../cierre-ultima-build/954dac294d87-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/954dac294d87-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/954dac294d87-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/954dac294d87-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/users/roles",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/42dbffea422e-360.png",
+        "after": "cierre-final/../cierre-ultima-build/42dbffea422e-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/42dbffea422e-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/42dbffea422e-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/42dbffea422e-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/users/new",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/0e591c831f08-360.png",
+        "after": "cierre-final/../cierre-ultima-build/0e591c831f08-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/0e591c831f08-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/0e591c831f08-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/0e591c831f08-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/users/edit/:id",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/a3a0ba70aef3-360.png",
+        "after": "cierre-final/../cierre-ultima-build/a3a0ba70aef3-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/a3a0ba70aef3-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/a3a0ba70aef3-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/a3a0ba70aef3-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/purchasing/suppliers",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/9dded6102871-360.png",
+        "after": "cierre-final/../cierre-ultima-build/9dded6102871-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/9dded6102871-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/9dded6102871-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/9dded6102871-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/purchasing/suppliers/add",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/8d0fb4c6e667-360.png",
+        "after": "cierre-final/../cierre-ultima-build/8d0fb4c6e667-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/8d0fb4c6e667-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/8d0fb4c6e667-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/8d0fb4c6e667-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/purchasing/suppliers/edit/:id",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/fe81097c222b-360.png",
+        "after": "cierre-final/../cierre-ultima-build/fe81097c222b-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/fe81097c222b-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/fe81097c222b-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/fe81097c222b-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/purchasing/suppliers/view/:id",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/f42abfcc9952-360.png",
+        "after": "cierre-final/../cierre-ultima-build/f42abfcc9952-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/f42abfcc9952-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/f42abfcc9952-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/f42abfcc9952-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/purchasing/requests",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/71539864a939-360.png",
+        "after": "cierre-final/../cierre-ultima-build/71539864a939-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/71539864a939-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/71539864a939-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/71539864a939-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/purchasing/orders",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/190999b22885-360.png",
+        "after": "cierre-final/../cierre-ultima-build/190999b22885-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/190999b22885-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/190999b22885-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/190999b22885-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/purchasing/orders/add",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/b6c8d16b66f3-360.png",
+        "after": "cierre-final/../cierre-ultima-build/b6c8d16b66f3-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/b6c8d16b66f3-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/b6c8d16b66f3-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/b6c8d16b66f3-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/purchasing/orders/view/:id",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/19d4b9e81aff-360.png",
+        "after": "cierre-final/../cierre-ultima-build/19d4b9e81aff-360.png",
+        "identical": true,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/19d4b9e81aff-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/19d4b9e81aff-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/19d4b9e81aff-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/purchasing/pricelists",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/bc3a2b7da7b4-360.png",
+        "after": "cierre-final/../cierre-ultima-build/bc3a2b7da7b4-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/bc3a2b7da7b4-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/bc3a2b7da7b4-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/bc3a2b7da7b4-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/purchasing/pricelists/add",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/20cb7c654e0e-360.png",
+        "after": "cierre-final/../cierre-ultima-build/20cb7c654e0e-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/20cb7c654e0e-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/20cb7c654e0e-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/20cb7c654e0e-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/purchasing/pricelists/edit/:id",
+    "sameFixtureUrl": false,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/b3b210444a66-360.png",
+        "after": "cierre-final/../cierre-ultima-build/b3b210444a66-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/b3b210444a66-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/b3b210444a66-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/b3b210444a66-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/sales",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/96ae109481d6-360.png",
+        "after": "cierre-final/../cierre-ultima-build/96ae109481d6-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/96ae109481d6-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/96ae109481d6-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/96ae109481d6-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/sales/quote",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/405ec7b3ef4a-360.png",
+        "after": "cierre-final/../cierre-ultima-build/405ec7b3ef4a-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/405ec7b3ef4a-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/405ec7b3ef4a-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/405ec7b3ef4a-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/sales/order",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/fd6032ade094-360.png",
+        "after": "cierre-final/../cierre-ultima-build/fd6032ade094-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/fd6032ade094-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/fd6032ade094-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/fd6032ade094-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/sales/edit/:id",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/2ee2e5b297ef-360.png",
+        "after": "cierre-final/../cierre-ultima-build/2ee2e5b297ef-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/2ee2e5b297ef-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/2ee2e5b297ef-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/2ee2e5b297ef-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/sales/view/:id",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/3c0055167e14-360.png",
+        "after": "cierre-final/../cierre-ultima-build/3c0055167e14-360.png",
+        "identical": true,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/3c0055167e14-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/3c0055167e14-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/3c0055167e14-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/returns",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/193a9750ae85-360.png",
+        "after": "cierre-final/../cierre-ultima-build/193a9750ae85-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/193a9750ae85-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/193a9750ae85-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/193a9750ae85-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/returns/new",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/dfdc8a09ec3e-360.png",
+        "after": "cierre-final/../cierre-ultima-build/dfdc8a09ec3e-360.png",
+        "identical": true,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/dfdc8a09ec3e-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/dfdc8a09ec3e-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/dfdc8a09ec3e-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/returns/view/:id",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/1324e14265e9-360.png",
+        "after": "cierre-final/../cierre-ultima-build/1324e14265e9-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/1324e14265e9-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/1324e14265e9-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/1324e14265e9-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/invoices",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/34858bdb2ee5-360.png",
+        "after": "cierre-final/../cierre-ultima-build/34858bdb2ee5-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/34858bdb2ee5-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/34858bdb2ee5-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/34858bdb2ee5-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/logistics/board",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/e6d33983b0c7-360.png",
+        "after": "cierre-final/../cierre-ultima-build/e6d33983b0c7-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/e6d33983b0c7-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/e6d33983b0c7-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/e6d33983b0c7-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/logistics/picking",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/416b57cdf86d-360.png",
+        "after": "cierre-final/../cierre-ultima-build/416b57cdf86d-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/416b57cdf86d-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/416b57cdf86d-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/416b57cdf86d-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/logistics/picking/print/:id",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/0eb41a04e825-360.png",
+        "after": "cierre-final/../cierre-ultima-build/0eb41a04e825-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/0eb41a04e825-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/0eb41a04e825-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/0eb41a04e825-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/logistics/picking/:id",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/243cc47db396-360.png",
+        "after": "cierre-final/../cierre-ultima-build/243cc47db396-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/243cc47db396-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/243cc47db396-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/243cc47db396-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/logistics/packing/:id",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/82144e454e09-360.png",
+        "after": "cierre-final/../cierre-ultima-build/82144e454e09-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/82144e454e09-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/82144e454e09-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/82144e454e09-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/logistics/package-types",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/9b19c1ec2755-360.png",
+        "after": "cierre-final/../cierre-ultima-build/9b19c1ec2755-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/9b19c1ec2755-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/9b19c1ec2755-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/9b19c1ec2755-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/audit",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/f7ac195a98f8-360.png",
+        "after": "cierre-final/../cierre-ultima-build/f7ac195a98f8-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/f7ac195a98f8-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/f7ac195a98f8-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/f7ac195a98f8-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/admin/dashboard",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/0aa1040c7267-360.png",
+        "after": "cierre-final/../cierre-ultima-build/0aa1040c7267-360.png",
+        "identical": true,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/0aa1040c7267-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/0aa1040c7267-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/0aa1040c7267-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/admin/companies",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/ad7fdcffdd3f-360.png",
+        "after": "cierre-final/../cierre-ultima-build/ad7fdcffdd3f-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/ad7fdcffdd3f-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/ad7fdcffdd3f-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/ad7fdcffdd3f-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/admin/companies/new",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/58ce4174adc9-360.png",
+        "after": "cierre-final/../cierre-ultima-build/58ce4174adc9-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/58ce4174adc9-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/58ce4174adc9-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/58ce4174adc9-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/admin/companies/edit/:id",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/9cb5d8dadef3-360.png",
+        "after": "cierre-final/../cierre-ultima-build/9cb5d8dadef3-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/9cb5d8dadef3-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/9cb5d8dadef3-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/9cb5d8dadef3-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/admin/plans",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/e79b9ae2741b-360.png",
+        "after": "cierre-final/../cierre-ultima-build/e79b9ae2741b-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/e79b9ae2741b-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/e79b9ae2741b-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/e79b9ae2741b-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/admin/plans/new",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/4cdf37df9b9a-360.png",
+        "after": "cierre-final/../cierre-ultima-build/4cdf37df9b9a-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 1,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/4cdf37df9b9a-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 1,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/4cdf37df9b9a-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/4cdf37df9b9a-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 1,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 1,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/admin/plans/edit/:id",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/1ca3b07e1f23-360.png",
+        "after": "cierre-final/../cierre-ultima-build/1ca3b07e1f23-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 1,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/1ca3b07e1f23-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 1,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/1ca3b07e1f23-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/1ca3b07e1f23-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 1,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 1,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/admin/users",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/074b6e5e6a23-360.png",
+        "after": "cierre-final/../cierre-ultima-build/074b6e5e6a23-360.png",
+        "identical": true,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/074b6e5e6a23-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/074b6e5e6a23-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/074b6e5e6a23-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/admin/billing",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/08f52511326f-360.png",
+        "after": "cierre-final/../cierre-ultima-build/08f52511326f-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/08f52511326f-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/08f52511326f-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/08f52511326f-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/admin/notifications/templates",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/e3314a183f0d-360.png",
+        "after": "cierre-final/../cierre-ultima-build/e3314a183f0d-360.png",
+        "identical": true,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/e3314a183f0d-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/e3314a183f0d-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/e3314a183f0d-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/admin/notifications/send",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/9458be103df1-360.png",
+        "after": "cierre-final/../cierre-ultima-build/9458be103df1-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/9458be103df1-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/9458be103df1-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/9458be103df1-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/admin/landing-cms",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/f90917a196ea-360.png",
+        "after": "cierre-final/../cierre-ultima-build/f90917a196ea-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/f90917a196ea-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/f90917a196ea-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/f90917a196ea-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/admin/settings",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/f6245d45de94-360.png",
+        "after": "cierre-final/../cierre-ultima-build/f6245d45de94-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/f6245d45de94-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/f6245d45de94-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/f6245d45de94-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/brands",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/d98e3172893c-360.png",
+        "after": "cierre-final/../cierre-ultima-build/d98e3172893c-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/d98e3172893c-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/d98e3172893c-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/d98e3172893c-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/units-of-measure",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/3057acac6297-360.png",
+        "after": "cierre-final/../cierre-ultima-build/3057acac6297-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/3057acac6297-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/3057acac6297-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/3057acac6297-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/company/profile",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/293599552160-360.png",
+        "after": "cierre-final/../cierre-ultima-build/293599552160-360.png",
+        "identical": true,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/293599552160-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/293599552160-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/293599552160-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/settings/health",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/36f603d19199-360.png",
+        "after": "cierre-final/../cierre-ultima-build/36f603d19199-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/36f603d19199-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/36f603d19199-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/36f603d19199-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/settings/database",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/153329ebf03e-360.png",
+        "after": "cierre-final/../cierre-ultima-build/153329ebf03e-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/153329ebf03e-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/153329ebf03e-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/153329ebf03e-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/profile/view",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/b179379f494f-360.png",
+        "after": "cierre-final/../cierre-ultima-build/b179379f494f-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/b179379f494f-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/b179379f494f-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/b179379f494f-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/profile/edit",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/cfe79e25de43-360.png",
+        "after": "cierre-final/../cierre-ultima-build/cfe79e25de43-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/cfe79e25de43-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/cfe79e25de43-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/cfe79e25de43-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/billing",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/648622138063-360.png",
+        "after": "cierre-final/../cierre-ultima-build/648622138063-360.png",
+        "identical": true,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/648622138063-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/648622138063-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/648622138063-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/integrations",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/1b4055599e8e-360.png",
+        "after": "cierre-final/../cierre-ultima-build/1b4055599e8e-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/1b4055599e8e-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/1b4055599e8e-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/1b4055599e8e-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/access-denied",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/b7a26428444d-360.png",
+        "after": "cierre-final/../cierre-ultima-build/b7a26428444d-360.png",
+        "identical": true,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/b7a26428444d-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/b7a26428444d-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/b7a26428444d-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/apps/installed/:slug/connections",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/502c9e3c6f22-360.png",
+        "after": "cierre-final/../cierre-ultima-build/502c9e3c6f22-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/502c9e3c6f22-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/502c9e3c6f22-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/502c9e3c6f22-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/apps/developers",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/a05965555047-360.png",
+        "after": "cierre-final/../cierre-ultima-build/a05965555047-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/a05965555047-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/a05965555047-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/a05965555047-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/apps/admin",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/560fe06bbfdf-360.png",
+        "after": "cierre-final/../cierre-ultima-build/560fe06bbfdf-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/560fe06bbfdf-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/560fe06bbfdf-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/560fe06bbfdf-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/commerce",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/862cdc9cbbeb-360.png",
+        "after": "cierre-final/../cierre-ultima-build/862cdc9cbbeb-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/862cdc9cbbeb-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/862cdc9cbbeb-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/862cdc9cbbeb-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/commerce/settings",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/8707916649f0-360.png",
+        "after": "cierre-final/../cierre-ultima-build/8707916649f0-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/8707916649f0-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/8707916649f0-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/8707916649f0-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/commerce/store",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/a4f6536391b7-360.png",
+        "after": "cierre-final/../cierre-ultima-build/a4f6536391b7-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/a4f6536391b7-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/a4f6536391b7-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/a4f6536391b7-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/commerce/branding",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/2e461c725f12-360.png",
+        "after": "cierre-final/../cierre-ultima-build/2e461c725f12-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/2e461c725f12-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/2e461c725f12-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/2e461c725f12-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/commerce/home",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/21cf964fa5c3-360.png",
+        "after": "cierre-final/../cierre-ultima-build/21cf964fa5c3-360.png",
+        "identical": true,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/21cf964fa5c3-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/21cf964fa5c3-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/21cf964fa5c3-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/commerce/design/product",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/ac61c33dff3f-360.png",
+        "after": "cierre-final/../cierre-ultima-build/ac61c33dff3f-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 1,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/ac61c33dff3f-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/ac61c33dff3f-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/ac61c33dff3f-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 1,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/commerce/design/collection",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/0e8adeaa387e-360.png",
+        "after": "cierre-final/../cierre-ultima-build/0e8adeaa387e-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 4,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/0e8adeaa387e-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 3,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/0e8adeaa387e-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/0e8adeaa387e-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 3,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 4,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/commerce/design/search",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/b7de4e82f60a-360.png",
+        "after": "cierre-final/../cierre-ultima-build/b7de4e82f60a-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 4,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/b7de4e82f60a-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 3,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/b7de4e82f60a-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/b7de4e82f60a-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 3,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 4,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/commerce/design/cart",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/2c20453ae335-360.png",
+        "after": "cierre-final/../cierre-ultima-build/2c20453ae335-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 1,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/2c20453ae335-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/2c20453ae335-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/2c20453ae335-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 1,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/commerce/design/pages",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/0af766044551-360.png",
+        "after": "cierre-final/../cierre-ultima-build/0af766044551-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 1,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/0af766044551-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/0af766044551-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/0af766044551-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 1,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/commerce/design",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/c2818e613116-360.png",
+        "after": "cierre-final/../cierre-ultima-build/c2818e613116-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 1,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/c2818e613116-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/c2818e613116-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/c2818e613116-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 1,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/commerce/home-legacy",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/01f51f587451-360.png",
+        "after": "cierre-final/../cierre-ultima-build/01f51f587451-360.png",
+        "identical": true,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/01f51f587451-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/01f51f587451-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/01f51f587451-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/commerce/checkout",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/c34570e9ddfd-360.png",
+        "after": "cierre-final/../cierre-ultima-build/c34570e9ddfd-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/c34570e9ddfd-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/c34570e9ddfd-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/c34570e9ddfd-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/commerce/logistics",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/ead1c4e488fe-360.png",
+        "after": "cierre-final/../cierre-ultima-build/ead1c4e488fe-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/ead1c4e488fe-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/ead1c4e488fe-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/ead1c4e488fe-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/commerce/seo",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/2463d0ffe88c-360.png",
+        "after": "cierre-final/../cierre-ultima-build/2463d0ffe88c-360.png",
+        "identical": true,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/2463d0ffe88c-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/2463d0ffe88c-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/2463d0ffe88c-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/commerce/products",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/15840dd0e2a8-360.png",
+        "after": "cierre-final/../cierre-ultima-build/15840dd0e2a8-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/15840dd0e2a8-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/15840dd0e2a8-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/15840dd0e2a8-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/commerce/collections",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/0b2177c6957b-360.png",
+        "after": "cierre-final/../cierre-ultima-build/0b2177c6957b-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/0b2177c6957b-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/0b2177c6957b-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/0b2177c6957b-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/commerce/navigation",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/b21e0a0bcd94-360.png",
+        "after": "cierre-final/../cierre-ultima-build/b21e0a0bcd94-360.png",
+        "identical": true,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/b21e0a0bcd94-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/b21e0a0bcd94-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/b21e0a0bcd94-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/commerce/payments",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/e1a4c73bbd5d-360.png",
+        "after": "cierre-final/../cierre-ultima-build/e1a4c73bbd5d-360.png",
+        "identical": true,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/e1a4c73bbd5d-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/e1a4c73bbd5d-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/e1a4c73bbd5d-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/commerce/coupons",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/ec5842b5c705-360.png",
+        "after": "cierre-final/../cierre-ultima-build/ec5842b5c705-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/ec5842b5c705-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/ec5842b5c705-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/ec5842b5c705-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/commerce/promotions",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/487bc8974932-360.png",
+        "after": "cierre-final/../cierre-ultima-build/487bc8974932-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/487bc8974932-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/487bc8974932-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/487bc8974932-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/apps/ecommerce",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/c2e97156ff65-360.png",
+        "after": "cierre-final/../cierre-ultima-build/c2e97156ff65-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/c2e97156ff65-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/c2e97156ff65-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/c2e97156ff65-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/apps/ecommerce/settings",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/2de537f5d758-360.png",
+        "after": "cierre-final/../cierre-ultima-build/2de537f5d758-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/2de537f5d758-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/2de537f5d758-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/2de537f5d758-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/apps/ecommerce/store",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/4db30455dd87-360.png",
+        "after": "cierre-final/../cierre-ultima-build/4db30455dd87-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/4db30455dd87-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/4db30455dd87-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/4db30455dd87-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/apps/ecommerce/branding",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/d34da801a215-360.png",
+        "after": "cierre-final/../cierre-ultima-build/d34da801a215-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/d34da801a215-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/d34da801a215-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/d34da801a215-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/apps/ecommerce/home",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/ffedf81e724e-360.png",
+        "after": "cierre-final/../cierre-ultima-build/ffedf81e724e-360.png",
+        "identical": true,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/ffedf81e724e-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/ffedf81e724e-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/ffedf81e724e-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/apps/ecommerce/design/product",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/9c0953ee0202-360.png",
+        "after": "cierre-final/../cierre-ultima-build/9c0953ee0202-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 1,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/9c0953ee0202-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/9c0953ee0202-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/9c0953ee0202-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 1,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/apps/ecommerce/design/collection",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/2c3e8a439d38-360.png",
+        "after": "cierre-final/../cierre-ultima-build/2c3e8a439d38-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 4,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/2c3e8a439d38-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 3,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/2c3e8a439d38-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/2c3e8a439d38-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 3,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 4,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/apps/ecommerce/design/search",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/8080afc9e2af-360.png",
+        "after": "cierre-final/../cierre-ultima-build/8080afc9e2af-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 4,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/8080afc9e2af-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 3,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/8080afc9e2af-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/8080afc9e2af-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 3,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 4,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/apps/ecommerce/design/cart",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/de89a71f2421-360.png",
+        "after": "cierre-final/../cierre-ultima-build/de89a71f2421-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 1,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/de89a71f2421-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/de89a71f2421-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/de89a71f2421-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 1,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/apps/ecommerce/design/pages",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/18a5673186b7-360.png",
+        "after": "cierre-final/../cierre-ultima-build/18a5673186b7-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 1,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/18a5673186b7-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/18a5673186b7-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/18a5673186b7-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 1,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/apps/ecommerce/design",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/72413f9723a8-360.png",
+        "after": "cierre-final/../cierre-ultima-build/72413f9723a8-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 1,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/72413f9723a8-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/72413f9723a8-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/72413f9723a8-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 1,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/apps/ecommerce/home-legacy",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/4bcfafa4fed7-360.png",
+        "after": "cierre-final/../cierre-ultima-build/4bcfafa4fed7-360.png",
+        "identical": true,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/4bcfafa4fed7-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/4bcfafa4fed7-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/4bcfafa4fed7-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/apps/ecommerce/checkout",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/fa56ed1acaf1-360.png",
+        "after": "cierre-final/../cierre-ultima-build/fa56ed1acaf1-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/fa56ed1acaf1-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/fa56ed1acaf1-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/fa56ed1acaf1-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/apps/ecommerce/logistics",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/5ec34784bab7-360.png",
+        "after": "cierre-final/../cierre-ultima-build/5ec34784bab7-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/5ec34784bab7-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/5ec34784bab7-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/5ec34784bab7-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/apps/ecommerce/seo",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/c672d754fb29-360.png",
+        "after": "cierre-final/../cierre-ultima-build/c672d754fb29-360.png",
+        "identical": true,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/c672d754fb29-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/c672d754fb29-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/c672d754fb29-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/apps/ecommerce/products",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/71fd3ba1c36a-360.png",
+        "after": "cierre-final/../cierre-ultima-build/71fd3ba1c36a-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/71fd3ba1c36a-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/71fd3ba1c36a-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/71fd3ba1c36a-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/apps/ecommerce/collections",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/435f2cbfe981-360.png",
+        "after": "cierre-final/../cierre-ultima-build/435f2cbfe981-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/435f2cbfe981-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/435f2cbfe981-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/435f2cbfe981-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/apps/ecommerce/navigation",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/ed7282cecfa7-360.png",
+        "after": "cierre-final/../cierre-ultima-build/ed7282cecfa7-360.png",
+        "identical": true,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/ed7282cecfa7-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/ed7282cecfa7-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/ed7282cecfa7-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/apps/ecommerce/payments",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/0a326bf40824-360.png",
+        "after": "cierre-final/../cierre-ultima-build/0a326bf40824-360.png",
+        "identical": true,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/0a326bf40824-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/0a326bf40824-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/0a326bf40824-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/apps/ecommerce/coupons",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/069e05eb9699-360.png",
+        "after": "cierre-final/../cierre-ultima-build/069e05eb9699-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/069e05eb9699-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/069e05eb9699-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/069e05eb9699-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/apps/ecommerce/promotions",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/017f74afe705-360.png",
+        "after": "cierre-final/../cierre-ultima-build/017f74afe705-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/017f74afe705-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/017f74afe705-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/017f74afe705-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  },
+  {
+    "path": "/apps/developers?section=review",
+    "sameFixtureUrl": true,
+    "sizes": [
+      {
+        "width": 360,
+        "before": "visual/5153a6810f14-360.png",
+        "after": "cierre-final/../cierre-ultima-build/5153a6810f14-360.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 768,
+        "before": null,
+        "after": "cierre-final/../cierre-ultima-build/5153a6810f14-768.png",
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 1440,
+        "before": "visual/5153a6810f14-1440.png",
+        "after": "cierre-final/../cierre-ultima-build/5153a6810f14-1440.png",
+        "identical": false,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      },
+      {
+        "width": 720,
+        "before": null,
+        "after": null,
+        "identical": null,
+        "beforeOverflow": false,
+        "afterOverflow": false,
+        "beforeUnnamed": 0,
+        "afterUnnamed": 0
+      }
+    ]
+  }
+]

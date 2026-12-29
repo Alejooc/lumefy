@@ -1,3 +1,5 @@
+import { PanelTableDirective } from '../../theme/shared/components/panel-table.directive';
+import { PanelFormDirective } from '../../theme/shared/components/panel-form.directive';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
@@ -15,7 +17,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
     UserFormComponent,
     RoleManagementComponent
   ],
-  imports: [
+  imports: [PanelTableDirective, PanelFormDirective,
     CommonModule,
     UsersRoutingModule,
     SharedModule,

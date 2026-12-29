@@ -1,9 +1,11 @@
+import { PanelHeaderComponent } from '../../../theme/shared/components/panel-header.component';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { ApiService } from '../../../core/services/api.service';
 import { SharedModule } from '../../../theme/shared/shared.module';
 import { SweetAlertService } from '../../../theme/shared/services/sweet-alert.service';
+import { PermissionService } from '../../../core/services/permission.service';
 
 interface BoardCard {
     id: string;
@@ -40,13 +42,21 @@ interface WarehouseMetric {
     templateUrl: './logistics-board.component.html',
     styleUrls: ['./logistics-board.component.scss'],
     standalone: true,
-    imports: [CommonModule, SharedModule]
+    imports: [PanelHeaderComponent, CommonModule, SharedModule]
 })
 export class LogisticsBoardComponent implements OnInit {
     private api = inject(ApiService);
     private swal = inject(SweetAlertService);
     private router = inject(Router);
     private cdr = inject(ChangeDetectorRef);
+    private permissions = inject(PermissionService);
+    get canManage(): boolean { return this.permissions.hasPermission('manage_sales'); }
+    query = '';
+    readonly pageSize = 25;
+    hasMore: Record<string, boolean> = {};
+    loadingColumn = '';
+    moving = false;
+    private searchTimer?: ReturnType<typeof setTimeout>;
 
     columns: BoardColumn[] = [
         { key: 'CONFIRMED', label: 'Confirmados', icon: 'ti ti-clipboard', color: '#4680ff', nextStatus: 'PICKING', nextLabel: 'Iniciar Picking', cards: [] },
@@ -67,15 +77,27 @@ export class LogisticsBoardComponent implements OnInit {
         this.loadBoard();
     }
 
-    loadBoard() {
+    search(value: string): void {
+        this.query = value;
+        this.boardRequestId++;
+        clearTimeout(this.searchTimer);
+        this.searchTimer = setTimeout(() => this.loadBoard(false), 300);
+    }
+
+    loadBoard(refreshMetrics = true) {
+        clearTimeout(this.searchTimer);
         const requestId = ++this.boardRequestId;
         this.isLoading = true;
         this.boardLoadError = '';
-        this.api.get<LogisticsBoardResponse>('/logistics/board').subscribe({
+        this.api.get<LogisticsBoardResponse>('/logistics/board', {
+            search: this.query.trim(), limit: this.pageSize + 1
+        }, true).subscribe({
             next: (data) => {
                 if (requestId !== this.boardRequestId) return;
                 for (const column of this.columns) {
-                    column.cards = data[column.key] || [];
+                    const cards = data[column.key] || [];
+                    this.hasMore[column.key] = cards.length > this.pageSize;
+                    column.cards = cards.slice(0, this.pageSize);
                 }
                 this.hasLoadedBoard = true;
                 this.isLoading = false;
@@ -88,7 +110,31 @@ export class LogisticsBoardComponent implements OnInit {
                 this.cdr.detectChanges();
             }
         });
-        this.loadMetrics();
+        if (refreshMetrics) this.loadMetrics();
+    }
+
+    loadMore(column: BoardColumn): void {
+        if (this.loadingColumn || !this.hasMore[column.key]) return;
+        const request = this.boardRequestId;
+        this.loadingColumn = column.key;
+        this.api.get<LogisticsBoardResponse>('/logistics/board', {
+            search: this.query.trim(), stage: column.key, skip: column.cards.length, limit: this.pageSize + 1
+        }, true).subscribe({
+            next: data => {
+                this.loadingColumn = '';
+                if (request !== this.boardRequestId) return;
+                const cards = data[column.key] || [];
+                this.hasMore[column.key] = cards.length > this.pageSize;
+                column.cards.push(...cards.slice(0, this.pageSize));
+                this.cdr.detectChanges();
+            },
+            error: () => {
+                this.loadingColumn = '';
+                if (request !== this.boardRequestId) return;
+                this.boardLoadError = 'No se pudieron cargar más pedidos. Actualiza el tablero para reintentar.';
+                this.cdr.detectChanges();
+            }
+        });
     }
 
     loadMetrics(): void {
@@ -102,19 +148,23 @@ export class LogisticsBoardComponent implements OnInit {
     }
 
     moveCard(card: BoardCard, targetStatus: string) {
-        this.api.post<unknown>('/logistics/board/move', { sale_id: card.id, status: targetStatus }).subscribe({
+        if (!this.canManage || this.moving) return;
+        this.moving = true;
+        this.api.post<unknown>('/logistics/board/move', { sale_id: card.id, status: targetStatus }, undefined, true).subscribe({
             next: () => {
+                this.moving = false;
                 this.swal.success('Movido', 'Pedido movido correctamente');
                 this.loadBoard();
             },
             error: (err: { error?: { detail?: string } }) => {
+                this.moving = false;
                 this.swal.error('Error', err?.error?.detail || 'No se pudo mover el pedido');
             }
         });
     }
 
     advanceCard(card: BoardCard, column: BoardColumn) {
-        if (!column.nextStatus) return;
+        if (!this.canManage || this.moving || !column.nextStatus) return;
         this.swal
             .confirm(column.nextLabel || 'Mover', `Mover pedido #${card.short_id} a "${this.getColumnLabel(column.nextStatus)}"`)
             .then((result) => {

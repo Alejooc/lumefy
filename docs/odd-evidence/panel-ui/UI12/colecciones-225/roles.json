@@ -1,0 +1,38 @@
+[
+  {
+    "path": "/commerce/collections",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "search": true,
+    "pagination": true,
+    "discard": true,
+    "ruleRetry": true
+  },
+  {
+    "path": "/commerce/collections",
+    "role": "GERENCIA",
+    "verified": true,
+    "search": true,
+    "pagination": true,
+    "discard": true,
+    "ruleRetry": true
+  },
+  {
+    "path": "/apps/ecommerce/collections",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "search": true,
+    "pagination": true,
+    "discard": true,
+    "ruleRetry": true
+  },
+  {
+    "path": "/apps/ecommerce/collections",
+    "role": "GERENCIA",
+    "verified": true,
+    "search": true,
+    "pagination": true,
+    "discard": true,
+    "ruleRetry": true
+  }
+]

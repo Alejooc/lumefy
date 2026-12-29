@@ -1,8 +1,8 @@
 from typing import Any, List
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -52,6 +52,9 @@ async def _validate_relations(db: AsyncSession, payload: dict, company_id: UUID)
 @router.get("/", response_model=List[schemas.OpportunityOut])
 async def read_opportunities(
     stage: OpportunityStage | None = None,
+    search: str | None = Query(None, max_length=120),
+    skip: int = Query(0, ge=0),
+    limit: int | None = Query(None, ge=1, le=500),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(PermissionChecker("manage_clients")),
 ) -> Any:
@@ -60,7 +63,16 @@ async def read_opportunities(
     ).where(Opportunity.company_id == current_user.company_id, Opportunity.is_active == True)
     if stage:
         query = query.where(Opportunity.stage == stage)
-    result = await db.execute(query.order_by(Opportunity.created_at.desc()))
+    if search and search.strip():
+        term = search.strip()
+        query = query.where(or_(Opportunity.name.icontains(term, autoescape=True),
+            Opportunity.contact_name.icontains(term, autoescape=True),
+            Opportunity.contact_email.icontains(term, autoescape=True),
+            Opportunity.client.has(Client.name.icontains(term, autoescape=True))))
+    query = query.order_by(Opportunity.created_at.desc(), Opportunity.id.desc()).offset(skip)
+    if limit is not None:
+        query = query.limit(limit)
+    result = await db.execute(query)
     return [_serialize(item) for item in result.scalars().all()]
 
 

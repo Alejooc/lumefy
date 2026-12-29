@@ -1,0 +1,4197 @@
+[
+  {
+    "path": "/apps/store",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [],
+    "errors": [
+      "Ruta no cargada: /apps/store"
+    ]
+  },
+  {
+    "path": "/apps/installed/:slug",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [],
+    "errors": [
+      "Ruta no cargada: /apps/installed/native-qa"
+    ]
+  },
+  {
+    "path": "/apps/installed/:slug",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [],
+    "errors": [
+      "Ruta no cargada: /apps/installed/native-qa"
+    ]
+  },
+  {
+    "path": "/dashboard/default",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/dashboard/default",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/dashboard/default",
+    "role": "CAJA",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/dashboard/default",
+    "role": "SUPERVISOR",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/dashboard/default",
+    "role": "LOGISTICA",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/dashboard/default",
+    "role": "INVENTARIO_COMPRAS",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/inventory",
+        "label": "Revisar inventario",
+        "reached": true
+      },
+      {
+        "tag": "A",
+        "href": "/products/create",
+        "label": "Agregar producto\nRegistra un producto en tu catálogo.",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Hoy",
+      "Semana",
+      "Personalizar",
+      "Aplicar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/dashboard/default",
+    "role": "REPORTES",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/management/branches",
+    "role": "ADMINISTRADOR",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/branches/create",
+        "label": "Nueva Sucursal",
+        "reached": true
+      },
+      {
+        "tag": "A",
+        "href": "/branches/edit/branch-qa",
+        "label": "Editar sucursal Sucursal QA",
+        "reached": true
+      }
+    ],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/management/branches",
+    "role": "GERENCIA",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/branches/create",
+        "label": "Nueva Sucursal",
+        "reached": true
+      },
+      {
+        "tag": "A",
+        "href": "/branches/edit/branch-qa",
+        "label": "Editar sucursal Sucursal QA",
+        "reached": true
+      }
+    ],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/management/branches/create",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Cancelar",
+      "Crear"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/management/branches/create",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Cancelar",
+      "Crear"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/management/branches/edit/:id",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Cancelar",
+      "Actualizar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/management/branches/edit/:id",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Cancelar",
+      "Actualizar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/branches",
+    "role": "ADMINISTRADOR",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/branches/create",
+        "label": "Nueva Sucursal",
+        "reached": true
+      },
+      {
+        "tag": "A",
+        "href": "/branches/edit/branch-qa",
+        "label": "Editar sucursal Sucursal QA",
+        "reached": true
+      }
+    ],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/branches",
+    "role": "GERENCIA",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/branches/create",
+        "label": "Nueva Sucursal",
+        "reached": true
+      },
+      {
+        "tag": "A",
+        "href": "/branches/edit/branch-qa",
+        "label": "Editar sucursal Sucursal QA",
+        "reached": true
+      }
+    ],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/branches/create",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Cancelar",
+      "Crear"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/branches/create",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Cancelar",
+      "Crear"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/branches/edit/:id",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Cancelar",
+      "Actualizar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/branches/edit/:id",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Cancelar",
+      "Actualizar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/products/edit/:id",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Volver al catálogo",
+      "General",
+      "Proveedores",
+      "Inventario y precios",
+      "Variantes",
+      "P",
+      "H2",
+      "H3",
+      "B",
+      "I",
+      "U",
+      "Lista",
+      "1.",
+      "Link",
+      "Tabla",
+      "Limpiar",
+      "Subir imágenes",
+      "Cancelar",
+      "Actualizar producto"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/products/edit/:id",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Volver al catálogo",
+      "General",
+      "Proveedores",
+      "Inventario y precios",
+      "Variantes",
+      "P",
+      "H2",
+      "H3",
+      "B",
+      "I",
+      "U",
+      "Lista",
+      "1.",
+      "Link",
+      "Tabla",
+      "Limpiar",
+      "Subir imágenes",
+      "Cancelar",
+      "Actualizar producto"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/products/edit/:id",
+    "role": "INVENTARIO_COMPRAS",
+    "links": [],
+    "other": [
+      "Volver al catálogo",
+      "General",
+      "Proveedores",
+      "Inventario y precios",
+      "Variantes",
+      "P",
+      "H2",
+      "H3",
+      "B",
+      "I",
+      "U",
+      "Lista",
+      "1.",
+      "Link",
+      "Tabla",
+      "Limpiar",
+      "Subir imágenes",
+      "Cancelar",
+      "Actualizar producto"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/products/import",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Cancelar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/products/import",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Cancelar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/products/import",
+    "role": "INVENTARIO_COMPRAS",
+    "links": [],
+    "other": [
+      "Cancelar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/categories",
+    "role": "GERENCIA",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/categories/create",
+        "label": "Nueva categoría",
+        "reached": true
+      }
+    ],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/categories",
+    "role": "CAJA",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/categories",
+    "role": "SUPERVISOR",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/categories",
+    "role": "INVENTARIO_COMPRAS",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/categories/create",
+        "label": "Nueva categoría",
+        "reached": true
+      }
+    ],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/categories/create",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Guardar categoría",
+      "Cancelar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/categories/create",
+    "role": "INVENTARIO_COMPRAS",
+    "links": [],
+    "other": [
+      "Guardar categoría",
+      "Cancelar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/categories/edit/:id",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Guardar categoría",
+      "Cancelar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/categories/edit/:id",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Guardar categoría",
+      "Cancelar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/categories/edit/:id",
+    "role": "INVENTARIO_COMPRAS",
+    "links": [],
+    "other": [
+      "Guardar categoría",
+      "Cancelar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/inventory",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Excel",
+      "CSV",
+      "Nuevo Movimiento",
+      "Traslados"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/inventory",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Excel",
+      "CSV",
+      "Nuevo Movimiento",
+      "Traslados"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/inventory",
+    "role": "LOGISTICA",
+    "links": [],
+    "other": [
+      "Excel",
+      "CSV",
+      "Traslados"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/inventory",
+    "role": "INVENTARIO_COMPRAS",
+    "links": [],
+    "other": [
+      "Excel",
+      "CSV",
+      "Nuevo Movimiento",
+      "Traslados"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/inventory",
+    "role": "REPORTES",
+    "links": [],
+    "other": [
+      "Excel",
+      "CSV",
+      "Traslados"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/inventory/lots",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Actualizar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/inventory/lots",
+    "role": "LOGISTICA",
+    "links": [],
+    "other": [
+      "Actualizar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/inventory/lots",
+    "role": "INVENTARIO_COMPRAS",
+    "links": [],
+    "other": [
+      "Actualizar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/inventory/lots",
+    "role": "REPORTES",
+    "links": [],
+    "other": [
+      "Actualizar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/inventory/warehouses",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Nueva bodega"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/inventory/warehouses",
+    "role": "LOGISTICA",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/inventory/warehouses",
+    "role": "INVENTARIO_COMPRAS",
+    "links": [],
+    "other": [
+      "Nueva bodega"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/inventory/warehouses",
+    "role": "REPORTES",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/inventory/movement",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Cancelar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/inventory/movement",
+    "role": "INVENTARIO_COMPRAS",
+    "links": [],
+    "other": [
+      "Cancelar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/inventory/transfers",
+    "role": "GERENCIA",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/inventory",
+        "label": "Volver al inventario",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Buscar",
+      "Limpiar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/inventory/transfers",
+    "role": "LOGISTICA",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/inventory",
+        "label": "Volver al inventario",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Buscar",
+      "Limpiar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/inventory/transfers",
+    "role": "INVENTARIO_COMPRAS",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/inventory",
+        "label": "Volver al inventario",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Buscar",
+      "Limpiar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/inventory/transfers",
+    "role": "REPORTES",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/inventory",
+        "label": "Volver al inventario",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Buscar",
+      "Limpiar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/inventory/history/:productId",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Volver"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/inventory/history/:productId",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Volver"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/inventory/history/:productId",
+    "role": "LOGISTICA",
+    "links": [],
+    "other": [
+      "Volver"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/inventory/history/:productId",
+    "role": "INVENTARIO_COMPRAS",
+    "links": [],
+    "other": [
+      "Volver"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/inventory/history/:productId",
+    "role": "REPORTES",
+    "links": [],
+    "other": [
+      "Volver"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/inventory/picking",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/inventory/picking",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/inventory/picking",
+    "role": "LOGISTICA",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/inventory/picking/print/:id",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Imprimir"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/inventory/picking/print/:id",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Imprimir"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/inventory/picking/print/:id",
+    "role": "LOGISTICA",
+    "links": [],
+    "other": [
+      "Imprimir"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/inventory/stock-take",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Buscar",
+      "Limpiar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/inventory/stock-take",
+    "role": "LOGISTICA",
+    "links": [],
+    "other": [
+      "Buscar",
+      "Limpiar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/inventory/stock-take",
+    "role": "INVENTARIO_COMPRAS",
+    "links": [],
+    "other": [
+      "Buscar",
+      "Limpiar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/inventory/stock-take",
+    "role": "REPORTES",
+    "links": [],
+    "other": [
+      "Buscar",
+      "Limpiar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/inventory/stock-take/:id",
+    "role": "LOGISTICA",
+    "links": [],
+    "other": [
+      "Volver a conteos",
+      "Anterior",
+      "Siguiente"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/inventory/stock-take/:id",
+    "role": "REPORTES",
+    "links": [],
+    "other": [
+      "Volver a conteos",
+      "Anterior",
+      "Siguiente"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/inventory/logistics-board",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Actualizar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/inventory/logistics-board",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Actualizar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/inventory/logistics-board",
+    "role": "LOGISTICA",
+    "links": [],
+    "other": [
+      "Actualizar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/inventory/logistics-board",
+    "role": "INVENTARIO_COMPRAS",
+    "links": [],
+    "other": [
+      "Actualizar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/inventory/logistics-board",
+    "role": "REPORTES",
+    "links": [],
+    "other": [
+      "Actualizar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/reports",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Resumen General",
+      "Finanzas",
+      "Inventario y Rotación",
+      "Cierre Diario",
+      "Operación POS",
+      "Exportar CSV"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/reports",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Resumen General",
+      "Finanzas",
+      "Inventario y Rotación",
+      "Cierre Diario",
+      "Operación POS",
+      "Exportar CSV"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/reports",
+    "role": "SUPERVISOR",
+    "links": [],
+    "other": [
+      "Resumen General",
+      "Finanzas",
+      "Inventario y Rotación",
+      "Cierre Diario",
+      "Operación POS",
+      "Exportar CSV"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/reports",
+    "role": "REPORTES",
+    "links": [],
+    "other": [
+      "Resumen General",
+      "Finanzas",
+      "Inventario y Rotación",
+      "Cierre Diario",
+      "Operación POS",
+      "Exportar CSV"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/clients",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Buscar",
+      "Excel",
+      "CSV",
+      "Nuevo cliente"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/clients",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Buscar",
+      "Excel",
+      "CSV",
+      "Nuevo cliente"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/clients",
+    "role": "CAJA",
+    "links": [],
+    "other": [
+      "Buscar",
+      "Excel",
+      "CSV",
+      "Nuevo cliente"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/clients",
+    "role": "SUPERVISOR",
+    "links": [],
+    "other": [
+      "Buscar",
+      "Excel",
+      "CSV",
+      "Nuevo cliente"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/clients/new",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Cancelar",
+      "Guardar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/clients/new",
+    "role": "CAJA",
+    "links": [],
+    "other": [
+      "Cancelar",
+      "Guardar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/clients/new",
+    "role": "SUPERVISOR",
+    "links": [],
+    "other": [
+      "Cancelar",
+      "Guardar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/clients/edit/:id",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Cancelar",
+      "Actualizar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/clients/edit/:id",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Cancelar",
+      "Actualizar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/clients/edit/:id",
+    "role": "CAJA",
+    "links": [],
+    "other": [
+      "Cancelar",
+      "Actualizar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/clients/edit/:id",
+    "role": "SUPERVISOR",
+    "links": [],
+    "other": [
+      "Cancelar",
+      "Actualizar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/clients/view/:id",
+    "role": "ADMINISTRADOR",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/clients",
+        "label": "Volver a clientes",
+        "reached": true
+      }
+    ],
+    "other": [
+      "General",
+      "Línea de tiempo",
+      "Ventas",
+      "Estado de cuenta"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/clients/view/:id",
+    "role": "GERENCIA",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/clients",
+        "label": "Volver a clientes",
+        "reached": true
+      }
+    ],
+    "other": [
+      "General",
+      "Línea de tiempo",
+      "Ventas",
+      "Estado de cuenta"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/clients/view/:id",
+    "role": "CAJA",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/clients",
+        "label": "Volver a clientes",
+        "reached": true
+      }
+    ],
+    "other": [
+      "General",
+      "Línea de tiempo",
+      "Ventas",
+      "Estado de cuenta"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/clients/view/:id",
+    "role": "SUPERVISOR",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/clients",
+        "label": "Volver a clientes",
+        "reached": true
+      }
+    ],
+    "other": [
+      "General",
+      "Línea de tiempo",
+      "Ventas",
+      "Estado de cuenta"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/crm",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/crm",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/crm",
+    "role": "CAJA",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/crm",
+    "role": "SUPERVISOR",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/manufacturing",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "+ Componente"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/manufacturing",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "+ Componente"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/manufacturing",
+    "role": "INVENTARIO_COMPRAS",
+    "links": [],
+    "other": [
+      "+ Componente"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/users",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Roles y Permisos",
+      "Nuevo Usuario"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/users",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Roles y Permisos",
+      "Nuevo Usuario"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/users/roles",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Crear",
+      "Limpiar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/users/roles",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Crear",
+      "Limpiar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/users/new",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Guardar",
+      "Cancelar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/users/new",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Guardar",
+      "Cancelar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/users/edit/:id",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Guardar",
+      "Cancelar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/users/edit/:id",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Guardar",
+      "Cancelar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/purchasing/suppliers",
+    "role": "GERENCIA",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/purchasing/suppliers/add",
+        "label": "Nuevo proveedor",
+        "reached": true
+      },
+      {
+        "tag": "A",
+        "href": "/purchasing/suppliers/view/supplier-qa",
+        "label": "Ver proveedor Distribuidora Norte",
+        "reached": true
+      },
+      {
+        "tag": "A",
+        "href": "/purchasing/suppliers/edit/supplier-qa",
+        "label": "Editar proveedor Distribuidora Norte",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Buscar",
+      "Eliminar proveedor Distribuidora Norte"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/purchasing/suppliers",
+    "role": "CAJA",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/purchasing/suppliers/view/supplier-qa",
+        "label": "Ver proveedor Distribuidora Norte",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Buscar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/purchasing/suppliers",
+    "role": "SUPERVISOR",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/purchasing/suppliers/view/supplier-qa",
+        "label": "Ver proveedor Distribuidora Norte",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Buscar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/purchasing/suppliers",
+    "role": "INVENTARIO_COMPRAS",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/purchasing/suppliers/add",
+        "label": "Nuevo proveedor",
+        "reached": true
+      },
+      {
+        "tag": "A",
+        "href": "/purchasing/suppliers/view/supplier-qa",
+        "label": "Ver proveedor Distribuidora Norte",
+        "reached": true
+      },
+      {
+        "tag": "A",
+        "href": "/purchasing/suppliers/edit/supplier-qa",
+        "label": "Editar proveedor Distribuidora Norte",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Buscar",
+      "Eliminar proveedor Distribuidora Norte"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/purchasing/suppliers/add",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Cancelar",
+      "Crear proveedor"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/purchasing/suppliers/add",
+    "role": "INVENTARIO_COMPRAS",
+    "links": [],
+    "other": [
+      "Cancelar",
+      "Crear proveedor"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/purchasing/suppliers/edit/:id",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Cancelar",
+      "Actualizar proveedor"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/purchasing/suppliers/edit/:id",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Cancelar",
+      "Actualizar proveedor"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/purchasing/suppliers/edit/:id",
+    "role": "INVENTARIO_COMPRAS",
+    "links": [],
+    "other": [
+      "Cancelar",
+      "Actualizar proveedor"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/purchasing/suppliers/view/:id",
+    "role": "GERENCIA",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/purchasing/suppliers",
+        "label": "Volver a proveedores",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Información general",
+      "Estado de cuenta",
+      "Productos y referencias",
+      "Compras",
+      "Conexiones"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/purchasing/suppliers/view/:id",
+    "role": "CAJA",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/purchasing/suppliers",
+        "label": "Volver a proveedores",
+        "reached": true
+      }
+    ],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/purchasing/suppliers/view/:id",
+    "role": "SUPERVISOR",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/purchasing/suppliers",
+        "label": "Volver a proveedores",
+        "reached": true
+      }
+    ],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/purchasing/suppliers/view/:id",
+    "role": "INVENTARIO_COMPRAS",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/purchasing/suppliers",
+        "label": "Volver a proveedores",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Información general",
+      "Estado de cuenta",
+      "Productos y referencias",
+      "Compras"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/purchasing/requests",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Nueva solicitud"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/purchasing/requests",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Nueva solicitud"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/purchasing/requests",
+    "role": "INVENTARIO_COMPRAS",
+    "links": [],
+    "other": [
+      "Nueva solicitud"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/purchasing/orders",
+    "role": "ADMINISTRADOR",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/purchasing/orders/add",
+        "label": "Nueva Orden de Compra",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Excel",
+      "CSV",
+      "Buscar",
+      "Limpiar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/purchasing/orders",
+    "role": "GERENCIA",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/purchasing/orders/add",
+        "label": "Nueva Orden de Compra",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Excel",
+      "CSV",
+      "Buscar",
+      "Limpiar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/purchasing/orders",
+    "role": "LOGISTICA",
+    "links": [],
+    "other": [
+      "Excel",
+      "CSV",
+      "Buscar",
+      "Limpiar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/purchasing/orders",
+    "role": "INVENTARIO_COMPRAS",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/purchasing/orders/add",
+        "label": "Nueva Orden de Compra",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Excel",
+      "CSV",
+      "Buscar",
+      "Limpiar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/purchasing/orders",
+    "role": "REPORTES",
+    "links": [],
+    "other": [
+      "Excel",
+      "CSV",
+      "Buscar",
+      "Limpiar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/purchasing/orders/add",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Agregar Producto",
+      "Cancelar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/purchasing/orders/add",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Agregar Producto",
+      "Cancelar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/purchasing/orders/add",
+    "role": "INVENTARIO_COMPRAS",
+    "links": [],
+    "other": [
+      "Agregar Producto",
+      "Cancelar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/purchasing/orders/view/:id",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Volver",
+      "Devolver al proveedor",
+      "Crear factura de proveedor"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/purchasing/orders/view/:id",
+    "role": "LOGISTICA",
+    "links": [],
+    "other": [
+      "Volver"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/purchasing/orders/view/:id",
+    "role": "INVENTARIO_COMPRAS",
+    "links": [],
+    "other": [
+      "Volver",
+      "Devolver al proveedor",
+      "Crear factura de proveedor"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/purchasing/orders/view/:id",
+    "role": "REPORTES",
+    "links": [],
+    "other": [
+      "Volver"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/purchasing/pricelists",
+    "role": "ADMINISTRADOR",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/purchasing/pricelists/add",
+        "label": "Nueva Lista de Precios",
+        "reached": true
+      }
+    ],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/purchasing/pricelists",
+    "role": "GERENCIA",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/purchasing/pricelists/add",
+        "label": "Nueva Lista de Precios",
+        "reached": true
+      }
+    ],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/purchasing/pricelists",
+    "role": "INVENTARIO_COMPRAS",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/purchasing/pricelists/add",
+        "label": "Nueva Lista de Precios",
+        "reached": true
+      }
+    ],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/purchasing/pricelists/add",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Agregar proveedor",
+      "Agregar excepción",
+      "Cancelar",
+      "Guardar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/purchasing/pricelists/add",
+    "role": "INVENTARIO_COMPRAS",
+    "links": [],
+    "other": [
+      "Agregar proveedor",
+      "Agregar excepción",
+      "Cancelar",
+      "Guardar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/purchasing/pricelists/edit/:id",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Agregar excepción",
+      "Aplicar",
+      "Descargar Excel",
+      "Cancelar",
+      "Guardar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/purchasing/pricelists/edit/:id",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Agregar excepción",
+      "Aplicar",
+      "Descargar Excel",
+      "Cancelar",
+      "Guardar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/purchasing/pricelists/edit/:id",
+    "role": "INVENTARIO_COMPRAS",
+    "links": [],
+    "other": [
+      "Agregar excepción",
+      "Aplicar",
+      "Descargar Excel",
+      "Cancelar",
+      "Guardar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/sales",
+    "role": "ADMINISTRADOR",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/sales/quote?returnTo=%2Fsales",
+        "label": "Nueva cotización",
+        "reached": true
+      },
+      {
+        "tag": "A",
+        "href": "/sales/order?returnTo=%2Fsales",
+        "label": "Nueva venta",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Exportar pedidos",
+      "Buscar",
+      "Acciones de venta venta-qa"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/sales",
+    "role": "GERENCIA",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/sales/quote?returnTo=%2Fsales",
+        "label": "Nueva cotización",
+        "reached": true
+      },
+      {
+        "tag": "A",
+        "href": "/sales/order?returnTo=%2Fsales",
+        "label": "Nueva venta",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Exportar pedidos",
+      "Buscar",
+      "Acciones de venta venta-qa"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/sales",
+    "role": "CAJA",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/sales/quote?returnTo=%2Fsales",
+        "label": "Nueva cotización",
+        "reached": true
+      },
+      {
+        "tag": "A",
+        "href": "/sales/order?returnTo=%2Fsales",
+        "label": "Nueva venta",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Exportar pedidos",
+      "Buscar",
+      "Acciones de venta venta-qa"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/sales",
+    "role": "SUPERVISOR",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/sales/quote?returnTo=%2Fsales",
+        "label": "Nueva cotización",
+        "reached": true
+      },
+      {
+        "tag": "A",
+        "href": "/sales/order?returnTo=%2Fsales",
+        "label": "Nueva venta",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Exportar pedidos",
+      "Buscar",
+      "Acciones de venta venta-qa"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/sales",
+    "role": "LOGISTICA",
+    "links": [],
+    "other": [
+      "Exportar pedidos",
+      "Buscar",
+      "Acciones de venta venta-qa"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/sales",
+    "role": "REPORTES",
+    "links": [],
+    "other": [
+      "Exportar pedidos",
+      "Buscar",
+      "Acciones de venta venta-qa"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/sales/quote",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Volver a ventas",
+      "+ Agregar producto",
+      "Eliminar producto 1",
+      "+ Nuevo cliente",
+      "Cancelar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/sales/quote",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Volver a ventas",
+      "+ Agregar producto",
+      "Eliminar producto 1",
+      "+ Nuevo cliente",
+      "Cancelar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/sales/quote",
+    "role": "CAJA",
+    "links": [],
+    "other": [
+      "Volver a ventas",
+      "+ Agregar producto",
+      "Eliminar producto 1",
+      "+ Nuevo cliente",
+      "Cancelar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/sales/quote",
+    "role": "SUPERVISOR",
+    "links": [],
+    "other": [
+      "Volver a ventas",
+      "+ Agregar producto",
+      "Eliminar producto 1",
+      "+ Nuevo cliente",
+      "Cancelar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/sales/order",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Volver a ventas",
+      "+ Agregar producto",
+      "Eliminar producto 1",
+      "+ Nuevo cliente",
+      "Cancelar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/sales/order",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Volver a ventas",
+      "+ Agregar producto",
+      "Eliminar producto 1",
+      "+ Nuevo cliente",
+      "Cancelar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/sales/order",
+    "role": "CAJA",
+    "links": [],
+    "other": [
+      "Volver a ventas",
+      "+ Agregar producto",
+      "Eliminar producto 1",
+      "+ Nuevo cliente",
+      "Cancelar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/sales/order",
+    "role": "SUPERVISOR",
+    "links": [],
+    "other": [
+      "Volver a ventas",
+      "+ Agregar producto",
+      "Eliminar producto 1",
+      "+ Nuevo cliente",
+      "Cancelar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/sales/edit/:id",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Volver a ventas",
+      "+ Agregar producto",
+      "+ Nuevo cliente",
+      "Cancelar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/sales/edit/:id",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Volver a ventas",
+      "+ Agregar producto",
+      "+ Nuevo cliente",
+      "Cancelar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/sales/edit/:id",
+    "role": "SUPERVISOR",
+    "links": [],
+    "other": [
+      "Volver a ventas",
+      "+ Agregar producto",
+      "+ Nuevo cliente",
+      "Cancelar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/sales/edit/:id",
+    "role": "LOGISTICA",
+    "links": [],
+    "other": [
+      "Volver a ventas",
+      "+ Agregar producto",
+      "Cancelar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/returns",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Nueva Devolución"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/returns",
+    "role": "CAJA",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/returns",
+    "role": "SUPERVISOR",
+    "links": [],
+    "other": [
+      "Nueva Devolución"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/returns",
+    "role": "LOGISTICA",
+    "links": [],
+    "other": [
+      "Nueva Devolución"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/returns",
+    "role": "REPORTES",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/returns/new",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Volver",
+      "Buscar ventas",
+      "Revisar devolución"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/returns/new",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Volver",
+      "Buscar ventas",
+      "Revisar devolución"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/returns/new",
+    "role": "SUPERVISOR",
+    "links": [],
+    "other": [
+      "Volver",
+      "Buscar ventas",
+      "Revisar devolución"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/returns/new",
+    "role": "LOGISTICA",
+    "links": [],
+    "other": [
+      "Volver",
+      "Buscar ventas",
+      "Revisar devolución"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/invoices",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Buscar documentos",
+      "Venta venta-qa\nCliente de prueba · Sucursal Norte\n01/12/2026 · Recibida\nCOP120,000.00",
+      "Actualizar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/invoices",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Buscar documentos",
+      "Venta venta-qa\nCliente de prueba · Sucursal Norte\n01/12/2026 · Recibida\nCOP120,000.00",
+      "Actualizar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/invoices",
+    "role": "SUPERVISOR",
+    "links": [],
+    "other": [
+      "Buscar documentos",
+      "Venta venta-qa\nCliente de prueba · Sucursal Norte\n01/12/2026 · Recibida\nCOP120,000.00",
+      "Actualizar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/invoices",
+    "role": "LOGISTICA",
+    "links": [],
+    "other": [
+      "Buscar documentos",
+      "Venta venta-qa\nCliente de prueba · Sucursal Norte\n01/12/2026 · Recibida\nCOP120,000.00",
+      "Actualizar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/invoices",
+    "role": "INVENTARIO_COMPRAS",
+    "links": [],
+    "other": [
+      "Buscar documentos",
+      "Actualizar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/logistics/board",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Actualizar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/logistics/board",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Actualizar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/logistics/board",
+    "role": "CAJA",
+    "links": [],
+    "other": [
+      "Actualizar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/logistics/board",
+    "role": "SUPERVISOR",
+    "links": [],
+    "other": [
+      "Actualizar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/logistics/board",
+    "role": "LOGISTICA",
+    "links": [],
+    "other": [
+      "Actualizar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/logistics/board",
+    "role": "REPORTES",
+    "links": [],
+    "other": [
+      "Actualizar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/logistics/picking",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/logistics/picking",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/logistics/picking",
+    "role": "SUPERVISOR",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/logistics/picking",
+    "role": "LOGISTICA",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/logistics/picking/print/:id",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Imprimir"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/logistics/picking/print/:id",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Imprimir"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/logistics/picking/print/:id",
+    "role": "SUPERVISOR",
+    "links": [],
+    "other": [
+      "Imprimir"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/logistics/picking/print/:id",
+    "role": "LOGISTICA",
+    "links": [],
+    "other": [
+      "Imprimir"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/logistics/picking/:id",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/logistics/picking/:id",
+    "role": "SUPERVISOR",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/logistics/picking/:id",
+    "role": "LOGISTICA",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/logistics/packing/:id",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/logistics/packing/:id",
+    "role": "SUPERVISOR",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/logistics/packing/:id",
+    "role": "LOGISTICA",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/logistics/package-types",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Nuevo Tipo"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/logistics/package-types",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Nuevo Tipo"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/logistics/package-types",
+    "role": "SUPERVISOR",
+    "links": [],
+    "other": [
+      "Nuevo Tipo"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/logistics/package-types",
+    "role": "LOGISTICA",
+    "links": [],
+    "other": [
+      "Nuevo Tipo"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/audit",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Filtrar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/audit",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Filtrar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/audit",
+    "role": "SUPERVISOR",
+    "links": [],
+    "other": [
+      "Filtrar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/audit",
+    "role": "REPORTES",
+    "links": [],
+    "other": [
+      "Filtrar"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/brands",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Nueva marca"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/brands",
+    "role": "CAJA",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/brands",
+    "role": "SUPERVISOR",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/brands",
+    "role": "INVENTARIO_COMPRAS",
+    "links": [],
+    "other": [
+      "Nueva marca"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/units-of-measure",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Nueva unidad"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/units-of-measure",
+    "role": "CAJA",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/units-of-measure",
+    "role": "SUPERVISOR",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/units-of-measure",
+    "role": "INVENTARIO_COMPRAS",
+    "links": [],
+    "other": [
+      "Nueva unidad"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/company/profile",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Guardar cambios"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/company/profile",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Guardar cambios"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/billing",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/billing",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/integrations",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Nueva conexión",
+      "Probar conexión",
+      "Mapeo pendiente",
+      "Ver muestra",
+      "Validar compatibilidad",
+      "Simular catálogo",
+      "Editar",
+      "Desactivar",
+      "Revisar y actualizar catálogo",
+      "Guardar",
+      "Actualizar inventario",
+      "Revisar pendientes",
+      "Importar órdenes"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/integrations",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Nueva conexión",
+      "Probar conexión",
+      "Mapeo pendiente",
+      "Ver muestra",
+      "Validar compatibilidad",
+      "Simular catálogo",
+      "Editar",
+      "Desactivar",
+      "Revisar y actualizar catálogo",
+      "Guardar",
+      "Actualizar inventario",
+      "Revisar pendientes",
+      "Importar órdenes"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/access-denied",
+    "role": "ADMINISTRADOR",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/profile",
+        "label": "Volver a una sección autorizada · Mi perfil",
+        "reached": false
+      }
+    ],
+    "other": [],
+    "errors": [
+      "Destino no alcanzado: /profile"
+    ]
+  },
+  {
+    "path": "/access-denied",
+    "role": "GERENCIA",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/profile",
+        "label": "Volver a una sección autorizada · Mi perfil",
+        "reached": false
+      }
+    ],
+    "other": [],
+    "errors": [
+      "Destino no alcanzado: /profile"
+    ]
+  },
+  {
+    "path": "/access-denied",
+    "role": "CAJA",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/profile",
+        "label": "Volver a una sección autorizada · Mi perfil",
+        "reached": false
+      }
+    ],
+    "other": [],
+    "errors": [
+      "Destino no alcanzado: /profile"
+    ]
+  },
+  {
+    "path": "/access-denied",
+    "role": "SUPERVISOR",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/profile",
+        "label": "Volver a una sección autorizada · Mi perfil",
+        "reached": false
+      }
+    ],
+    "other": [],
+    "errors": [
+      "Destino no alcanzado: /profile"
+    ]
+  },
+  {
+    "path": "/access-denied",
+    "role": "LOGISTICA",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/profile",
+        "label": "Volver a una sección autorizada · Mi perfil",
+        "reached": false
+      }
+    ],
+    "other": [],
+    "errors": [
+      "Destino no alcanzado: /profile"
+    ]
+  },
+  {
+    "path": "/access-denied",
+    "role": "INVENTARIO_COMPRAS",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/profile",
+        "label": "Volver a una sección autorizada · Mi perfil",
+        "reached": false
+      }
+    ],
+    "other": [],
+    "errors": [
+      "Destino no alcanzado: /profile"
+    ]
+  },
+  {
+    "path": "/access-denied",
+    "role": "REPORTES",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/profile",
+        "label": "Volver a una sección autorizada · Mi perfil",
+        "reached": false
+      }
+    ],
+    "other": [],
+    "errors": [
+      "Destino no alcanzado: /profile"
+    ]
+  },
+  {
+    "path": "/access-denied",
+    "role": "SIN_PERMISOS",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/profile",
+        "label": "Volver a una sección autorizada · Mi perfil",
+        "reached": false
+      }
+    ],
+    "other": [],
+    "errors": [
+      "Destino no alcanzado: /profile"
+    ]
+  },
+  {
+    "path": "/apps/installed/:slug/connections",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Nueva conexión",
+      "Reintentar",
+      "Probar conexión",
+      "Mapeo pendiente",
+      "Ver muestra",
+      "Validar compatibilidad",
+      "Simular catálogo",
+      "Editar",
+      "Desactivar",
+      "Revisar y actualizar catálogo",
+      "Guardar",
+      "Actualizar inventario",
+      "Revisar pendientes",
+      "Importar órdenes"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/installed/:slug/connections",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Nueva conexión",
+      "Reintentar",
+      "Probar conexión",
+      "Mapeo pendiente",
+      "Ver muestra",
+      "Validar compatibilidad",
+      "Simular catálogo",
+      "Editar",
+      "Desactivar",
+      "Revisar y actualizar catálogo",
+      "Guardar",
+      "Actualizar inventario",
+      "Revisar pendientes",
+      "Importar órdenes"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce",
+    "role": "ADMINISTRADOR",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/integrations",
+        "label": "Ver integraciones",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Configurar tienda",
+      "Editar diseño",
+      "Actualizar información"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce",
+    "role": "GERENCIA",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/integrations",
+        "label": "Ver integraciones",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Configurar tienda",
+      "Editar diseño",
+      "Actualizar información"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/settings",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "TEMAModern Balanceado para catalogos generales.",
+      "TEMAMinimal Limpio y ligero para marcas simples.",
+      "TEMARetail Enfocado en volumen y merchandising.",
+      "Guardar configuracion",
+      "Administrar dominios"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/settings",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "TEMAModern Balanceado para catalogos generales.",
+      "TEMAMinimal Limpio y ligero para marcas simples.",
+      "TEMARetail Enfocado en volumen y merchandising.",
+      "Guardar configuracion",
+      "Administrar dominios"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/store",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "TEMAModern Balanceado para catalogos generales.",
+      "TEMAMinimal Limpio y ligero para marcas simples.",
+      "TEMARetail Enfocado en volumen y merchandising.",
+      "Guardar configuracion",
+      "Administrar dominios"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/store",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "TEMAModern Balanceado para catalogos generales.",
+      "TEMAMinimal Limpio y ligero para marcas simples.",
+      "TEMARetail Enfocado en volumen y merchandising.",
+      "Guardar configuracion",
+      "Administrar dominios"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/branding",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Actualizar",
+      "Editar identidad"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/branding",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Actualizar",
+      "Editar identidad"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/home",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Actualizar",
+      "Editar inicio"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/home",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Actualizar",
+      "Editar inicio"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/design/product",
+    "role": "ADMINISTRADOR",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/apps/ecommerce",
+        "label": "Volver al ecommerce",
+        "reached": true
+      },
+      {
+        "tag": "A",
+        "href": "/apps/ecommerce/design",
+        "label": "Editar encabezado y pie",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Secciones",
+      "Contenido de la plantilla",
+      "Añadir sección",
+      "Seleccionar página de vista previa",
+      "Escritorio",
+      "Tablet",
+      "Móvil",
+      "Seleccionar elemento",
+      "Ocultar panel",
+      "Mover sección",
+      "Eliminar Galería del producto",
+      "Mover sección",
+      "Eliminar Información del producto",
+      "Mover sección",
+      "Eliminar Descripción y detalles",
+      "Mover sección",
+      "Eliminar Productos relacionados",
+      "Añadir sección"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/design/product",
+    "role": "GERENCIA",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/apps/ecommerce",
+        "label": "Volver al ecommerce",
+        "reached": true
+      },
+      {
+        "tag": "A",
+        "href": "/apps/ecommerce/design",
+        "label": "Editar encabezado y pie",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Secciones",
+      "Contenido de la plantilla",
+      "Añadir sección",
+      "Seleccionar página de vista previa",
+      "Escritorio",
+      "Tablet",
+      "Móvil",
+      "Seleccionar elemento",
+      "Ocultar panel",
+      "Mover sección",
+      "Eliminar Galería del producto",
+      "Mover sección",
+      "Eliminar Información del producto",
+      "Mover sección",
+      "Eliminar Descripción y detalles",
+      "Mover sección",
+      "Eliminar Productos relacionados",
+      "Añadir sección"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/design/collection",
+    "role": "ADMINISTRADOR",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/apps/ecommerce",
+        "label": "Volver al ecommerce",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Alternar vista previa",
+      "Estructura de la página",
+      "Ajustes de la plantilla",
+      "Seleccionar página de vista previa",
+      "Vista escritorio",
+      "Vista tablet",
+      "Vista móvil",
+      "Seleccionar elementos en la vista previa",
+      "Eliminar Encabezado de colección",
+      "Eliminar Filtros y orden",
+      "Eliminar Grilla de productos"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/design/collection",
+    "role": "GERENCIA",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/apps/ecommerce",
+        "label": "Volver al ecommerce",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Alternar vista previa",
+      "Estructura de la página",
+      "Ajustes de la plantilla",
+      "Seleccionar página de vista previa",
+      "Vista escritorio",
+      "Vista tablet",
+      "Vista móvil",
+      "Seleccionar elementos en la vista previa",
+      "Eliminar Encabezado de colección",
+      "Eliminar Filtros y orden",
+      "Eliminar Grilla de productos"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/design/search",
+    "role": "ADMINISTRADOR",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/apps/ecommerce",
+        "label": "Volver al ecommerce",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Alternar vista previa",
+      "Estructura de la página",
+      "Ajustes de la plantilla",
+      "Seleccionar página de vista previa",
+      "Vista escritorio",
+      "Vista tablet",
+      "Vista móvil",
+      "Seleccionar elementos en la vista previa",
+      "Publicar",
+      "Eliminar Encabezado de búsqueda",
+      "Eliminar Filtros y orden",
+      "Eliminar Grilla de resultados"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/design/search",
+    "role": "GERENCIA",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/apps/ecommerce",
+        "label": "Volver al ecommerce",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Alternar vista previa",
+      "Estructura de la página",
+      "Ajustes de la plantilla",
+      "Seleccionar página de vista previa",
+      "Vista escritorio",
+      "Vista tablet",
+      "Vista móvil",
+      "Seleccionar elementos en la vista previa",
+      "Publicar",
+      "Eliminar Encabezado de búsqueda",
+      "Eliminar Filtros y orden",
+      "Eliminar Grilla de resultados"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/design/cart",
+    "role": "ADMINISTRADOR",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/apps/ecommerce",
+        "label": "Volver al ecommerce",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Secciones",
+      "Contenido de la plantilla",
+      "Añadir sección",
+      "Seleccionar página de vista previa",
+      "Escritorio",
+      "Tablet",
+      "Móvil",
+      "Seleccionar elemento",
+      "Publicar",
+      "Ocultar panel",
+      "Mover sección",
+      "Eliminar Encabezado del carrito",
+      "Mover sección",
+      "Eliminar Productos del carrito",
+      "Mover sección",
+      "Eliminar Resumen del pedido",
+      "Mover sección",
+      "Eliminar Carrito vacío"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/design/cart",
+    "role": "GERENCIA",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/apps/ecommerce",
+        "label": "Volver al ecommerce",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Secciones",
+      "Contenido de la plantilla",
+      "Añadir sección",
+      "Seleccionar página de vista previa",
+      "Escritorio",
+      "Tablet",
+      "Móvil",
+      "Seleccionar elemento",
+      "Publicar",
+      "Ocultar panel",
+      "Mover sección",
+      "Eliminar Encabezado del carrito",
+      "Mover sección",
+      "Eliminar Productos del carrito",
+      "Mover sección",
+      "Eliminar Resumen del pedido",
+      "Mover sección",
+      "Eliminar Carrito vacío"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/design/pages",
+    "role": "ADMINISTRADOR",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/apps/ecommerce",
+        "label": "Volver al ecommerce",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Secciones",
+      "Contenido de la página",
+      "Añadir sección",
+      "Seleccionar página de vista previa",
+      "Escritorio",
+      "Tablet",
+      "Móvil",
+      "Seleccionar elemento",
+      "Publicar",
+      "Ocultar panel",
+      "Contacto\nAyuda, soporte y formulario de contacto.",
+      "Sobre nosotros\nHistoria, valores y propuesta de la tienda.",
+      "Envíos y entregas\nZonas, tiempos y condiciones de entrega.",
+      "Cambios y devoluciones\nCondiciones para respaldar cada compra.",
+      "Política de privacidad\nInformación sobre el uso de datos.",
+      "Términos y condiciones\nReglas de uso y compra en la tienda.",
+      "Mover sección",
+      "Eliminar Encabezado de la página",
+      "Mover sección",
+      "Eliminar Contenido informativo",
+      "Mover sección",
+      "Eliminar Formulario de contacto"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/design/pages",
+    "role": "GERENCIA",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/apps/ecommerce",
+        "label": "Volver al ecommerce",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Secciones",
+      "Contenido de la página",
+      "Añadir sección",
+      "Seleccionar página de vista previa",
+      "Escritorio",
+      "Tablet",
+      "Móvil",
+      "Seleccionar elemento",
+      "Publicar",
+      "Ocultar panel",
+      "Contacto\nAyuda, soporte y formulario de contacto.",
+      "Sobre nosotros\nHistoria, valores y propuesta de la tienda.",
+      "Envíos y entregas\nZonas, tiempos y condiciones de entrega.",
+      "Cambios y devoluciones\nCondiciones para respaldar cada compra.",
+      "Política de privacidad\nInformación sobre el uso de datos.",
+      "Términos y condiciones\nReglas de uso y compra en la tienda.",
+      "Mover sección",
+      "Eliminar Encabezado de la página",
+      "Mover sección",
+      "Eliminar Contenido informativo",
+      "Mover sección",
+      "Eliminar Formulario de contacto"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/design",
+    "role": "ADMINISTRADOR",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/apps/ecommerce",
+        "label": "Volver al panel de ecommerce",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Secciones",
+      "Ajustes del tema",
+      "Añadir sección",
+      "Seleccionar página de vista previa",
+      "Escritorio",
+      "Tablet",
+      "Móvil",
+      "Modo selector",
+      "Publicar",
+      "Ocultar panel",
+      "Barra de anuncios\nMensaje encima de tu tienda",
+      "Encabezado\nLogo, menú y buscador",
+      "Mover sección",
+      "Duplicar Hero y promociones",
+      "Mover sección",
+      "Duplicar Categorías",
+      "Mover sección",
+      "Duplicar Novedades",
+      "Mover sección",
+      "Duplicar Banners editoriales",
+      "Mover sección",
+      "Duplicar Productos destacados",
+      "Mover sección",
+      "Duplicar Cuenta regresiva",
+      "Mover sección",
+      "Duplicar Testimonios",
+      "Mover sección",
+      "Duplicar Newsletter",
+      "Mover sección",
+      "Duplicar Llamado final",
+      "Añadir sección",
+      "Pie de página\nContacto, enlaces y redes"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/design",
+    "role": "GERENCIA",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/apps/ecommerce",
+        "label": "Volver al panel de ecommerce",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Secciones",
+      "Ajustes del tema",
+      "Añadir sección",
+      "Seleccionar página de vista previa",
+      "Escritorio",
+      "Tablet",
+      "Móvil",
+      "Modo selector",
+      "Publicar",
+      "Ocultar panel",
+      "Barra de anuncios\nMensaje encima de tu tienda",
+      "Encabezado\nLogo, menú y buscador",
+      "Mover sección",
+      "Duplicar Hero y promociones",
+      "Mover sección",
+      "Duplicar Categorías",
+      "Mover sección",
+      "Duplicar Novedades",
+      "Mover sección",
+      "Duplicar Banners editoriales",
+      "Mover sección",
+      "Duplicar Productos destacados",
+      "Mover sección",
+      "Duplicar Cuenta regresiva",
+      "Mover sección",
+      "Duplicar Testimonios",
+      "Mover sección",
+      "Duplicar Newsletter",
+      "Mover sección",
+      "Duplicar Llamado final",
+      "Añadir sección",
+      "Pie de página\nContacto, enlaces y redes"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/home-legacy",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Actualizar",
+      "Editar inicio"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/home-legacy",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Actualizar",
+      "Editar inicio"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/checkout",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Guardar checkout"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/checkout",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Guardar checkout"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/logistics",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Destinos",
+      "Métodos de envío",
+      "Reglas de tarifa",
+      "Importar Excel",
+      "Nuevo destino"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/logistics",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Destinos",
+      "Métodos de envío",
+      "Reglas de tarifa",
+      "Importar Excel",
+      "Nuevo destino"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/seo",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Editar SEO"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/seo",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Editar SEO"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/products",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/commerce/products",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/commerce/collections",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Crear coleccion"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/collections",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Crear coleccion"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/navigation",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Nuevo item",
+      "Grupo desplegable\nCrea un item padre para submenu",
+      "Coleccion\nEnlace a una coleccion publicada",
+      "Enlace directo\nRuta interna o URL externa"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/navigation",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Nuevo item",
+      "Grupo desplegable\nCrea un item padre para submenu",
+      "Coleccion\nEnlace a una coleccion publicada",
+      "Enlace directo\nRuta interna o URL externa"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/payments",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Disponible\nWompi\nPasarela local con tarjeta, PSE y medios comunes en Latam.\nLista para configurar",
+      "Disponible\nPayU\nWebCheckout firmado de PayU; usa sandbox sin credenciales para revisar el flujo.\nLis",
+      "Disponible\nMercado Pago\nCheckout de Mercado Pago para cobros digitales.\nLista para configurar",
+      "Disponible\nAddi\nCrédito Addi nativo: originación, redirección y confirmación automática.\nLista para ",
+      "Disponible\nSistecrédito\nCheckout hospedado por Sistecrédito; la API nativa se habilita con su contra",
+      "Disponible\nComprar por WhatsApp\nEnvía el carrito y los datos del pedido al WhatsApp comercial config",
+      "Disponible\nCOD\nPago contra entrega para confirmar el pedido y cobrar al momento de recibirlo.\nLista ",
+      "Disponible\nTransferencia manual\nPago manual validado por el equipo despues del pedido.\nLista para co"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/payments",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Disponible\nWompi\nPasarela local con tarjeta, PSE y medios comunes en Latam.\nLista para configurar",
+      "Disponible\nPayU\nWebCheckout firmado de PayU; usa sandbox sin credenciales para revisar el flujo.\nLis",
+      "Disponible\nMercado Pago\nCheckout de Mercado Pago para cobros digitales.\nLista para configurar",
+      "Disponible\nAddi\nCrédito Addi nativo: originación, redirección y confirmación automática.\nLista para ",
+      "Disponible\nSistecrédito\nCheckout hospedado por Sistecrédito; la API nativa se habilita con su contra",
+      "Disponible\nComprar por WhatsApp\nEnvía el carrito y los datos del pedido al WhatsApp comercial config",
+      "Disponible\nCOD\nPago contra entrega para confirmar el pedido y cobrar al momento de recibirlo.\nLista ",
+      "Disponible\nTransferencia manual\nPago manual validado por el equipo despues del pedido.\nLista para co"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/coupons",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Crear cupón"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/coupons",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Crear cupón"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/promotions",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Crear promoción"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/commerce/promotions",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Crear promoción"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce",
+    "role": "ADMINISTRADOR",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/integrations",
+        "label": "Ver integraciones",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Configurar tienda",
+      "Editar diseño",
+      "Actualizar información"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce",
+    "role": "GERENCIA",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/integrations",
+        "label": "Ver integraciones",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Configurar tienda",
+      "Editar diseño",
+      "Actualizar información"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/settings",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "TEMAModern Balanceado para catalogos generales.",
+      "TEMAMinimal Limpio y ligero para marcas simples.",
+      "TEMARetail Enfocado en volumen y merchandising.",
+      "Guardar configuracion",
+      "Administrar dominios"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/settings",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "TEMAModern Balanceado para catalogos generales.",
+      "TEMAMinimal Limpio y ligero para marcas simples.",
+      "TEMARetail Enfocado en volumen y merchandising.",
+      "Guardar configuracion",
+      "Administrar dominios"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/store",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "TEMAModern Balanceado para catalogos generales.",
+      "TEMAMinimal Limpio y ligero para marcas simples.",
+      "TEMARetail Enfocado en volumen y merchandising.",
+      "Guardar configuracion",
+      "Administrar dominios"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/store",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "TEMAModern Balanceado para catalogos generales.",
+      "TEMAMinimal Limpio y ligero para marcas simples.",
+      "TEMARetail Enfocado en volumen y merchandising.",
+      "Guardar configuracion",
+      "Administrar dominios"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/branding",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Actualizar",
+      "Editar identidad"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/branding",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Actualizar",
+      "Editar identidad"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/home",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Actualizar",
+      "Editar inicio"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/home",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Actualizar",
+      "Editar inicio"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/design/product",
+    "role": "ADMINISTRADOR",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/apps/ecommerce",
+        "label": "Volver al ecommerce",
+        "reached": true
+      },
+      {
+        "tag": "A",
+        "href": "/apps/ecommerce/design",
+        "label": "Editar encabezado y pie",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Secciones",
+      "Contenido de la plantilla",
+      "Añadir sección",
+      "Seleccionar página de vista previa",
+      "Escritorio",
+      "Tablet",
+      "Móvil",
+      "Seleccionar elemento",
+      "Ocultar panel",
+      "Mover sección",
+      "Eliminar Galería del producto",
+      "Mover sección",
+      "Eliminar Información del producto",
+      "Mover sección",
+      "Eliminar Descripción y detalles",
+      "Mover sección",
+      "Eliminar Productos relacionados",
+      "Añadir sección"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/design/product",
+    "role": "GERENCIA",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/apps/ecommerce",
+        "label": "Volver al ecommerce",
+        "reached": true
+      },
+      {
+        "tag": "A",
+        "href": "/apps/ecommerce/design",
+        "label": "Editar encabezado y pie",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Secciones",
+      "Contenido de la plantilla",
+      "Añadir sección",
+      "Seleccionar página de vista previa",
+      "Escritorio",
+      "Tablet",
+      "Móvil",
+      "Seleccionar elemento",
+      "Ocultar panel",
+      "Mover sección",
+      "Eliminar Galería del producto",
+      "Mover sección",
+      "Eliminar Información del producto",
+      "Mover sección",
+      "Eliminar Descripción y detalles",
+      "Mover sección",
+      "Eliminar Productos relacionados",
+      "Añadir sección"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/design/collection",
+    "role": "ADMINISTRADOR",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/apps/ecommerce",
+        "label": "Volver al ecommerce",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Alternar vista previa",
+      "Estructura de la página",
+      "Ajustes de la plantilla",
+      "Seleccionar página de vista previa",
+      "Vista escritorio",
+      "Vista tablet",
+      "Vista móvil",
+      "Seleccionar elementos en la vista previa",
+      "Eliminar Encabezado de colección",
+      "Eliminar Filtros y orden",
+      "Eliminar Grilla de productos"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/design/collection",
+    "role": "GERENCIA",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/apps/ecommerce",
+        "label": "Volver al ecommerce",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Alternar vista previa",
+      "Estructura de la página",
+      "Ajustes de la plantilla",
+      "Seleccionar página de vista previa",
+      "Vista escritorio",
+      "Vista tablet",
+      "Vista móvil",
+      "Seleccionar elementos en la vista previa",
+      "Eliminar Encabezado de colección",
+      "Eliminar Filtros y orden",
+      "Eliminar Grilla de productos"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/design/search",
+    "role": "ADMINISTRADOR",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/apps/ecommerce",
+        "label": "Volver al ecommerce",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Alternar vista previa",
+      "Estructura de la página",
+      "Ajustes de la plantilla",
+      "Seleccionar página de vista previa",
+      "Vista escritorio",
+      "Vista tablet",
+      "Vista móvil",
+      "Seleccionar elementos en la vista previa",
+      "Publicar",
+      "Eliminar Encabezado de búsqueda",
+      "Eliminar Filtros y orden",
+      "Eliminar Grilla de resultados"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/design/search",
+    "role": "GERENCIA",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/apps/ecommerce",
+        "label": "Volver al ecommerce",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Alternar vista previa",
+      "Estructura de la página",
+      "Ajustes de la plantilla",
+      "Seleccionar página de vista previa",
+      "Vista escritorio",
+      "Vista tablet",
+      "Vista móvil",
+      "Seleccionar elementos en la vista previa",
+      "Publicar",
+      "Eliminar Encabezado de búsqueda",
+      "Eliminar Filtros y orden",
+      "Eliminar Grilla de resultados"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/design/cart",
+    "role": "ADMINISTRADOR",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/apps/ecommerce",
+        "label": "Volver al ecommerce",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Secciones",
+      "Contenido de la plantilla",
+      "Añadir sección",
+      "Seleccionar página de vista previa",
+      "Escritorio",
+      "Tablet",
+      "Móvil",
+      "Seleccionar elemento",
+      "Publicar",
+      "Ocultar panel",
+      "Mover sección",
+      "Eliminar Encabezado del carrito",
+      "Mover sección",
+      "Eliminar Productos del carrito",
+      "Mover sección",
+      "Eliminar Resumen del pedido",
+      "Mover sección",
+      "Eliminar Carrito vacío"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/design/cart",
+    "role": "GERENCIA",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/apps/ecommerce",
+        "label": "Volver al ecommerce",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Secciones",
+      "Contenido de la plantilla",
+      "Añadir sección",
+      "Seleccionar página de vista previa",
+      "Escritorio",
+      "Tablet",
+      "Móvil",
+      "Seleccionar elemento",
+      "Publicar",
+      "Ocultar panel",
+      "Mover sección",
+      "Eliminar Encabezado del carrito",
+      "Mover sección",
+      "Eliminar Productos del carrito",
+      "Mover sección",
+      "Eliminar Resumen del pedido",
+      "Mover sección",
+      "Eliminar Carrito vacío"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/design/pages",
+    "role": "ADMINISTRADOR",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/apps/ecommerce",
+        "label": "Volver al ecommerce",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Secciones",
+      "Contenido de la página",
+      "Añadir sección",
+      "Seleccionar página de vista previa",
+      "Escritorio",
+      "Tablet",
+      "Móvil",
+      "Seleccionar elemento",
+      "Publicar",
+      "Ocultar panel",
+      "Contacto\nAyuda, soporte y formulario de contacto.",
+      "Sobre nosotros\nHistoria, valores y propuesta de la tienda.",
+      "Envíos y entregas\nZonas, tiempos y condiciones de entrega.",
+      "Cambios y devoluciones\nCondiciones para respaldar cada compra.",
+      "Política de privacidad\nInformación sobre el uso de datos.",
+      "Términos y condiciones\nReglas de uso y compra en la tienda.",
+      "Mover sección",
+      "Eliminar Encabezado de la página",
+      "Mover sección",
+      "Eliminar Contenido informativo",
+      "Mover sección",
+      "Eliminar Formulario de contacto"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/design/pages",
+    "role": "GERENCIA",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/apps/ecommerce",
+        "label": "Volver al ecommerce",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Secciones",
+      "Contenido de la página",
+      "Añadir sección",
+      "Seleccionar página de vista previa",
+      "Escritorio",
+      "Tablet",
+      "Móvil",
+      "Seleccionar elemento",
+      "Publicar",
+      "Ocultar panel",
+      "Contacto\nAyuda, soporte y formulario de contacto.",
+      "Sobre nosotros\nHistoria, valores y propuesta de la tienda.",
+      "Envíos y entregas\nZonas, tiempos y condiciones de entrega.",
+      "Cambios y devoluciones\nCondiciones para respaldar cada compra.",
+      "Política de privacidad\nInformación sobre el uso de datos.",
+      "Términos y condiciones\nReglas de uso y compra en la tienda.",
+      "Mover sección",
+      "Eliminar Encabezado de la página",
+      "Mover sección",
+      "Eliminar Contenido informativo",
+      "Mover sección",
+      "Eliminar Formulario de contacto"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/design",
+    "role": "ADMINISTRADOR",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/apps/ecommerce",
+        "label": "Volver al panel de ecommerce",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Secciones",
+      "Ajustes del tema",
+      "Añadir sección",
+      "Seleccionar página de vista previa",
+      "Escritorio",
+      "Tablet",
+      "Móvil",
+      "Modo selector",
+      "Publicar",
+      "Ocultar panel",
+      "Barra de anuncios\nMensaje encima de tu tienda",
+      "Encabezado\nLogo, menú y buscador",
+      "Mover sección",
+      "Duplicar Hero y promociones",
+      "Mover sección",
+      "Duplicar Categorías",
+      "Mover sección",
+      "Duplicar Novedades",
+      "Mover sección",
+      "Duplicar Banners editoriales",
+      "Mover sección",
+      "Duplicar Productos destacados",
+      "Mover sección",
+      "Duplicar Cuenta regresiva",
+      "Mover sección",
+      "Duplicar Testimonios",
+      "Mover sección",
+      "Duplicar Newsletter",
+      "Mover sección",
+      "Duplicar Llamado final",
+      "Añadir sección",
+      "Pie de página\nContacto, enlaces y redes"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/design",
+    "role": "GERENCIA",
+    "links": [
+      {
+        "tag": "A",
+        "href": "/apps/ecommerce",
+        "label": "Volver al panel de ecommerce",
+        "reached": true
+      }
+    ],
+    "other": [
+      "Secciones",
+      "Ajustes del tema",
+      "Añadir sección",
+      "Seleccionar página de vista previa",
+      "Escritorio",
+      "Tablet",
+      "Móvil",
+      "Modo selector",
+      "Publicar",
+      "Ocultar panel",
+      "Barra de anuncios\nMensaje encima de tu tienda",
+      "Encabezado\nLogo, menú y buscador",
+      "Mover sección",
+      "Duplicar Hero y promociones",
+      "Mover sección",
+      "Duplicar Categorías",
+      "Mover sección",
+      "Duplicar Novedades",
+      "Mover sección",
+      "Duplicar Banners editoriales",
+      "Mover sección",
+      "Duplicar Productos destacados",
+      "Mover sección",
+      "Duplicar Cuenta regresiva",
+      "Mover sección",
+      "Duplicar Testimonios",
+      "Mover sección",
+      "Duplicar Newsletter",
+      "Mover sección",
+      "Duplicar Llamado final",
+      "Añadir sección",
+      "Pie de página\nContacto, enlaces y redes"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/home-legacy",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Actualizar",
+      "Editar inicio"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/home-legacy",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Actualizar",
+      "Editar inicio"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/checkout",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Guardar checkout"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/checkout",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Guardar checkout"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/logistics",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Destinos",
+      "Métodos de envío",
+      "Reglas de tarifa",
+      "Importar Excel",
+      "Nuevo destino"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/logistics",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Destinos",
+      "Métodos de envío",
+      "Reglas de tarifa",
+      "Importar Excel",
+      "Nuevo destino"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/seo",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Editar SEO"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/seo",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Editar SEO"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/products",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/products",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/collections",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Crear coleccion"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/collections",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Crear coleccion"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/navigation",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Nuevo item",
+      "Grupo desplegable\nCrea un item padre para submenu",
+      "Coleccion\nEnlace a una coleccion publicada",
+      "Enlace directo\nRuta interna o URL externa"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/navigation",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Nuevo item",
+      "Grupo desplegable\nCrea un item padre para submenu",
+      "Coleccion\nEnlace a una coleccion publicada",
+      "Enlace directo\nRuta interna o URL externa"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/payments",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Disponible\nWompi\nPasarela local con tarjeta, PSE y medios comunes en Latam.\nLista para configurar",
+      "Disponible\nPayU\nWebCheckout firmado de PayU; usa sandbox sin credenciales para revisar el flujo.\nLis",
+      "Disponible\nMercado Pago\nCheckout de Mercado Pago para cobros digitales.\nLista para configurar",
+      "Disponible\nAddi\nCrédito Addi nativo: originación, redirección y confirmación automática.\nLista para ",
+      "Disponible\nSistecrédito\nCheckout hospedado por Sistecrédito; la API nativa se habilita con su contra",
+      "Disponible\nComprar por WhatsApp\nEnvía el carrito y los datos del pedido al WhatsApp comercial config",
+      "Disponible\nCOD\nPago contra entrega para confirmar el pedido y cobrar al momento de recibirlo.\nLista ",
+      "Disponible\nTransferencia manual\nPago manual validado por el equipo despues del pedido.\nLista para co"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/payments",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Disponible\nWompi\nPasarela local con tarjeta, PSE y medios comunes en Latam.\nLista para configurar",
+      "Disponible\nPayU\nWebCheckout firmado de PayU; usa sandbox sin credenciales para revisar el flujo.\nLis",
+      "Disponible\nMercado Pago\nCheckout de Mercado Pago para cobros digitales.\nLista para configurar",
+      "Disponible\nAddi\nCrédito Addi nativo: originación, redirección y confirmación automática.\nLista para ",
+      "Disponible\nSistecrédito\nCheckout hospedado por Sistecrédito; la API nativa se habilita con su contra",
+      "Disponible\nComprar por WhatsApp\nEnvía el carrito y los datos del pedido al WhatsApp comercial config",
+      "Disponible\nCOD\nPago contra entrega para confirmar el pedido y cobrar al momento de recibirlo.\nLista ",
+      "Disponible\nTransferencia manual\nPago manual validado por el equipo despues del pedido.\nLista para co"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/coupons",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Crear cupón"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/coupons",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Crear cupón"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/promotions",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Crear promoción"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/ecommerce/promotions",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Crear promoción"
+    ],
+    "errors": []
+  }
+]

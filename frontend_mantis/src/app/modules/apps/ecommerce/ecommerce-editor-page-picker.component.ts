@@ -29,7 +29,6 @@ const EDITOR_PAGES: EcommerceEditorPageOption[] = [
 })
 export class EcommerceEditorPagePickerComponent {
   @Input() activePage: EcommerceEditorPageId = 'home';
-  @Input() hasUnsavedChanges = false;
 
   readonly pages = EDITOR_PAGES;
   menuOpen = false;
@@ -48,11 +47,7 @@ export class EcommerceEditorPagePickerComponent {
     this.menuOpen = false;
   }
 
-  onNavigate(event: MouseEvent): void {
-    if (this.hasUnsavedChanges && !window.confirm('Tienes cambios sin guardar. ¿Quieres cambiar de página y descartarlos?')) {
-      event.preventDefault();
-      return;
-    }
+  onNavigate(): void {
     this.closeMenu();
   }
 

@@ -1,76 +1,48 @@
-<div class="row">
-  <div class="col-sm-12">
-    <div class="card">
-      <div class="card-header d-flex justify-content-between align-items-center">
-        <h5>Sucursales</h5>
-        <a [routerLink]="['/branches/create']" class="btn btn-primary btn-sm">
-          <i class="ti ti-plus"></i> Nueva Sucursal
-        </a>
-      </div>
-      <div class="card-body">
-        @if (isLoading) { <div class="text-center py-3"><div class="spinner-border spinner-border-sm" role="status"><span class="visually-hidden">Cargando sucursales</span></div></div> }
-        @if (loadError) { <div class="alert alert-danger" role="alert">{{ loadError }} <button class="btn btn-link p-0" (click)="loadBranches()">Reintentar</button></div> }
-        @if (hasLoaded && !loadError) {
-        @if (branches.length === 0) { <div class="branch-mobile-empty" role="status">No hay sucursales todavía. Crea una para asignar bodegas y operación.</div> }
-        <div class="branch-cards" aria-label="Sucursales">
-          @for (branch of branches; track branch.id) {
-            <article class="branch-card">
-              <header><div><h6>{{ branch.name }}</h6><span>{{ branch.is_warehouse ? 'Sucursal con bodega' : 'Sucursal' }}</span></div>
-                <span class="badge" [ngClass]="branch.allow_pos ? 'bg-success' : 'bg-secondary'">{{ branch.allow_pos ? 'POS habilitado' : 'POS deshabilitado' }}</span></header>
-              <dl>
-                <div><dt>Dirección</dt><dd>{{ branch.address || 'Sin dirección registrada' }}</dd></div>
-                <div><dt>Teléfono</dt><dd>{{ branch.phone || 'Sin teléfono' }}</dd></div>
-              </dl>
-              <a [attr.aria-label]="'Editar sucursal ' + branch.name" [routerLink]="['/branches/edit', branch.id]" class="btn btn-outline-primary btn-sm"><i class="ti ti-edit"></i>Editar sucursal</a>
-            </article>
-          }
-        </div>
-        <div class="table-responsive branch-desktop-table">
-          <table class="table table-hover">
-            <thead>
-              <tr>
-                <th>Nombre</th>
-                <th>Dirección</th>
-                <th>Teléfono</th>
-                <th>Es Almacén</th>
-                <th>Permite POS</th>
-                <th class="text-end">Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (branch of branches; track branch) {
-                <tr>
-                  <td>{{ branch.name }}</td>
-                  <td>{{ branch.address }}</td>
-                  <td>{{ branch.phone }}</td>
-                  <td>
-                    <span class="badge" [ngClass]="branch.is_warehouse ? 'bg-success' : 'bg-secondary'">
-                      {{ branch.is_warehouse ? 'Sí' : 'No' }}
-                    </span>
-                  </td>
-                  <td>
-                    <span class="badge" [ngClass]="branch.allow_pos ? 'bg-success' : 'bg-secondary'">
-                      {{ branch.allow_pos ? 'Sí' : 'No' }}
-                    </span>
-                  </td>
-                  <td class="text-end">
-                    <a [attr.aria-label]="'Editar sucursal ' + branch.name" [routerLink]="['/branches/edit', branch.id]"
-                      class="btn btn-icon btn-outline-warning btn-sm me-2">
-                      <i class="ti ti-edit"></i>
-                    </a>
-                  </td>
-                </tr>
-              }
-              @if (branches.length === 0 && !isLoading) {
-                <tr>
-                  <td colspan="6" class="text-center">No se encontraron sucursales</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-        }
+<app-panel-header class="d-print-none" heading="Sucursales">
+  <a routerLink="/branches/create" class="btn" appPanelAction="primary">Nueva sucursal</a>
+</app-panel-header>
+<div class="card">
+  <div class="card-body">
+    <div class="panel-toolbar">
+      <div class="panel-search">
+        <label for="branch-search" class="form-label">Buscar sucursal</label>
+        <input id="branch-search" type="search" class="form-control" placeholder="Nombre, dirección o teléfono"
+          maxlength="120" [ngModel]="list.query" (ngModelChange)="list.search($event)">
       </div>
     </div>
+    @if (isLoading) { <div class="text-center p-4" role="status">Cargando sucursales…</div> }
+    @if (loadError) {
+      <div class="alert alert-danger" role="alert">{{ loadError }}
+        <button type="button" appPanelAction="secondary" (click)="loadBranches()">Reintentar</button>
+      </div>
+    }
+    @if (!isLoading && !loadError) {
+      <div class="table-responsive" tabindex="0" role="region" aria-label="Tabla de sucursales">
+        <table appPanelTable class="table table-hover panel-stacked-table">
+          <thead><tr><th>Nombre</th><th>Dirección</th><th>Teléfono</th><th>Bodega</th><th>POS</th><th>Acciones</th></tr></thead>
+          <tbody>
+            @for (branch of list.rows; track branch.id) {
+              <tr>
+                <td data-label="Nombre" class="fw-bold">{{ branch.name }}</td>
+                <td data-label="Dirección">{{ branch.address || '—' }}</td>
+                <td data-label="Teléfono">{{ branch.phone || '—' }}</td>
+                <td data-label="Bodega">{{ branch.is_warehouse ? 'Sí' : 'No' }}</td>
+                <td data-label="POS">{{ branch.allow_pos ? 'Habilitado' : 'Deshabilitado' }}</td>
+                <td data-label="Acciones"><div class="panel-actions">
+                  <a class="btn" appPanelAction="secondary" [routerLink]="['/branches/edit', branch.id]"
+                    [attr.aria-label]="'Editar sucursal ' + branch.name">Editar</a>
+                </div></td>
+              </tr>
+            } @empty {
+              <tr><td colspan="6">{{ list.query ? 'No hay sucursales que coincidan con la búsqueda.' : 'No hay sucursales todavía.' }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (list.hasNext || list.page > 0) {
+        <app-panel-pagination [page]="list.page" [count]="list.rows.length" [busy]="isLoading" [hasNext]="list.hasNext"
+          noun="sucursales" singularNoun="sucursal" (previous)="list.previous()" (nextPage)="list.next()" />
+      }
+    }
   </div>
 </div>

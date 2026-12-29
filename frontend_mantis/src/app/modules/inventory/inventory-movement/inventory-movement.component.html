@@ -1,14 +1,15 @@
+<app-panel-header class="d-print-none" heading="Movimiento de inventario"></app-panel-header>
 <div class="row">
   <div class="col-sm-12">
     <app-card [cardTitle]="'Registrar Movimiento de Inventario'">
-      <form [formGroup]="movementForm" (ngSubmit)="onSubmit()">
-        @if (productLoadError) { <div class="alert alert-danger" role="alert">{{ productLoadError }} <button type="button" class="btn btn-link p-0" (click)="loadProducts()">Reintentar</button></div> }
-        @if (branchLoadError) { <div class="alert alert-danger" role="alert">{{ branchLoadError }} <button type="button" class="btn btn-link p-0" (click)="loadBranches()">Reintentar</button></div> }
+      <form appPanelForm [formGroup]="movementForm" (ngSubmit)="onSubmit()">
+        @if (productLoadError) { <div class="alert alert-danger" role="alert">{{ productLoadError }} <button type="button" class="btn p-0" appPanelAction="quiet" (click)="loadProducts()">Reintentar</button></div> }
+        @if (branchLoadError) { <div class="alert alert-danger" role="alert">{{ branchLoadError }} <button type="button" class="btn p-0" appPanelAction="quiet" (click)="loadBranches()">Reintentar</button></div> }
 
         <div class="row">
           <div class="col-md-6 mb-3">
-            <label class="form-label">Producto <span class="text-danger">*</span></label>
-            <ng-select [items]="products" bindLabel="name" bindValue="id" formControlName="product_id"
+            <label for="movement-product" class="form-label">Producto <span class="text-danger">*</span></label>
+            <ng-select labelForId="movement-product" [items]="products" bindLabel="name" bindValue="id" formControlName="product_id"
               [typeahead]="productSearchInput$" [loading]="isLoading" [disabled]="!productsLoaded || !!productLoadError"
               placeholder="Buscar por nombre, SKU o código de barras"
               notFoundText="No se encontraron productos">
@@ -16,7 +17,7 @@
                 <div>
                   <span [ngClass]="{'fw-bold': true}">{{item.name}}</span>
                   <br>
-                    <small class="text-muted">SKU: {{item.sku || 'N/A'}} | $ {{item.price}}</small>
+                  <small class="text-muted">SKU: {{item.sku || 'Sin SKU'}}</small>
                   </div>
                 </ng-template>
               </ng-select>
@@ -24,8 +25,8 @@
 
             @if (selectedProduct?.variants?.length) {
               <div class="col-md-6 mb-3">
-                <label class="form-label">Variante <span class="text-danger">*</span></label>
-                <ng-select [items]="selectedProduct?.variants || []" bindLabel="name" bindValue="id"
+                <label for="movement-variant" class="form-label">Variante <span class="text-danger">*</span></label>
+                <ng-select labelForId="movement-variant" [items]="selectedProduct?.variants || []" bindLabel="name" bindValue="id"
                   formControlName="variant_id" placeholder="Seleccionar color / talla / medida"
                   [required]="true" notFoundText="Este producto no tiene variantes">
                   <ng-template ng-option-tmp let-item="item">
@@ -37,8 +38,8 @@
             }
 
             <div class="col-md-6 mb-3">
-              <label class="form-label">Sucursal <span class="text-danger">*</span></label>
-              <ng-select [items]="branches" bindLabel="name" bindValue="id" formControlName="branch_id"
+              <label for="movement-branch" class="form-label">Sucursal <span class="text-danger">*</span></label>
+              <ng-select labelForId="movement-branch" [items]="branches" bindLabel="name" bindValue="id" formControlName="branch_id"
                 [loading]="branchesLoading" [disabled]="!branchesLoaded || !!branchLoadError"
                 placeholder="Seleccionar sucursal" notFoundText="No hay sucursales disponibles">
                 <ng-template ng-option-tmp let-item="item">
@@ -55,8 +56,8 @@
 
           <div class="row">
             <div class="col-md-4 mb-3">
-              <label class="form-label">Tipo de Movimiento <span class="text-danger">*</span></label>
-              <select class="form-select" formControlName="type">
+              <label for="panel-inventory-movement-type" class="form-label">Tipo de Movimiento <span class="text-danger">*</span></label>
+              <select id="panel-inventory-movement-type" class="form-select" formControlName="type">
                 <option value="IN">Entrada (Compra/Devolución)</option>
                 <option value="OUT">Salida (Venta/Merma)</option>
                 <option value="ADJ">Ajuste (Corrección)</option>
@@ -65,8 +66,8 @@
 
             @if (movementForm.get('type')?.value === 'TRF') {
               <div class="col-md-4 mb-3">
-                <label class="form-label">Sucursal Destino <span class="text-danger">*</span></label>
-                <select class="form-select" formControlName="destination_branch_id">
+                <label for="panel-inventory-movement-destination_branch_id" class="form-label">Sucursal Destino <span class="text-danger">*</span></label>
+                <select id="panel-inventory-movement-destination_branch_id" class="form-select" formControlName="destination_branch_id">
                   <option [ngValue]="null" disabled>Seleccione Destino</option>
                   @for (b of filteredBranches; track b) {
                     <option [value]="b.id">{{b.name}}</option>
@@ -76,32 +77,37 @@
             }
 
             <div class="col-md-4 mb-3">
-              <label class="form-label">Cantidad <span class="text-danger">*</span></label>
-              <input type="number" class="form-control" formControlName="quantity" min="0.001" step="0.01">
+              <label for="movement-quantity" class="form-label">Cantidad <span class="text-danger">*</span></label>
+              <input id="movement-quantity" type="number" class="form-control" formControlName="quantity"
+                [attr.min]="movementForm.get('type')?.value === 'ADJ' ? null : 0.001" step="0.001">
+              @if (movementForm.get('type')?.value === 'ADJ') {
+                <small class="text-muted">Usa una cantidad positiva para sumar o negativa para restar.</small>
+              }
+              @if (!quantityValid) { <small class="text-danger">Ingresa una cantidad válida distinta de cero.</small> }
             </div>
 
             <div class="col-md-4 mb-3">
-              <label class="form-label">Referencia (Opcional)</label>
-              <input aria-label="Referencia (Opcional)" type="text" class="form-control" formControlName="reference_id"
+              <label for="panel-inventory-movement-reference_id" class="form-label">Referencia (Opcional)</label>
+              <input id="panel-inventory-movement-reference_id" aria-label="Referencia (Opcional)" type="text" class="form-control" formControlName="reference_id"
                 placeholder="Ej. Factura #123">
               </div>
             </div>
 
             <div class="mb-3">
-              <label class="form-label">Motivo (Opcional)</label>
-              <textarea aria-label="Motivo (Opcional)" class="form-control" formControlName="reason" rows="2"
+              <label for="panel-inventory-movement-reason" class="form-label">Motivo (Opcional)</label>
+              <textarea id="panel-inventory-movement-reason" aria-label="Motivo (Opcional)" class="form-control" formControlName="reason" rows="2"
               placeholder="Describe el motivo del movimiento"></textarea>
             </div>
 
             <div class="d-flex flex-wrap gap-2">
-              <button type="submit" class="btn btn-primary" [disabled]="movementForm.invalid || isSubmitting || !productsLoaded || !branchesLoaded || !!productLoadError || !!branchLoadError">
+              <button type="submit" class="btn" appPanelAction="primary" [disabled]="movementForm.invalid || !quantityValid || isSubmitting || !productsLoaded || !branchesLoaded || !!productLoadError || !!branchLoadError">
                 @if (isSubmitting) {
                   <span class="spinner-border spinner-border-sm me-1" role="status"
                   aria-hidden="true"></span>
                 }
                 {{ isSubmitting ? 'Guardando...' : 'Guardar Movimiento' }}
               </button>
-              <button type="button" class="btn btn-secondary" (click)="cancel()">Cancelar</button>
+              <button type="button" class="btn" appPanelAction="secondary" (click)="cancel()">Cancelar</button>
             </div>
 
           </form>

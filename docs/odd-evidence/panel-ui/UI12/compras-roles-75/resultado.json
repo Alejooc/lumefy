@@ -1,0 +1,35 @@
+{
+  "verified": true,
+  "results": [
+    {
+      "role": "ADMINISTRADOR",
+      "canManage": true,
+      "search": true,
+      "actions": true
+    },
+    {
+      "role": "GERENCIA",
+      "canManage": true,
+      "search": true,
+      "actions": true
+    },
+    {
+      "role": "LOGISTICA",
+      "canManage": false,
+      "search": true,
+      "actions": true
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "canManage": true,
+      "search": true,
+      "actions": true
+    },
+    {
+      "role": "REPORTES",
+      "canManage": false,
+      "search": true,
+      "actions": true
+    }
+  ]
+}

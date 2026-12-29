@@ -1,0 +1,8 @@
+{
+  "verified": true,
+  "health": 2,
+  "database": 2,
+  "maintenanceWrites": 0,
+  "broadcastReads": 4,
+  "broadcastWrites": 2
+}

@@ -1,4 +1,8 @@
 .integrations-page {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  code { white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
+  .row > *, .form-tab-panel, .form-card { min-width: 0; }
   .source-card {
     border: 1px solid rgba(82, 92, 115, 0.12);
     transition: box-shadow 0.2s ease;
@@ -56,8 +60,8 @@
     small {
       display: block;
       margin-top: 0.1rem;
-      color: #98a2b3;
-      font-size: 0.68rem;
+      color: #536174;
+      font-size: 0.75rem;
     }
   }
 
@@ -376,11 +380,24 @@
 
   @media (max-width: 767.98px) {
     .form-tabs {
-      grid-template-columns: 1fr;
+      display: flex;
+      overflow-x: auto;
+      gap: .25rem;
+      margin-bottom: 1rem;
+      padding-bottom: .25rem;
     }
 
     .form-tab {
-      padding: 0.65rem 0.75rem;
+      justify-content: center;
+      min-height: 2.75rem;
+      padding: .375rem .125rem;
+      border-radius: .375rem;
+      color: #475569;
+
+      &.active { background: #e8f1ff; color: #104aaf; box-shadow: none; border-color: #96baf5; }
+      &:focus-visible { outline: 2px solid #104aaf; outline-offset: -2px; }
+      strong { font-size: .75rem; }
+      small, .form-tab-icon { display: none; }
     }
 
     .sync-grid {

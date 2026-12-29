@@ -1,8 +1,12 @@
+import { PanelTableDirective } from '../../../theme/shared/components/panel-table.directive';
+import { PanelActionDirective } from '../../../theme/shared/components/panel-action.directive';
+import { PanelHeaderComponent } from '../../../theme/shared/components/panel-header.component';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { forkJoin, of } from 'rxjs';
-import { switchMap } from 'rxjs/operators';
+import { forkJoin, from, of } from 'rxjs';
+import { AccessibleDialogDirective } from 'src/app/core/directives/accessible-dialog.directive';
+import { concatMap, switchMap, tap, toArray } from 'rxjs/operators';
 
 import { EcommerceContextService } from 'src/app/core/services/ecommerce-context.service';
 import { PermissionService } from 'src/app/core/services/permission.service';
@@ -22,7 +26,7 @@ type NavigationChildDraft = Partial<StoreNavigationItem> & {
 @Component({
   selector: 'app-ecommerce-navigation',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [PanelTableDirective, PanelActionDirective, PanelHeaderComponent, CommonModule, FormsModule, AccessibleDialogDirective],
   templateUrl: './ecommerce-navigation.component.html',
   styleUrls: ['./ecommerce-shared.component.scss', './ecommerce-navigation.component.scss']
 })
@@ -44,6 +48,7 @@ export class EcommerceNavigationComponent implements OnInit {
   childItems: NavigationChildDraft[] = [];
   editingId = '';
   showEditor = false;
+  private editorSnapshot = '';
   readonly navigationTypes: NavigationTypeOption[] = [
     { value: 'group', label: 'Grupo desplegable', description: 'Sirve como item padre para agrupar hijos dentro del menu.' },
     { value: 'collection', label: 'Coleccion', description: 'Enlaza a una coleccion visible del storefront.' },
@@ -110,7 +115,7 @@ export class EcommerceNavigationComponent implements OnInit {
   }
 
   save(): void {
-    if (!this.selectedStorefrontId) return;
+    if (!this.selectedStorefrontId || this.saving || !this.validItem) return;
     this.saving = true;
     const payload = {
       ...this.form,
@@ -124,13 +129,17 @@ export class EcommerceNavigationComponent implements OnInit {
     request
       .pipe(
         switchMap((savedItem) => {
+          // Keep successful writes when a later child fails. Retrying then updates
+          // the same parent and children instead of creating duplicates.
+          this.editingId = savedItem.id;
+          this.form = { ...this.form, id: savedItem.id };
+          this.navigationItems = [...this.navigationItems.filter(item => item.id !== savedItem.id), savedItem];
           if (savedItem.item_type !== 'group') {
             return of(savedItem);
           }
 
-          const childRequests = this.childItems
-            .filter((child) => child.label?.trim())
-            .map((child, index) => {
+          return from(this.childItems.filter(child => child.label?.trim())).pipe(
+            concatMap((child, index) => {
               const childPayload: Partial<StoreNavigationItem> = {
                 storefront_id: this.selectedStorefrontId,
                 parent_id: savedItem.id,
@@ -142,12 +151,16 @@ export class EcommerceNavigationComponent implements OnInit {
                 is_visible: child.is_visible ?? true
               };
 
-              return child.id
+              const request = child.id
                 ? this.storefrontService.updateNavigationItem(child.id, childPayload)
                 : this.storefrontService.createNavigationItem(childPayload);
-            });
-
-          return childRequests.length ? forkJoin(childRequests) : of([]);
+              return request.pipe(tap(saved => {
+                child.id = saved.id;
+                this.navigationItems = [...this.navigationItems.filter(item => item.id !== saved.id), saved];
+              }));
+            }),
+            toArray()
+          );
         })
       )
       .subscribe({
@@ -169,11 +182,13 @@ export class EcommerceNavigationComponent implements OnInit {
     this.form = { ...item };
     this.childItems = item.item_type === 'group' ? this.mapChildren(item.id) : [];
     this.showEditor = true;
+    this.editorSnapshot = this.snapshot();
   }
 
   createItem(): void {
     this.resetEditor();
     this.showEditor = true;
+    this.editorSnapshot = this.snapshot();
   }
 
   createItemOfType(itemType: string): void {
@@ -184,6 +199,7 @@ export class EcommerceNavigationComponent implements OnInit {
     };
     this.onTypeChange();
     this.showEditor = true;
+    this.editorSnapshot = this.snapshot();
   }
 
   addChildItem(): void {
@@ -254,8 +270,25 @@ export class EcommerceNavigationComponent implements OnInit {
     void this.deleteItem(currentItem);
   }
 
-  closeEditor(): void {
+  async closeEditor(): Promise<void> {
+    if (this.saving) return;
+    if (this.snapshot() !== this.editorSnapshot) {
+      const result = await this.swal.confirm('Descartar cambios', 'Los cambios pendientes se perderán.');
+      if (!result.isConfirmed) return;
+    }
     this.resetEditor();
+  }
+
+  get validItem(): boolean {
+    const validReference = (item: Partial<StoreNavigationItem>) =>
+      (item.item_type !== 'collection' || !!item.reference_id) &&
+      (item.item_type !== 'url' || !!item.url?.trim());
+    return !!this.form.label?.trim() && validReference(this.form) &&
+      (this.form.item_type !== 'group' || this.childItems.every(child => !child.label?.trim() || validReference(child)));
+  }
+
+  private snapshot(): string {
+    return JSON.stringify([this.form, this.childItems]);
   }
 
   collectionName(referenceId?: string | null): string {

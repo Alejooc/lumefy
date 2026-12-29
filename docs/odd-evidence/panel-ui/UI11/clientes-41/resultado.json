@@ -1,0 +1,41 @@
+{
+  "verified": true,
+  "widths": [
+    360,
+    768,
+    1440
+  ],
+  "reads": 19,
+  "writes": 1,
+  "roles": [
+    {
+      "name": "ADMINISTRADOR",
+      "canManage": true,
+      "previous": true,
+      "next": true
+    },
+    {
+      "name": "GERENCIA",
+      "canManage": true,
+      "previous": true,
+      "next": true
+    },
+    {
+      "name": "CAJA",
+      "canManage": true,
+      "previous": true,
+      "next": true
+    },
+    {
+      "name": "SUPERVISOR",
+      "canManage": true,
+      "previous": true,
+      "next": true
+    }
+  ],
+  "cases": [
+    "paginación anterior y siguiente",
+    "búsqueda, error y reintento",
+    "cancelación y eliminación"
+  ]
+}

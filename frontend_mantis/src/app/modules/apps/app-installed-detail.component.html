@@ -1,8 +1,8 @@
 <div class="app-config-shell">
   <header class="app-config-topbar">
-    <button type="button" class="config-back-button" (click)="backToMarketplace()">
+    <button type="button" class="config-back-button" aria-label="Volver a la tienda de aplicaciones" (click)="backToMarketplace()">
       <i class="ti ti-arrow-left"></i>
-      <span>Marketplace</span>
+      <span>Tienda de apps</span>
     </button>
     <div class="config-brand" aria-label="Lumefy apps">
       <span class="config-brand-mark"><img src="assets/images/lumefy-icon.svg" alt="" /></span>
@@ -12,6 +12,7 @@
       <div class="config-app-context"><span class="config-app-context-dot"></span><span>{{ appDetail.name }}</span></div>
     }
   </header>
+  <app-panel-header class="d-print-none" heading="Configuración de aplicación"></app-panel-header>
 
   @if (loading) {
     <main class="app-config-loading" aria-live="polite">
@@ -34,7 +35,7 @@
         <div class="config-page-heading">
           <div>
             <span class="config-eyebrow">Configuración de integración</span>
-            <h1>Conecta {{ app.name }} a tu operación.</h1>
+            <h2>Conecta {{ app.name }} a tu operación.</h2>
             <p>Administra credenciales, eventos y permisos desde un único lugar.</p>
           </div>
           <button type="button" class="config-refresh-button" (click)="loadDetail()" [disabled]="loading || saving">

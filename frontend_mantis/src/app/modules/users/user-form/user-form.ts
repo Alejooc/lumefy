@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UserService } from '../user.service';
@@ -11,7 +11,7 @@ import { Role } from '../user.model';
   styleUrls: ['./user-form.scss'],
   standalone: false
 })
-export class UserFormComponent implements OnInit {
+export class UserFormComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -22,13 +22,18 @@ export class UserFormComponent implements OnInit {
   isEditMode = false;
   userId: string | null = null;
   roles: Role[] = [];
+  rolesLoading = false;
+  rolesError = '';
   isLoading = false;
+  recordLoaded = true;
+  loadError = '';
+  private loadRequest = 0;
 
   constructor() {
     this.userForm = this.fb.group({
       full_name: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
-      password: [''], // Required only for creation
+      password: ['', Validators.minLength(6)],
       role_id: [null, Validators.required],
       is_active: [true]
     });
@@ -46,7 +51,10 @@ export class UserFormComponent implements OnInit {
   }
 
   loadRoles() {
-    this.userService.getRoles().subscribe(roles => {
+    this.rolesLoading = true;
+    this.rolesError = '';
+    this.userService.getRoles(true).subscribe({ next: roles => {
+      this.rolesLoading = false;
       const priority: Record<string, number> = {
         ADMINISTRADOR: 1,
         GERENTE: 2,
@@ -64,7 +72,10 @@ export class UserFormComponent implements OnInit {
         if (aPriority !== bPriority) return aPriority - bPriority;
         return a.name.localeCompare(b.name);
       });
-    });
+    }, error: () => {
+      this.rolesLoading = false;
+      this.rolesError = 'No se pudieron cargar los roles disponibles.';
+    } });
   }
 
   get selectedRoleDescription(): string {
@@ -74,25 +85,43 @@ export class UserFormComponent implements OnInit {
   }
 
   loadUser(id: string) {
+    const request = ++this.loadRequest;
     this.isLoading = true;
-    this.userService.getUser(id).subscribe({
+    this.recordLoaded = false;
+    this.loadError = '';
+    this.userService.getUser(id, true).subscribe({
       next: (user) => {
+        if (request !== this.loadRequest || id !== this.userId) return;
         this.userForm.patchValue({
           full_name: user.full_name,
           email: user.email,
           role_id: user.role_id,
           is_active: user.is_active
         });
+        this.userForm.markAsPristine();
+        this.recordLoaded = true;
         this.isLoading = false;
       },
       error: () => {
-        this.swal.error('Error al cargar datos del usuario');
-        this.router.navigate(['/users']);
+        if (request !== this.loadRequest || id !== this.userId) return;
+        this.isLoading = false;
+        this.loadError = 'No se pudieron cargar los datos del usuario.';
       }
     });
   }
 
+  retryLoad(): void { if (this.userId) this.loadUser(this.userId); }
+  ngOnDestroy(): void { this.loadRequest++; }
+  get isSaving(): boolean { return this.isLoading; }
+  hasUnsavedChanges(): boolean { return this.userForm.dirty; }
+
+  @HostListener('window:beforeunload', ['$event'])
+  beforeUnload(event: BeforeUnloadEvent): void {
+    if (this.userForm.dirty || this.isLoading) { event.preventDefault(); event.returnValue = ''; }
+  }
+
   onSubmit() {
+    if (this.isLoading || this.rolesLoading || !!this.rolesError || (this.isEditMode && !this.recordLoaded)) return;
     if (this.userForm.invalid) {
       this.userForm.markAllAsTouched();
       return;
@@ -111,6 +140,8 @@ export class UserFormComponent implements OnInit {
 
     request$.subscribe({
       next: () => {
+        this.isLoading = false;
+        this.userForm.markAsPristine();
         this.swal.success(this.isEditMode ? 'Usuario actualizado' : 'Usuario creado');
         this.router.navigate(['/users']);
       },

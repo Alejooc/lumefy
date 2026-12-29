@@ -1,0 +1,23 @@
+{
+  "verified": true,
+  "results": [
+    {
+      "role": "ADMINISTRADOR",
+      "profile": true,
+      "validation": true,
+      "save": true,
+      "billingSearch": true,
+      "billingPages": true,
+      "commerceRefresh": true
+    },
+    {
+      "role": "GERENCIA",
+      "profile": true,
+      "validation": true,
+      "save": true,
+      "billingSearch": true,
+      "billingPages": true,
+      "commerceRefresh": true
+    }
+  ]
+}

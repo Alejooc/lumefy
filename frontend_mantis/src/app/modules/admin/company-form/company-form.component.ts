@@ -4,7 +4,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from '../../../core/services/api.service';
 import { Plan, PlanService } from '../plan.service';
-import Swal from 'sweetalert2';
+import Swal from 'src/app/theme/shared/services/panel-alert';
 
 interface Company {
     id: string;
@@ -28,6 +28,10 @@ export class CompanyFormComponent implements OnInit {
     private companyLoadRequestId = 0;
     plans: Plan[] = [];
     plansLoading = false;
+
+    hasUnsavedChanges(): boolean {
+        return this.companyForm.dirty && !this.loading;
+    }
 
     private fb = inject(FormBuilder);
     private api = inject(ApiService);
@@ -90,6 +94,7 @@ export class CompanyFormComponent implements OnInit {
         const draft = { ...this.companyForm.getRawValue() };
         delete draft.admin_password;
         sessionStorage.setItem(this.draftStorageKey, JSON.stringify(draft));
+        this.companyForm.markAsPristine();
         void this.router.navigate(['/admin/plans/new'], { queryParams: { returnTo: '/admin/companies/new' } });
     }
 
@@ -102,10 +107,9 @@ export class CompanyFormComponent implements OnInit {
         const requestId = ++this.companyLoadRequestId;
         this.loading = true;
         this.companyLoadError = '';
-        this.api.get<Company[]>(`/admin/companies`).subscribe({
-            next: (companies: Company[]) => {
+        this.api.get<Company>(`/admin/companies/${id}`).subscribe({
+            next: (company) => {
                 if (requestId !== this.companyLoadRequestId || this.companyId !== id) return;
-                const company = companies.find((c: Company) => c.id === id);
                 if (company) {
                     if (company.valid_until) {
                         company.valid_until = company.valid_until.split('T')[0]; // Format YYYY-MM-DD for input[date]
@@ -155,7 +159,10 @@ export class CompanyFormComponent implements OnInit {
             Swal.fire('No hay planes activos', 'Crea y activa al menos un plan antes de registrar una empresa.', 'warning');
             return;
         }
-        if (this.companyForm.invalid) return;
+        if (this.companyForm.invalid) {
+            this.companyForm.markAllAsTouched();
+            return;
+        }
 
         this.loading = true;
         const data = this.companyForm.value;
@@ -168,6 +175,7 @@ export class CompanyFormComponent implements OnInit {
             delete updateData.admin_password;
             this.api.put(`/admin/companies/${this.companyId}`, updateData).subscribe({
                 next: () => {
+                    this.companyForm.markAsPristine();
                     Swal.fire('Actualizado', 'Empresa actualizada correctamente', 'success');
                     this.router.navigate(['/admin/companies']);
                 },
@@ -191,6 +199,7 @@ export class CompanyFormComponent implements OnInit {
                 }
                 this.api.post('/admin/companies', data).subscribe({
                     next: () => {
+                        this.companyForm.markAsPristine();
                         sessionStorage.removeItem(this.draftStorageKey);
                         Swal.fire('Empresa creada', `Se creó ${data.name}. El acceso inicial pertenece a ${data.admin_email}.`, 'success');
                         this.router.navigate(['/admin/companies']);

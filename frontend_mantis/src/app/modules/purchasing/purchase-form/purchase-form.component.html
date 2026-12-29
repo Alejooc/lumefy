@@ -1,9 +1,8 @@
+<app-panel-header heading="Orden de compra"></app-panel-header>
 <div class="row">
   <div class="col-sm-12">
     <div class="card">
-      <div class="card-header">
-        <h5>Nueva orden de compra</h5>
-      </div>
+
       <div class="card-body">
         @if (loading) {
           <div class="d-flex justify-content-center align-items-center py-5">
@@ -13,7 +12,7 @@
           </div>
         }
         @if (!loading) {
-          <form [formGroup]="purchaseForm" (ngSubmit)="onSubmit()">
+          <form appPanelForm [formGroup]="purchaseForm" (ngSubmit)="onSubmit()">
             @if (error) {
               <div class="alert alert-danger">{{ error }}</div>
             }
@@ -98,7 +97,7 @@
                 <!-- Products Section Header -->
                 <div class="d-flex justify-content-between align-items-center mb-3 purchase-items-heading">
                   <h6>Productos</h6>
-                  <button type="button" class="btn btn-primary btn-sm" (click)="addItem()">
+                  <button type="button" class="btn" appPanelAction="primary" (click)="addItem()">
                     <i class="ti ti-plus"></i> Agregar Producto
                   </button>
                 </div>
@@ -120,7 +119,7 @@
                 @if (supplierChangeNotice) { <div class="alert alert-warning py-2 mb-2" role="status">{{ supplierChangeNotice }}</div> }
                 <!-- Items Table -->
                 <div class="table-responsive purchase-items-wrapper">
-                  <table class="table table-hover align-middle purchase-items-table">
+                  <table appPanelTable class="table table-hover align-middle purchase-items-table">
                     <thead class="table-light">
                       <tr>
                         <th style="width: 40%">Producto</th>
@@ -139,7 +138,8 @@
                             <label class="visually-hidden" [attr.for]="'purchaseProduct' + i">Producto {{ i + 1 }}</label>
                             <ng-select [items]="searchableItems" bindLabel="display" [labelForId]="'purchaseProduct' + i"
                               placeholder="Buscar producto..." formControlName="selected_item"
-                              appendTo="body" (change)="onProductSelect($event, i)" [clearable]="true">
+                              appendTo="body" (change)="onProductSelect($event, i)" [clearable]="true"
+                              (search)="searchProducts($event.term)" [loading]="productSearchLoading">
                               <ng-template ng-option-tmp let-item="item">
                                 <div class="d-flex justify-content-between">
                                   <span>{{item.display}}</span>
@@ -150,6 +150,7 @@
                                 </div>
                               </ng-template>
                             </ng-select>
+                            @if (productSearchError) { <small class="text-danger" role="alert">No se pudo buscar el producto. Cambia el texto para reintentar.</small> }
                             <!-- Hidden Inputs/Display -->
                             @if (item.get('product_name')?.value && item.get('selected_item')?.value) {
                               <small class="text-muted d-block mt-1"
@@ -176,7 +177,7 @@
                               @if (purchaseForm.get('supplier_id')?.value && item.get('product_id')?.value && !supplierOffersLoading && !supplierOfferForRow(item)) {
                                 <small class="text-warning d-block mt-1">Fuera del catálogo del proveedor. Puedes continuar con coste manual.</small>
                                 @if (canAssociateSupplier(item)) {
-                                  <button type="button" class="btn btn-link btn-sm p-0" [disabled]="associationSaving" (click)="associateSupplier(item)">Asociar al proveedor</button>
+                                  <button type="button" class="btn p-0" appPanelAction="quiet" [disabled]="associationSaving" (click)="associateSupplier(item)">Asociar al proveedor</button>
                                 }
                               }
                           </td>
@@ -221,10 +222,10 @@
                         <h4 class="mb-0">Total: <span class="text-primary">{{ totalAmount | currency:currencyCode }}</span></h4>
                       </div>
                       <div class="d-flex justify-content-end mt-4">
-                        <button type="button" class="btn btn-secondary me-2"
+                        <button type="button" class="btn me-2" appPanelAction="secondary"
                         [routerLink]="['/purchasing/orders']">Cancelar</button>
-                        <button type="submit" class="btn btn-primary"
-                          [disabled]="loading || !catalogsReady || purchaseForm.invalid || items.length === 0">
+                        <button type="submit" class="btn" appPanelAction="primary"
+                          [disabled]="loading || !catalogsReady || items.length === 0">
                           @if (loading) {
                             <span class="spinner-border spinner-border-sm me-1"></span>
                           }

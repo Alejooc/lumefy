@@ -1,7 +1,7 @@
 from typing import Annotated, Any, List
 from uuid import UUID
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
-from sqlalchemy import select, or_
+from sqlalchemy import select, or_, String
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.core import auth
 from app.core.permissions import PermissionChecker
@@ -22,6 +22,14 @@ from sqlalchemy.orm import selectinload
 
 router = APIRouter()
 
+def apply_client_filters(query, q: str | None, status: str | None):
+    if q:
+        query = query.where(or_(Client.name.ilike(f"%{q}%"), Client.tax_id.ilike(f"%{q}%"),
+                                Client.email.ilike(f"%{q}%")))
+    if status:
+        query = query.where(Client.status == status)
+    return query
+
 
 async def _validate_price_list(db: AsyncSession, price_list_id: UUID | None, company_id: UUID) -> None:
     if price_list_id is not None:
@@ -41,17 +49,7 @@ async def read_clients(
     """
     query = select(Client).where(Client.company_id == current_user.company_id)
     
-    if q:
-        query = query.where(
-            or_(
-                Client.name.ilike(f"%{q}%"),
-                Client.tax_id.ilike(f"%{q}%"),
-                Client.email.ilike(f"%{q}%")
-            )
-        )
-        
-    if status:
-        query = query.where(Client.status == status)
+    query = apply_client_filters(query, q, status)
         
     query = query.order_by(Client.name.asc(), Client.id.asc()).offset(skip).limit(limit)
     result = await db.execute(query)
@@ -61,12 +59,15 @@ async def read_clients(
 async def export_clients(
     db: AsyncSession = Depends(get_db),
     format: str = "excel",
+    q: str | None = Query(None, min_length=1),
+    status: str | None = Query(None),
     current_user: User = Depends(PermissionChecker("manage_clients")),
 ) -> Any:
     """Export clients to Excel or CSV."""
     from app.services.export_service import ExportService
 
-    query = select(Client).where(Client.company_id == current_user.company_id)
+    query = apply_client_filters(select(Client).where(Client.company_id == current_user.company_id), q, status)
+    query = query.order_by(Client.name.asc(), Client.id.asc())
     result = await db.execute(query)
     clients = result.scalars().all()
 
@@ -472,18 +473,25 @@ async def get_client_sales(
     db: AsyncSession = Depends(get_db),
     client_id: UUID,
     skip: int = Query(0, ge=0),
-    limit: int = Query(20, ge=1),
+    limit: int = Query(20, ge=1, le=500),
+    search: str | None = Query(None, max_length=120),
     current_user: User = Depends(PermissionChecker("view_clients")),
 ) -> Any:
     """Get sales history for a specific client."""
     query = select(Sale).where(
         Sale.client_id == client_id,
         Sale.company_id == current_user.company_id
-    ).options(
+    )
+    if search and search.strip():
+        term = search.strip()
+        query = query.where(or_(Sale.id.cast(String).icontains(term, autoescape=True),
+            Sale.status.cast(String).icontains(term, autoescape=True),
+            Sale.origin_channel.icontains(term, autoescape=True)))
+    query = query.options(
         selectinload(Sale.branch),
         selectinload(Sale.client),
         selectinload(Sale.user)
-    ).order_by(desc(Sale.created_at))
+    ).order_by(desc(Sale.created_at), desc(Sale.id))
     
     # Total count for pagination
     count_query = select(func.count()).select_from(query.subquery())

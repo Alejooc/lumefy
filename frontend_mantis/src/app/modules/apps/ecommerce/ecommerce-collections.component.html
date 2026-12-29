@@ -1,7 +1,7 @@
+<app-panel-header class="d-print-none" heading="Colecciones"></app-panel-header>
 <div class="ecommerce-section">
   <div class="section-header d-flex justify-content-between align-items-start flex-wrap gap-2">
     <div>
-      <h4 class="mb-1">Colecciones</h4>
       <p class="text-muted mb-0">Gestiona las colecciones desde un listado principal y entra a una vista separada para productos y configuracion.</p>
     </div>
     <div class="d-flex gap-2 align-items-center flex-wrap">
@@ -13,23 +13,34 @@
         <span class="settings-pill"><i class="ti ti-building-store me-1"></i>{{ storefronts[0].name }}</span>
       }
       @if (viewMode === 'list') {
-        <button class="btn btn-primary btn-sm" (click)="startNewCollection()" [disabled]="!selectedStorefrontId">Crear coleccion</button>
+        <button class="btn" appPanelAction="primary" (click)="startNewCollection()" [disabled]="!selectedStorefrontId">Crear coleccion</button>
       } @else {
-        <button class="btn btn-outline-secondary btn-sm" (click)="backToList()">Volver al listado</button>
+        <button class="btn" appPanelAction="secondary" (click)="backToList()">Volver al listado</button>
       }
     </div>
   </div>
 
   @if (viewMode === 'list') {
-    <div class="card">
+    <div class="card collection-index">
       <div class="card-body">
         <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
           <div>
             <h5 class="mb-0">Listado de colecciones</h5>
             <small class="text-muted">Crea colecciones manuales o automáticas y mantenlas organizadas.</small>
           </div>
-          <div class="collection-list-summary"><span class="badge bg-light text-dark">{{ filteredCollections.length }} de {{ collections.length }}</span><input aria-label="Buscar colección" class="form-control form-control-sm" [(ngModel)]="collectionSearch" placeholder="Buscar colección" /></div>
+          <div class="collection-list-summary">
+            <span class="badge bg-light text-dark">{{ collections.length }} en esta página</span>
+            <input id="collection-search" aria-label="Buscar colección" class="form-control form-control-sm" [(ngModel)]="collectionSearch" (keyup.enter)="searchCollections()" placeholder="Buscar colección" />
+            <button type="button" class="btn" appPanelAction="secondary" (click)="searchCollections()">Buscar</button>
+            <button type="button" class="btn" appPanelAction="quiet" (click)="collectionSearch = ''; searchCollections()">Limpiar</button>
+          </div>
         </div>
+
+        @if (listError) {
+          <div class="alert alert-danger" role="alert">{{ listError }}
+            <button type="button" class="btn" appPanelAction="secondary" (click)="loadCollections()">Reintentar</button>
+          </div>
+        }
 
         @if (!selectedStorefrontId) {
           <div class="empty-state border rounded p-4 text-center text-muted">
@@ -37,21 +48,20 @@
             <small>Necesitas elegir la tienda para ver sus colecciones.</small>
           </div>
         }
-
-        @if (selectedStorefrontId && collections.length === 0) {
+        @if (selectedStorefrontId && !loading && !listError && collections.length === 0 && !collectionSearch) {
           <div class="empty-state border rounded p-4 text-center text-muted">
             <p class="mb-1">No hay colecciones creadas</p>
             <small>Crea la primera para organizar el catalogo del ecommerce.</small>
           </div>
         }
 
-        @if (selectedStorefrontId && collections.length > 0 && filteredCollections.length === 0) {
+        @if (selectedStorefrontId && !loading && !listError && collections.length === 0 && collectionSearch) {
           <div class="empty-state border rounded p-4 text-center text-muted"><p class="mb-1">No encontramos esa colección</p><small>Prueba con otro nombre o slug.</small></div>
         }
 
         @if (selectedStorefrontId && filteredCollections.length > 0) {
-          <div class="table-responsive">
-            <table class="table align-middle">
+          <div class="table-responsive" tabindex="0" role="region" aria-label="Tabla de colecciones">
+            <table appPanelTable class="table align-middle">
               <thead>
                 <tr>
                   <th>Coleccion</th>
@@ -69,18 +79,21 @@
                       <strong class="d-block">{{ collection.name }}</strong>
                       <small class="text-muted">{{ collection.description || 'Sin descripcion' }}</small>
                     </td>
-                    <td>/{{ collection.slug }}</td>
-                    <td><span class="badge" [class.bg-success]="collection.is_visible" [class.bg-secondary]="!collection.is_visible">{{ collection.is_visible ? 'Visible' : 'Oculta' }}</span><span class="badge ms-1" [class.bg-primary]="collection.collection_mode === 'automated'" [class.bg-light]="collection.collection_mode !== 'automated'" [class.text-dark]="collection.collection_mode !== 'automated'">{{ collection.collection_mode === 'automated' ? 'Automática' : 'Manual' }}</span></td>
-                    <td>{{ collection.is_featured ? 'Si' : 'No' }}</td>
-                    <td>{{ collection.sort_order }}</td>
+                    <td data-label="Identificador">/{{ collection.slug }}</td>
+                    <td data-label="Estado"><span class="badge" [class.bg-success]="collection.is_visible" [class.bg-secondary]="!collection.is_visible">{{ collection.is_visible ? 'Visible' : 'Oculta' }}</span><span class="badge ms-1" [class.bg-primary]="collection.collection_mode === 'automated'" [class.bg-light]="collection.collection_mode !== 'automated'" [class.text-dark]="collection.collection_mode !== 'automated'">{{ collection.collection_mode === 'automated' ? 'Automática' : 'Manual' }}</span></td>
+                    <td data-label="Destacada">{{ collection.is_featured ? 'Si' : 'No' }}</td>
+                    <td data-label="Orden">{{ collection.sort_order }}</td>
                     <td class="text-end">
-                      <button class="btn btn-outline-primary btn-sm" (click)="openCollection(collection.id)">Editar</button>
+                      <button class="btn" appPanelAction="secondary" (click)="openCollection(collection.id)">Editar</button>
                     </td>
                   </tr>
                 }
               </tbody>
             </table>
           </div>
+        }
+        @if (selectedStorefrontId && !loading && !listError) {
+          <app-panel-pagination [page]="page" [count]="collections.length" [hasNext]="hasNext" noun="colecciones" singularNoun="colección" (previous)="changePage(-1)" (nextPage)="changePage(1)"></app-panel-pagination>
         }
       </div>
     </div>
@@ -102,11 +115,11 @@
               </small>
             </div>
             <div class="d-flex gap-2">
-              <button class="btn btn-outline-secondary btn-sm" (click)="toggleConfigPanel()">
+              <button class="btn" appPanelAction="secondary" (click)="toggleConfigPanel()">
                 {{ showConfigPanel ? 'Ocultar configuracion' : 'Abrir configuracion' }}
               </button>
               @if (!selectedCollectionId) {
-                <button class="btn btn-primary btn-sm" (click)="save()" [disabled]="saving || !selectedStorefrontId">Crear coleccion</button>
+                <button class="btn" appPanelAction="primary" (click)="save()" [disabled]="saving || !selectedStorefrontId">Crear coleccion</button>
               }
             </div>
           </div>
@@ -150,14 +163,14 @@
                 </div>
                 <div class="col-md-6">
                   <div class="form-check form-switch mt-2">
-                    <input class="form-check-input" type="checkbox" [(ngModel)]="form.is_visible" />
-                    <label class="form-check-label">Visible en tienda</label>
+                    <input id="ecommerce-form-is_visible" class="form-check-input" type="checkbox" [(ngModel)]="form.is_visible" />
+                <label class="form-check-label" for="ecommerce-form-is_visible">Visible en tienda</label>
                   </div>
                 </div>
                 <div class="col-md-6">
                   <div class="form-check form-switch mt-2">
-                    <input class="form-check-input" type="checkbox" [(ngModel)]="form.is_featured" />
-                    <label class="form-check-label">Destacada</label>
+                    <input id="ecommerce-form-is_featured" class="form-check-input" type="checkbox" [(ngModel)]="form.is_featured" />
+                <label class="form-check-label" for="ecommerce-form-is_featured">Destacada</label>
                   </div>
                 </div>
               </div>
@@ -221,8 +234,8 @@
                       @if (rule.field === 'vendor') {
                         <div class="ms-4 mb-2 d-flex align-items-center gap-2 flex-wrap">
                           <span class="small text-muted">Regla heredada: proveedor o marca.</span>
-                          <button type="button" class="btn btn-sm btn-outline-primary" [disabled]="legacyConversionLoading" (click)="previewLegacyRuleConversion(ruleIndex, 'supplier')">Comparar como proveedor</button>
-                          <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="legacyConversionLoading" (click)="previewLegacyRuleConversion(ruleIndex, 'brand')">Comparar como marca</button>
+                          <button type="button" class="btn" appPanelAction="secondary" [disabled]="legacyConversionLoading" (click)="previewLegacyRuleConversion(ruleIndex, 'supplier')">Comparar como proveedor</button>
+                          <button type="button" class="btn" appPanelAction="secondary" [disabled]="legacyConversionLoading" (click)="previewLegacyRuleConversion(ruleIndex, 'brand')">Comparar como marca</button>
                         </div>
                         @if (legacyConversionError) { <div class="ms-4 mb-2 small text-danger" role="alert">{{ legacyConversionError }}</div> }
                         @if (legacyConversionComparison?.index === ruleIndex) {
@@ -230,8 +243,8 @@
                             <div>Antes: {{ legacyConversionComparison.before.included_count }} productos incluidos.</div>
                             <div>Después como {{ legacyConversionComparison.target === 'supplier' ? 'proveedor' : 'marca' }}: {{ legacyConversionComparison.after.included_count }} incluidos.</div>
                             <div>Diferencia: {{ legacyConversionComparison.after.included_count - legacyConversionComparison.before.included_count }} producto(s).</div>
-                            <button type="button" class="btn btn-sm btn-primary mt-2" (click)="confirmLegacyRuleConversion()">Usar esta conversión</button>
-                            <button type="button" class="btn btn-sm btn-link mt-2" (click)="legacyConversionComparison = null">Cancelar</button>
+                            <button type="button" class="btn mt-2" appPanelAction="primary" (click)="confirmLegacyRuleConversion()">Usar esta conversión</button>
+                            <button type="button" class="btn mt-2" appPanelAction="quiet" (click)="legacyConversionComparison = null">Cancelar</button>
                           </div>
                         }
                       }
@@ -245,7 +258,7 @@
                         @for (operator of availableOperators(ruleDraft.field); track operator.value) { <option [value]="operator.value">{{ operator.label }}</option> }
                       </select>
                       <input class="form-control" [type]="ruleDraft.field === 'price' || ruleDraft.field === 'inventory' ? 'number' : 'text'" [(ngModel)]="ruleDraft.value" (keyup.enter)="addRule()" placeholder="Valor de la condición" aria-label="Nuevo valor de regla" />
-                      <button type="button" class="btn btn-outline-primary" (click)="addRule()"><i class="ti ti-plus me-1"></i>Agregar condición</button>
+                      <button type="button" class="btn" appPanelAction="secondary" (click)="addRule()"><i class="ti ti-plus me-1"></i>Agregar condición</button>
                     </div>
 
                     @if (rulePreviewError) {
@@ -266,8 +279,8 @@
                     <div class="d-flex justify-content-between align-items-center gap-2 mt-3 flex-wrap">
                       <small class="text-muted"><i class="ti ti-info-circle me-1"></i>La vista previa usa exactamente el mismo evaluador del storefront.</small>
                       <div class="d-flex gap-2">
-                        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="refreshRulePreview()" [disabled]="rulePreviewLoading || !rulePreviewIsAvailable"><i class="ti ti-refresh me-1"></i>Actualizar vista previa</button>
-                        <button type="button" class="btn btn-primary btn-sm" (click)="saveRules()" [disabled]="ruleSaving || collectionRulesLoading || !!collectionRulesLoadError || !selectedCollectionId || !rulePreviewIsAvailable">
+                        <button type="button" class="btn" appPanelAction="secondary" (click)="refreshRulePreview()" [disabled]="rulePreviewLoading || !rulePreviewIsAvailable"><i class="ti ti-refresh me-1"></i>Actualizar vista previa</button>
+                        <button type="button" class="btn" appPanelAction="primary" (click)="saveRules()" [disabled]="ruleSaving || collectionRulesLoading || !!collectionRulesLoadError || !selectedCollectionId || !rulePreviewIsAvailable">
                         @if (ruleSaving) {
                           <span class="spinner-border spinner-border-sm me-1"></span>
                         } @else {
@@ -282,8 +295,8 @@
               </div>
 
               <div class="d-flex justify-content-end gap-2 mt-3">
-                <button class="btn btn-outline-secondary" (click)="showConfigPanel = false">Cerrar</button>
-                <button class="btn btn-primary" (click)="save()" [disabled]="saving || !selectedStorefrontId || collectionRulesLoading || !!collectionRulesLoadError">
+                <button class="btn" appPanelAction="secondary" (click)="showConfigPanel = false">Cerrar</button>
+                <button class="btn" appPanelAction="primary" (click)="save()" [disabled]="saving || !selectedStorefrontId || collectionRulesLoading || !!collectionRulesLoadError">
                   {{ selectedCollectionId ? 'Guardar cambios' : 'Crear coleccion' }}
                 </button>
               </div>
@@ -307,7 +320,7 @@
                     <span class="badge collection-excluded-badge">{{ excludedProducts.length }} excluidos</span>
                   }
                   @if (form.collection_mode !== 'automated') {
-                    <button class="btn btn-outline-primary btn-sm" (click)="openAddProductsModal()" [disabled]="collectionProductsLoading || !!collectionProductsLoadError">Agregar productos</button>
+                    <button class="btn" appPanelAction="secondary" (click)="openAddProductsModal()" [disabled]="collectionProductsLoading || !!collectionProductsLoadError">Agregar productos</button>
                   } @else {
                     <span class="collection-automation-lock"><i class="ti ti-sparkles me-1"></i>Reglas + exclusiones manuales</span>
                   }
@@ -353,7 +366,7 @@
                 </div>
                 <div class="col-12 d-flex justify-content-between align-items-center gap-2 flex-wrap">
                   <small class="text-muted">{{ filteredLinkedProducts.length }} producto(s) coinciden con estos filtros.</small>
-                  <button type="button" class="btn btn-link btn-sm p-0" (click)="clearLinkedFilters()">Limpiar filtros</button>
+                  <button type="button" class="btn p-0" appPanelAction="quiet" (click)="clearLinkedFilters()">Limpiar filtros</button>
                 </div>
               </div>
 
@@ -396,8 +409,8 @@
             }
 
             @if (selectedCollectionId && linkedProducts.length > 0) {
-              <div class="table-responsive">
-                <table class="table align-middle">
+              <div class="table-responsive" tabindex="0" role="region" aria-label="Tabla de colecciones">
+                <table appPanelTable class="table align-middle">
                   <thead>
                     <tr>
                       <th class="table-check-cell"></th>
@@ -450,7 +463,7 @@
                   <input class="form-control form-control-sm" [(ngModel)]="excludedSearch" placeholder="Buscar excluidos" />
                 </div>
                 <div class="table-responsive mt-3">
-                  <table class="table align-middle mb-0">
+                  <table appPanelTable class="table align-middle mb-0">
                     <thead>
                       <tr><th>Producto</th><th>Slug</th><th>Precio</th><th class="text-end">Acciones</th></tr>
                     </thead>
@@ -460,7 +473,7 @@
                           <td><strong>{{ productLabel(item) }}</strong></td>
                           <td>/{{ item.slug }}</td>
                           <td>{{ priceLabel(item) }}</td>
-                          <td class="text-end"><button class="btn btn-outline-primary btn-sm" (click)="restoreExcludedProduct(item.id)" [disabled]="saving">Restaurar</button></td>
+                          <td class="text-end"><button class="btn" appPanelAction="secondary" (click)="restoreExcludedProduct(item.id)" [disabled]="saving">Restaurar</button></td>
                         </tr>
                       }
                     </tbody>
@@ -484,7 +497,7 @@
               <h5 class="mb-1">Agregar productos a la coleccion</h5>
               <small class="text-muted">Filtra, selecciona varios productos y agregalos en una sola accion.</small>
             </div>
-            <button class="btn btn-outline-secondary btn-sm" (click)="closeAddProductsModal()">Cerrar</button>
+            <button class="btn" appPanelAction="secondary" (click)="closeAddProductsModal()">Cerrar</button>
           </div>
 
           <div class="row g-3 mb-3">
@@ -514,7 +527,7 @@
                 </div>
                 <div class="col-12 d-flex justify-content-between align-items-center gap-2 flex-wrap">
                   <small class="text-muted"><strong>{{ filteredAvailableProducts.length }}</strong> producto(s) disponibles con estos filtros.</small>
-                  <button type="button" class="btn btn-link btn-sm p-0" (click)="clearAvailableFilters()">Limpiar filtros</button>
+                  <button type="button" class="btn p-0" appPanelAction="quiet" (click)="clearAvailableFilters()">Limpiar filtros</button>
                 </div>
           </div>
 
@@ -555,7 +568,7 @@
 
           @if (!productsLoading && filteredAvailableProducts.length > 0) {
             <div class="table-responsive collection-modal__table">
-              <table class="table align-middle">
+              <table appPanelTable class="table align-middle">
                 <thead>
                   <tr>
                     <th class="table-check-cell"></th>
@@ -591,8 +604,8 @@
           }
 
           <div class="d-flex justify-content-end gap-2 mt-3">
-            <button class="btn btn-outline-secondary" (click)="closeAddProductsModal()">Cancelar</button>
-            <button class="btn btn-primary" (click)="addSelectedProducts()" [disabled]="selectedAvailableProductIds.length === 0 || saving">
+            <button class="btn" appPanelAction="secondary" (click)="closeAddProductsModal()">Cancelar</button>
+            <button class="btn" appPanelAction="primary" (click)="addSelectedProducts()" [disabled]="selectedAvailableProductIds.length === 0 || saving">
               Agregar seleccionados
             </button>
           </div>

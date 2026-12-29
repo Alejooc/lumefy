@@ -1,0 +1,1083 @@
+[
+  {
+    "path": "/admin/dashboard",
+    "width": 360,
+    "title": "Administración de Lumefy",
+    "headingWidth": 296,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": [
+      [
+        "DIV",
+        "header-wrapper",
+        490
+      ],
+      [
+        "DIV",
+        "",
+        475
+      ],
+      [
+        "APP-NAV-RIGHT",
+        "",
+        475
+      ],
+      [
+        "UL",
+        "list-unstyled",
+        475
+      ],
+      [
+        "LI",
+        "pc-h-item scope-indicator",
+        377
+      ],
+      [
+        "SPAN",
+        "scope-chip scope-global",
+        371
+      ],
+      [
+        "SPAN",
+        "",
+        363
+      ],
+      [
+        "LI",
+        "pc-h-item notifications-menu dropdown",
+        426
+      ]
+    ]
+  },
+  {
+    "path": "/admin/dashboard",
+    "width": 768,
+    "title": "Administración de Lumefy",
+    "headingWidth": 672,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/dashboard",
+    "width": 1440,
+    "title": "Administración de Lumefy",
+    "headingWidth": 1084,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/dashboard",
+    "width": 720,
+    "title": "Administración de Lumefy",
+    "headingWidth": 656,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/companies",
+    "width": 360,
+    "title": "Empresas",
+    "headingWidth": 296,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": [
+      [
+        "DIV",
+        "header-wrapper",
+        376
+      ]
+    ]
+  },
+  {
+    "path": "/admin/companies",
+    "width": 768,
+    "title": "Empresas",
+    "headingWidth": 672,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/companies",
+    "width": 1440,
+    "title": "Empresas",
+    "headingWidth": 1084,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/companies",
+    "width": 720,
+    "title": "Empresas",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/companies/new",
+    "width": 360,
+    "title": "Formulario de empresa",
+    "headingWidth": 281,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": [
+      [
+        "DIV",
+        "header-wrapper",
+        376
+      ]
+    ]
+  },
+  {
+    "path": "/admin/companies/new",
+    "width": 768,
+    "title": "Formulario de empresa",
+    "headingWidth": 657,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/companies/new",
+    "width": 1440,
+    "title": "Formulario de empresa",
+    "headingWidth": 1069,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/companies/new",
+    "width": 720,
+    "title": "Formulario de empresa",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/companies/edit/company-qa",
+    "width": 360,
+    "title": "Formulario de empresa",
+    "headingWidth": 281,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": [
+      [
+        "DIV",
+        "header-wrapper",
+        376
+      ]
+    ]
+  },
+  {
+    "path": "/admin/companies/edit/company-qa",
+    "width": 768,
+    "title": "Formulario de empresa",
+    "headingWidth": 657,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/companies/edit/company-qa",
+    "width": 1440,
+    "title": "Formulario de empresa",
+    "headingWidth": 1069,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/companies/edit/company-qa",
+    "width": 720,
+    "title": "Formulario de empresa",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/plans",
+    "width": 360,
+    "title": "Planes",
+    "headingWidth": 296,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": [
+      [
+        "DIV",
+        "header-wrapper",
+        376
+      ]
+    ]
+  },
+  {
+    "path": "/admin/plans",
+    "width": 768,
+    "title": "Planes",
+    "headingWidth": 672,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/plans",
+    "width": 1440,
+    "title": "Planes",
+    "headingWidth": 1084,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/plans",
+    "width": 720,
+    "title": "Planes",
+    "headingWidth": 656,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/plans/new",
+    "width": 360,
+    "title": "Formulario de plan",
+    "headingWidth": 281,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": [
+      [
+        "DIV",
+        "header-wrapper",
+        376
+      ]
+    ]
+  },
+  {
+    "path": "/admin/plans/new",
+    "width": 768,
+    "title": "Formulario de plan",
+    "headingWidth": 657,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/plans/new",
+    "width": 1440,
+    "title": "Formulario de plan",
+    "headingWidth": 1069,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/plans/new",
+    "width": 720,
+    "title": "Formulario de plan",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/plans/edit/plan-qa",
+    "width": 360,
+    "title": "Formulario de plan",
+    "headingWidth": 281,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": [
+      [
+        "DIV",
+        "header-wrapper",
+        376
+      ]
+    ]
+  },
+  {
+    "path": "/admin/plans/edit/plan-qa",
+    "width": 768,
+    "title": "Formulario de plan",
+    "headingWidth": 657,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/plans/edit/plan-qa",
+    "width": 1440,
+    "title": "Formulario de plan",
+    "headingWidth": 1069,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/plans/edit/plan-qa",
+    "width": 720,
+    "title": "Formulario de plan",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/billing",
+    "width": 360,
+    "title": "Cartera y renovaciones",
+    "headingWidth": 296,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": [
+      [
+        "DIV",
+        "header-wrapper",
+        376
+      ]
+    ]
+  },
+  {
+    "path": "/admin/billing",
+    "width": 768,
+    "title": "Cartera y renovaciones",
+    "headingWidth": 672,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/billing",
+    "width": 1440,
+    "title": "Cartera y renovaciones",
+    "headingWidth": 1084,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/billing",
+    "width": 720,
+    "title": "Cartera y renovaciones",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/users",
+    "width": 360,
+    "title": "Usuarios de plataforma",
+    "headingWidth": 296,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": [
+      [
+        "DIV",
+        "header-wrapper",
+        376
+      ],
+      [
+        "TR",
+        "",
+        597
+      ],
+      [
+        "TH",
+        "",
+        423
+      ],
+      [
+        "TH",
+        "",
+        508
+      ],
+      [
+        "TH",
+        "",
+        597
+      ]
+    ]
+  },
+  {
+    "path": "/admin/users",
+    "width": 768,
+    "title": "Usuarios de plataforma",
+    "headingWidth": 672,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/users",
+    "width": 1440,
+    "title": "Usuarios de plataforma",
+    "headingWidth": 1084,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/users",
+    "width": 720,
+    "title": "Usuarios de plataforma",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/settings",
+    "width": 360,
+    "title": "Configuración SaaS",
+    "headingWidth": 281,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": [
+      [
+        "DIV",
+        "header-wrapper",
+        376
+      ]
+    ]
+  },
+  {
+    "path": "/admin/settings",
+    "width": 768,
+    "title": "Configuración SaaS",
+    "headingWidth": 672,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/settings",
+    "width": 1440,
+    "title": "Configuración SaaS",
+    "headingWidth": 1084,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/settings",
+    "width": 720,
+    "title": "Configuración SaaS",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/notifications/send",
+    "width": 360,
+    "title": "Enviar notificación",
+    "headingWidth": 281,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": [
+      [
+        "DIV",
+        "header-wrapper",
+        376
+      ]
+    ]
+  },
+  {
+    "path": "/admin/notifications/send",
+    "width": 768,
+    "title": "Enviar notificación",
+    "headingWidth": 657,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/notifications/send",
+    "width": 1440,
+    "title": "Enviar notificación",
+    "headingWidth": 1069,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/notifications/send",
+    "width": 720,
+    "title": "Enviar notificación",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/notifications/templates",
+    "width": 360,
+    "title": "Plantillas de notificación",
+    "headingWidth": 296,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": [
+      [
+        "DIV",
+        "header-wrapper",
+        376
+      ]
+    ]
+  },
+  {
+    "path": "/admin/notifications/templates",
+    "width": 768,
+    "title": "Plantillas de notificación",
+    "headingWidth": 672,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/notifications/templates",
+    "width": 1440,
+    "title": "Plantillas de notificación",
+    "headingWidth": 1084,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/notifications/templates",
+    "width": 720,
+    "title": "Plantillas de notificación",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/landing-cms",
+    "width": 360,
+    "title": "Editor de página pública",
+    "headingWidth": 281,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": [
+      [
+        "DIV",
+        "header-wrapper",
+        376
+      ]
+    ]
+  },
+  {
+    "path": "/admin/landing-cms",
+    "width": 768,
+    "title": "Editor de página pública",
+    "headingWidth": 672,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/landing-cms",
+    "width": 1440,
+    "title": "Editor de página pública",
+    "headingWidth": 1084,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/landing-cms",
+    "width": 720,
+    "title": "Editor de página pública",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/company/profile",
+    "width": 360,
+    "title": "Perfil de empresa",
+    "headingWidth": 281,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/company/profile",
+    "width": 768,
+    "title": "Perfil de empresa",
+    "headingWidth": 657,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/company/profile",
+    "width": 1440,
+    "title": "Perfil de empresa",
+    "headingWidth": 1069,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/company/profile",
+    "width": 720,
+    "title": "Perfil de empresa",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/branches",
+    "width": 360,
+    "title": "Sucursales",
+    "headingWidth": 296,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/branches",
+    "width": 768,
+    "title": "Sucursales",
+    "headingWidth": 672,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/branches",
+    "width": 1440,
+    "title": "Sucursales",
+    "headingWidth": 1084,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/branches",
+    "width": 720,
+    "title": "Sucursales",
+    "headingWidth": 656,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/branches/create",
+    "width": 360,
+    "title": "Formulario de sucursal",
+    "headingWidth": 296,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/branches/create",
+    "width": 768,
+    "title": "Formulario de sucursal",
+    "headingWidth": 672,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/branches/create",
+    "width": 1440,
+    "title": "Formulario de sucursal",
+    "headingWidth": 1084,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/branches/create",
+    "width": 720,
+    "title": "Formulario de sucursal",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/users",
+    "width": 360,
+    "title": "Usuarios",
+    "headingWidth": 296,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/users",
+    "width": 768,
+    "title": "Usuarios",
+    "headingWidth": 672,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/users",
+    "width": 1440,
+    "title": "Usuarios",
+    "headingWidth": 1084,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/users",
+    "width": 720,
+    "title": "Usuarios",
+    "headingWidth": 656,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/users/new",
+    "width": 360,
+    "title": "Formulario de usuario",
+    "headingWidth": 296,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/users/new",
+    "width": 768,
+    "title": "Formulario de usuario",
+    "headingWidth": 672,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/users/new",
+    "width": 1440,
+    "title": "Formulario de usuario",
+    "headingWidth": 1084,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/users/new",
+    "width": 720,
+    "title": "Formulario de usuario",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/users/roles",
+    "width": 360,
+    "title": "Roles y permisos",
+    "headingWidth": 281,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/users/roles",
+    "width": 768,
+    "title": "Roles y permisos",
+    "headingWidth": 657,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/users/roles",
+    "width": 1440,
+    "title": "Roles y permisos",
+    "headingWidth": 1069,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/users/roles",
+    "width": 720,
+    "title": "Roles y permisos",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/audit",
+    "width": 360,
+    "title": "Auditoría",
+    "headingWidth": 281,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/audit",
+    "width": 768,
+    "title": "Auditoría",
+    "headingWidth": 672,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/audit",
+    "width": 1440,
+    "title": "Auditoría",
+    "headingWidth": 1084,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/audit",
+    "width": 720,
+    "title": "Auditoría",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/settings/health",
+    "width": 360,
+    "title": "Estado del sistema",
+    "headingWidth": 281,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": [
+      [
+        "DIV",
+        "header-wrapper",
+        376
+      ]
+    ]
+  },
+  {
+    "path": "/settings/health",
+    "width": 768,
+    "title": "Estado del sistema",
+    "headingWidth": 657,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/settings/health",
+    "width": 1440,
+    "title": "Estado del sistema",
+    "headingWidth": 1069,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/settings/health",
+    "width": 720,
+    "title": "Estado del sistema",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/settings/database",
+    "width": 360,
+    "title": "Estadísticas de base de datos",
+    "headingWidth": 296,
+    "headingLines": 2,
+    "overflow": false,
+    "outside": [
+      [
+        "DIV",
+        "header-wrapper",
+        376
+      ]
+    ]
+  },
+  {
+    "path": "/settings/database",
+    "width": 768,
+    "title": "Estadísticas de base de datos",
+    "headingWidth": 672,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/settings/database",
+    "width": 1440,
+    "title": "Estadísticas de base de datos",
+    "headingWidth": 1084,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/settings/database",
+    "width": 720,
+    "title": "Estadísticas de base de datos",
+    "headingWidth": 656,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/profile/view",
+    "width": 360,
+    "title": "Mi perfil",
+    "headingWidth": 281,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/profile/view",
+    "width": 768,
+    "title": "Mi perfil",
+    "headingWidth": 672,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/profile/view",
+    "width": 1440,
+    "title": "Mi perfil",
+    "headingWidth": 1084,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/profile/view",
+    "width": 720,
+    "title": "Mi perfil",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/profile/edit",
+    "width": 360,
+    "title": "Editar perfil",
+    "headingWidth": 281,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/profile/edit",
+    "width": 768,
+    "title": "Editar perfil",
+    "headingWidth": 672,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/profile/edit",
+    "width": 1440,
+    "title": "Editar perfil",
+    "headingWidth": 1084,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/profile/edit",
+    "width": 720,
+    "title": "Editar perfil",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/dashboard/default",
+    "width": 360,
+    "title": "Resumen del comercio",
+    "headingWidth": 296,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/dashboard/default",
+    "width": 768,
+    "title": "Resumen del comercio",
+    "headingWidth": 672,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/dashboard/default",
+    "width": 1440,
+    "title": "Resumen del comercio",
+    "headingWidth": 1084,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/dashboard/default",
+    "width": 720,
+    "title": "Resumen del comercio",
+    "headingWidth": 656,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/units-of-measure",
+    "width": 360,
+    "title": "Unidades de medida",
+    "headingWidth": 296,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/units-of-measure",
+    "width": 768,
+    "title": "Unidades de medida",
+    "headingWidth": 672,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/units-of-measure",
+    "width": 1440,
+    "title": "Unidades de medida",
+    "headingWidth": 1084,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/units-of-measure",
+    "width": 720,
+    "title": "Unidades de medida",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  }
+]

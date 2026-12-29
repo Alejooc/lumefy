@@ -1,0 +1,10 @@
+{
+  "verified": true,
+  "detailById": true,
+  "loadRetry": true,
+  "widths": [
+    360,
+    768,
+    1440
+  ]
+}

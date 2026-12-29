@@ -1,8 +1,9 @@
 from typing import Annotated, Any, List
 from html import escape
-from fastapi import APIRouter, Depends, Header, HTTPException
+import unicodedata
+from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import func, select
+from sqlalchemy import String, cast, func, or_, select
 from sqlalchemy.orm import selectinload
 from app.core.database import get_db
 from app.models.return_order import ReturnOrder, ReturnOrderItem, ReturnStatus, ReturnType
@@ -50,8 +51,11 @@ def _return_options():
 @router.get("", response_model=List[schemas.ReturnOrderResponse])
 async def list_returns(
     db: AsyncSession = Depends(get_db),
-    sale_id: str = None,
-    status: str = None,
+    sale_id: uuid.UUID | None = None,
+    status: ReturnStatus | None = None,
+    search: Annotated[str | None, Query(max_length=120)] = None,
+    skip: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int | None, Query(ge=1, le=200)] = None,
     current_user: User = Depends(PermissionChecker("view_sales")),
 ) -> Any:
     """List return orders for the company."""
@@ -62,7 +66,16 @@ async def list_returns(
         query = query.where(ReturnOrder.sale_id == sale_id)
     if status:
         query = query.where(ReturnOrder.status == status)
-    query = query.order_by(ReturnOrder.created_at.desc())
+    if search and search.strip():
+        term = "".join(c for c in unicodedata.normalize("NFD", search.strip()) if not unicodedata.combining(c))
+        term = term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        pattern = f"%{term}%"
+        matches = lambda column: func.lumefy_unaccent(column).ilike(pattern, escape="\\")
+        query = query.where(or_(matches(cast(ReturnOrder.id, String)), matches(cast(ReturnOrder.sale_id, String)),
+            matches(ReturnOrder.reason), matches(ReturnOrder.refund_reference), ReturnOrder.creator.has(matches(User.full_name))))
+    query = query.order_by(ReturnOrder.created_at.desc(), ReturnOrder.id.desc()).offset(skip)
+    if limit is not None:
+        query = query.limit(limit)
     result = await db.execute(query)
     return result.scalars().all()
 

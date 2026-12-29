@@ -1,17 +1,13 @@
 <div class="row">
   <div class="col-sm-12">
-    <div class="card product-form-card">
-      <div class="card-header d-flex justify-content-between align-items-center">
-        <div>
-          <h5 class="mb-1">{{ isEditMode ? 'Editar producto' : 'Nuevo producto' }}</h5>
-          <small class="text-muted">Completa los datos esenciales y guarda cuando termines.</small>
-        </div>
-        <button type="button" class="btn btn-outline-secondary btn-sm" routerLink="/products" [queryParams]="returnQueryParams">
+    <app-panel-header [heading]="isEditMode ? 'Editar producto' : 'Nuevo producto'">
+        <button type="button" class="btn" appPanelAction="quiet" routerLink="/products" [queryParams]="returnQueryParams">
           <i class="ti ti-arrow-left"></i> Volver al catálogo
         </button>
-      </div>
+    </app-panel-header>
+    <div class="card product-form-card">
       <div class="card-body">
-        <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <form [formGroup]="form" appPanelForm (panelInvalid)="focusInvalidSection($event)" (ngSubmit)="onSubmit()">
           <ul class="nav nav-tabs mb-4 product-form-tabs" role="tablist">
             <li class="nav-item">
               <button type="button" id="product-tab-general" role="tab" class="nav-link"
@@ -62,15 +58,15 @@
                 <div class="col-md-8">
                   <div class="row mb-3">
                     <div class="col-md-8">
-                      <label class="form-label" for="product-name">Nombre <span class="text-danger">*</span></label>
-                      <input id="product-name" type="text" class="form-control" formControlName="name" placeholder="Nombre del producto">
-                      @if (form.get('name')?.invalid && form.get('name')?.touched) {
-                        <div class="text-danger small mt-1">El nombre es requerido</div>
-                      }
+                      <app-panel-field #nameField controlId="product-name" label="Nombre" [required]="true"
+                        [error]="form.get('name')?.invalid && form.get('name')?.touched ? 'El nombre es obligatorio.' : ''">
+                        <input id="product-name" aria-required="true" type="text" class="form-control" formControlName="name" placeholder="Nombre del producto"
+                          [attr.aria-describedby]="nameField.describedBy" [attr.aria-invalid]="!!(form.get('name')?.invalid && form.get('name')?.touched)">
+                      </app-panel-field>
                     </div>
                     <div class="col-md-4">
-                      <label class="form-label">Tipo</label>
-                      <select aria-label="Tipo" class="form-select" formControlName="product_type">
+                      <label class="form-label" for="product-field-product-type">Tipo</label>
+                      <select id="product-field-product-type" aria-label="Tipo" class="form-select" formControlName="product_type">
                         @for (t of productTypes; track t) {
                           <option [value]="t.value">{{ t.label }}</option>
                         }
@@ -80,16 +76,16 @@
 
                   <div class="row mb-3">
                     <div class="col-md-4">
-                      <label class="form-label">SKU</label>
-                      <input aria-label="SKU" type="text" class="form-control" formControlName="sku" placeholder="Codigo SKU">
+                      <label class="form-label" for="product-field-sku">SKU</label>
+                      <input id="product-field-sku" aria-label="SKU" type="text" class="form-control" formControlName="sku" placeholder="Codigo SKU">
                     </div>
                     <div class="col-md-4">
-                      <label class="form-label">Codigo de Barras</label>
-                      <input aria-label="Codigo de Barras" type="text" class="form-control" formControlName="barcode" placeholder="EAN / UPC">
+                      <label class="form-label" for="product-field-barcode">Codigo de Barras</label>
+                      <input id="product-field-barcode" aria-label="Codigo de Barras" type="text" class="form-control" formControlName="barcode" placeholder="EAN / UPC">
                     </div>
                     <div class="col-md-4">
-                      <label class="form-label">Referencia Interna</label>
-                      <input aria-label="Referencia Interna" type="text" class="form-control" formControlName="internal_reference" placeholder="Ref. interna">
+                      <label class="form-label" for="product-field-internal-reference">Referencia Interna</label>
+                      <input id="product-field-internal-reference" aria-label="Referencia Interna" type="text" class="form-control" formControlName="internal_reference" placeholder="Ref. interna">
                     </div>
                   </div>
 
@@ -140,7 +136,7 @@
                     <label class="form-label">Imágenes del producto</label>
                     <div class="d-grid gap-2">
                       <input type="file" #fileInput class="d-none" multiple accept="image/*" (change)="uploadImages($event)">
-                      <button type="button" class="btn btn-outline-primary" (click)="fileInput.click()" [disabled]="isUploading">
+                      <button type="button" class="btn" appPanelAction="secondary" (click)="fileInput.click()" [disabled]="isUploading">
                         @if (isUploading) {
                           <span class="spinner-border spinner-border-sm me-1"></span>
                         }
@@ -157,13 +153,13 @@
                           <div class="border rounded p-1 bg-white position-relative gallery-item">
                             <img [src]="displayImageUrl(img.image_url)" class="img-fluid w-100 rounded" style="height: 120px; object-fit: cover;">
                             <div class="gallery-actions">
-                              <button type="button" class="btn btn-danger btn-sm p-1" (click)="removeImage(i)" title="Eliminar">
+                              <button type="button" class="btn p-1" appPanelAction="danger" (click)="removeImage(i)" title="Eliminar">
                                 <i class="ti ti-trash"></i>
                               </button>
                               @if (i !== 0) {
                                 <button
                                   type="button"
-                                  class="btn btn-primary btn-sm p-1 ms-1"
+                                  class="btn p-1 ms-1" appPanelAction="primary"
                                   (click)="setAsMain(i)"
                                   title="Establecer como principal"
                                 >
@@ -215,23 +211,23 @@
               <h6 class="mb-3">Precios</h6>
               <div class="row mb-4">
                 <div class="col-md-3">
-                  <label class="form-label">Precio de Venta <span class="text-danger">*</span></label>
+                  <label class="form-label" for="product-field-price">Precio de Venta <span class="text-danger">*</span></label>
                   <div class="input-group">
                     <span class="input-group-text">$</span>
-                    <input type="number" class="form-control" formControlName="price" min="0" step="0.01">
+                    <input id="product-field-price" type="number" class="form-control" formControlName="price" min="0" step="0.01">
                   </div>
                 </div>
                 <div class="col-md-3">
-                  <label class="form-label">Costo</label>
+                  <label class="form-label" for="product-field-cost">Costo</label>
                   <div class="input-group">
                     <span class="input-group-text">$</span>
-                    <input type="number" class="form-control" formControlName="cost" min="0" step="0.01">
+                    <input id="product-field-cost" type="number" class="form-control" formControlName="cost" min="0" step="0.01">
                   </div>
                 </div>
                 <div class="col-md-2">
-                  <label class="form-label">Impuesto (%)</label>
+                  <label class="form-label" for="product-field-tax-rate">Impuesto (%)</label>
                   <div class="input-group">
-                    <input type="number" class="form-control" formControlName="tax_rate" min="0" max="100" step="0.01">
+                    <input id="product-field-tax-rate" type="number" class="form-control" formControlName="tax_rate" min="0" max="100" step="0.01">
                     <span class="input-group-text">%</span>
                   </div>
                 </div>
@@ -247,7 +243,7 @@
                 <section class="border rounded p-3 mb-4">
                   <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
                     <h6 class="mb-0">Precios y origen</h6>
-                    <button type="button" class="btn btn-sm btn-outline-primary" (click)="loadPricingSources()" [disabled]="pricingLoading">
+                    <button type="button" class="btn" appPanelAction="secondary" (click)="loadPricingSources()" [disabled]="pricingLoading">
                       {{ pricingLoading ? 'Consultando…' : 'Consultar precios' }}
                     </button>
                   </div>
@@ -278,12 +274,12 @@
               <h6 class="mb-3">Medidas y Peso</h6>
               <div class="row mb-4">
                 <div class="col-md-3">
-                  <label class="form-label">Peso (kg)</label>
-                  <input aria-label="Peso (kg)" type="number" class="form-control" formControlName="weight" min="0" step="0.01" placeholder="0.00">
+                  <label class="form-label" for="product-field-weight">Peso (kg)</label>
+                  <input id="product-field-weight" aria-label="Peso (kg)" type="number" class="form-control" formControlName="weight" min="0" step="0.01" placeholder="0.00">
                 </div>
                 <div class="col-md-3">
-                  <label class="form-label">Volumen (L)</label>
-                  <input aria-label="Volumen (L)" type="number" class="form-control" formControlName="volume" min="0" step="0.01" placeholder="0.00">
+                  <label class="form-label" for="product-field-volume">Volumen (L)</label>
+                  <input id="product-field-volume" aria-label="Volumen (L)" type="number" class="form-control" formControlName="volume" min="0" step="0.01" placeholder="0.00">
                 </div>
                 <div class="col-md-3">
                   <label class="form-label">Unidad de Medida</label>
@@ -329,12 +325,12 @@
                   </div>
                 </div>
                 <div class="col-md-3">
-                  <label class="form-label">Stock Minimo</label>
-                  <input aria-label="Stock Minimo" type="number" class="form-control" formControlName="min_stock" min="0">
+                  <label class="form-label" for="product-field-min-stock">Stock Minimo</label>
+                  <input id="product-field-min-stock" aria-label="Stock Minimo" type="number" class="form-control" formControlName="min_stock" min="0">
                 </div>
                 <div class="col-md-3">
-                  <label class="form-label">Trazabilidad</label>
-                  <select aria-label="Trazabilidad" class="form-select" formControlName="tracking_type">
+                  <label class="form-label" for="product-field-tracking-type">Trazabilidad</label>
+                  <select id="product-field-tracking-type" aria-label="Trazabilidad" class="form-select" formControlName="tracking_type">
                     <option value="NONE">Sin seguimiento</option>
                     <option value="LOT">Por lote</option>
                     <option value="SERIAL">Por serial</option>
@@ -351,19 +347,19 @@
                   <strong>Guardado parcial.</strong> {{ variantSaveError }}
                 </div>
               }
-              <div class="d-flex justify-content-between align-items-center mb-3">
+              <div class="product-variant-header d-flex justify-content-between align-items-center mb-3">
                 <div>
-                  <h6 class="mb-0">Variantes del Producto</h6>
-                  <small class="text-muted">Agrega variaciones como talla, color, presentacion, etc.</small>
+                  <h6 class="mb-0">Variantes del producto</h6>
+                  <small class="text-muted">Agrega variaciones como talla, color o presentación.</small>
                 </div>
-                <button type="button" class="btn btn-sm btn-primary" (click)="addVariant()">
+                <button type="button" class="btn" appPanelAction="primary" (click)="addVariant()">
                   <i class="ti ti-plus"></i> Agregar variante
                 </button>
               </div>
 
               @if (variants.length > 0) {
                 <div class="table-responsive">
-                  <table class="table table-sm align-middle">
+                  <table appPanelTable class="table table-sm align-middle">
                     <thead class="table-light">
                       <tr>
                         <th>Nombre</th>
@@ -408,7 +404,7 @@
                             <span class="text-muted small">Se ajusta en Inventario</span>
                           </td>
                           <td class="text-center" data-label="Acción">
-                            <button type="button" class="btn btn-icon btn-outline-danger btn-sm" (click)="removeVariant(i)" title="Eliminar variante" aria-label="Eliminar variante">
+                            <button type="button" class="btn btn-icon btn-outline-danger btn-sm" [disabled]="removingVariant" (click)="removeVariant(i)" title="Eliminar variante" aria-label="Eliminar variante">
                               <i class="ti ti-trash"></i>
                             </button>
                           </td>
@@ -435,7 +431,7 @@
                   <h6 class="mb-1">Abastecimiento</h6>
                   <p class="text-muted small mb-0">Asocia varios proveedores sin cambiar la marca ni duplicar el producto. Costos y SKU son internos.</p>
                 </div>
-                <button type="button" class="btn btn-sm btn-outline-primary" (click)="showQuickSupplierForm = !showQuickSupplierForm">{{ showQuickSupplierForm ? 'Cancelar alta' : 'Crear proveedor rápido' }}</button>
+                <button type="button" class="btn" appPanelAction="secondary" (click)="showQuickSupplierForm = !showQuickSupplierForm">{{ showQuickSupplierForm ? 'Cancelar alta' : 'Crear proveedor rápido' }}</button>
               </div>
               @if (offersError) { <div class="alert alert-danger" role="alert">{{ offersError }}</div> }
               @if (showQuickSupplierForm) {
@@ -446,7 +442,7 @@
                     <div class="col-12 col-md-4"><label class="form-label" for="quick-supplier-email">Correo</label><input id="quick-supplier-email" type="email" class="form-control" [(ngModel)]="quickSupplierEmail" [ngModelOptions]="{standalone: true}" maxlength="255"></div>
                     <div class="col-12 col-md-4"><label class="form-label" for="quick-supplier-phone">Teléfono</label><input id="quick-supplier-phone" class="form-control" [(ngModel)]="quickSupplierPhone" [ngModelOptions]="{standalone: true}" maxlength="100"></div>
                   </div>
-                  <div class="d-flex justify-content-end mt-2"><button type="button" class="btn btn-primary" (click)="createSupplierQuickly()" [disabled]="!quickSupplierName.trim() || quickSupplierSaving">@if (quickSupplierSaving) { <span class="spinner-border spinner-border-sm me-1"></span> }Crear y seleccionar</button></div>
+                  <div class="d-flex justify-content-end mt-2"><button type="button" class="btn" appPanelAction="primary" (click)="createSupplierQuickly()" [disabled]="!quickSupplierName.trim() || quickSupplierSaving">@if (quickSupplierSaving) { <span class="spinner-border spinner-border-sm me-1"></span> }Crear y seleccionar</button></div>
                 </div>
               }
               <div class="row g-2 align-items-end border rounded p-3 mb-3 bg-light">
@@ -488,8 +484,8 @@
                   <input id="offer-lead" type="number" min="0" class="form-control" [(ngModel)]="offerLeadDays" [ngModelOptions]="{standalone: true}"></div>
                 <div class="col-12"><label><input type="checkbox" [(ngModel)]="offerPreferred" [ngModelOptions]="{standalone: true}"> Preferido para este alcance</label></div>
                 <div class="col-12 d-flex justify-content-end">
-                  @if (editingOfferId) { <button type="button" class="btn btn-outline-secondary me-2" (click)="cancelOfferEdit()">Cancelar edición</button> }
-                  <button type="button" class="btn btn-outline-primary" (click)="addSupplierOffer()" [disabled]="!offerSupplierId || offersSaving || (offerUnitCost !== null && !offerCurrencyValid)">
+                  @if (editingOfferId) { <button type="button" class="btn me-2" appPanelAction="secondary" (click)="cancelOfferEdit()">Cancelar edición</button> }
+                  <button type="button" class="btn" appPanelAction="secondary" (click)="addSupplierOffer()" [disabled]="!offerSupplierId || offersSaving || (offerUnitCost !== null && !offerCurrencyValid)">
                     @if (offersSaving) { <span class="spinner-border spinner-border-sm me-1"></span> }
                     {{ editingOfferId ? 'Guardar oferta' : 'Asociar proveedor' }}
                   </button>
@@ -501,7 +497,7 @@
               }
               @if (supplierOffers.length > 0) {
                 <div class="table-responsive">
-                  <table class="table align-middle">
+                  <table appPanelTable class="table align-middle">
                     <thead><tr><th>Proveedor</th><th>Producto / variante</th><th>SKU externo</th><th>Costo</th><th>Preferido</th><th></th></tr></thead>
                     <tbody>
                       @for (offer of supplierOffers; track offer.id) {
@@ -512,7 +508,7 @@
                           <td data-label="Costo">@if (offer.unit_cost === null || offer.unit_cost === undefined) { — } @else { {{ offer.unit_cost | number:'1.2-4' }} {{ offer.currency || 'Moneda sin declarar' }} }</td>
                           <td data-label="Preferido">{{ offer.is_preferred ? 'Sí' : 'No' }}</td>
                           <td class="text-end" data-label="Acciones">
-                            <button type="button" class="btn btn-sm btn-outline-primary me-1" (click)="editSupplierOffer(offer)">Editar</button>
+                            <button type="button" class="btn me-1" appPanelAction="secondary" (click)="editSupplierOffer(offer)">Editar</button>
                             <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeSupplierOffer(offer)" [attr.aria-label]="'Quitar ' + supplierName(offer.supplier_id)">
                               <i class="ti ti-trash"></i><span class="d-none d-sm-inline ms-1">Quitar</span>
                             </button>
@@ -526,9 +522,9 @@
             </section>
           }
 
-          <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
-            <button type="button" class="btn btn-outline-secondary" routerLink="/products">Cancelar</button>
-            <button type="submit" class="btn btn-primary" [disabled]="form.invalid || isLoading">
+          <div appPanelFormActions class="mt-4">
+            <button type="button" class="btn" appPanelAction="secondary" routerLink="/products">Cancelar</button>
+            <button type="submit" class="btn" appPanelAction="primary" [disabled]="isLoading" [panelActionBusy]="isLoading">
               @if (isLoading) {
                 <span class="spinner-border spinner-border-sm me-1"></span>
               }

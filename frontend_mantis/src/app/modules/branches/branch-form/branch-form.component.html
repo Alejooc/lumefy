@@ -1,20 +1,21 @@
+<app-panel-header class="d-print-none" [heading]="isEditMode ? 'Editar sucursal' : 'Nueva sucursal'"></app-panel-header>
 <div class="row">
   <div class="col-sm-12">
     <div class="card">
-      <div class="card-header">
-        <h5>{{ isEditMode ? 'Editar Sucursal' : 'Nueva Sucursal' }}</h5>
-      </div>
+
       <div class="card-body">
         @if (isEditMode && branchLoadError) {
           <div class="alert alert-danger" role="alert">{{ branchLoadError }} El guardado está bloqueado para evitar sobrescribir la sucursal con datos incompletos. <button type="button" class="btn btn-sm btn-outline-danger ms-2" (click)="retryBranchLoad()">Reintentar</button></div>
         } @else if (isEditMode && loading && !editRecordLoaded) {
           <div class="alert alert-info" role="status">Cargando datos actuales de la sucursal…</div>
         }
-        <form [formGroup]="branchForm" (ngSubmit)="onSubmit()">
+        @if (saveError) { <div class="alert alert-danger" role="alert">{{ saveError }}</div> }
+        <form appPanelForm [formGroup]="branchForm" (ngSubmit)="onSubmit()">
+          <section appPanelSection><h2 class="h5 mb-3">Datos de la sucursal</h2>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Nombre de Sucursal <span class="text-danger">*</span></label>
-              <input type="text" class="form-control" formControlName="name"
+              <label class="form-label" for="branch-name">Nombre de sucursal <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="branch-name" formControlName="name"
                 [class.is-invalid]="branchForm.get('name')?.invalid && branchForm.get('name')?.touched">
                 @if (branchForm.get('name')?.touched && branchForm.get('name')?.errors?.['required']) {
                   <div class="invalid-feedback"
@@ -24,16 +25,18 @@
                 }
               </div>
               <div class="col-md-6">
-                <label class="form-label">Teléfono</label>
-                <input aria-label="Teléfono" type="text" class="form-control" formControlName="phone">
+                <label class="form-label" for="branch-phone">Teléfono</label>
+                <input id="branch-phone" type="text" class="form-control" formControlName="phone">
               </div>
             </div>
 
             <div class="mb-3">
-              <label class="form-label">Dirección</label>
-              <input aria-label="Dirección" type="text" class="form-control" formControlName="address">
+              <label class="form-label" for="branch-address">Dirección</label>
+              <input id="branch-address" type="text" class="form-control" formControlName="address">
             </div>
 
+            </section>
+          <section appPanelSection><h2 class="h5 mb-3">Operación</h2>
             <div class="row mb-4">
               <div class="col-md-6">
                 <div class="form-check form-switch">
@@ -51,10 +54,11 @@
                   </div>
                 </div>
 
-                <div class="d-flex justify-content-end">
-                  <button type="button" class="btn btn-secondary me-2"
-                  [routerLink]="['/branches']">Cancelar</button>
-                  <button type="submit" class="btn btn-primary" [disabled]="loading || branchForm.invalid || (isEditMode && !editRecordLoaded)">
+                </section>
+                <div appPanelFormActions>
+                  <button type="button" class="btn me-2" appPanelAction="secondary"
+                  [routerLink]="[returnPath]">Cancelar</button>
+                  <button type="submit" class="btn" appPanelAction="primary" [panelActionBusy]="loading" [disabled]="loading || (isEditMode && !editRecordLoaded)">
                     {{ isEditMode ? 'Actualizar' : 'Crear' }}
                   </button>
                 </div>

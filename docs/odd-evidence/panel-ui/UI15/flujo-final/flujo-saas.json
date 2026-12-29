@@ -1,0 +1,104 @@
+{
+  "writes": [
+    {
+      "path": "/plans/",
+      "method": "POST",
+      "limits": {
+        "users": 0,
+        "products": 25,
+        "branches": null,
+        "storefronts": null,
+        "apps": null
+      }
+    },
+    {
+      "path": "/admin/companies",
+      "method": "POST",
+      "name": "Comercio Flujo QA"
+    },
+    {
+      "path": "/admin/companies/company-qa-1",
+      "method": "PUT",
+      "plan": "PRO"
+    },
+    {
+      "path": "/admin/companies/company-qa-1",
+      "method": "PUT",
+      "plan": "PRO"
+    },
+    {
+      "path": "/admin/companies/company-qa-1/billing",
+      "method": "POST",
+      "amount": 100,
+      "key": "c94c3568-c54e-4310-a08c-48146bad20e8"
+    },
+    {
+      "path": "/admin/billing/billing-qa/verify",
+      "status": "PAID",
+      "reference": "REF-QA-123"
+    },
+    {
+      "path": "/developer-marketplace/review/review-1",
+      "action": "approve",
+      "reason": "Revisión QA A"
+    },
+    {
+      "path": "/developer-marketplace/review/review-2",
+      "action": "request_changes",
+      "reason": "Cambios QA B"
+    }
+  ],
+  "plans": [
+    {
+      "id": "plan-qa",
+      "code": "QA",
+      "limits": {}
+    },
+    {
+      "id": "plan-pro",
+      "code": "PRO",
+      "limits": {}
+    },
+    {
+      "id": "plan-new",
+      "code": "LIMITQA",
+      "limits": {
+        "users": 0,
+        "products": 25,
+        "branches": null,
+        "storefronts": null,
+        "apps": null
+      }
+    }
+  ],
+  "billing": [
+    {
+      "id": "billing-qa",
+      "company_id": "company-qa-1",
+      "status": "PAID",
+      "amount": 100
+    }
+  ],
+  "companies": [
+    {
+      "id": "company-qa-0",
+      "plan": "QA",
+      "is_active": true
+    },
+    {
+      "id": "company-qa-1",
+      "plan": "PRO",
+      "is_active": true
+    }
+  ],
+  "reviews": [
+    {
+      "id": "review-1",
+      "status": "APPROVED"
+    },
+    {
+      "id": "review-2",
+      "status": "CHANGES_REQUESTED"
+    }
+  ]
+}

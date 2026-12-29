@@ -1,0 +1,434 @@
+[
+  {
+    "path": "/categories/edit/category-qa",
+    "width": 360,
+    "title": "Editar categoría",
+    "headingWidth": 296,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/categories/edit/category-qa",
+    "width": 768,
+    "title": "Editar categoría",
+    "headingWidth": 672,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/categories/edit/category-qa",
+    "width": 1440,
+    "title": "Editar categoría",
+    "headingWidth": 1084,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/categories/edit/category-qa",
+    "width": 720,
+    "title": "Editar categoría",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/purchasing/suppliers/edit/supplier-qa",
+    "width": 360,
+    "title": "Editar proveedor",
+    "headingWidth": 281,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/purchasing/suppliers/edit/supplier-qa",
+    "width": 768,
+    "title": "Editar proveedor",
+    "headingWidth": 672,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/purchasing/suppliers/edit/supplier-qa",
+    "width": 1440,
+    "title": "Editar proveedor",
+    "headingWidth": 1084,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/purchasing/suppliers/edit/supplier-qa",
+    "width": 720,
+    "title": "Editar proveedor",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/purchasing/pricelists/edit/list-qa",
+    "width": 360,
+    "title": "Editar lista de precios",
+    "headingWidth": 281,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/purchasing/pricelists/edit/list-qa",
+    "width": 768,
+    "title": "Editar lista de precios",
+    "headingWidth": 657,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/purchasing/pricelists/edit/list-qa",
+    "width": 1440,
+    "title": "Editar lista de precios",
+    "headingWidth": 1069,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/purchasing/pricelists/edit/list-qa",
+    "width": 720,
+    "title": "Editar lista de precios",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/sales/view/venta-qa",
+    "width": 360,
+    "title": "Cotización #venta-qa",
+    "headingWidth": 281,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/sales/view/venta-qa",
+    "width": 768,
+    "title": "Cotización #venta-qa",
+    "headingWidth": 672,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/sales/view/venta-qa",
+    "width": 1440,
+    "title": "Cotización #venta-qa",
+    "headingWidth": 1084,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/sales/view/venta-qa",
+    "width": 720,
+    "title": "Cotización #venta-qa",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/sales/edit/venta-qa",
+    "width": 360,
+    "title": "Editar cotización",
+    "headingWidth": 281,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/sales/edit/venta-qa",
+    "width": 768,
+    "title": "Editar cotización",
+    "headingWidth": 657,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/sales/edit/venta-qa",
+    "width": 1440,
+    "title": "Editar cotización",
+    "headingWidth": 1069,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/sales/edit/venta-qa",
+    "width": 720,
+    "title": "Editar cotización",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/branches/edit/branch-qa",
+    "width": 360,
+    "title": "Formulario de sucursal",
+    "headingWidth": 296,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/branches/edit/branch-qa",
+    "width": 768,
+    "title": "Formulario de sucursal",
+    "headingWidth": 672,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/branches/edit/branch-qa",
+    "width": 1440,
+    "title": "Formulario de sucursal",
+    "headingWidth": 1084,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/branches/edit/branch-qa",
+    "width": 720,
+    "title": "Formulario de sucursal",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/users/edit/user-qa",
+    "width": 360,
+    "title": "Formulario de usuario",
+    "headingWidth": 296,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/users/edit/user-qa",
+    "width": 768,
+    "title": "Formulario de usuario",
+    "headingWidth": 672,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/users/edit/user-qa",
+    "width": 1440,
+    "title": "Formulario de usuario",
+    "headingWidth": 1084,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/users/edit/user-qa",
+    "width": 720,
+    "title": "Formulario de usuario",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/installed/native-qa/connections",
+    "width": 360,
+    "title": "Integraciones",
+    "headingWidth": 281,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/installed/native-qa/connections",
+    "width": 768,
+    "title": "Integraciones",
+    "headingWidth": 657,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/installed/native-qa/connections",
+    "width": 1440,
+    "title": "Integraciones",
+    "headingWidth": 1069,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/installed/native-qa/connections",
+    "width": 720,
+    "title": "Integraciones",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/ecommerce/store",
+    "width": 360,
+    "title": "General",
+    "headingWidth": 281,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/ecommerce/store",
+    "width": 768,
+    "title": "General",
+    "headingWidth": 657,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/ecommerce/store",
+    "width": 1440,
+    "title": "General",
+    "headingWidth": 1069,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/ecommerce/store",
+    "width": 720,
+    "title": "General",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/ecommerce/home-legacy",
+    "width": 360,
+    "title": "Contenido del inicio",
+    "headingWidth": 296,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/ecommerce/home-legacy",
+    "width": 768,
+    "title": "Contenido del inicio",
+    "headingWidth": 672,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/ecommerce/home-legacy",
+    "width": 1440,
+    "title": "Contenido del inicio",
+    "headingWidth": 1084,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/ecommerce/home-legacy",
+    "width": 720,
+    "title": "Contenido del inicio",
+    "headingWidth": 656,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/commerce",
+    "width": 360,
+    "title": "Tu tienda online",
+    "headingWidth": 296,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/commerce",
+    "width": 768,
+    "title": "Tu tienda online",
+    "headingWidth": 672,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/commerce",
+    "width": 1440,
+    "title": "Tu tienda online",
+    "headingWidth": 1084,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/commerce",
+    "width": 720,
+    "title": "Tu tienda online",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/commerce/design",
+    "width": 360,
+    "title": "Editor visual",
+    "headingWidth": 296,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/commerce/design",
+    "width": 768,
+    "title": "Editor visual",
+    "headingWidth": 657,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/commerce/design",
+    "width": 1440,
+    "title": "Editor visual",
+    "headingWidth": 1069,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/commerce/design",
+    "width": 720,
+    "title": "Editor visual",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  }
+]

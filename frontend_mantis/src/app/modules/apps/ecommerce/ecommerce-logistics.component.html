@@ -1,7 +1,7 @@
+<app-panel-header class="d-print-none" heading="Logística y envíos"></app-panel-header>
 <div class="ecommerce-section logistics-page">
   <div class="section-header d-flex justify-content-between align-items-start flex-wrap gap-3">
     <div>
-      <h4 class="mb-1">Logística y envíos</h4>
       <p class="text-muted mb-0">Define dónde entregas, qué métodos ofreces y cuánto cobra cada regla.</p>
     </div>
     @if (storefronts.length > 0) {
@@ -30,10 +30,20 @@
       <div class="col-sm-4"><div class="summary-card"><span>Reglas activas</span><strong>{{ rules.length }}</strong></div></div>
     </div>
 
-    <div class="logistics-tabs mb-3" role="tablist" aria-label="Configuración logística">
-      <button type="button" [class.active]="section === 'destinations'" (click)="section = 'destinations'">Destinos</button>
-      <button type="button" [class.active]="section === 'methods'" (click)="section = 'methods'">Métodos de envío</button>
-      <button type="button" [class.active]="section === 'rules'" (click)="section = 'rules'">Reglas de tarifa</button>
+    @if (configError) {
+      <div class="alert alert-warning" role="alert">{{ configError }}
+        <button class="btn" appPanelAction="quiet" (click)="loadConfig()">Reintentar</button>
+      </div>
+    }
+    <div class="logistics-tabs mb-3" role="group" aria-label="Configuración logística">
+      <button type="button" [attr.aria-pressed]="section === 'destinations'" [class.active]="section === 'destinations'" (click)="section = 'destinations'">Destinos</button>
+      <button type="button" [attr.aria-pressed]="section === 'methods'" [class.active]="section === 'methods'" (click)="section = 'methods'">Métodos de envío</button>
+      <button type="button" [attr.aria-pressed]="section === 'rules'" [class.active]="section === 'rules'" (click)="section = 'rules'">Reglas de tarifa</button>
+    </div>
+    <div class="mb-3">
+      <label for="shipping-config-search" class="form-label">Buscar en esta sección</label>
+      <input id="shipping-config-search" type="search" class="form-control" maxlength="120"
+        [value]="activeList.query" (input)="activeList.search($any($event.target).value)">
     </div>
 
     @if (section === 'destinations') {
@@ -46,25 +56,25 @@
             </div>
             <div class="table-toolbar">
               <span class="settings-pill">{{ destinations.length }} configurados</span>
-              <button class="btn btn-outline-primary" type="button" (click)="openImportModal(importModal)">
+              <button class="btn" appPanelAction="secondary" type="button" (click)="openImportModal(importModal)">
                 <i class="ti ti-upload me-1"></i>Importar Excel
               </button>
-              <button class="btn btn-primary" type="button" (click)="openDestinationModal(destinationModal)">
+              <button class="btn" appPanelAction="primary" type="button" (click)="openDestinationModal(destinationModal)">
                 <i class="ti ti-plus me-1"></i>Nuevo destino
               </button>
             </div>
           </div>
-          <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+          <div class="table-responsive" tabindex="0" role="region" aria-label="Tabla de logística y envíos">
+            <table appPanelTable class="table table-hover align-middle mb-0">
               <thead><tr><th>Destino</th><th>Tipo</th><th>Códigos</th><th class="text-end">Acciones</th></tr></thead>
               <tbody>
-                @for (item of destinations; track item.id) {
+                @for (item of destinationList.rows; track item.id) {
                   <tr>
                     <td><strong>{{ destinationLabel(item) }}</strong><small class="d-block text-muted">{{ item.country_code }}</small></td>
                     <td>{{ item.destination_type === 'city' ? 'Ciudad' : 'Departamento' }}</td>
                     <td><small>{{ item.state_code || 'Sin código' }}{{ item.city_code ? ' · ' + item.city_code : '' }}</small></td>
                     <td class="text-end text-nowrap">
-                      <button class="btn btn-sm btn-outline-primary me-1" type="button" (click)="openDestinationModal(destinationModal, item)"><i class="ti ti-edit me-1"></i>Editar</button>
+                      <button class="btn me-1" appPanelAction="secondary" type="button" (click)="openDestinationModal(destinationModal, item)"><i class="ti ti-edit me-1"></i>Editar</button>
                       <button class="btn btn-sm btn-outline-danger" type="button" (click)="remove('destinations', item.id)"><i class="ti ti-ban me-1"></i>Desactivar</button>
                     </td>
                   </tr>
@@ -88,23 +98,23 @@
             </div>
             <div class="table-toolbar">
               <span class="settings-pill">{{ methods.length }} métodos</span>
-              <button class="btn btn-primary" type="button" (click)="openMethodModal(methodModal)">
+              <button class="btn" appPanelAction="primary" type="button" (click)="openMethodModal(methodModal)">
                 <i class="ti ti-plus me-1"></i>Nuevo método
               </button>
             </div>
           </div>
-          <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+          <div class="table-responsive" tabindex="0" role="region" aria-label="Tabla de logística y envíos">
+            <table appPanelTable class="table table-hover align-middle mb-0">
               <thead><tr><th>Nombre</th><th>Tipo</th><th>Entrega</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead>
               <tbody>
-                @for (item of methods; track item.id) {
+                @for (item of methodList.rows; track item.id) {
                   <tr>
                     <td><strong>{{ item.name }}</strong><small class="d-block text-muted">{{ item.code }}</small></td>
                     <td>{{ item.method_type === 'pickup' ? 'Recogida' : item.method_type === 'quote' ? 'Cotización' : 'Domicilio' }}</td>
                     <td>{{ item.estimate_min_days || '—' }}{{ item.estimate_max_days ? '–' + item.estimate_max_days : '' }}{{ item.estimate_min_days ? ' días' : '' }}</td>
                     <td><span class="badge" [class.bg-success]="item.is_enabled" [class.bg-secondary]="!item.is_enabled">{{ item.is_enabled ? 'Activo' : 'Pausado' }}</span></td>
                     <td class="text-end text-nowrap">
-                      <button class="btn btn-sm btn-outline-primary me-1" type="button" (click)="openMethodModal(methodModal, item)"><i class="ti ti-edit me-1"></i>Editar</button>
+                      <button class="btn me-1" appPanelAction="secondary" type="button" (click)="openMethodModal(methodModal, item)"><i class="ti ti-edit me-1"></i>Editar</button>
                       <button class="btn btn-sm btn-outline-danger" type="button" (click)="remove('methods', item.id)"><i class="ti ti-ban me-1"></i>Desactivar</button>
                     </td>
                   </tr>
@@ -128,7 +138,7 @@
             </div>
             <div class="table-toolbar">
               <span class="settings-pill">{{ rules.length }} reglas</span>
-              <button class="btn btn-primary" type="button" [disabled]="!methods.length" (click)="openRuleModal(ruleModal)">
+              <button class="btn" appPanelAction="primary" type="button" [disabled]="!methods.length" (click)="openRuleModal(ruleModal)">
                 <i class="ti ti-plus me-1"></i>Nueva regla
               </button>
             </div>
@@ -136,18 +146,18 @@
           @if (!methods.length) {
             <div class="alert alert-info d-flex align-items-center gap-2 mb-3"><i class="ti ti-info-circle"></i><span>Crea primero un método de envío para poder asociarle reglas.</span></div>
           }
-          <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+          <div class="table-responsive" tabindex="0" role="region" aria-label="Tabla de logística y envíos">
+            <table appPanelTable class="table table-hover align-middle mb-0">
               <thead><tr><th>Prioridad</th><th>Regla</th><th>Condiciones</th><th>Tarifa</th><th class="text-end">Acciones</th></tr></thead>
               <tbody>
-                @for (item of rules; track item.id) {
+                @for (item of ruleList.rows; track item.id) {
                   <tr>
                     <td><span class="priority-chip">{{ item.priority }}</span></td>
                     <td><strong>{{ item.name }}</strong><small class="d-block text-muted">{{ methodName(item.method_id) }}</small></td>
                     <td><small>{{ item.destination_type === 'global' ? 'Global' : item.city_name || item.state_name || 'Destino configurado' }}<br>{{ item.payment_provider || 'Cualquier pago' }} · {{ item.min_subtotal !== null && item.min_subtotal !== undefined ? 'Desde ' + item.min_subtotal : 'Sin mínimo' }}{{ item.min_weight !== null && item.min_weight !== undefined ? ' · ' + item.min_weight + ' kg' : '' }}</small></td>
                     <td><strong>{{ ruleChargeLabel(item) }}</strong></td>
                     <td class="text-end text-nowrap">
-                      <button class="btn btn-sm btn-outline-primary me-1" type="button" (click)="openRuleModal(ruleModal, item)"><i class="ti ti-edit me-1"></i>Editar</button>
+                      <button class="btn me-1" appPanelAction="secondary" type="button" (click)="openRuleModal(ruleModal, item)"><i class="ti ti-edit me-1"></i>Editar</button>
                       <button class="btn btn-sm btn-outline-danger" type="button" (click)="remove('rules', item.id)"><i class="ti ti-ban me-1"></i>Desactivar</button>
                     </td>
                   </tr>
@@ -159,6 +169,11 @@
           </div>
         </div>
       </div>
+    }
+    @if (activeList.count > activeList.pageSize) {
+      <app-panel-pagination [page]="activeList.page" [count]="activeList.count" [hasNext]="activeList.hasNext"
+        noun="configuraciones"
+        singularNoun="configuración" (previous)="activeList.previous()" (nextPage)="activeList.next()" />
     }
   }
 
@@ -184,7 +199,7 @@
         <input id="shippingDestinationsFile" class="form-control" type="file" accept=".xlsx,.xls,.csv" ngbAutofocus (change)="onImportFileSelected($event)">
         <small class="form-hint">Formatos permitidos: .xlsx, .xls y .csv. Máximo 10 MB y 10.000 filas.</small>
       </div>
-      <button class="btn btn-sm btn-outline-secondary" type="button" (click)="downloadImportTemplate()"><i class="ti ti-download me-1"></i>Descargar plantilla CSV</button>
+      <button class="btn" appPanelAction="secondary" type="button" (click)="downloadImportTemplate()"><i class="ti ti-download me-1"></i>Descargar plantilla CSV</button>
       <small class="d-block text-muted mt-2">La plantilla CSV se abre directamente en Excel y sirve como ejemplo de estructura.</small>
 
       @if (importResult) {
@@ -204,7 +219,7 @@
         </div>
       }
     </div>
-    <div class="modal-footer" (keydown)="trapModalFocus($event)"><button class="btn btn-light" type="button" (click)="modal.dismiss()">Cerrar</button><button class="btn btn-primary" type="button" [disabled]="importing || !importFile" (click)="importDestinations()">@if (importing) {<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>} @else {<i class="ti ti-upload me-1"></i>}{{ importing ? 'Importando...' : 'Importar destinos' }}</button></div>
+    <div class="modal-footer" (keydown)="trapModalFocus($event)"><button class="btn btn-light" type="button" (click)="modal.dismiss()">Cerrar</button><button class="btn" appPanelAction="primary" type="button" [disabled]="importing || !importFile" (click)="importDestinations()">@if (importing) {<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>} @else {<i class="ti ti-upload me-1"></i>}{{ importing ? 'Importando...' : 'Importar destinos' }}</button></div>
   </ng-template>
 
   <ng-template #destinationModal let-modal>
@@ -223,7 +238,7 @@
       }
       <div class="mb-0 mt-3"><label class="form-label">País</label><input aria-label="País" class="form-control" [(ngModel)]="destinationForm.country_code" maxlength="8" placeholder="CO"></div>
     </div>
-    <div class="modal-footer" (keydown)="trapModalFocus($event)"><button class="btn btn-light" type="button" (click)="modal.dismiss()">Cancelar</button><button class="btn btn-primary" type="button" [disabled]="saving || !destinationForm.state_name.trim()" (click)="saveDestination()"><i class="ti ti-check me-1"></i>{{ editingDestinationId ? 'Guardar cambios' : 'Crear destino' }}</button></div>
+    <div class="modal-footer" (keydown)="trapModalFocus($event)"><button class="btn btn-light" type="button" (click)="modal.dismiss()">Cancelar</button><button class="btn" appPanelAction="primary" type="button" [disabled]="saving || !destinationForm.state_name.trim()" (click)="saveDestination()"><i class="ti ti-check me-1"></i>{{ editingDestinationId ? 'Guardar cambios' : 'Crear destino' }}</button></div>
   </ng-template>
 
   <ng-template #methodModal let-modal>
@@ -237,7 +252,7 @@
       <div class="row g-3 mt-0"><div class="col-md-6"><label class="form-label">Mínimo de días</label><input aria-label="Mínimo de días" class="form-control" type="number" min="0" [(ngModel)]="methodForm.estimate_min_days"></div><div class="col-md-6"><label class="form-label">Máximo de días</label><input aria-label="Máximo de días" class="form-control" type="number" min="0" [(ngModel)]="methodForm.estimate_max_days"></div></div>
       <div class="form-check form-switch mt-3"><input class="form-check-input" type="checkbox" [(ngModel)]="methodForm.is_enabled" id="shippingMethodEnabled"><label class="form-check-label" for="shippingMethodEnabled">Disponible en checkout</label></div>
     </div>
-    <div class="modal-footer" (keydown)="trapModalFocus($event)"><button class="btn btn-light" type="button" (click)="modal.dismiss()">Cancelar</button><button class="btn btn-primary" type="button" [disabled]="saving || !methodForm.name.trim() || !methodForm.code.trim()" (click)="saveMethod()"><i class="ti ti-check me-1"></i>{{ editingMethodId ? 'Guardar cambios' : 'Crear método' }}</button></div>
+    <div class="modal-footer" (keydown)="trapModalFocus($event)"><button class="btn btn-light" type="button" (click)="modal.dismiss()">Cancelar</button><button class="btn" appPanelAction="primary" type="button" [disabled]="saving || !methodForm.name.trim() || !methodForm.code.trim()" (click)="saveMethod()"><i class="ti ti-check me-1"></i>{{ editingMethodId ? 'Guardar cambios' : 'Crear método' }}</button></div>
   </ng-template>
 
   <ng-template #ruleModal let-modal>
@@ -257,6 +272,6 @@
       @if (ruleForm.charge_type === 'weight') {<div class="mb-0 mt-3"><label class="form-label">Valor adicional por kg</label><input aria-label="Valor adicional por kg" class="form-control" type="number" min="0" step="0.01" [(ngModel)]="ruleForm.rate_per_kg"></div>}
       <div class="form-check form-switch mt-3"><input class="form-check-input" type="checkbox" [(ngModel)]="ruleForm.is_enabled" id="shippingRuleEnabled"><label class="form-check-label" for="shippingRuleEnabled">Regla activa</label></div>
     </div>
-    <div class="modal-footer" (keydown)="trapModalFocus($event)"><button class="btn btn-light" type="button" (click)="modal.dismiss()">Cancelar</button><button class="btn btn-primary" type="button" [disabled]="saving || !ruleForm.method_id || !ruleForm.name.trim()" (click)="saveRule()"><i class="ti ti-check me-1"></i>{{ editingRuleId ? 'Guardar cambios' : 'Crear regla' }}</button></div>
+    <div class="modal-footer" (keydown)="trapModalFocus($event)"><button class="btn btn-light" type="button" (click)="modal.dismiss()">Cancelar</button><button class="btn" appPanelAction="primary" type="button" [disabled]="saving || !ruleForm.method_id || !ruleForm.name.trim()" (click)="saveRule()"><i class="ti ti-check me-1"></i>{{ editingRuleId ? 'Guardar cambios' : 'Crear regla' }}</button></div>
   </ng-template>
 </div>

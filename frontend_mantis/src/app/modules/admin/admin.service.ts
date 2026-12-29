@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
@@ -187,10 +187,9 @@ export class AdminService {
     }
 
     getUsers(search: string = '', suppressGlobalError = false): Observable<AdminUser[]> {
-        let params = '';
-        if (search) params = `?search=${search}`;
+        const params = search.trim() ? new HttpParams().set('search', search.trim()) : new HttpParams();
         const headers = suppressGlobalError ? new HttpHeaders({ 'X-Suppress-Error': 'true' }) : undefined;
-        return this.http.get<AdminUser[]>(`${this.apiUrl}/users${params}`, headers ? { headers } : {});
+        return this.http.get<AdminUser[]>(`${this.apiUrl}/users`, { params, headers });
     }
 
     getBillingPortfolio(suppressGlobalError = false): Observable<SaaSBillingPortfolioItem[]> {
@@ -198,23 +197,28 @@ export class AdminService {
         return this.http.get<SaaSBillingPortfolioItem[]>(`${this.apiUrl}/billing`, headers ? { headers } : {});
     }
 
-    getCompanyBillingRecords(companyId: string): Observable<SaaSBillingRecord[]> {
-        return this.http.get<SaaSBillingRecord[]>(`${this.apiUrl}/companies/${companyId}/billing`);
+    getCompanyBillingRecords(companyId: string, suppressGlobalError = false): Observable<SaaSBillingRecord[]> {
+        const headers = suppressGlobalError ? new HttpHeaders({ 'X-Suppress-Error': 'true' }) : undefined;
+        return this.http.get<SaaSBillingRecord[]>(`${this.apiUrl}/companies/${companyId}/billing`, { headers });
     }
 
-    createBillingRecord(companyId: string, payload: SaaSBillingRecordPayload): Observable<SaaSBillingRecord> {
-        return this.http.post<SaaSBillingRecord>(`${this.apiUrl}/companies/${companyId}/billing`, payload);
+    createBillingRecord(companyId: string, payload: SaaSBillingRecordPayload, suppressGlobalError = false): Observable<SaaSBillingRecord> {
+        const headers = suppressGlobalError ? new HttpHeaders({ 'X-Suppress-Error': 'true' }) : undefined;
+        return this.http.post<SaaSBillingRecord>(`${this.apiUrl}/companies/${companyId}/billing`, payload, { headers });
     }
 
     verifyBillingRecord(
         recordId: string,
-        payload: { status: 'PAID' | 'REJECTED' | 'CANCELLED'; reference?: string | null; proof_url?: string | null; rejection_reason?: string | null }
+        payload: { status: 'PAID' | 'REJECTED' | 'CANCELLED'; reference?: string | null; proof_url?: string | null; rejection_reason?: string | null },
+        suppressGlobalError = false
     ): Observable<SaaSBillingRecord> {
-        return this.http.post<SaaSBillingRecord>(`${this.apiUrl}/billing/${recordId}/verify`, payload);
+        const headers = suppressGlobalError ? new HttpHeaders({ 'X-Suppress-Error': 'true' }) : undefined;
+        return this.http.post<SaaSBillingRecord>(`${this.apiUrl}/billing/${recordId}/verify`, payload, { headers });
     }
 
-    getSystemHealth(): Observable<SystemHealth> {
-        return this.http.get<SystemHealth>(`${environment.apiUrl}/system/health`);
+    getSystemHealth(suppressGlobalError = false): Observable<SystemHealth> {
+        const headers = suppressGlobalError ? new HttpHeaders({ 'X-Suppress-Error': 'true' }) : undefined;
+        return this.http.get<SystemHealth>(`${environment.apiUrl}/system/health`, headers ? { headers } : {});
     }
 
     getMaintenanceStatus(): Observable<{ enabled: boolean }> {
@@ -222,11 +226,14 @@ export class AdminService {
     }
 
     setMaintenanceStatus(enabled: boolean): Observable<{ enabled: boolean }> {
-        return this.http.post<{ enabled: boolean }>(`${environment.apiUrl}/system/maintenance`, { enabled });
+        return this.http.post<{ enabled: boolean }>(`${environment.apiUrl}/system/maintenance`, { enabled }, {
+            headers: new HttpHeaders({ 'X-Suppress-Error': 'true' })
+        });
     }
 
-    getDatabaseStats(): Observable<DatabaseStat[]> {
-        return this.http.get<DatabaseStat[]>(`${environment.apiUrl}/system/database-stats`);
+    getDatabaseStats(suppressGlobalError = false): Observable<DatabaseStat[]> {
+        const headers = suppressGlobalError ? new HttpHeaders({ 'X-Suppress-Error': 'true' }) : undefined;
+        return this.http.get<DatabaseStat[]>(`${environment.apiUrl}/system/database-stats`, headers ? { headers } : {});
     }
 
     getBroadcast(): Observable<BroadcastConfig> {
@@ -236,7 +243,9 @@ export class AdminService {
     }
 
     setBroadcast(msg: BroadcastConfig): Observable<BroadcastConfig> {
-        return this.http.post<BroadcastConfig>(`${environment.apiUrl}/system/broadcast`, msg);
+        return this.http.post<BroadcastConfig>(`${environment.apiUrl}/system/broadcast`, msg, {
+            headers: new HttpHeaders({ 'X-Suppress-Error': 'true' })
+        });
     }
 
     // --- Notification Admin ---
@@ -246,11 +255,13 @@ export class AdminService {
     }
 
     createNotificationTemplate(data: Omit<NotificationTemplate, 'id'>): Observable<NotificationTemplate> {
-        return this.http.post<NotificationTemplate>(`${this.apiUrl}/notifications/templates`, data);
+        return this.http.post<NotificationTemplate>(`${this.apiUrl}/notifications/templates`, data,
+            { headers: new HttpHeaders({ 'X-Suppress-Error': 'true' }) });
     }
 
     updateNotificationTemplate(id: string, data: Partial<Omit<NotificationTemplate, 'id'>>): Observable<NotificationTemplate> {
-        return this.http.put<NotificationTemplate>(`${this.apiUrl}/notifications/templates/${id}`, data);
+        return this.http.put<NotificationTemplate>(`${this.apiUrl}/notifications/templates/${id}`, data,
+            { headers: new HttpHeaders({ 'X-Suppress-Error': 'true' }) });
     }
 
     sendManualNotification(data: ManualNotificationPayload): Observable<ManualNotificationResponse> {

@@ -1,0 +1,7 @@
+.profile-avatar img { width: 112px; }
+@media (max-width: 767.98px) {
+  .profile-summary { row-gap: 1rem; }
+  .profile-avatar { display: flex; align-items: center; gap: .75rem; text-align: start !important; }
+  .profile-avatar img { width: 64px; }
+  .profile-avatar .mt-3 { margin-top: 0 !important; }
+}

@@ -25,6 +25,7 @@ export class ClientListComponent implements OnInit {
   isLoading = false;
   loadError = '';
   private requestId = 0;
+  private appliedFilters: Record<string, string> = {};
   searchQuery = '';
   selectedStatus = '';
   pageSkip = 0;
@@ -61,10 +62,13 @@ export class ClientListComponent implements OnInit {
     if (this.selectedStatus) {
       params.status = this.selectedStatus;
     }
+    this.appliedFilters = {};
+    if (this.searchQuery.trim()) this.appliedFilters['q'] = this.searchQuery.trim();
+    if (this.selectedStatus) this.appliedFilters['status'] = this.selectedStatus;
     params.skip = this.pageSkip;
     params.limit = this.pageSize;
 
-    this.clientService.getClients(params).subscribe({
+    this.clientService.getClients(params, true).subscribe({
       next: (data) => {
         if (requestId !== this.requestId) return;
         this.clients = data;
@@ -79,6 +83,12 @@ export class ClientListComponent implements OnInit {
         this.cdr.detectChanges();
       }
     });
+  }
+
+  clearFilters(): void {
+    this.searchQuery = '';
+    this.selectedStatus = '';
+    this.loadClients();
   }
 
   private syncUrl(): void {
@@ -146,6 +156,6 @@ export class ClientListComponent implements OnInit {
   }
 
   exportData(format: 'excel' | 'csv') {
-    this.exportService.download('/clients/export', format);
+    this.exportService.download('/clients/export', format, this.appliedFilters);
   }
 }

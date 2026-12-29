@@ -1,11 +1,12 @@
-from typing import Any, List
+from typing import Annotated, Any, List
 import uuid
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from app import schemas
 from app.core import auth
 from app.core.database import get_db
+from app.core.text_search import accent_insensitive_contains
 from app.models.category import Category
 from app.models.company import Company
 from app.models.user import User
@@ -34,8 +35,9 @@ async def _validate_parent(db: AsyncSession, company_id: uuid.UUID, parent_id: u
 @router.get("", response_model=List[schemas.Category], include_in_schema=False)
 async def read_categories(
     db: AsyncSession = Depends(get_db),
-    skip: int = 0,
-    limit: int = 100,
+    skip: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=1, le=200)] = 100,
+    search: Annotated[str | None, Query(max_length=120)] = None,
     current_user: User = Depends(PermissionChecker("view_products")),
 ) -> Any:
     """
@@ -44,7 +46,10 @@ async def read_categories(
     query = select(Category).where(
         Category.company_id == current_user.company_id,
         Category.is_active == True
-    ).offset(skip).limit(limit)
+    )
+    if search and search.strip():
+        query = query.where(or_(accent_insensitive_contains(Category.name, search), accent_insensitive_contains(Category.description, search)))
+    query = query.order_by(Category.name, Category.id).offset(skip).limit(limit)
     result = await db.execute(query)
     categories = result.scalars().all()
     return categories

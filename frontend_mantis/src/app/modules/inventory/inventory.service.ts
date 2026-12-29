@@ -149,19 +149,25 @@ export class InventoryService {
     private api = inject(ApiService);
 
 
-    getInventory(branchId?: string, productId?: string, warehouseId?: string, suppressError = false): Observable<InventoryItem[]> {
+    getInventory(branchId?: string, productId?: string, warehouseId?: string, suppressError = false,
+        search = '', skip?: number, limit?: number): Observable<InventoryItem[]> {
         let params = new HttpParams();
         if (branchId) params = params.set('branch_id', branchId);
         if (productId) params = params.set('product_id', productId);
         if (warehouseId) params = params.set('warehouse_id', warehouseId);
+        if (search.trim()) params = params.set('search', search.trim());
+        if (skip !== undefined) params = params.set('skip', skip);
+        if (limit !== undefined) params = params.set('limit', limit);
         return this.api.get<InventoryItem[]>('/inventory', params, suppressError);
     }
 
-    getMovements(productId?: string, branchId?: string): Observable<InventoryMovement[]> {
+    getMovements(productId?: string, branchId?: string, skip = 0, limit = 50, type?: InventoryMovement['type']): Observable<InventoryMovement[]> {
         let params = new HttpParams();
         if (branchId) params = params.set('branch_id', branchId);
         if (productId) params = params.set('product_id', productId);
-        return this.api.get<InventoryMovement[]>('/inventory/movements', params);
+        params = params.set('skip', skip).set('limit', limit);
+        if (type) params = params.set('movement_type', type);
+        return this.api.get<InventoryMovement[]>('/inventory/movements', params, true);
     }
 
     getReplenishmentSuggestions(branchId?: string, warehouseId?: string): Observable<ReplenishmentSuggestion[]> {
@@ -178,58 +184,68 @@ export class InventoryService {
         return this.api.get<InventoryValuation>('/inventory/valuation', params);
     }
 
-    getLots(branchId?: string): Observable<InventoryLot[]> {
+    getLots(branchId?: string, search = '', skip = 0, limit?: number): Observable<InventoryLot[]> {
         let params = new HttpParams();
         if (branchId) params = params.set('branch_id', branchId);
-        return this.api.get<InventoryLot[]>('/inventory/lots', params);
+        if (search) params = params.set('search', search);
+        if (limit !== undefined) params = params.set('skip', skip).set('limit', limit);
+        return this.api.get<InventoryLot[]>('/inventory/lots', params, true);
     }
 
     createMovement(movement: InventoryMovement): Observable<InventoryMovement> {
-        return this.api.post<InventoryMovement>('/inventory/movement', movement);
+        return this.api.post<InventoryMovement>('/inventory/movement', movement, undefined, true);
     }
 
-    getTransfers(): Observable<InventoryTransfer[]> {
-        return this.api.get<InventoryTransfer[]>('/inventory/transfers');
+    getTransfers(status?: InventoryTransfer['status'], search = '', skip = 0, limit?: number): Observable<InventoryTransfer[]> {
+        let params = new HttpParams().set('skip', skip);
+        if (status) params = params.set('status', status);
+        if (search.trim()) params = params.set('search', search.trim());
+        if (limit) params = params.set('limit', limit);
+        return this.api.get<InventoryTransfer[]>('/inventory/transfers', params, true);
     }
 
     createTransfer(data: { source_branch_id: string; source_warehouse_id: string; destination_branch_id: string; destination_warehouse_id: string; notes?: string; lines: { product_id: string; variant_id?: string; quantity: number }[] }): Observable<InventoryTransfer> {
-        return this.api.post<InventoryTransfer>('/inventory/transfers', data);
+        return this.api.post<InventoryTransfer>('/inventory/transfers', data, undefined, true);
     }
 
     dispatchTransfer(id: string): Observable<InventoryTransfer> {
-        return this.api.post<InventoryTransfer>(`/inventory/transfers/${id}/dispatch`, {});
+        return this.api.post<InventoryTransfer>(`/inventory/transfers/${id}/dispatch`, {}, undefined, true);
     }
 
     receiveTransfer(id: string, lines: { line_id: string; quantity: number }[]): Observable<InventoryTransfer> {
-        return this.api.post<InventoryTransfer>(`/inventory/transfers/${id}/receive`, { lines });
+        return this.api.post<InventoryTransfer>(`/inventory/transfers/${id}/receive`, { lines }, undefined, true);
     }
 
     cancelTransfer(id: string): Observable<InventoryTransfer> {
-        return this.api.post<InventoryTransfer>(`/inventory/transfers/${id}/cancel`, {});
+        return this.api.post<InventoryTransfer>(`/inventory/transfers/${id}/cancel`, {}, undefined, true);
     }
 
     // Stock Take
-    getStockTakes(): Observable<StockTake[]> {
-        return this.api.get<StockTake[]>('/stock-take');
+    getStockTakes(search = '', status?: StockTake['status'], skip = 0, limit?: number): Observable<StockTake[]> {
+        let params = new HttpParams().set('skip', skip);
+        if (search.trim()) params = params.set('search', search.trim());
+        if (status) params = params.set('status', status);
+        if (limit) params = params.set('limit', limit);
+        return this.api.get<StockTake[]>('/stock-take', params, true);
     }
 
     createStockTake(data: { branch_id: string; warehouse_id?: string; notes?: string }): Observable<StockTake> {
-        return this.api.post<StockTake>('/stock-take', data);
+        return this.api.post<StockTake>('/stock-take', data, undefined, true);
     }
 
     getStockTake(id: string): Observable<StockTake> {
-        return this.api.get<StockTake>(`/stock-take/${id}`);
+        return this.api.get<StockTake>(`/stock-take/${id}`, undefined, true);
     }
 
     updateStockTakeCounts(id: string, items: { id: string; counted_qty: number | null }[]): Observable<StockTake> {
-        return this.api.put<StockTake>(`/stock-take/${id}/count`, { items });
+        return this.api.put<StockTake>(`/stock-take/${id}/count`, { items }, true);
     }
 
     applyStockTake(id: string): Observable<StockTake> {
-        return this.api.post<StockTake>(`/stock-take/${id}/apply`, {});
+        return this.api.post<StockTake>(`/stock-take/${id}/apply`, {}, undefined, true);
     }
 
     cancelStockTake(id: string): Observable<StockTake> {
-        return this.api.post<StockTake>(`/stock-take/${id}/cancel`, {});
+        return this.api.post<StockTake>(`/stock-take/${id}/cancel`, {}, undefined, true);
     }
 }

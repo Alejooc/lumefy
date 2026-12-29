@@ -9,6 +9,8 @@ import { productFormCanDeactivate } from './product-form/product-form.guard';
 const routes: Routes = [
     {
         path: '',
+        canActivate: [PermissionGuard],
+        data: { requiredPermission: 'view_products' },
         component: ProductListComponent
     },
     {

@@ -1,20 +1,24 @@
+import { PanelTableDirective } from '../../../theme/shared/components/panel-table.directive';
+import { PanelActionDirective } from '../../../theme/shared/components/panel-action.directive';
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SaleService, Sale, SaleTimelineEvent } from '../../../core/services/sale.service';
-import Swal from 'sweetalert2';
+import Swal from 'src/app/theme/shared/services/panel-alert';
 import { LogisticsService } from '../../logistics/logistics.service';
 import { InvoiceService } from '../../../core/services/invoice.service';
 import { PermissionService } from '../../../core/services/permission.service';
 import { RequestFeedbackComponent } from '../../../theme/shared/components/request-feedback/request-feedback.component';
 import { AuthService } from '../../../core/services/auth.service';
 import { formatCompanyDate } from '../../../core/utils/company-date';
+import { PanelHeaderComponent } from '../../../theme/shared/components/panel-header.component';
+import { salesReturnUrl } from '../sales-return-url';
 
 @Component({
     selector: 'app-sales-view',
     standalone: true,
-    imports: [CommonModule, RouterModule, ReactiveFormsModule, RequestFeedbackComponent],
+    imports: [PanelTableDirective, PanelActionDirective, CommonModule, RouterModule, ReactiveFormsModule, RequestFeedbackComponent, PanelHeaderComponent],
     templateUrl: './sales-view.component.html',
     styles: [`
         .sales-view-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -45,6 +49,8 @@ export class SalesViewComponent implements OnInit {
     private deliveryModalTrigger: HTMLElement | null = null;
 
     private route = inject(ActivatedRoute);
+    get returnTo(): string { return salesReturnUrl(this.route.snapshot.queryParamMap.get('returnTo')); }
+    backToSales(): void { void this.router.navigateByUrl(this.returnTo); }
     private router = inject(Router);
     private saleService = inject(SaleService);
     private logisticsService = inject(LogisticsService);
@@ -507,7 +513,7 @@ export class SalesViewComponent implements OnInit {
     }
 
     confirmDelivery() {
-        if (!this.sale || !this.canManageSales) return;
+        if (!this.sale || !this.canManageSales || this.isSubmittingDelivery || this.deliveryForm.invalid) return;
         const saleId = this.sale.id;
 
         this.isSubmittingDelivery = true;

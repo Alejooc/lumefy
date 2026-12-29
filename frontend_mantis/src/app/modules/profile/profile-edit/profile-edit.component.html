@@ -1,15 +1,13 @@
+<app-panel-header class="d-print-none" heading="Editar perfil"></app-panel-header>
 <div class="row">
   <div class="col-md-12">
     <div class="card">
-      <div class="card-header">
-        <h5>Editar Perfil</h5>
-      </div>
       <div class="card-body">
-        <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <form appPanelForm [formGroup]="form" (ngSubmit)="onSubmit()">
           <div class="row">
             <div class="col-md-6 mb-3">
-              <label class="form-label">Nombre Completo</label>
-              <input aria-label="Nombre Completo" type="text" class="form-control" formControlName="full_name" placeholder="Tu nombre">
+              <label for="panel-profile-edit-full_name" class="form-label">Nombre Completo</label>
+              <input id="panel-profile-edit-full_name" aria-label="Nombre Completo" type="text" class="form-control" formControlName="full_name" placeholder="Tu nombre">
               @if (form.get('full_name')?.touched && form.get('full_name')?.invalid) {
                 <div
                   class="text-danger small">
@@ -19,8 +17,8 @@
             </div>
 
             <div class="col-md-6 mb-3">
-              <label class="form-label">Email</label>
-              <input aria-label="Email" type="email" class="form-control" formControlName="email">
+              <label for="panel-profile-edit-email" class="form-label">Email</label>
+              <input id="panel-profile-edit-email" aria-label="Email" type="email" class="form-control" formControlName="email">
               <small class="text-muted">El email no se puede cambiar.</small>
             </div>
 
@@ -31,26 +29,35 @@
               </div>
 
               <div class="col-md-6 mb-3">
-                <label class="form-label">Nueva Contraseña</label>
-                <input aria-label="Nueva Contraseña" type="password" class="form-control" formControlName="password"
-                  placeholder="Mínimo 6 caracteres">
+                <label for="panel-profile-edit-password" class="form-label">Nueva Contraseña</label>
+                <input id="panel-profile-edit-password" aria-label="Nueva Contraseña" type="password" class="form-control" formControlName="password"
+                  autocomplete="new-password" placeholder="Mínimo 6 caracteres">
+                  @if (form.get('password')?.touched && form.get('password')?.hasError('minlength')) {
+                    <div class="text-danger small">La contraseña debe tener al menos 6 caracteres.</div>
+                  }
                 </div>
 
                 <div class="col-md-6 mb-3">
-                  <label class="form-label">Confirmar Contraseña</label>
-                  <input aria-label="Confirmar Contraseña" type="password" class="form-control" formControlName="confirm_password"
-                    placeholder="Confirmar contraseña">
+                  <label for="panel-profile-edit-confirm_password" class="form-label">Confirmar Contraseña</label>
+                  <input id="panel-profile-edit-confirm_password" aria-label="Confirmar Contraseña" type="password" class="form-control" formControlName="confirm_password"
+                    autocomplete="new-password" placeholder="Confirmar contraseña">
+                    @if (passwordError) { <div class="text-danger small" role="alert">{{ passwordError }}</div> }
                   </div>
                 </div>
 
                 <div class="mt-4">
-                  <button type="submit" class="btn btn-primary me-2" [disabled]="form.invalid || loading">
+                  @if (saveError) { <p class="text-danger" role="alert">{{ saveError }}</p> }
+                  @if (refreshError) {
+                    <p class="text-danger" role="alert">{{ refreshError }}</p>
+                    <button type="button" class="btn" appPanelAction="secondary" (click)="refreshProfile()">Reintentar actualización</button>
+                  }
+                  <button type="submit" class="btn me-2" appPanelAction="primary" [disabled]="loading || saved">
                     @if (loading) {
                       <span class="spinner-border spinner-border-sm me-1"></span>
                     }
                     Guardar Cambios
                   </button>
-                  <button type="button" class="btn btn-secondary"
+                  <button type="button" class="btn" appPanelAction="secondary"
                   [routerLink]="['/profile/view']">Cancelar</button>
                 </div>
               </form>

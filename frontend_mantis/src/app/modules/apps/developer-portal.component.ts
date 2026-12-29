@@ -1,5 +1,8 @@
+import { PanelActionDirective } from '../../theme/shared/components/panel-action.directive';
+import { PanelHeaderComponent } from '../../theme/shared/components/panel-header.component';
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { SweetAlertService } from 'src/app/theme/shared/services/sweet-alert.service';
@@ -19,7 +22,7 @@ interface Version {
 @Component({
   selector: 'app-developer-portal',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [PanelActionDirective, PanelHeaderComponent, CommonModule, FormsModule, RouterLink],
   templateUrl: './developer-portal.component.html',
   styles: [`
     .portal { max-width: 1050px; margin: auto; padding: 1rem; }
@@ -33,9 +36,11 @@ export class DeveloperPortalComponent implements OnInit {
   private api = inject(ApiService);
   private auth = inject(AuthService);
   private route = inject(ActivatedRoute);
+  private destroyRef = inject(DestroyRef);
+  private cdr = inject(ChangeDetectorRef);
   private swal = inject(SweetAlertService);
   readonly admin = !!this.auth.currentUserValue?.is_superuser;
-  readonly reviewOnly = this.admin && this.route.snapshot.queryParamMap.get('section') === 'review';
+  get reviewOnly() { return this.admin && this.route.snapshot.queryParamMap.get('section') === 'review'; }
   orgs: Organization[] = [];
   apps: Application[] = [];
   versions: Version[] = [];
@@ -64,6 +69,7 @@ export class DeveloperPortalComponent implements OnInit {
   screenshotsText = '';
   editingId = '';
   draftOpen = false;
+  draftChanged = false;
   get selectedOrg() { return this.orgs.find(org => org.id === this.orgId); }
   get selectedApp() { return this.apps.find(app => app.id === this.appId); }
   get canEdit() { return ['OWNER', 'EDITOR'].includes(this.selectedOrg?.role || ''); }
@@ -76,7 +82,12 @@ export class DeveloperPortalComponent implements OnInit {
     return labels[status] || status;
   }
 
-  ngOnInit() { if (!this.reviewOnly) this.loadOrgs(); if (this.admin) this.loadReview(); }
+  ngOnInit() {
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
+      if (!(this.admin && params.get('section') === 'review') && !this.orgs.length) this.loadOrgs();
+    });
+    if (this.admin) this.loadReview();
+  }
   private call<T>(request: Observable<T>, done: (value: T) => void) {
     this.busy = true; this.error = ''; this.message = '';
     request.subscribe({ next: value => { this.busy = false; done(value); },
@@ -115,37 +126,55 @@ export class DeveloperPortalComponent implements OnInit {
   }
   resetDraft() {
     this.draftOpen = false;
+    this.draftChanged = false;
     this.editingId = ''; this.version = '1.0.0'; this.screenshotsText = '';
     this.manifest = { name: '', description: '', category: 'Integraciones', distribution: 'public', support_url: '', privacy_url: '',
       docs_url: '', setup_url: '', events_url: '', icon_url: '', screenshots: [], test_evidence: '', pricing_model: 'free', requested_scopes: [], capabilities: ['external_api'] };
   }
   edit(v: Version) {
+    if (!this.canEdit || this.busy || this.draftOpen) return;
     this.draftOpen = true;
     this.editingId = v.id; this.version = v.version;
-    this.manifest = { ...this.manifest, ...v.manifest } as typeof this.manifest;
+    this.manifest = {
+      ...this.manifest, ...v.manifest,
+      screenshots: Array.isArray(v.manifest['screenshots']) ? v.manifest['screenshots'] : [],
+      requested_scopes: Array.isArray(v.manifest['requested_scopes']) ? v.manifest['requested_scopes'] : [],
+      capabilities: Array.isArray(v.manifest['capabilities']) ? v.manifest['capabilities'] : ['external_api']
+    } as typeof this.manifest;
     this.screenshotsText = this.manifest.screenshots.join('\n');
   }
   copyDraft(v: Version) {
+    if (!this.canEdit || this.busy || this.draftOpen) return;
     this.edit(v);
     this.editingId = '';
     const parts = v.version.split('.').map(Number);
     this.version = [parts[0], parts[1], parts[2] + 1].join('.');
     this.message = 'Borrador preparado. Revisa el número de versión antes de guardar.';
   }
-  newDraft() { this.resetDraft(); this.draftOpen = true; }
+  newDraft() { if (this.canEdit && !this.busy && !this.draftOpen) { this.resetDraft(); this.draftOpen = true; } }
+  async closeDraft(dirty: boolean) {
+    if (dirty || this.draftChanged) {
+      const result = await this.swal.confirm('¿Cerrar el borrador?', 'Se perderán los cambios sin guardar.');
+      if (!result.isConfirmed) return;
+    }
+    this.resetDraft();
+  }
   toggle(list: 'requested_scopes' | 'capabilities', value: string, checked: boolean) {
+    this.draftChanged = true;
     this.manifest[list] = checked ? [...new Set([...this.manifest[list], value])] : this.manifest[list].filter(v => v !== value);
   }
   save() {
+    if (!this.canEdit || this.busy || !this.appId) return;
     const manifest = { ...this.manifest, setup_url: this.manifest.setup_url || null, events_url: this.manifest.events_url || null,
       icon_url: this.manifest.icon_url || null,
       screenshots: this.screenshotsText.split('\n').map(s => s.trim()).filter(Boolean) };
     const body = { version: this.version, manifest };
     const base = `/developer-marketplace/apps/${this.appId}/versions`;
-    const request = this.editingId ? this.api.put(`${base}/${this.editingId}`, body) : this.api.post(base, body);
+    const request = this.editingId ? this.api.put(`${base}/${this.editingId}`, body, true) : this.api.post(base, body, undefined, true);
     this.call(request, () => { this.selectApp(); this.message = 'Borrador guardado.'; });
   }
   submit(v: Version) {
+    if (!this.canEdit || this.busy || this.draftOpen) return;
     this.call(this.api.post(`/developer-marketplace/apps/${this.appId}/versions/${v.id}/submit`), () => {
       this.selectApp(); this.message = 'Versión enviada a revisión.';
     });
@@ -206,17 +235,36 @@ export class DeveloperPortalComponent implements OnInit {
     });
   }
   importTemplate(event: Event) {
-    const file = (event.target as HTMLInputElement).files?.[0];
-    if (!file) return;
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file || !this.canEdit || this.busy) return;
+    this.error = ''; this.message = '';
     if (file.size > 65536) { this.error = 'El manifiesto supera 64 KB.'; return; }
     file.text().then(text => {
       const data = JSON.parse(text);
-      if (!data.manifest || typeof data.version !== 'string') throw new Error();
+      if (!data.manifest || typeof data.manifest !== 'object' || Array.isArray(data.manifest) ||
+        typeof data.version !== 'string' || !/^\d+\.\d+\.\d+$/.test(data.version)) throw new Error();
+      const imported = data.manifest;
+      const strings = ['name','description','category','support_url','privacy_url','docs_url','setup_url','events_url','icon_url','test_evidence'] as const;
+      const manifest = { ...this.manifest };
+      for (const key of strings) {
+        if (imported[key] != null && typeof imported[key] !== 'string') throw new Error();
+        if (typeof imported[key] === 'string') manifest[key] = imported[key];
+      }
+      for (const key of ['screenshots','requested_scopes','capabilities'] as const) {
+        if (imported[key] != null && (!Array.isArray(imported[key]) || !imported[key].every((v: unknown) => typeof v === 'string'))) throw new Error();
+        if (Array.isArray(imported[key])) manifest[key] = imported[key];
+      }
+      if (imported.distribution != null && !['public','private'].includes(imported.distribution)) throw new Error();
+      if (imported.distribution) manifest.distribution = imported.distribution;
       this.editingId = ''; this.version = data.version;
       this.draftOpen = true;
-      this.manifest = { ...this.manifest, ...data.manifest };
+      this.draftChanged = true;
+      this.manifest = manifest;
       this.screenshotsText = (this.manifest.screenshots || []).join('\n');
       this.message = 'Manifiesto cargado. Revisa los campos antes de guardar.';
-    }).catch(() => this.error = 'El archivo no contiene un manifiesto válido.');
+      this.cdr.markForCheck();
+    }).catch(() => { this.error = 'El archivo no contiene un manifiesto válido.'; this.cdr.markForCheck(); });
   }
 }

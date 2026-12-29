@@ -1,0 +1,182 @@
+{
+  "verified": true,
+  "results": [
+    {
+      "path": "/commerce/navigation",
+      "role": "ADMINISTRADOR",
+      "verified": true,
+      "cancelDiscard": true,
+      "retry": true,
+      "writes": [
+        {
+          "method": "POST",
+          "id": "nav-qa-1",
+          "label": "Grupo QA"
+        },
+        {
+          "method": "POST",
+          "id": "nav-qa-2",
+          "label": "Hijo uno"
+        },
+        {
+          "method": "POST",
+          "id": "nav-qa-3",
+          "label": "Hijo dos"
+        },
+        {
+          "method": "PUT",
+          "id": "nav-qa-1",
+          "label": "Grupo QA"
+        },
+        {
+          "method": "PUT",
+          "id": "nav-qa-2",
+          "label": "Hijo uno"
+        },
+        {
+          "method": "POST",
+          "id": "nav-qa-4",
+          "label": "Hijo dos"
+        },
+        {
+          "method": "DELETE",
+          "id": "nav-qa-2"
+        }
+      ]
+    },
+    {
+      "path": "/commerce/navigation",
+      "role": "GERENCIA",
+      "verified": true,
+      "cancelDiscard": true,
+      "retry": true,
+      "writes": [
+        {
+          "method": "POST",
+          "id": "nav-qa-1",
+          "label": "Grupo QA"
+        },
+        {
+          "method": "POST",
+          "id": "nav-qa-2",
+          "label": "Hijo uno"
+        },
+        {
+          "method": "POST",
+          "id": "nav-qa-3",
+          "label": "Hijo dos"
+        },
+        {
+          "method": "PUT",
+          "id": "nav-qa-1",
+          "label": "Grupo QA"
+        },
+        {
+          "method": "PUT",
+          "id": "nav-qa-2",
+          "label": "Hijo uno"
+        },
+        {
+          "method": "POST",
+          "id": "nav-qa-4",
+          "label": "Hijo dos"
+        },
+        {
+          "method": "DELETE",
+          "id": "nav-qa-2"
+        }
+      ]
+    },
+    {
+      "path": "/apps/ecommerce/navigation",
+      "role": "ADMINISTRADOR",
+      "verified": true,
+      "cancelDiscard": true,
+      "retry": true,
+      "writes": [
+        {
+          "method": "POST",
+          "id": "nav-qa-1",
+          "label": "Grupo QA"
+        },
+        {
+          "method": "POST",
+          "id": "nav-qa-2",
+          "label": "Hijo uno"
+        },
+        {
+          "method": "POST",
+          "id": "nav-qa-3",
+          "label": "Hijo dos"
+        },
+        {
+          "method": "PUT",
+          "id": "nav-qa-1",
+          "label": "Grupo QA"
+        },
+        {
+          "method": "PUT",
+          "id": "nav-qa-2",
+          "label": "Hijo uno"
+        },
+        {
+          "method": "POST",
+          "id": "nav-qa-4",
+          "label": "Hijo dos"
+        },
+        {
+          "method": "DELETE",
+          "id": "nav-qa-2"
+        }
+      ]
+    },
+    {
+      "path": "/apps/ecommerce/navigation",
+      "role": "GERENCIA",
+      "verified": true,
+      "cancelDiscard": true,
+      "retry": true,
+      "writes": [
+        {
+          "method": "POST",
+          "id": "nav-qa-1",
+          "label": "Grupo QA"
+        },
+        {
+          "method": "POST",
+          "id": "nav-qa-2",
+          "label": "Hijo uno"
+        },
+        {
+          "method": "POST",
+          "id": "nav-qa-3",
+          "label": "Hijo dos"
+        },
+        {
+          "method": "PUT",
+          "id": "nav-qa-1",
+          "label": "Grupo QA"
+        },
+        {
+          "method": "PUT",
+          "id": "nav-qa-2",
+          "label": "Hijo uno"
+        },
+        {
+          "method": "POST",
+          "id": "nav-qa-4",
+          "label": "Hijo dos"
+        },
+        {
+          "method": "DELETE",
+          "id": "nav-qa-2"
+        }
+      ]
+    }
+  ],
+  "widths": [
+    360,
+    768,
+    1440
+  ]
+}

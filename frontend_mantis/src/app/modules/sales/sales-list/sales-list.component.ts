@@ -1,3 +1,4 @@
+import { PanelTableDirective } from '../../../theme/shared/components/panel-table.directive';
 import { Component, DestroyRef, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
@@ -5,7 +6,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
-import Swal from 'sweetalert2';
+import Swal from 'src/app/theme/shared/services/panel-alert';
 import { SaleService, Sale } from '../../../core/services/sale.service';
 import { PermissionService } from '../../../core/services/permission.service';
 import { ExportService } from '../../../core/services/export.service';
@@ -16,11 +17,15 @@ import { RequestFeedbackComponent } from '../../../theme/shared/components/reque
 import { AuthService } from '../../../core/services/auth.service';
 import { AppMarketplaceService } from '../../../core/services/app-marketplace.service';
 import { formatCompanyDate } from '../../../core/utils/company-date';
+import { PanelHeaderComponent } from '../../../theme/shared/components/panel-header.component';
+import { PanelToolbarDirective } from '../../../theme/shared/components/panel-layout.directives';
+import { PanelPaginationComponent } from '../../../theme/shared/components/panel-pagination.component';
+import { PanelActionDirective } from '../../../theme/shared/components/panel-action.directive';
 
 @Component({
     selector: 'app-sales-list',
     standalone: true,
-    imports: [CommonModule, RouterModule, FormsModule, NgbDropdownModule, SkeletonComponent, RequestFeedbackComponent],
+    imports: [PanelTableDirective, CommonModule, RouterModule, FormsModule, NgbDropdownModule, SkeletonComponent, RequestFeedbackComponent, PanelHeaderComponent, PanelToolbarDirective, PanelActionDirective, PanelPaginationComponent],
     templateUrl: './sales-list.component.html',
     styles: [`
         .status-badge { font-size: 0.8rem; padding: 5px 10px; border-radius: 4px; }
@@ -37,12 +42,16 @@ import { formatCompanyDate } from '../../../core/utils/company-date';
             .sales-filters-summary { display: none; }
         }
         @media (max-width: 767.98px) {
+            .panel-search { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+            .panel-search input { grid-column: 1 / -1; width: 100%; border-radius: .5rem !important; }
+            .panel-search button { width: 100%; margin: 0 !important; border-radius: .5rem !important; }
+            .panel-search button:only-of-type { grid-column: 1 / -1; }
             .sales-list-table { display: none; }
             .sales-mobile-cards { display: block; }
             .sales-list-header { align-items: stretch !important; flex-direction: column; gap: .75rem; }
             .sales-header-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
             .sales-header-actions > * { width: 100%; margin: 0 !important; }
-            .sales-export-menu { grid-column: 1 / -1; }
+            .sales-header-actions > .btn-primary { grid-column: 1 / -1; }
             .sales-export-menu > button { width: 100%; }
             .sales-card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem .75rem; }
             .sales-card-grid > div { min-width: 0; }
@@ -92,6 +101,17 @@ export class SalesListComponent implements OnInit {
     private router = inject(Router, { optional: true });
     private destroyRef = inject(DestroyRef);
 
+    get returnTo(): string {
+        const query = new URLSearchParams();
+        const values: Record<string, string> = { search: this.searchQuery, status: this.filterStatus,
+            payment_status: this.filterPaymentStatus, payment_provider: this.filterPaymentProvider,
+            storefront_id: this.filterStorefrontId, branch_id: this.filterBranchId,
+            online_only: this.onlineOnly ? '1' : '', pending: this.pendingOnly ? '1' : '',
+            page: this.pageIndex ? String(this.pageIndex) : '' };
+        for (const [key, value] of Object.entries(values)) if (value) query.set(key, value);
+        return query.size ? '/sales?' + query.toString() : '/sales';
+    }
+
     get activeFilterCount(): number {
         return [this.filterStatus, this.filterPaymentStatus, this.filterPaymentProvider,
             this.filterStorefrontId, this.onlineOnly, this.pendingOnly, this.filterBranchId].filter(Boolean).length;
@@ -124,6 +144,15 @@ export class SalesListComponent implements OnInit {
         this.canManageInventory = this.permissionService.hasPermission('manage_inventory');
         this.canManageCompany = this.permissionService.hasPermission('manage_company');
         if (this.route) {
+            const initial = this.route.snapshot.queryParamMap;
+            this.searchQuery = initial.get('search') || '';
+            this.filterStatus = initial.get('status') || '';
+            this.filterPaymentStatus = initial.get('payment_status') || '';
+            this.filterPaymentProvider = initial.get('payment_provider') || '';
+            this.filterStorefrontId = this.canManageCompany ? initial.get('storefront_id') || '' : '';
+            this.onlineOnly = initial.get('online_only') === '1';
+            const page = Number(initial.get('page') || 0);
+            this.pageIndex = Number.isInteger(page) && page >= 0 && page <= 10000 ? page : 0;
             this.pendingOnly = this.route.snapshot.queryParamMap.get('pending') === '1';
             this.filterBranchId = this.route.snapshot.queryParamMap.get('branch_id') || '';
             this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
@@ -136,7 +165,7 @@ export class SalesListComponent implements OnInit {
                 }
             });
         }
-        this.loadSales();
+        this.loadSales(false);
         if (this.canManageCompany) {
             this.loadElegantHomeSources();
         }
@@ -389,7 +418,8 @@ export class SalesListComponent implements OnInit {
 
     deleteSale(id: string) {
         Swal.fire({
-            title: '¿Estás seguro?',
+            title: '¿Eliminar esta venta?',
+            focusCancel: true, reverseButtons: true,
             text: 'Esta acción no se puede deshacer. Solo se pueden eliminar borradores o canceladas.',
             icon: 'warning',
             showCancelButton: true,
@@ -446,6 +476,9 @@ export class SalesListComponent implements OnInit {
         if (this.onlineOnly) params['online_only'] = 'true';
         if (this.filterPaymentStatus) params['payment_status'] = this.filterPaymentStatus;
         if (this.filterPaymentProvider) params['payment_provider'] = this.filterPaymentProvider;
+        if (this.filterBranchId) params['branch_id'] = this.filterBranchId;
+        if (this.pendingOnly) params['actionable_only'] = 'true';
+        if (this.searchQuery.trim()) params['search'] = this.searchQuery.trim();
         this.exportService.download('/sales/export', format, params);
     }
 }

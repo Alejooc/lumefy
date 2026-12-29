@@ -69,6 +69,7 @@ class Settings(BaseSettings):
     FIRST_SUPERUSER_PASSWORD: str
 
     # Email Settings
+    MAIL_DELIVERY_ENABLED: bool = True
     MAIL_USERNAME: str = "admin@jaofy.com"
     MAIL_PASSWORD: str = "change-me"
     MAIL_FROM: EmailStr = "admin@jaofy.com"

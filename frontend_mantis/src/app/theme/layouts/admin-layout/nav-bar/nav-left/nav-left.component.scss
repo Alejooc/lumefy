@@ -1,1 +1,11 @@
 // This file is intentionally left empty to allow customers to add custom CSS if needed.
+
+.panel-header-search { display: inline-flex; }
+@media (max-width: 767.98px) {
+  .panel-header-search { display:none; }
+  .panel-header-search.mobile-search-open {
+    display:block; position:fixed !important; top:60px; left:8px; right:8px; z-index:1050;
+    padding:.5rem; background:var(--bs-body-bg); border:1px solid var(--bs-border-color); border-radius:.5rem;
+  }
+  .panel-header-search .search-dropdown { width:100% !important; max-height:60vh !important; }
+}

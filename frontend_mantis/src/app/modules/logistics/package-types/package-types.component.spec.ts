@@ -10,7 +10,7 @@ import { PackageTypesComponent } from './package-types.component';
 
 describe('PackageTypesComponent loading states', () => {
   it('opens the native modal with an accessible title reference', async () => {
-    const modal = { open: vi.fn() };
+    const modal = { hasOpenModals: vi.fn().mockReturnValue(false), open: vi.fn() };
     await TestBed.configureTestingModule({ providers: [
       { provide: LogisticsService, useValue: {} },
       { provide: NgbModal, useValue: modal },
@@ -21,7 +21,7 @@ describe('PackageTypesComponent loading states', () => {
     const template = {} as import('@angular/core').TemplateRef<unknown>;
     component.openModal(template);
     expect(modal.open).toHaveBeenCalledWith(template, {
-      centered: true,
+      centered: true, scrollable: true, keyboard: true, windowClass: 'panel-dialog',
       ariaLabelledBy: 'package-type-modal-title'
     });
   });

@@ -1,0 +1,122 @@
+[
+  {
+    "path": "/products/create",
+    "role": "GERENCIA",
+    "verified": true,
+    "invalidBlocked": true,
+    "saved": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/products/create",
+    "role": "INVENTARIO_COMPRAS",
+    "verified": true,
+    "invalidBlocked": true,
+    "saved": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/products/edit/:id",
+    "role": "GERENCIA",
+    "verified": true,
+    "invalidBlocked": true,
+    "saved": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/products/edit/:id",
+    "role": "INVENTARIO_COMPRAS",
+    "verified": true,
+    "invalidBlocked": true,
+    "saved": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/purchasing/pricelists/add",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "invalidBlocked": true,
+    "saved": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/purchasing/pricelists/add",
+    "role": "GERENCIA",
+    "verified": true,
+    "invalidBlocked": true,
+    "saved": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/purchasing/pricelists/add",
+    "role": "INVENTARIO_COMPRAS",
+    "verified": true,
+    "invalidBlocked": true,
+    "saved": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/purchasing/pricelists/edit/:id",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "invalidBlocked": true,
+    "saved": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/purchasing/pricelists/edit/:id",
+    "role": "GERENCIA",
+    "verified": true,
+    "invalidBlocked": true,
+    "saved": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/purchasing/pricelists/edit/:id",
+    "role": "INVENTARIO_COMPRAS",
+    "verified": true,
+    "invalidBlocked": true,
+    "saved": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  }
+]

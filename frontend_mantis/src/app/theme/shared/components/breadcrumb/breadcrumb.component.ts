@@ -62,7 +62,7 @@ export class BreadcrumbComponent {
   setBreadcrumb() {
     this.route.events.subscribe((router: Event) => {
       if (router instanceof NavigationEnd) {
-        const activeLink = router.url;
+        const activeLink = router.urlAfterRedirects.split(/[?#]/)[0];
         const breadcrumbList = this.filterNavigation(this.navigations, activeLink);
         this.navigationList = breadcrumbList;
         const title = breadcrumbList[breadcrumbList.length - 1]?.title || 'Welcome';
@@ -73,7 +73,7 @@ export class BreadcrumbComponent {
 
   filterNavigation(navItems: NavigationItem[], activeLink: string): titleType[] {
     for (const navItem of navItems) {
-      if (navItem.type === 'item' && 'url' in navItem && navItem.url === activeLink) {
+      if (navItem.type === 'item' && 'url' in navItem && (navItem.url === activeLink || (navItem.url !== "/" && activeLink.startsWith(navItem.url + "/")))) {
         return [
           {
             url: 'url' in navItem ? navItem.url : false,

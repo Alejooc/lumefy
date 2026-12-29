@@ -1,0 +1,53 @@
+{
+  "verified": true,
+  "importValidation": true,
+  "saveRecovery": true,
+  "viewer": true,
+  "roleResults": [
+    {
+      "role": "ADMINISTRADOR",
+      "editorMembership": true,
+      "reviewAllowed": false
+    },
+    {
+      "role": "GERENCIA",
+      "editorMembership": true,
+      "reviewAllowed": false
+    },
+    {
+      "role": "CAJA",
+      "editorMembership": true,
+      "reviewAllowed": false
+    },
+    {
+      "role": "SUPERVISOR",
+      "editorMembership": true,
+      "reviewAllowed": false
+    },
+    {
+      "role": "LOGISTICA",
+      "editorMembership": true,
+      "reviewAllowed": false
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "editorMembership": true,
+      "reviewAllowed": false
+    },
+    {
+      "role": "REPORTES",
+      "editorMembership": true,
+      "reviewAllowed": false
+    },
+    {
+      "role": "PLATAFORMA",
+      "editorMembership": true,
+      "reviewAllowed": true
+    },
+    {
+      "role": "SIN_PERMISOS",
+      "editorMembership": true,
+      "reviewAllowed": false
+    }
+  ]
+}

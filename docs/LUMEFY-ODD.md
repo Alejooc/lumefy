@@ -4,6 +4,8 @@ Actualizado el 24 de diciembre de 2026. Estado activo. Este archivo permite reto
 
 ## 1. Objetivo completo
 
+**Segunda fase del panel verificada localmente.** [UI09–UI16](panel-interaction-patterns.md#fase-activa-ui09ui16) reúne patrones compartidos y recorridos de comercio y SaaS. La [auditoría final](odd-evidence/panel-ui/UI16/resultado.md) registra resultados y límites. UI01–UI08 constituyen la base anterior.
+
 Transformar progresivamente Lumefy en un SaaS fácil de vender, activar, usar y mantener para el administrador de plataforma, el comerciante, sus empleados y el comprador. Auditar y documentar el estado real por módulo, ordenar el repositorio preservando el trabajo pendiente, simplificar navegación y permisos, unificar diseño y lenguaje, mejorar incorporación, paneles y tienda, refactorizar áreas críticas y verificar recorridos, aislamiento, inventario, pagos y rendimiento. Registrar avances y límites de validación sin alterar producción ni retirar funciones sin aprobación.
 
 **Objetivo cerrado localmente.** La [auditoría independiente A01–A15](auditoria-proveedores-integraciones-marketplace-sf.md) verificó proveedores, integraciones, marketplace y storefront. La aceptación externa continúa en ODD-13.
@@ -48,7 +50,7 @@ Los códigos M identifican módulos. La tabla E conserva la trazabilidad de la p
 - [x] Cierre técnico: backend PostgreSQL 571 passed + 26 subtests; Angular 92 archivos/249 passed; lint/build PASS con advertencias Sass y presupuestos de estilos Ecommerce; Alembic temporal independiente upgrade/current/heads/downgrade -1/upgrade/current PASS en `wx4y5z6a7b8c`. Integración Chrome/API/PostgreSQL desechable PASS. No se usaron datos reales ni servicios externos.
 - [x] Se actualizaron R1–R4, VTA-01–10, B1, B6, M01 y sección 8. E1 cerrada localmente; E2 activada en orden.
 
-**Cómo retomar.** Revisar Git y el [cierre local A01–A15](auditoria-proveedores-integraciones-marketplace-sf.md). Para validaciones externas, seguir ODD-13.
+**Cómo retomar.** Revisar Git, el [tablero UI09–UI16](panel-interaction-patterns.md#tablero-de-ejecución) y la matriz de tareas. Si aún no existe, crearla en UI09 y empezar Ventas y Empresas en la misma entrega. Conservar [UI08](odd-evidence/panel-ui/UI08/resultado.md) y el [cierre A01–A15](auditoria-proveedores-integraciones-marketplace-sf.md) como referencia.
 
 ### M01 · Ventas, pedidos y cotizaciones
 
@@ -182,12 +184,12 @@ Usa GPT-6 Luna, velocidad Standard y razonamiento medio para tareas acotadas. Pa
 
 **Prompt listo para copiar**
 
-> /goal Lee las secciones 1 y 2 de docs/LUMEFY-ODD.md y ejecuta docs/auditoria-proveedores-integraciones-marketplace-sf.md. Empieza por A01 y continúa por orden hasta A15, incluidos SF07, SF04, SF01 y SF13. Reproduce, implementa y verifica cada fila en móvil y escritorio. Actualiza la evidencia y avanza sin esperar confirmación. Preserva cambios locales, permisos, aislamiento y datos históricos. Usa PostgreSQL desechable y servicios simulados. Si algo se bloquea, sigue con lo independiente y vuelve al bloqueo al final. Sin producción, envíos reales, commit, push ni despliegue.
+> /goal Lee las secciones 1 y 2 de docs/LUMEFY-ODD.md y ejecuta la fase UI09–UI16 de docs/panel-interaction-patterns.md en el árbol actual. Empieza por la primera fila abierta. Implementa los patrones compartidos y migra todas las pantallas del comercio y del administrador SaaS, incluidas rutas secundarias y estados por rol. Verifica tareas reales con datos sintéticos, inspecciona móvil y escritorio y registra evidencia por pantalla. Continúa sin esperar confirmación entre entregas. Si algo se bloquea, avanza con lo independiente y vuelve al bloqueo. No declares el cierre hasta completar la auditoría UI16 de ambos paneles. Conserva cambios locales, permisos, datos y reglas de negocio. Sin producción, envíos reales, commit, push ni despliegue.
 
 ### Reglas de continuidad
 
-- Conservar los cierres de los paneles y PM como referencia. Seguir A01–A15 y reservar ODD-13 para pruebas externas.
-- Guardar resultados, comandos y evidencia por fila en el tablero A01–A15. Separar simulación, API integrada y verificación externa. Resumir en la sección 8.
+- Continuar de UI09 a UI16 sin reiniciar fases cerradas. Usar ODD-13 para validación externa.
+- Actualizar la matriz, el tablero UI09–UI16 y la sección 8 con rutas, tareas, pruebas y pendientes por panel. Verificar la función de los componentes, además de su presencia.
 - Aplica «Cómo retomar» ante bloqueos. Puedes intervenir en backend y frontend cuando la fila lo requiera. Evita cambios de política contable o de permisos sin definición.
 - No pares tras actualizar documentación, ejecutar una prueba o terminar una fila. Mantén abiertas las tareas sin evidencia. Termina al verificar el tablero o al agotar todo el trabajo que pueda avanzar sin una decisión externa.
 
@@ -348,6 +350,8 @@ Organizar el comercio por tareas: Inicio, Ventas, Productos, Inventario, Compras
 Usar español consistente, verbos concretos, fechas y moneda del comercio. Mostrar acciones según permisos. Evitar mensajes técnicos al comprador, cifras ficticias y progreso calculado por cantidad de enlaces. Conservar filtros al reintentar. Indicar alcance antes de acciones masivas. Medir la interfaz en navegador antes de afirmar que una pantalla quedó validada.
 
 ## 8. Registro por entrega
+
+**Segunda fase del panel abierta.** UI09–UI16 comienza con la adopción real de patrones y continúa con tareas completas por rol. La primera entrega está pendiente de implementación. El [tablero de ejecución](panel-interaction-patterns.md#tablero-de-ejecución) conserva la evidencia de la primera fase.
 
 **Auditoría posterior a PM15 · cierre local.** La [auditoría independiente A01–A15](auditoria-proveedores-integraciones-marketplace-sf.md) reúne las correcciones, medidas y criterios de aceptación. La regresión conectada y las cuatro filas SF finalizaron con datos sintéticos. [Evidencia de cierre](odd-evidence/revision-pm-sf/A15/resultado.md). La aceptación externa sigue en ODD-13.
 
@@ -812,3 +816,73 @@ Añadir una línea por entrega y actualizar la siguiente tarea al inicio. No cop
 | 2026-12-23 | PM10 · baja segura de una app | Uninstall pausa las conexiones de esa instalación/empresa, cancela runs QUEUED, retira próxima ejecución y revoca API/OAuth/webhook credentials tras el aviso de uninstall. El worker corta runs cancelados o con source inactiva; settings, links y auditoría se preservan. Tests de ciclo de vida e integración 46 passed. Evidencia `odd-evidence/proveedores-marketplace/PM10/resultado-local.md`. | Falta e2e PostgreSQL de uninstall/reinstalación y ver que la conexión sigue pausada; falta revisión visual del flujo. PM10 sigue parcial. |
 | 2026-12-23 | PM11–PM12 · portal y revisión | Portal de editor con roles independientes, borradores, manifiestos e imágenes privadas hasta publicar. Cola SaaS con diferencias, revisión, aprobación, publicación y suspensión; revoca instalaciones y pausa conexiones al suspender. PostgreSQL desechable: migración desde vacío y downgrade/upgrade PASS; 4 pruebas dirigidas PASS, incluido ciclo de publicación y aislamiento. Evidencias PM11 y PM12. | Pendientes pruebas visuales del portal, actualización de permisos y retorno a versión compatible. No se declara cierre completo. |
 | 2026-12-23 | PM13 · API externa | OAuth client credentials, lectura de catálogo paginada y eventos firmados con entrega y reintentos por instalación. Pruebas HTTP/PostgreSQL sintéticas de aislamiento, permisos, revocación y reintento: 9 passed en suite dirigida. Guía `docs/marketplace-api-v1.md`, evidencia PM13. | Pendientes eventos de importadores y otros cambios de producto, piloto y regresión final. |
+
+### Rediseño de paneles · continuidad UI01–UI08
+
+El tablero [patrones de interacción](panel-interaction-patterns.md) registra el cierre local de UI01–UI08. La [auditoría final](odd-evidence/panel-ui/UI08/resultado.md) recoge el inventario de rutas, permisos, regresión integrada y pruebas Angular. Las evidencias usan datos sintéticos y PostgreSQL desechable. Sin despliegue ni cambios remotos.
+
+### Rediseño de paneles · continuidad UI09–UI16
+
+La segunda fase permanece parcial. El [tablero](panel-interaction-patterns.md) enlaza la [auditoría local](odd-evidence/panel-ui/UI16/resultado.md), los informes de ambos paneles y la matriz por ruta, rol y tarea. Los recorridos específicos sin evidencia permanecen abiertos.
+
+### Rediseño UI09–UI16 · avance de inventario
+
+Bodegas, ubicaciones y lotes usan búsqueda y paginación compartidas. Se verificaron permisos y consulta con cinco roles. Estado del sistema recupera errores de anuncios y mantenimiento. [Roles](odd-evidence/panel-ui/UI11/roles-inventario-65/resultado.json) · [Estado del sistema](odd-evidence/panel-ui/UI15/sistema-65/resultado.json) · [Regresión integrada](odd-evidence/panel-ui/UI16/integrada-64/resultado.md).
+
+La fase permanece parcial. El detalle recuperable por ruta, rol y tarea está en la [matriz](odd-evidence/panel-ui/fase-2/matriz.json).
+
+### UI09–UI16 · continuidad de la matriz
+
+Se ampliaron los recorridos de compras, clientes y proveedores. El [auditor de evidencias](../scripts/audit-panel-phase2-evidence.mjs) comprueba integridad de referencias y capturas. La [matriz](odd-evidence/panel-ui/fase-2/matriz.json) conserva las tareas sin recorrido completo como pendientes o parciales.
+
+Traslados e historial de inventario incorporan paginación remota y filtros. Se verificaron recepción parcial, recuperación y consulta por cinco roles. La matriz incluye el perfil de plataforma. [Traslados](odd-evidence/panel-ui/UI11/traslados-86/resultado.json) · [Historial](odd-evidence/panel-ui/UI11/historial-86/resultado.json) · [Roles](odd-evidence/panel-ui/UI11/traslados-roles-86/resultado.json).
+
+Los conteos conservan cantidades entre páginas, validan entradas y confirman la aplicación. [Conteos](odd-evidence/panel-ui/UI11/conteos-90/resultado.json) · [Roles](odd-evidence/panel-ui/UI11/conteos-roles-90/resultado.json). Los perfiles guardan cambios propios con nueve perfiles sintéticos. [Evidencia](odd-evidence/panel-ui/UI14/perfil-roles-89/resultado.json).
+
+### UI09–UI16 · referencias y categorías
+
+Se verificaron búsqueda, paginación, jerarquía, edición y eliminación de categorías con datos sintéticos. [Recorrido](odd-evidence/panel-ui/UI11/categorias-110/resultado.json) · [Regresión integrada anterior](odd-evidence/panel-ui/UI16/integrada-103/resultado.md). La fase sigue abierta según la matriz.
+
+### UI09–UI16 · productos y logística
+
+Productos, preparación y empaque cuentan con recorridos sintéticos y capturas adaptables. [Productos](odd-evidence/panel-ui/UI11/productos-roles-110/resultado.json) · [Preparación](odd-evidence/panel-ui/UI12/preparacion-112/resultado.json) · [Empaque](odd-evidence/panel-ui/UI12/empaque-110/resultado.json) · [Regresión 110](odd-evidence/panel-ui/UI16/integrada-110/resultado.md). Continúa abierta la matriz.
+
+### Rediseño de paneles, segunda fase
+
+La regresión local 117 aprobó 644 pruebas de backend con PostgreSQL temporal, 361 pruebas Angular, lint, build y recorridos HTTP integrados. Se verificó el portal de desarrolladores con roles sintéticos. La matriz conserva las filas sin evidencia específica como pendientes. [Resultados](odd-evidence/panel-ui/UI16/integrada-117/resultado.md).
+
+POS verificó búsqueda y escaneo explícito en navegador, con navegación móvil y diálogo de cajas. [Evidencia](odd-evidence/panel-ui/UI12/pos-125/resultado.json). La revisión continúa con las filas pendientes de la matriz.
+
+La regresión integrada 139 aprobó el recorrido de traslados con confirmación y los flujos HTTP y storefront. Angular aprobó 365 pruebas, lint y build. [Resultados](odd-evidence/panel-ui/UI16/integrada-139/resultado.md). La matriz sigue abierta para recorridos pendientes.
+
+UI10: categorías, proveedores y clientes protegen la salida con cambios. Angular 149 aprobó 369 pruebas, lint y build. [Evidencia](odd-evidence/panel-ui/UI10/catalogo-cliente-149/resultado.json). La matriz continúa abierta.
+
+UI10/UI16: sucursales consultadas por identificador con aislamiento de empresa, carga y guardado recuperables. PostgreSQL temporal aprobó el recorrido HTTP. Chrome verificó salida y descarte por rol en sucursales, categorías, productos, proveedores y listas. [Evidencias](panel-interaction-patterns.md#recuperación-y-salida-por-rol). Continúa la revisión de las filas abiertas.
+
+La revisión de guardado de ventas y recuperación del menú está registrada en [la fase activa](panel-interaction-patterns.md#guardado-de-ventas-y-menú-de-tienda). La matriz continúa abierta.
+
+Se verificaron los recorridos de salida de ventas y las listas y exportaciones de clientes. [Evidencias](panel-interaction-patterns.md#recuperación-de-ventas-y-listas-de-clientes). Continúa la revisión de la matriz.
+
+La identidad de tienda tiene edición recuperable y contenido desplazable en móvil. [Evidencia](panel-interaction-patterns.md#editor-de-identidad-de-tienda).
+
+Se verificaron inicio y SEO de tienda, incluidas rutas heredadas. [Evidencia](panel-interaction-patterns.md#contenido-y-seo-de-tienda).
+
+La configuración y el checkout de tienda cuentan con recorridos recuperables. [Evidencia](panel-interaction-patterns.md#configuración-y-checkout-de-tienda).
+
+Se verificaron búsqueda y paginación de cupones, validación y desactivación. [Evidencia](panel-interaction-patterns.md#cupones-de-tienda).
+
+Promociones de tienda verificadas con búsqueda, paginación y recuperación. [Evidencia](odd-evidence/panel-ui/UI12/promociones-224/roles.json).
+
+Colecciones, pagos y publicación verificados en navegador con datos sintéticos. [Evidencias](panel-interaction-patterns.md#colecciones-pagos-y-publicación-de-tienda).
+
+Avance UI14/UI16. Diseño de tienda, detalle de ventas, proveedores y ficha de cliente verificados con datos sintéticos. La matriz conserva las tareas aún abiertas. [Evidencias](panel-interaction-patterns.md#diseño-ventas-y-proveedores).
+
+Avance UI14. Facturación, devoluciones y lista de proveedores verificadas en Chrome con datos sintéticos. [Evidencias](panel-interaction-patterns.md#facturación-devoluciones-y-lista-de-proveedores).
+
+Avance UI14. Traslados, conteos, bodegas, resumen y existencias verificados. La búsqueda de existencias y la exportación usan filtros en servidor. [Evidencias](panel-interaction-patterns.md#inventario-y-traslados).
+
+Avance UI14. Compras, solicitudes, devoluciones, preparación, embalaje, impresión y envíos cuentan con pruebas locales por rol. Se amplió la verificación del tablero logístico. La matriz conserva abiertos los recorridos restantes. [Evidencias](panel-interaction-patterns.md#compras-preparación-y-envíos).
+
+Avance UI14/UI16. Auditoría, informes, conexiones, precios y formularios de compra y producto verificados con datos sintéticos. [Evidencias](panel-interaction-patterns.md#auditoría-informes-conexiones-y-listas-de-precios). La matriz conserva pendientes hasta verificar sus recorridos.
+
+**Cierre local UI09–UI16.** Los paneles de comercio y SaaS cuentan con 1815 filas clasificadas, 135 excepciones justificadas y cero filas abiertas. La [auditoría final](odd-evidence/panel-ui/UI16/resultado.md) registra la regresión y las limitaciones de la revisión. No se realizaron commit, push ni despliegue.

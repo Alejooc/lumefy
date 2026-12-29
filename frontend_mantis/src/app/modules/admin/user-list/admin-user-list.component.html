@@ -1,3 +1,4 @@
+<app-panel-header class="d-print-none" heading="Usuarios de plataforma"></app-panel-header>
 <div class="row">
   <div class="col-sm-12">
     <div class="card">
@@ -7,7 +8,7 @@
           <form class="user-search" role="search" (ngSubmit)="loadUsers()">
             <input type="text" aria-label="Buscar usuario" class="form-control form-control-sm" [(ngModel)]="searchTerm"
               name="user-search" placeholder="Buscar por nombre o correo electrónico...">
-              <button type="submit" aria-label="Buscar usuario" class="btn btn-primary btn-sm">
+              <button type="submit" aria-label="Buscar usuario" class="btn" appPanelAction="primary">
                 <i class="ti ti-search"></i>
               </button>
           </form>
@@ -15,10 +16,10 @@
         </div>
         <div class="card-body">
           @if (loading) { <div class="text-center py-3" role="status"><div class="spinner-border spinner-border-sm"></div> Cargando usuarios…</div> }
-          @if (loadError) { <div class="alert alert-danger" role="alert">{{ loadError }} <button class="btn btn-link p-0" (click)="loadUsers()">Reintentar</button></div> }
+          @if (loadError) { <div class="alert alert-danger" role="alert">{{ loadError }} <button class="btn p-0" appPanelAction="quiet" (click)="loadUsers()">Reintentar</button></div> }
           @if (hasLoaded && !loadError) {
-          <div class="table-responsive">
-            <table class="table table-striped user-table">
+          <div class="table-responsive" tabindex="0" role="region" aria-label="Tabla de usuarios de plataforma">
+            <table appPanelTable class="table table-striped user-table">
               <thead>
                 <tr>
                   <th>Nombre</th>

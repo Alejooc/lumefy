@@ -1,20 +1,26 @@
+<app-panel-header class="d-print-none" heading="Tablero de logística"></app-panel-header>
 <div class="row mb-3">
-  <div class="col-12 d-flex justify-content-between align-items-center">
+  <div class="col-12 d-flex flex-wrap justify-content-between align-items-center gap-2">
     <h5 class="mb-0">
-      <i class="ti ti-columns me-2"></i>Logística — Fulfillment Board
+      <i class="ti ti-columns me-2"></i>Pedidos por preparar
       @if (hasLoadedBoard) {
-        <span class="badge bg-light text-dark ms-2">{{getTotalCount()}} pedidos</span>
+        <span class="badge bg-light text-dark ms-2">{{getTotalCount()}} {{ getTotalCount() === 1 ? 'pedido cargado' : 'pedidos cargados' }}</span>
         @if (getDelayedCount() > 0) {
           <span class="badge bg-warning text-dark ms-2"><i class="ti ti-alert-triangle"></i> {{getDelayedCount()}} con más de 24 h</span>
         }
       }
     </h5>
-    <button class="btn btn-sm btn-outline-primary" (click)="loadBoard()">
+    <button class="btn" appPanelAction="secondary" (click)="loadBoard()">
       <i class="ti ti-refresh me-1"></i>Actualizar
     </button>
   </div>
 </div>
 
+<div class="mb-3">
+  <label class="form-label" for="logistics-board-search">Buscar pedido, cliente o bodega</label>
+  <input id="logistics-board-search" type="search" class="form-control" maxlength="120"
+    [value]="query" (input)="search($any($event.target).value)">
+</div>
 @if (metrics.length) {
   <div class="row mb-3">
     @for (metric of metrics; track metric.warehouse_id) {
@@ -28,10 +34,10 @@
     }
   </div>
 }
-@if (metricsLoadError) { <div class="alert alert-warning" role="alert">{{ metricsLoadError }} <button class="btn btn-link p-0" (click)="loadMetrics()">Reintentar</button></div> }
+@if (metricsLoadError) { <div class="alert alert-warning" role="alert">{{ metricsLoadError }} <button class="btn p-0" appPanelAction="quiet" (click)="loadMetrics()">Reintentar</button></div> }
 @if (metricsLoading && metrics.length === 0) { <div class="text-muted small mb-2" role="status">Cargando métricas de bodega…</div> }
 
-@if (boardLoadError) { <div class="alert alert-danger" role="alert">{{ boardLoadError }} @if (hasLoadedBoard) { Se mantienen los últimos datos cargados. } <button class="btn btn-link p-0" (click)="loadBoard()">Reintentar</button></div> }
+@if (boardLoadError) { <div class="alert alert-danger" role="alert">{{ boardLoadError }} @if (hasLoadedBoard) { Se mantienen los últimos datos cargados. } <button class="btn p-0" appPanelAction="quiet" (click)="loadBoard()">Reintentar</button></div> }
 
 @if (hasLoadedBoard) {
   <div class="kanban-board">
@@ -54,7 +60,7 @@
           @for (card of col.cards; track card) {
             <div class="kanban-card">
               <div class="card-top d-flex justify-content-between">
-                <span class="card-id" (click)="viewSale(card.id)">#{{card.short_id}}</span>
+                <button type="button" class="btn btn-link p-0 card-id" (click)="viewSale(card.id)">#{{card.short_id}}</button>
                 <span class="card-total">{{card.total | currency}}</span>
               </div>
               <div class="card-client">
@@ -79,9 +85,9 @@
                   <i class="ti ti-map-pin me-1"></i>{{card.shipping_address | slice:0:40}}
                 </div>
               }
-              @if (col.nextStatus) {
+              @if (col.nextStatus && canManage) {
                 <div class="card-actions mt-2">
-                  <button class="btn btn-sm btn-outline-primary w-100" (click)="advanceCard(card, col)">
+                  <button class="btn w-100" appPanelAction="secondary" [disabled]="moving" (click)="advanceCard(card, col)">
                     {{col.nextLabel}} <i class="ti ti-arrow-right ms-1"></i>
                   </button>
                 </div>
@@ -91,8 +97,12 @@
           @if (col.cards.length === 0) {
             <div class="kanban-empty">
               <i class="ti ti-inbox" style="font-size: 2rem; opacity: 0.3;"></i>
-              <p class="text-muted small mt-1 mb-0">Sin pedidos</p>
+              <p class="text-muted small mt-1 mb-0">{{ query ? 'Sin coincidencias' : 'Sin pedidos' }}</p>
             </div>
+          }
+          @if (hasMore[col.key]) {
+            <button type="button" class="btn w-100 mt-2" appPanelAction="secondary" [disabled]="!!loadingColumn"
+              (click)="loadMore(col)">Cargar más</button>
           }
         </div>
       </div>

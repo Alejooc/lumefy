@@ -55,4 +55,29 @@ describe('StockTakeFormComponent loading states', () => {
     expect(apply).toHaveBeenCalledWith('take-1');
     expect(update.mock.invocationCallOrder[0]).toBeLessThan(apply.mock.invocationCallOrder[0]);
   });
+
+  it('keeps counts across pages and blocks invalid quantities', async () => {
+    const update = vi.fn();
+    await TestBed.configureTestingModule({ providers: [
+      { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } },
+      { provide: ActivatedRoute, useValue: {} }, { provide: Router, useValue: {} },
+      { provide: InventoryService, useValue: { updateStockTakeCounts: update } },
+      { provide: SweetAlertService, useValue: {} },
+      { provide: PermissionService, useValue: { hasPermission: () => true } }
+    ] }).compileComponents();
+    const component = TestBed.runInInjectionContext(() => new StockTakeFormComponent());
+    component.stockTake = { id:'take', branch_id:'b', status:'IN_PROGRESS', created_at:'',
+      items:Array.from({length:26},(_,i)=>({id:String(i),product_id:'p',system_qty:10,counted_qty:null,difference:0})) };
+    component.changePage(1);
+    const item=component.visibleItems[0];
+    item.counted_qty=-1;
+    component.onCountedChange(item);
+    expect(component.invalidCounts).toBe(true);
+    expect(component.hasUnsavedChanges()).toBe(true);
+    component.saveCounts();
+    expect(update).not.toHaveBeenCalled();
+    component.changePage(0);
+    component.changePage(1);
+    expect(component.visibleItems[0].counted_qty).toBe(-1);
+  });
 });

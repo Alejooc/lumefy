@@ -74,7 +74,7 @@ export class PurchaseService {
         const params: Record<string, string> = { skip: String(skip), limit: String(limit) };
         if (status) params['status'] = status;
         if (search?.trim()) params['search'] = search.trim();
-        return this.http.get<PurchaseOrder[]>(this.apiUrl, { params });
+        return this.http.get<PurchaseOrder[]>(this.apiUrl, { params, headers: { 'X-Suppress-Error': 'true' } });
     }
 
     getPurchase(id: string): Observable<PurchaseOrder> {

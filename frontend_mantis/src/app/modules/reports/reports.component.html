@@ -1,8 +1,10 @@
+<app-panel-header class="d-print-none" heading="Informes"></app-panel-header>
 <div class="row mb-4">
   <div class="col-sm-12">
     <details class="card report-filter-panel">
       <summary class="card-header report-filter-summary">Filtros · {{ filterSummary }}</summary>
       <div class="card-body">
+        @if (filterError) { <div class="alert alert-warning" role="alert">{{ filterError }}</div> }
         <div class="row align-items-end">
           <div class="col-md-3 mb-3 mb-md-0">
             <label class="form-label">Periodo</label>
@@ -40,14 +42,14 @@
           </div>
 
           <div class="col-md-2">
-            <button class="btn btn-primary w-100" (click)="applyFilters()" [disabled]="isLoading">
+            <button class="btn w-100" appPanelAction="primary" (click)="applyFilters()" [disabled]="isLoading">
               <i class="ti ti-filter me-1"></i> {{ isLoading ? 'Cargando...' : 'Aplicar' }}
             </button>
           </div>
 
           @if (filterDays === 'custom') {
             <div class="col-md-1 d-flex justify-content-end">
-              <button class="btn btn-link text-danger p-0" (click)="clearDateFilters()"
+              <button class="btn text-danger p-0" appPanelAction="quiet" (click)="clearDateFilters()"
                 title="Limpiar fechas">
                 <i class="ti ti-calendar fs-2"></i>
               </button>
@@ -68,29 +70,29 @@
 
 <ul class="nav nav-pills mb-4">
   <li class="nav-item">
-    <a class="nav-link cursor-pointer" [class.active]="activeTab === 'general'" (click)="setTab('general')">
+    <button type="button" class="nav-link" [class.active]="activeTab === 'general'" [attr.aria-pressed]="activeTab === 'general'" (click)="setTab('general')">
       <i class="ti ti-layout-grid me-2"></i>Resumen General
-    </a>
+    </button>
   </li>
   <li class="nav-item">
-    <a class="nav-link cursor-pointer" [class.active]="activeTab === 'finanzas'" (click)="setTab('finanzas')">
+    <button type="button" class="nav-link" [class.active]="activeTab === 'finanzas'" [attr.aria-pressed]="activeTab === 'finanzas'" (click)="setTab('finanzas')">
       <i class="ti ti-chart-bar me-2"></i>Finanzas
-    </a>
+    </button>
   </li>
   <li class="nav-item">
-    <a class="nav-link cursor-pointer" [class.active]="activeTab === 'inventario'" (click)="setTab('inventario')">
+    <button type="button" class="nav-link" [class.active]="activeTab === 'inventario'" [attr.aria-pressed]="activeTab === 'inventario'" (click)="setTab('inventario')">
       <i class="ti ti-package me-2"></i>Inventario y Rotación
-    </a>
+    </button>
   </li>
   <li class="nav-item">
-    <a class="nav-link cursor-pointer" [class.active]="activeTab === 'cierre'" (click)="setTab('cierre')">
+    <button type="button" class="nav-link" [class.active]="activeTab === 'cierre'" [attr.aria-pressed]="activeTab === 'cierre'" (click)="setTab('cierre')">
       <i class="ti ti-currency-dollar me-2"></i>Cierre Diario
-    </a>
+    </button>
   </li>
   <li class="nav-item">
-    <a class="nav-link cursor-pointer" [class.active]="activeTab === 'pos-ops'" (click)="setTab('pos-ops')">
+    <button type="button" class="nav-link" [class.active]="activeTab === 'pos-ops'" [attr.aria-pressed]="activeTab === 'pos-ops'" (click)="setTab('pos-ops')">
       <i class="ti ti-credit-card me-2"></i>Operaci&oacute;n POS
-    </a>
+    </button>
   </li>
 </ul>
 
@@ -149,12 +151,12 @@
           <div class="col-md-8">
             <app-card [cardTitle]="'Top Productos Vendidos'" [showHeader]="true">
               <div class="d-flex justify-content-end mb-2">
-                <button class="btn btn-sm btn-outline-secondary" (click)="exportToCSV('top-products')">
+                <button class="btn" appPanelAction="secondary" (click)="exportToCSV('top-products')" [disabled]="isLoading || !!reportLoadErrors.length || !!filterError">
                   <i class="ti ti-download me-1"></i> Exportar CSV
                 </button>
               </div>
-              <div class="table-responsive">
-                <table class="table table-hover mb-0">
+              <div class="table-responsive" tabindex="0" role="region" aria-label="Tabla de informes">
+                <table appPanelTable class="table table-hover mb-0">
                   <thead>
                     <tr>
                       <th>Producto</th>
@@ -246,12 +248,12 @@
           <div class="col-md-12">
             <app-card [cardTitle]="'Ingresos por Categoría (Detalle)'" [showHeader]="true">
               <div class="d-flex justify-content-end mb-2">
-                <button class="btn btn-sm btn-outline-secondary" (click)="exportToCSV('sales-by-category')">
+                <button class="btn" appPanelAction="secondary" (click)="exportToCSV('sales-by-category')" [disabled]="isLoading || !!reportLoadErrors.length || !!filterError">
                   <i class="ti ti-download me-1"></i> Exportar CSV
                 </button>
               </div>
-              <div class="table-responsive">
-                <table class="table table-hover">
+              <div class="table-responsive" tabindex="0" role="region" aria-label="Tabla de informes">
+                <table appPanelTable class="table table-hover">
                   <thead>
                     <tr>
                       <th>Categoría</th>
@@ -278,7 +280,7 @@
     @if (activeTab === 'cierre') {
       <div>
         <div class="d-flex justify-content-end mb-3">
-          <button class="btn btn-sm btn-outline-secondary" (click)="exportToCSV('daily-close')">
+          <button class="btn" appPanelAction="secondary" (click)="exportToCSV('daily-close')" [disabled]="isLoading || !!reportLoadErrors.length || !!filterError">
             <i class="ti ti-download me-1"></i> Exportar CSV
           </button>
         </div>
@@ -319,8 +321,8 @@
         <div class="row mt-3">
           <div class="col-md-6">
             <app-card [cardTitle]="'Cobros por Metodo'" [showHeader]="true">
-              <div class="table-responsive">
-                <table class="table table-sm mb-0">
+              <div class="table-responsive" tabindex="0" role="region" aria-label="Tabla de informes">
+                <table appPanelTable class="table table-sm mb-0">
                   <tbody>
                     <tr>
                       <th>Efectivo</th>
@@ -345,8 +347,8 @@
           </div>
           <div class="col-md-6">
             <app-card [cardTitle]="'Estado de Cajas'" [showHeader]="true">
-              <div class="table-responsive">
-                <table class="table table-sm mb-0">
+              <div class="table-responsive" tabindex="0" role="region" aria-label="Tabla de informes">
+                <table appPanelTable class="table table-sm mb-0">
                   <tbody>
                     <tr>
                       <th>Cajas abiertas (hoy)</th>
@@ -386,7 +388,7 @@
     @if (activeTab === 'pos-ops') {
       <div>
         <div class="d-flex justify-content-end mb-3">
-          <button class="btn btn-sm btn-outline-secondary" (click)="exportToCSV('pos-operations')">
+          <button class="btn" appPanelAction="secondary" (click)="exportToCSV('pos-operations')" [disabled]="isLoading || !!reportLoadErrors.length || !!filterError">
             <i class="ti ti-download me-1"></i> Exportar CSV
           </button>
         </div>
@@ -427,8 +429,8 @@
         <div class="row mt-3">
           <div class="col-md-6">
             <app-card [cardTitle]="'Arqueo Consolidado'" [showHeader]="true">
-              <div class="table-responsive">
-                <table class="table table-sm mb-0">
+              <div class="table-responsive" tabindex="0" role="region" aria-label="Tabla de informes">
+                <table appPanelTable class="table table-sm mb-0">
                   <tbody>
                     <tr>
                       <th>Esperado total</th>
@@ -459,8 +461,8 @@
           </div>
           <div class="col-md-6">
             <app-card [cardTitle]="'Cobros POS del Dia'" [showHeader]="true">
-              <div class="table-responsive">
-                <table class="table table-sm mb-0">
+              <div class="table-responsive" tabindex="0" role="region" aria-label="Tabla de informes">
+                <table appPanelTable class="table table-sm mb-0">
                   <tbody>
                     <tr>
                       <th>Efectivo</th>
@@ -483,8 +485,8 @@
         <div class="row mt-3">
           <div class="col-md-12">
             <app-card [cardTitle]="'Top Cajeros por Venta POS'" [showHeader]="true">
-              <div class="table-responsive">
-                <table class="table table-hover mb-0">
+              <div class="table-responsive" tabindex="0" role="region" aria-label="Tabla de informes">
+                <table appPanelTable class="table table-hover mb-0">
                   <thead>
                     <tr>
                       <th>Cajero</th>
@@ -554,7 +556,7 @@
               <app-card [cardTitle]="'Análisis de Rotación de Inventario'" [showHeader]="true">
                 <div class="d-flex justify-content-between align-items-start gap-2 mb-3 report-turnover-toolbar">
                   <p class="text-muted mb-0">Unidades vendidas y existencias actuales para el periodo seleccionado.</p>
-                  <button class="btn btn-sm btn-outline-secondary" (click)="exportToCSV('inventory-turnover')">
+                  <button class="btn" appPanelAction="secondary" (click)="exportToCSV('inventory-turnover')" [disabled]="isLoading || !!reportLoadErrors.length || !!filterError">
                     <i class="ti ti-download me-1"></i> Exportar CSV
                   </button>
                 </div>
@@ -576,7 +578,7 @@
                   }
                 </div>
                 <div class="table-responsive report-turnover-desktop" style="max-height: 350px;">
-                  <table class="table table-hover table-sm">
+                  <table appPanelTable class="table table-hover table-sm">
                     <thead class="table-light sticky-top">
                       <tr>
                         <th>Producto</th>

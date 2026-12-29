@@ -1,3 +1,5 @@
+import { PanelActionDirective } from '../../theme/shared/components/panel-action.directive';
+import { PanelHeaderComponent } from '../../theme/shared/components/panel-header.component';
 import { CommonModule } from '@angular/common';
 import { Component, HostListener, Injector, OnInit, afterNextRender, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -25,7 +27,7 @@ interface AppMarketMeta {
 @Component({
   selector: 'app-app-store',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [PanelActionDirective, PanelHeaderComponent, CommonModule, FormsModule],
   templateUrl: './app-store.component.html',
   styleUrl: './app-store.component.scss'
 })
@@ -118,6 +120,10 @@ export class AppStoreComponent implements OnInit {
   catalog: AppCatalogItem[] = [];
   installedMap: Record<string, InstalledApp> = {};
   installingSlug: string | null = null;
+  uninstallingSlug: string | null = null;
+  private confirmingAction = false;
+  private reloadRevision = 0;
+  get actionBusy(): boolean { return this.confirmingAction || !!this.installingSlug || !!this.uninstallingSlug; }
   selectedApp: AppCatalogItem | null = null;
   private detailTrigger: HTMLElement | null = null;
   private readonly injector = inject(Injector);
@@ -131,25 +137,28 @@ export class AppStoreComponent implements OnInit {
   }
 
   get filteredCatalog(): AppCatalogItem[] {
-    const query = this.searchQuery.trim().toLowerCase();
+    const query = this.normalizeSearch(this.searchQuery);
     return this.catalog.filter((app) => {
       const matchesCategory = this.selectedCategory === 'Todas' || app.category === this.selectedCategory;
       const matchesView = this.viewMode === 'all' || this.hasInstallation(app.slug);
       const searchable = [app.name, app.description, app.category, ...(app.capabilities || [])]
         .filter(Boolean)
-        .join(' ')
-        .toLowerCase();
-      return matchesCategory && matchesView && (!query || searchable.includes(query));
+        .join(' ');
+      return matchesCategory && matchesView && (!query || this.normalizeSearch(searchable).includes(query));
     });
   }
 
   get installationsOutsideCatalog(): InstalledApp[] {
     if (this.viewMode !== 'installed' || this.selectedCategory !== 'Todas') return [];
     const visible = new Set(this.catalog.map(app => app.slug));
-    const query = this.searchQuery.trim().toLowerCase();
+    const query = this.normalizeSearch(this.searchQuery);
     return Object.values(this.installedMap).filter(install =>
-      !visible.has(install.slug) && [install.name, install.slug].some(value => value.toLowerCase().includes(query))
+      !visible.has(install.slug) && [install.name, install.slug].some(value => this.normalizeSearch(value).includes(query))
     );
+  }
+
+  private normalizeSearch(value: string): string {
+    return value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   }
 
   get resultCount(): number {
@@ -181,13 +190,16 @@ export class AppStoreComponent implements OnInit {
   }
 
   reload(): void {
+    const revision = ++this.reloadRevision;
     this.loading = true;
     this.loadError = '';
-    this.appService.getCatalog().subscribe({
+    this.appService.getCatalog(true).subscribe({
       next: (catalog) => {
+        if (revision !== this.reloadRevision) return;
         this.catalog = catalog;
-        this.appService.getInstalled().subscribe({
+        this.appService.getInstalled(true).subscribe({
           next: (installed) => {
+            if (revision !== this.reloadRevision) return;
             this.installedMap = installed.reduce((acc, item) => {
               acc[item.slug] = item;
               return acc;
@@ -195,12 +207,14 @@ export class AppStoreComponent implements OnInit {
             this.loading = false;
           },
           error: () => {
+            if (revision !== this.reloadRevision) return;
             this.loading = false;
             this.loadError = 'No se pudo cargar el estado de las apps instaladas.';
           }
         });
       },
       error: () => {
+        if (revision !== this.reloadRevision) return;
         this.loading = false;
         this.loadError = 'No se pudo cargar el catálogo de apps.';
       }
@@ -279,6 +293,18 @@ export class AppStoreComponent implements OnInit {
 
   @HostListener('document:keydown', ['$event'])
   onDetailKey(event: KeyboardEvent): void {
+    if (this.issuedCredentials) {
+      if (event.key === 'Escape') { event.preventDefault(); return; }
+      if (event.key !== 'Tab') return;
+      const controls = Array.from(document.querySelectorAll<HTMLElement>('#credential-dialog input, #credential-dialog button'));
+      if (!controls.length) return;
+      if (event.shiftKey && (document.activeElement === controls[0] || !controls.includes(document.activeElement as HTMLElement))) {
+        event.preventDefault(); controls.at(-1)?.focus();
+      } else if (!event.shiftKey && document.activeElement === controls.at(-1)) {
+        event.preventDefault(); controls[0].focus();
+      }
+      return;
+    }
     if (!this.selectedApp || document.querySelector('.swal2-container')) return;
     if (event.key === 'Escape') { event.preventDefault(); this.closeDetails(); return; }
     if (event.key !== 'Tab') return;
@@ -303,16 +329,19 @@ export class AppStoreComponent implements OnInit {
   }
 
   async install(slug: string): Promise<void> {
+    if (this.confirmingAction || this.installingSlug || this.uninstallingSlug) return;
     const app = this.catalog.find((item) => item.slug === slug);
     if (!app) return;
 
     const requestedScopes = app.requested_scopes || [];
     const scopeText = requestedScopes.length > 0 ? requestedScopes.map(scope => this.scopeLabel(scope)).join(', ') : 'Sin permisos especiales';
+    this.confirmingAction = true;
     const confirmResult = await this.swal.confirm(
       `${this.hasVersionChange(app) ? 'Cambiar versión de' : 'Instalar'} ${app.name}`,
       `${this.pricingLabel(app)}. La app solicita estos permisos: ${scopeText}`
     );
 
+    this.confirmingAction = false;
     if (!confirmResult?.isConfirmed) return;
 
     const payload: AppInstallRequest = {
@@ -325,16 +354,18 @@ export class AppStoreComponent implements OnInit {
   installAndWait(slug: string, payload: AppInstallRequest): void {
     if (this.installingSlug) return;
     this.installingSlug = slug;
-    this.appService.install(slug, payload).subscribe({
+    this.appService.install(slug, payload, true).subscribe({
       next: (result) => {
         this.installingSlug = null;
         this.appService.notifyInstalledChanged();
-        this.swal.success('Instalación completa');
         this.reload();
-        if (result.new_client_secret || result.new_webhook_secret) {
+        if (result.new_api_key || result.new_client_secret || result.new_webhook_secret) {
           this.issuedCredentials = result;
+          afterNextRender(() => document.querySelector<HTMLElement>('#credential-dialog input, #credential-dialog button')?.focus(),
+            { injector: this.injector });
           return;
         }
+        this.swal.success('Instalación completa');
         this.router.navigateByUrl(this.setupDestination(slug));
       },
       error: (err) => {
@@ -351,18 +382,24 @@ export class AppStoreComponent implements OnInit {
   }
 
   async uninstall(slug: string): Promise<void> {
+    if (this.confirmingAction || this.installingSlug || this.uninstallingSlug) return;
+    this.confirmingAction = true;
     const result = await this.swal.confirm('¿Desactivar la app?', this.catalog.some(app => app.slug === slug)
       ? 'Se detendrán sus accesos para esta empresa. Podrás reactivarla desde Instaladas.'
       : 'Se detendrán sus accesos para esta empresa. Mientras esté fuera del catálogo no podrás reactivarla.');
+    this.confirmingAction = false;
     if (!result.isConfirmed) return;
-    this.appService.uninstall(slug).subscribe({
+    this.uninstallingSlug = slug;
+    this.appService.uninstall(slug, true).subscribe({
       next: () => {
+        this.uninstallingSlug = null;
         this.closeDetails();
         this.appService.notifyInstalledChanged();
         this.swal.success('App desactivada');
         this.reload();
       },
       error: (err) => {
+        this.uninstallingSlug = null;
         this.swal.error('Error', err?.error?.detail || 'No se pudo desactivar la app.');
       }
     });

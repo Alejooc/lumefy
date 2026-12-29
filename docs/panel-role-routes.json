@@ -389,8 +389,8 @@
     {
       "role": "CAJA",
       "path": "/purchasing/suppliers/view/audit-id",
-      "allowed": false,
-      "actual": "/access-denied",
+      "allowed": true,
+      "actual": "/purchasing/suppliers/view/audit-id",
       "pass": true
     },
     {
@@ -529,8 +529,8 @@
     {
       "role": "SUPERVISOR",
       "path": "/purchasing/suppliers/view/audit-id",
-      "allowed": false,
-      "actual": "/access-denied",
+      "allowed": true,
+      "actual": "/purchasing/suppliers/view/audit-id",
       "pass": true
     },
     {

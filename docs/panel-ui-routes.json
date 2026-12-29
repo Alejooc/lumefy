@@ -1,0 +1,456 @@
+{
+  "UI02": [
+    [
+      "/sales",
+      "Ventas y pedidos"
+    ],
+    [
+      "/sales/order",
+      "Nueva orden de venta"
+    ],
+    [
+      "/sales/quote",
+      "Nueva cotización"
+    ]
+  ],
+  "UI03": [
+    [
+      "/products",
+      "Productos"
+    ],
+    [
+      "/products/create",
+      "Nuevo producto"
+    ],
+    [
+      "/products/edit/product-qa",
+      "Editar producto"
+    ],
+    [
+      "/products/import",
+      "Importar productos"
+    ],
+    [
+      "/categories",
+      "Categorías"
+    ],
+    [
+      "/categories/create",
+      "Nueva categoría"
+    ],
+    [
+      "/brands",
+      "Marcas"
+    ],
+    [
+      "/purchasing/suppliers",
+      "Proveedores"
+    ],
+    [
+      "/purchasing/suppliers/add",
+      "Nuevo proveedor"
+    ],
+    [
+      "/purchasing/suppliers/view/supplier-qa",
+      "Detalle de proveedor"
+    ],
+    [
+      "/purchasing/orders",
+      "Órdenes de compra"
+    ],
+    [
+      "/purchasing/orders/add",
+      "Orden de compra"
+    ],
+    [
+      "/purchasing/orders/view/purchase-qa",
+      "Detalle de compra"
+    ],
+    [
+      "/purchasing/requests",
+      "Solicitudes de compra"
+    ],
+    [
+      "/purchasing/pricelists",
+      "Listas de precios"
+    ],
+    [
+      "/purchasing/pricelists/add",
+      "Nueva lista de precios"
+    ]
+  ],
+  "UI04": [
+    [
+      "/inventory",
+      "Inventario"
+    ],
+    [
+      "/inventory/history/product-qa",
+      "Historial de inventario"
+    ],
+    [
+      "/inventory/lots",
+      "Lotes y números de serie"
+    ],
+    [
+      "/inventory/movement",
+      "Movimiento de inventario"
+    ],
+    [
+      "/inventory/transfers",
+      "Traslados"
+    ],
+    [
+      "/inventory/warehouses",
+      "Bodegas y ubicaciones"
+    ],
+    [
+      "/inventory/logistics-board",
+      "Tablero de logística"
+    ],
+    [
+      "/inventory/picking",
+      "Preparación de pedidos"
+    ],
+    [
+      "/inventory/picking/print/venta-qa",
+      "Lista de preparación"
+    ],
+    [
+      "/inventory/stock-take",
+      "Conteos de inventario"
+    ],
+    [
+      "/inventory/stock-take/take-qa",
+      "Conteo de inventario"
+    ],
+    [
+      "/manufacturing",
+      "Producción"
+    ],
+    [
+      "/pos",
+      "Punto de venta"
+    ],
+    [
+      "/logistics/package-types",
+      "Tipos de paquete"
+    ],
+    [
+      "/logistics/packing/venta-qa",
+      "Empaque del pedido"
+    ],
+    [
+      "/logistics/picking/venta-qa",
+      "Preparación del pedido"
+    ],
+    [
+      "/logistics/board",
+      "Tablero de logística"
+    ],
+    [
+      "/logistics/picking",
+      "Preparación de pedidos"
+    ],
+    [
+      "/logistics/picking/print/venta-qa",
+      "Lista de preparación"
+    ]
+  ],
+  "UI05": [
+    [
+      "/clients",
+      "Clientes"
+    ],
+    [
+      "/clients/new",
+      "Formulario de cliente"
+    ],
+    [
+      "/clients/edit/client-qa",
+      "Formulario de cliente"
+    ],
+    [
+      "/clients/view/client-qa",
+      "Detalle de cliente"
+    ],
+    [
+      "/crm",
+      "CRM comercial"
+    ],
+    [
+      "/invoices",
+      "Facturas y cartera"
+    ],
+    [
+      "/returns",
+      "Devoluciones"
+    ],
+    [
+      "/returns/new",
+      "Formulario de devolución"
+    ],
+    [
+      "/returns/view/return-qa",
+      "Detalle de devolución"
+    ],
+    [
+      "/reports",
+      "Informes"
+    ],
+    [
+      "/billing",
+      "Mi plan y cobros"
+    ]
+  ],
+  "UI06": [
+    [
+      "/apps/store",
+      "Tienda de aplicaciones"
+    ],
+    [
+      "/apps/installed/native-qa",
+      "Configuración de aplicación"
+    ],
+    [
+      "/apps/developers",
+      "Portal de desarrolladores"
+    ],
+    [
+      "/integrations",
+      "Integraciones"
+    ],
+    [
+      "/apps/ecommerce",
+      "Tu tienda online"
+    ],
+    [
+      "/apps/ecommerce/settings",
+      "General"
+    ],
+    [
+      "/apps/ecommerce/branding",
+      "Identidad de tienda"
+    ],
+    [
+      "/apps/ecommerce/checkout",
+      "Finalización de compra"
+    ],
+    [
+      "/apps/ecommerce/collections",
+      "Colecciones"
+    ],
+    [
+      "/apps/ecommerce/coupons",
+      "Cupones"
+    ],
+    [
+      "/apps/ecommerce/home",
+      "Contenido del inicio"
+    ],
+    [
+      "/apps/ecommerce/logistics",
+      "Logística y envíos"
+    ],
+    [
+      "/apps/ecommerce/navigation",
+      "Menú de tienda"
+    ],
+    [
+      "/apps/ecommerce/payments",
+      "Pagos"
+    ],
+    [
+      "/apps/ecommerce/products",
+      "Productos de la tienda"
+    ],
+    [
+      "/apps/ecommerce/promotions",
+      "Promociones"
+    ],
+    [
+      "/apps/ecommerce/seo",
+      "SEO"
+    ],
+    [
+      "/apps/ecommerce/design/cart",
+      "Editor del carrito"
+    ],
+    [
+      "/apps/ecommerce/design/collection",
+      "Editor de colección"
+    ],
+    [
+      "/apps/ecommerce/design/search",
+      "Editor de colección"
+    ],
+    [
+      "/apps/ecommerce/design/pages",
+      "Editor de páginas"
+    ],
+    [
+      "/apps/ecommerce/design/product",
+      "Editor de producto"
+    ],
+    [
+      "/apps/ecommerce/design",
+      "Editor visual"
+    ]
+  ],
+  "UI07": [
+    [
+      "/admin/dashboard",
+      "Administración de Lumefy"
+    ],
+    [
+      "/admin/companies",
+      "Empresas"
+    ],
+    [
+      "/admin/companies/new",
+      "Formulario de empresa"
+    ],
+    [
+      "/admin/companies/edit/company-qa",
+      "Formulario de empresa"
+    ],
+    [
+      "/admin/plans",
+      "Planes"
+    ],
+    [
+      "/admin/plans/new",
+      "Formulario de plan"
+    ],
+    [
+      "/admin/plans/edit/plan-qa",
+      "Formulario de plan"
+    ],
+    [
+      "/admin/billing",
+      "Cartera y renovaciones"
+    ],
+    [
+      "/admin/users",
+      "Usuarios de plataforma"
+    ],
+    [
+      "/admin/settings",
+      "Configuración SaaS"
+    ],
+    [
+      "/admin/notifications/send",
+      "Enviar notificación"
+    ],
+    [
+      "/admin/notifications/templates",
+      "Plantillas de notificación"
+    ],
+    [
+      "/admin/landing-cms",
+      "Editor de página pública"
+    ],
+    [
+      "/company/profile",
+      "Perfil de empresa"
+    ],
+    [
+      "/branches",
+      "Sucursales"
+    ],
+    [
+      "/branches/create",
+      "Formulario de sucursal"
+    ],
+    [
+      "/users",
+      "Usuarios"
+    ],
+    [
+      "/users/new",
+      "Formulario de usuario"
+    ],
+    [
+      "/users/roles",
+      "Roles y permisos"
+    ],
+    [
+      "/audit",
+      "Auditoría"
+    ],
+    [
+      "/settings/health",
+      "Estado del sistema"
+    ],
+    [
+      "/settings/database",
+      "Estadísticas de base de datos"
+    ],
+    [
+      "/profile/view",
+      "Mi perfil"
+    ],
+    [
+      "/profile/edit",
+      "Editar perfil"
+    ],
+    [
+      "/dashboard/default",
+      "Resumen del comercio"
+    ],
+    [
+      "/units-of-measure",
+      "Unidades de medida"
+    ]
+  ],
+  "UI08": [
+    [
+      "/categories/edit/category-qa",
+      "Editar categoría"
+    ],
+    [
+      "/purchasing/suppliers/edit/supplier-qa",
+      "Editar proveedor"
+    ],
+    [
+      "/purchasing/pricelists/edit/list-qa",
+      "Editar lista de precios"
+    ],
+    [
+      "/sales/view/venta-qa",
+      "Cotización #"
+    ],
+    [
+      "/sales/edit/venta-qa",
+      "Editar"
+    ],
+    [
+      "/branches/edit/branch-qa",
+      "Formulario de sucursal"
+    ],
+    [
+      "/users/edit/user-qa",
+      "Formulario de usuario"
+    ],
+    [
+      "/apps/installed/native-qa/connections",
+      "Integraciones"
+    ],
+    [
+      "/apps/ecommerce/store",
+      "General"
+    ],
+    [
+      "/apps/ecommerce/home-legacy",
+      "Contenido del inicio"
+    ],
+    [
+      "/commerce",
+      "Tu tienda online"
+    ],
+    [
+      "/commerce/design",
+      "Editor visual"
+    ]
+  ]
+}

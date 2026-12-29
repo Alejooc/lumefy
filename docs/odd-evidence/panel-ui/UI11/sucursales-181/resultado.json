@@ -1,0 +1,12 @@
+{
+  "verified": true,
+  "search": true,
+  "pagination": true,
+  "retry": true,
+  "editBeyondFirstPage": true,
+  "widths": [
+    360,
+    768,
+    1440
+  ]
+}

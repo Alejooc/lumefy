@@ -1,0 +1,98 @@
+[
+  {
+    "path": "/sales/quote",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "saved": true,
+    "invalidBlocked": true,
+    "retry": true
+  },
+  {
+    "path": "/sales/order",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "saved": true,
+    "invalidBlocked": true,
+    "retry": false
+  },
+  {
+    "path": "/sales/edit/venta-qa-00",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "saved": true,
+    "invalidBlocked": false,
+    "retry": false
+  },
+  {
+    "path": "/sales/quote",
+    "role": "GERENCIA",
+    "verified": true,
+    "saved": true,
+    "invalidBlocked": true,
+    "retry": false
+  },
+  {
+    "path": "/sales/order",
+    "role": "GERENCIA",
+    "verified": true,
+    "saved": true,
+    "invalidBlocked": true,
+    "retry": false
+  },
+  {
+    "path": "/sales/edit/venta-qa-00",
+    "role": "GERENCIA",
+    "verified": true,
+    "saved": true,
+    "invalidBlocked": false,
+    "retry": false
+  },
+  {
+    "path": "/sales/quote",
+    "role": "CAJA",
+    "verified": true,
+    "saved": true,
+    "invalidBlocked": true,
+    "retry": false
+  },
+  {
+    "path": "/sales/order",
+    "role": "CAJA",
+    "verified": true,
+    "saved": true,
+    "invalidBlocked": true,
+    "retry": false
+  },
+  {
+    "path": "/sales/quote",
+    "role": "SUPERVISOR",
+    "verified": true,
+    "saved": true,
+    "invalidBlocked": true,
+    "retry": false
+  },
+  {
+    "path": "/sales/order",
+    "role": "SUPERVISOR",
+    "verified": true,
+    "saved": true,
+    "invalidBlocked": true,
+    "retry": false
+  },
+  {
+    "path": "/sales/edit/venta-qa-00",
+    "role": "SUPERVISOR",
+    "verified": true,
+    "saved": true,
+    "invalidBlocked": false,
+    "retry": false
+  },
+  {
+    "path": "/sales/edit/venta-qa-00",
+    "role": "LOGISTICA",
+    "verified": true,
+    "saved": true,
+    "invalidBlocked": false,
+    "retry": false
+  }
+]

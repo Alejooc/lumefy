@@ -195,15 +195,15 @@ export class AppMarketplaceService {
     this.installedChangedSource.next();
   }
 
-  getCatalog(): Observable<AppCatalogItem[]> {
-    return this.api.get<AppCatalogItem[]>('/apps/catalog');
+  getCatalog(suppressError = false): Observable<AppCatalogItem[]> {
+    return this.api.get<AppCatalogItem[]>('/apps/catalog', {}, suppressError);
   }
   redeemInvitation(invitation: string): Observable<{ slug: string }> {
     return this.api.post('/apps/invitations/redeem', { invitation });
   }
 
-  getInstalled(): Observable<InstalledApp[]> {
-    return this.api.get<InstalledApp[]>('/apps/installed');
+  getInstalled(suppressError = false): Observable<InstalledApp[]> {
+    return this.api.get<InstalledApp[]>('/apps/installed', {}, suppressError);
   }
 
   getAvailability(): Observable<AppAvailability[]> {
@@ -250,32 +250,32 @@ export class AppMarketplaceService {
     return this.api.post<WebhookTestResponse>(`/apps/installed/${slug}/webhooks/deliveries/${deliveryId}/retry`, {});
   }
 
-  install(slug: string, payload: AppInstallRequest): Observable<InstalledApp> {
-    return this.api.post<InstalledApp>(`/apps/install/${slug}`, payload);
+  install(slug: string, payload: AppInstallRequest, suppressError = false): Observable<InstalledApp> {
+    return this.api.post<InstalledApp>(`/apps/install/${slug}`, payload, undefined, suppressError);
   }
 
-  uninstall(slug: string): Observable<InstalledApp> {
-    return this.api.post<InstalledApp>(`/apps/uninstall/${slug}`, {});
+  uninstall(slug: string, suppressError = false): Observable<InstalledApp> {
+    return this.api.post<InstalledApp>(`/apps/uninstall/${slug}`, {}, undefined, suppressError);
   }
 
   updateConfig(slug: string, settings: Record<string, unknown>): Observable<InstalledApp> {
     return this.api.put<InstalledApp>(`/apps/config/${slug}`, { settings });
   }
 
-  adminGetCatalog(): Observable<AdminAppDefinition[]> {
-    return this.api.get<AdminAppDefinition[]>('/apps/admin/catalog');
+  adminGetCatalog(suppressGlobalError = false): Observable<AdminAppDefinition[]> {
+    return this.api.get<AdminAppDefinition[]>('/apps/admin/catalog', {}, suppressGlobalError);
   }
 
   adminCreateApp(payload: Partial<AdminAppDefinition> & { slug: string; name: string }): Observable<AdminAppDefinition> {
-    return this.api.post<AdminAppDefinition>('/apps/admin/catalog', payload);
+    return this.api.post<AdminAppDefinition>('/apps/admin/catalog', payload, undefined, true);
   }
 
   adminUpdateApp(slug: string, payload: Partial<AdminAppDefinition>): Observable<AdminAppDefinition> {
-    return this.api.put<AdminAppDefinition>(`/apps/admin/catalog/${slug}`, payload);
+    return this.api.put<AdminAppDefinition>(`/apps/admin/catalog/${slug}`, payload, true);
   }
 
-  adminAppImpact(slug: string) { return this.api.get<{ active_companies: number }>(`/apps/admin/catalog/${encodeURIComponent(slug)}/impact`); }
+  adminAppImpact(slug: string) { return this.api.get<{ active_companies: number }>(`/apps/admin/catalog/${encodeURIComponent(slug)}/impact`, {}, true); }
   adminAppLifecycle(slug: string, action: 'suspend' | 'reactivate', reason: string) {
-    return this.api.post(`/apps/admin/catalog/${encodeURIComponent(slug)}/lifecycle`, { action, reason, confirmed: true });
+    return this.api.post(`/apps/admin/catalog/${encodeURIComponent(slug)}/lifecycle`, { action, reason, confirmed: true }, undefined, true);
   }
 }

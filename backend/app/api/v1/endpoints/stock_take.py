@@ -1,8 +1,8 @@
 from typing import Any, List
 from uuid import UUID
 from math import isclose
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select, func
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import select, func, or_, cast, String
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -25,25 +25,39 @@ router = APIRouter()
 @router.get("/", response_model=List[schemas.StockTakeSummary])
 async def list_stock_takes(
     db: AsyncSession = Depends(get_db),
+    search: str | None = Query(default=None, max_length=120),
+    status: StockTakeStatus | None = None,
+    skip: int = Query(default=0, ge=0),
+    limit: int | None = Query(default=None, ge=1, le=500),
     current_user: User = Depends(PermissionChecker("view_inventory")),
 ) -> Any:
     """List all stock takes for this company."""
-    query = select(StockTake).options(
+    item_count = select(func.count(StockTakeItem.id)).where(
+        StockTakeItem.stock_take_id == StockTake.id,
+        StockTakeItem.company_id == current_user.company_id,
+    ).scalar_subquery()
+    query = select(StockTake, item_count).options(
         selectinload(StockTake.branch), selectinload(StockTake.warehouse)
     ).where(
         StockTake.company_id == current_user.company_id
-    ).order_by(StockTake.created_at.desc())
+    ).order_by(StockTake.created_at.desc(), StockTake.id.desc()).offset(skip)
+    if status:
+        query = query.where(StockTake.status == status)
+    term = (search or "").strip()
+    if term:
+        branches = select(Branch.id).where(Branch.company_id == current_user.company_id, Branch.name.icontains(term, autoescape=True))
+        warehouses = select(Warehouse.id).where(Warehouse.company_id == current_user.company_id, Warehouse.name.icontains(term, autoescape=True))
+        query = query.where(or_(StockTake.branch_id.in_(branches), StockTake.warehouse_id.in_(warehouses),
+                                cast(StockTake.id, String).istartswith(term, autoescape=True)))
+    if limit is not None:
+        query = query.limit(limit)
 
     result = await db.execute(query)
-    takes = result.scalars().all()
+    takes = result.all()
 
     # Add item_count manually
     summaries = []
-    for take in takes:
-        item_count_q = await db.execute(
-            select(func.count(StockTakeItem.id)).where(StockTakeItem.stock_take_id == take.id)
-        )
-        count = item_count_q.scalar() or 0
+    for take, count in takes:
         summary = schemas.StockTakeSummary(
             id=take.id,
             branch_id=take.branch_id,
@@ -178,19 +192,18 @@ async def update_counts(
 
     if len({item.id for item in count_in.items}) != len(count_in.items):
         raise HTTPException(status_code=400, detail="No repitas líneas de conteo")
+    if any(item.counted_qty is not None and item.counted_qty < 0 for item in count_in.items):
+        raise HTTPException(status_code=400, detail="La cantidad contada no puede ser negativa")
+    item_ids = [item.id for item in count_in.items]
+    stored_items = (await db.scalars(select(StockTakeItem).where(
+        StockTakeItem.id.in_(item_ids), StockTakeItem.stock_take_id == stock_take_id,
+        StockTakeItem.company_id == current_user.company_id,
+    ))).all()
+    by_id = {item.id: item for item in stored_items}
+    if len(by_id) != len(item_ids):
+        raise HTTPException(status_code=404, detail="Línea de conteo no encontrada")
     for item_update in count_in.items:
-        if item_update.counted_qty is not None and item_update.counted_qty < 0:
-            raise HTTPException(status_code=400, detail="La cantidad contada no puede ser negativa")
-        item_result = await db.execute(
-            select(StockTakeItem).where(
-                StockTakeItem.id == item_update.id,
-                StockTakeItem.stock_take_id == stock_take_id,
-                StockTakeItem.company_id == current_user.company_id,
-            )
-        )
-        item = item_result.scalars().first()
-        if not item:
-            raise HTTPException(status_code=404, detail="Línea de conteo no encontrada")
+        item = by_id[item_update.id]
         item.counted_qty = item_update.counted_qty
         item.difference = item_update.counted_qty - item.system_qty if item_update.counted_qty is not None else 0
 

@@ -1,0 +1,86 @@
+[
+  {
+    "path": "/clients/new",
+    "role": "GERENCIA",
+    "verified": true,
+    "stay": true,
+    "discard": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/clients/new",
+    "role": "CAJA",
+    "verified": true,
+    "stay": true,
+    "discard": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/clients/new",
+    "role": "SUPERVISOR",
+    "verified": true,
+    "stay": true,
+    "discard": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/clients/edit/:id",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "stay": true,
+    "discard": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/clients/edit/:id",
+    "role": "GERENCIA",
+    "verified": true,
+    "stay": true,
+    "discard": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/clients/edit/:id",
+    "role": "CAJA",
+    "verified": true,
+    "stay": true,
+    "discard": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/clients/edit/:id",
+    "role": "SUPERVISOR",
+    "verified": true,
+    "stay": true,
+    "discard": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  }
+]

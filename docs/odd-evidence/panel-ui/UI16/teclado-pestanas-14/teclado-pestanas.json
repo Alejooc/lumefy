@@ -1,0 +1,205 @@
+[
+  {
+    "path": "/products/create",
+    "role": "ADMINISTRADOR",
+    "count": 3,
+    "right": {
+      "selected": 1,
+      "focused": 1
+    },
+    "end": {
+      "selected": 2,
+      "focused": 2
+    },
+    "home": {
+      "selected": 0,
+      "focused": 0
+    }
+  },
+  {
+    "path": "/products/create",
+    "role": "GERENCIA",
+    "count": 3,
+    "right": {
+      "selected": 1,
+      "focused": 1
+    },
+    "end": {
+      "selected": 2,
+      "focused": 2
+    },
+    "home": {
+      "selected": 0,
+      "focused": 0
+    }
+  },
+  {
+    "path": "/products/create",
+    "role": "INVENTARIO_COMPRAS",
+    "count": 3,
+    "right": {
+      "selected": 1,
+      "focused": 1
+    },
+    "end": {
+      "selected": 2,
+      "focused": 2
+    },
+    "home": {
+      "selected": 0,
+      "focused": 0
+    }
+  },
+  {
+    "path": "/products/edit/:id",
+    "role": "ADMINISTRADOR",
+    "count": 4,
+    "right": {
+      "selected": 1,
+      "focused": 1
+    },
+    "end": {
+      "selected": 3,
+      "focused": 3
+    },
+    "home": {
+      "selected": 0,
+      "focused": 0
+    }
+  },
+  {
+    "path": "/products/edit/:id",
+    "role": "GERENCIA",
+    "count": 4,
+    "right": {
+      "selected": 1,
+      "focused": 1
+    },
+    "end": {
+      "selected": 3,
+      "focused": 3
+    },
+    "home": {
+      "selected": 0,
+      "focused": 0
+    }
+  },
+  {
+    "path": "/products/edit/:id",
+    "role": "INVENTARIO_COMPRAS",
+    "count": 4,
+    "right": {
+      "selected": 1,
+      "focused": 1
+    },
+    "end": {
+      "selected": 3,
+      "focused": 3
+    },
+    "home": {
+      "selected": 0,
+      "focused": 0
+    }
+  },
+  {
+    "path": "/purchasing/suppliers/view/:id",
+    "role": "ADMINISTRADOR",
+    "count": 5,
+    "right": {
+      "selected": 1,
+      "focused": 1
+    },
+    "end": {
+      "selected": 4,
+      "focused": 4
+    },
+    "home": {
+      "selected": 0,
+      "focused": 0
+    }
+  },
+  {
+    "path": "/purchasing/suppliers/view/:id",
+    "role": "GERENCIA",
+    "count": 5,
+    "right": {
+      "selected": 1,
+      "focused": 1
+    },
+    "end": {
+      "selected": 4,
+      "focused": 4
+    },
+    "home": {
+      "selected": 0,
+      "focused": 0
+    }
+  },
+  {
+    "path": "/purchasing/suppliers/view/:id",
+    "role": "CAJA",
+    "count": 0
+  },
+  {
+    "path": "/purchasing/suppliers/view/:id",
+    "role": "SUPERVISOR",
+    "count": 0
+  },
+  {
+    "path": "/purchasing/suppliers/view/:id",
+    "role": "INVENTARIO_COMPRAS",
+    "count": 4,
+    "right": {
+      "selected": 1,
+      "focused": 1
+    },
+    "end": {
+      "selected": 3,
+      "focused": 3
+    },
+    "home": {
+      "selected": 0,
+      "focused": 0
+    }
+  },
+  {
+    "path": "/integrations",
+    "role": "ADMINISTRADOR",
+    "count": 0
+  },
+  {
+    "path": "/integrations",
+    "role": "GERENCIA",
+    "count": 0
+  },
+  {
+    "path": "/apps/installed/:slug/connections",
+    "role": "ADMINISTRADOR",
+    "count": 0
+  },
+  {
+    "path": "/apps/installed/:slug/connections",
+    "role": "GERENCIA",
+    "count": 0
+  },
+  {
+    "path": "/commerce/logistics",
+    "role": "ADMINISTRADOR",
+    "count": 0
+  },
+  {
+    "path": "/commerce/logistics",
+    "role": "GERENCIA",
+    "count": 0
+  },
+  {
+    "path": "/apps/ecommerce/logistics",
+    "role": "ADMINISTRADOR",
+    "count": 0
+  },
+  {
+    "path": "/apps/ecommerce/logistics",
+    "role": "GERENCIA",
+    "count": 0
+  }
+]

@@ -1,0 +1,29 @@
+[
+  {
+    "path": "/apps/store",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [],
+    "errors": [
+      "Ruta no cargada: /apps/store actual=/apps/store"
+    ]
+  },
+  {
+    "path": "/apps/installed/:slug",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [],
+    "errors": [
+      "Ruta no cargada: /apps/installed/native-qa actual=/apps/installed/native-qa"
+    ]
+  },
+  {
+    "path": "/apps/installed/:slug",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [],
+    "errors": [
+      "Ruta no cargada: /apps/installed/native-qa actual=/apps/installed/native-qa"
+    ]
+  }
+]

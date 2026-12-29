@@ -856,7 +856,7 @@ export class StorefrontAdminService {
     return this.api.put<StorefrontThemeDocument>(`/storefront/${storefrontId}/theme/${templateKey}/draft`, {
       document,
       expected_draft_version: expectedDraftVersion
-    });
+    }, true);
   }
 
   publishTheme(
@@ -866,7 +866,7 @@ export class StorefrontAdminService {
   ): Observable<StorefrontThemeDocument> {
     return this.api.post<StorefrontThemeDocument>(`/storefront/${storefrontId}/theme/${templateKey}/publish`, {
       ...(expectedDraftVersion === undefined ? {} : { expected_draft_version: expectedDraftVersion })
-    });
+    }, undefined, true);
   }
 
   getThemeRevisions(storefrontId: string, templateKey = 'home'): Observable<StorefrontThemeRevision[]> {
@@ -943,27 +943,31 @@ export class StorefrontAdminService {
     return request$;
   }
 
+  searchCollections(storefrontId: string, search: string, skip: number, limit: number): Observable<StoreCollection[]> {
+    return this.api.get<StoreCollection[]>('/storefront/collections', { storefront_id: storefrontId, search, skip, limit }, true);
+  }
+
   createCollection(payload: Partial<StoreCollection>): Observable<StoreCollection> {
-    return this.api.post<StoreCollection>('/storefront/collections', payload).pipe(
+    return this.api.post<StoreCollection>('/storefront/collections', payload, undefined, true).pipe(
       tap(() => this.collectionsRequests.clear()),
     );
   }
 
   updateCollection(id: string, payload: Partial<StoreCollection>): Observable<StoreCollection> {
-    return this.api.put<StoreCollection>(`/storefront/collections/${id}`, payload).pipe(
+    return this.api.put<StoreCollection>(`/storefront/collections/${id}`, payload, true).pipe(
       tap(() => this.collectionsRequests.clear()),
     );
   }
 
   getCollectionRules(collectionId: string): Observable<StoreCollectionRule[]> {
-    return this.api.get<StoreCollectionRule[]>(`/storefront/collections/${collectionId}/rules`);
+    return this.api.get<StoreCollectionRule[]>(`/storefront/collections/${collectionId}/rules`, undefined, true);
   }
 
   updateCollectionRules(
     collectionId: string,
     payload: { collection_mode: 'manual' | 'automated'; rule_match: 'all' | 'any'; rules: StoreCollectionRule[] }
   ): Observable<CollectionRulesApplyResponse> {
-    return this.api.put<CollectionRulesApplyResponse>(`/storefront/collections/${collectionId}/rules`, payload).pipe(
+    return this.api.put<CollectionRulesApplyResponse>(`/storefront/collections/${collectionId}/rules`, payload, true).pipe(
       tap(() => this.collectionsRequests.clear()),
     );
   }
@@ -987,12 +991,12 @@ export class StorefrontAdminService {
     return this.api.get<PublishedProduct[]>('/storefront/published-products', storefrontId ? { storefront_id: storefrontId } : {});
   }
 
-  getEcommercePublishableProducts(storefrontId: string): Observable<StorefrontPublishableProduct[]> {
-    return this.api.get<StorefrontPublishableProduct[]>('/products/ecommerce-publishable', { storefront_id: storefrontId });
+  getEcommercePublishableProducts(storefrontId: string, filters: Record<string, string | number> = {}): Observable<StorefrontPublishableProduct[]> {
+    return this.api.get<StorefrontPublishableProduct[]>('/products/ecommerce-publishable', { storefront_id: storefrontId, ...filters }, true);
   }
 
   publishProductsToStorefront(storefrontId: string, productIds: string[]): Observable<unknown> {
-    return this.api.post('/products/bulk-publish', { storefront_id: storefrontId, product_ids: productIds });
+    return this.api.post('/products/bulk-publish', { storefront_id: storefrontId, product_ids: productIds }, undefined, true);
   }
 
   createPublishedProduct(payload: Partial<PublishedProduct>): Observable<PublishedProduct> {
@@ -1019,24 +1023,24 @@ export class StorefrontAdminService {
     );
   }
 
-  getPromotions(storefrontId?: string): Observable<StorefrontPromotion[]> {
-    return this.api.get<StorefrontPromotion[]>('/storefront/promotions/', storefrontId ? { storefront_id: storefrontId } : {});
+  getPromotions(storefrontId?: string, filters: Record<string, string | number | boolean | undefined> = {}): Observable<StorefrontPromotion[]> {
+    return this.api.get<StorefrontPromotion[]>('/storefront/promotions/', { ...filters, storefront_id: storefrontId }, true);
   }
 
   createPromotion(payload: Partial<StorefrontPromotion>): Observable<StorefrontPromotion> {
-    return this.api.post<StorefrontPromotion>('/storefront/promotions/', payload);
+    return this.api.post<StorefrontPromotion>('/storefront/promotions/', payload, undefined, true);
   }
 
   updatePromotion(id: string, payload: Partial<StorefrontPromotion>): Observable<StorefrontPromotion> {
-    return this.api.put<StorefrontPromotion>(`/storefront/promotions/${id}`, payload);
+    return this.api.put<StorefrontPromotion>(`/storefront/promotions/${id}`, payload, true);
   }
 
   duplicatePromotion(id: string): Observable<StorefrontPromotion> {
-    return this.api.post<StorefrontPromotion>(`/storefront/promotions/${id}/duplicate`, {});
+    return this.api.post<StorefrontPromotion>(`/storefront/promotions/${id}/duplicate`, {}, undefined, true);
   }
 
   disablePromotion(id: string): Observable<StorefrontPromotion> {
-    return this.api.delete<StorefrontPromotion>(`/storefront/promotions/${id}`);
+    return this.api.delete<StorefrontPromotion>(`/storefront/promotions/${id}`, true);
   }
 
   restoreProductToAutomatedCollection(collectionId: string, publishedProductId: string): Observable<StoreCollectionProduct> {
@@ -1076,15 +1080,15 @@ export class StorefrontAdminService {
   }
 
   getPaymentGateways(storefrontId?: string): Observable<StorePaymentGateway[]> {
-    return this.api.get<StorePaymentGateway[]>('/storefront/payment-gateways', storefrontId ? { storefront_id: storefrontId } : {});
+    return this.api.get<StorePaymentGateway[]>('/storefront/payment-gateways', storefrontId ? { storefront_id: storefrontId } : {}, true);
   }
 
   createPaymentGateway(payload: Partial<StorePaymentGateway>): Observable<StorePaymentGateway> {
-    return this.api.post<StorePaymentGateway>('/storefront/payment-gateways', payload);
+    return this.api.post<StorePaymentGateway>('/storefront/payment-gateways', payload, undefined, true);
   }
 
   updatePaymentGateway(id: string, payload: Partial<StorePaymentGateway>): Observable<StorePaymentGateway> {
-    return this.api.put<StorePaymentGateway>(`/storefront/payment-gateways/${id}`, payload);
+    return this.api.put<StorePaymentGateway>(`/storefront/payment-gateways/${id}`, payload, true);
   }
 
   getShippingConfig(storefrontId: string): Observable<StorefrontShippingConfig> {

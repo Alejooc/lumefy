@@ -110,6 +110,7 @@ async def list_invoices(
     db: AsyncSession = Depends(get_db),
     type: Optional[str] = Query(default=None),
     status: Optional[str] = Query(default=None),
+    search: Annotated[Optional[str], Query(max_length=100)] = None,
     skip: Annotated[int, Query(ge=0)] = 0,
     limit: Annotated[int, Query(ge=1, le=500)] = 100,
     current_user: User = Depends(auth.get_current_user),
@@ -131,6 +132,8 @@ async def list_invoices(
             query = query.where(Invoice.status == InvoiceStatus(status.upper()))
         except ValueError:
             raise HTTPException(status_code=400, detail="Estado de factura inválido")
+    if search and search.strip():
+        query = query.where(Invoice.number.icontains(search.strip(), autoescape=True))
     result = await db.execute(query.order_by(Invoice.created_at.desc(), Invoice.id.desc()).offset(skip).limit(limit))
     return result.scalars().unique().all()
 

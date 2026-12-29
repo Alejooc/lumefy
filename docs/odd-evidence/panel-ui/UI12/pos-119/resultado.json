@@ -1,0 +1,50 @@
+{
+  "verified": true,
+  "results": [
+    {
+      "role": "ADMINISTRADOR",
+      "allowed": true,
+      "addToCart": true
+    },
+    {
+      "role": "GERENCIA",
+      "allowed": true,
+      "addToCart": true
+    },
+    {
+      "role": "CAJA",
+      "allowed": true,
+      "addToCart": true
+    },
+    {
+      "role": "SUPERVISOR",
+      "allowed": true,
+      "addToCart": true
+    },
+    {
+      "role": "LOGISTICA",
+      "allowed": true,
+      "addToCart": true
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "allowed": false,
+      "addToCart": false
+    },
+    {
+      "role": "REPORTES",
+      "allowed": false,
+      "addToCart": false
+    },
+    {
+      "role": "PLATAFORMA",
+      "allowed": false,
+      "addToCart": false
+    },
+    {
+      "role": "SIN_PERMISOS",
+      "allowed": false,
+      "addToCart": false
+    }
+  ]
+}

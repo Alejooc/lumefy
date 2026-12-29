@@ -1,0 +1,29 @@
+{
+  "verified": true,
+  "results": [
+    {
+      "role": "ADMINISTRADOR",
+      "search": true,
+      "pagination": true,
+      "move": true
+    },
+    {
+      "role": "GERENCIA",
+      "search": true,
+      "pagination": true,
+      "move": true
+    },
+    {
+      "role": "CAJA",
+      "search": true,
+      "pagination": true,
+      "move": true
+    },
+    {
+      "role": "SUPERVISOR",
+      "search": true,
+      "pagination": true,
+      "move": true
+    }
+  ]
+}

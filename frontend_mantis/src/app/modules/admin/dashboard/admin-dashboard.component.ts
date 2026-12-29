@@ -1,3 +1,4 @@
+import { PanelHeaderComponent } from '../../../theme/shared/components/panel-header.component';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 
 import { AdminService, AdminStats, SaaSBillingPortfolioItem } from '../admin.service';
@@ -62,7 +63,7 @@ export function buildBillingAttentionItems(counts: BillingAttentionCounts): Bill
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
-  imports: [SharedModule, CardComponent, IconDirective],
+  imports: [PanelHeaderComponent, SharedModule, CardComponent, IconDirective],
   templateUrl: './admin-dashboard.component.html',
   styleUrls: ['./admin-dashboard.component.scss']
 })

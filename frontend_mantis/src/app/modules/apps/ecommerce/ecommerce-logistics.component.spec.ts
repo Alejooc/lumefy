@@ -10,7 +10,7 @@ import { EcommerceLogisticsComponent } from './ecommerce-logistics.component';
 
 describe('EcommerceLogisticsComponent modal accessibility', () => {
   it('opens each logistics dialog with its visible title as the accessible name', () => {
-    const modal = { open: vi.fn() };
+    const modal = { hasOpenModals: vi.fn().mockReturnValue(false), open: vi.fn() };
     TestBed.configureTestingModule({ providers: [
       { provide: StorefrontAdminService, useValue: {} },
       { provide: EcommerceContextService, useValue: {} },

@@ -1,0 +1,2096 @@
+[
+  {
+    "path": "/apps/store",
+    "role": "ADMINISTRADOR",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/apps/store",
+    "role": "GERENCIA",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/pos",
+    "role": "ADMINISTRADOR",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/pos",
+    "role": "GERENCIA",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/pos",
+    "role": "CAJA",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/pos",
+    "role": "SUPERVISOR",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/pos",
+    "role": "LOGISTICA",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/dashboard/default",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/dashboard/default",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/dashboard/default",
+    "role": "CAJA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/dashboard/default",
+    "role": "SUPERVISOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/dashboard/default",
+    "role": "LOGISTICA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/dashboard/default",
+    "role": "INVENTARIO_COMPRAS",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/dashboard/default",
+    "role": "REPORTES",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/management/branches",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/management/branches",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/branches",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/branches",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/products",
+    "role": "ADMINISTRADOR",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/products",
+    "role": "GERENCIA",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/products",
+    "role": "CAJA",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/products",
+    "role": "SUPERVISOR",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/products",
+    "role": "INVENTARIO_COMPRAS",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/products/create",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [
+      {
+        "name": "General",
+        "selected": true
+      },
+      {
+        "name": "Inventario y precios",
+        "selected": true
+      },
+      {
+        "name": "Variantes",
+        "selected": true
+      }
+    ],
+    "pagination": null
+  },
+  {
+    "path": "/products/create",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [
+      {
+        "name": "General",
+        "selected": true
+      },
+      {
+        "name": "Inventario y precios",
+        "selected": true
+      },
+      {
+        "name": "Variantes",
+        "selected": true
+      }
+    ],
+    "pagination": null
+  },
+  {
+    "path": "/products/create",
+    "role": "INVENTARIO_COMPRAS",
+    "search": null,
+    "tabs": [
+      {
+        "name": "General",
+        "selected": true
+      },
+      {
+        "name": "Inventario y precios",
+        "selected": true
+      },
+      {
+        "name": "Variantes",
+        "selected": true
+      }
+    ],
+    "pagination": null
+  },
+  {
+    "path": "/products/edit/:id",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [
+      {
+        "name": "General",
+        "selected": true
+      },
+      {
+        "name": "Proveedores",
+        "selected": true
+      },
+      {
+        "name": "Inventario y precios",
+        "selected": true
+      },
+      {
+        "name": "Variantes",
+        "selected": true
+      }
+    ],
+    "pagination": null
+  },
+  {
+    "path": "/products/edit/:id",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [
+      {
+        "name": "General",
+        "selected": true
+      },
+      {
+        "name": "Proveedores",
+        "selected": true
+      },
+      {
+        "name": "Inventario y precios",
+        "selected": true
+      },
+      {
+        "name": "Variantes",
+        "selected": true
+      }
+    ],
+    "pagination": null
+  },
+  {
+    "path": "/products/edit/:id",
+    "role": "INVENTARIO_COMPRAS",
+    "search": null,
+    "tabs": [
+      {
+        "name": "General",
+        "selected": true
+      },
+      {
+        "name": "Proveedores",
+        "selected": true
+      },
+      {
+        "name": "Inventario y precios",
+        "selected": true
+      },
+      {
+        "name": "Variantes",
+        "selected": true
+      }
+    ],
+    "pagination": null
+  },
+  {
+    "path": "/categories",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/categories",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/categories",
+    "role": "CAJA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/categories",
+    "role": "SUPERVISOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/categories",
+    "role": "INVENTARIO_COMPRAS",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory",
+    "role": "LOGISTICA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory",
+    "role": "INVENTARIO_COMPRAS",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory",
+    "role": "REPORTES",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/lots",
+    "role": "ADMINISTRADOR",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/lots",
+    "role": "GERENCIA",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/lots",
+    "role": "LOGISTICA",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/lots",
+    "role": "INVENTARIO_COMPRAS",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/lots",
+    "role": "REPORTES",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/warehouses",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/warehouses",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/warehouses",
+    "role": "LOGISTICA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/warehouses",
+    "role": "INVENTARIO_COMPRAS",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/warehouses",
+    "role": "REPORTES",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/movement",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/movement",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/movement",
+    "role": "INVENTARIO_COMPRAS",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/transfers",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/transfers",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/transfers",
+    "role": "LOGISTICA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/transfers",
+    "role": "INVENTARIO_COMPRAS",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/transfers",
+    "role": "REPORTES",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/history/:productId",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/history/:productId",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/history/:productId",
+    "role": "LOGISTICA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/history/:productId",
+    "role": "INVENTARIO_COMPRAS",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/history/:productId",
+    "role": "REPORTES",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/picking",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/picking",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/picking",
+    "role": "LOGISTICA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/picking/print/:id",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/picking/print/:id",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/picking/print/:id",
+    "role": "LOGISTICA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/stock-take",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/stock-take",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/stock-take",
+    "role": "LOGISTICA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/stock-take",
+    "role": "INVENTARIO_COMPRAS",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/stock-take",
+    "role": "REPORTES",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/stock-take/:id",
+    "role": "ADMINISTRADOR",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/stock-take/:id",
+    "role": "GERENCIA",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/stock-take/:id",
+    "role": "LOGISTICA",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/stock-take/:id",
+    "role": "INVENTARIO_COMPRAS",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/inventory/stock-take/:id",
+    "role": "REPORTES",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/reports",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/reports",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/reports",
+    "role": "SUPERVISOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/reports",
+    "role": "REPORTES",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/clients",
+    "role": "ADMINISTRADOR",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/clients",
+    "role": "GERENCIA",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/clients",
+    "role": "CAJA",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/clients",
+    "role": "SUPERVISOR",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/clients/view/:id",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/clients/view/:id",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/clients/view/:id",
+    "role": "CAJA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/clients/view/:id",
+    "role": "SUPERVISOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/manufacturing",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/manufacturing",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/manufacturing",
+    "role": "INVENTARIO_COMPRAS",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/users",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/users",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/users/roles",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/users/roles",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/purchasing/suppliers",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/purchasing/suppliers",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/purchasing/suppliers",
+    "role": "CAJA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/purchasing/suppliers",
+    "role": "SUPERVISOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/purchasing/suppliers",
+    "role": "INVENTARIO_COMPRAS",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/purchasing/suppliers/view/:id",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [
+      {
+        "name": "Información general",
+        "selected": true
+      },
+      {
+        "name": "Estado de cuenta",
+        "selected": true
+      },
+      {
+        "name": "Productos y referencias",
+        "selected": true
+      },
+      {
+        "name": "Compras",
+        "selected": true
+      },
+      {
+        "name": "Conexiones",
+        "selected": true
+      }
+    ],
+    "pagination": null
+  },
+  {
+    "path": "/purchasing/suppliers/view/:id",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [
+      {
+        "name": "Información general",
+        "selected": true
+      },
+      {
+        "name": "Estado de cuenta",
+        "selected": true
+      },
+      {
+        "name": "Productos y referencias",
+        "selected": true
+      },
+      {
+        "name": "Compras",
+        "selected": true
+      },
+      {
+        "name": "Conexiones",
+        "selected": true
+      }
+    ],
+    "pagination": null
+  },
+  {
+    "path": "/purchasing/suppliers/view/:id",
+    "role": "CAJA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/purchasing/suppliers/view/:id",
+    "role": "SUPERVISOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/purchasing/suppliers/view/:id",
+    "role": "INVENTARIO_COMPRAS",
+    "search": null,
+    "tabs": [
+      {
+        "name": "Información general",
+        "selected": true
+      },
+      {
+        "name": "Estado de cuenta",
+        "selected": true
+      },
+      {
+        "name": "Productos y referencias",
+        "selected": true
+      },
+      {
+        "name": "Compras",
+        "selected": true
+      }
+    ],
+    "pagination": null
+  },
+  {
+    "path": "/purchasing/requests",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/purchasing/requests",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/purchasing/requests",
+    "role": "INVENTARIO_COMPRAS",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/purchasing/orders",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/purchasing/orders",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/purchasing/orders",
+    "role": "LOGISTICA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/purchasing/orders",
+    "role": "INVENTARIO_COMPRAS",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/purchasing/orders",
+    "role": "REPORTES",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/purchasing/orders/add",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/purchasing/orders/add",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/purchasing/orders/add",
+    "role": "INVENTARIO_COMPRAS",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/purchasing/orders/view/:id",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/purchasing/orders/view/:id",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/purchasing/orders/view/:id",
+    "role": "LOGISTICA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/purchasing/orders/view/:id",
+    "role": "INVENTARIO_COMPRAS",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/purchasing/orders/view/:id",
+    "role": "REPORTES",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/purchasing/pricelists",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/purchasing/pricelists",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/purchasing/pricelists",
+    "role": "INVENTARIO_COMPRAS",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/sales",
+    "role": "ADMINISTRADOR",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/sales",
+    "role": "GERENCIA",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/sales",
+    "role": "CAJA",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/sales",
+    "role": "SUPERVISOR",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/sales",
+    "role": "LOGISTICA",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/sales",
+    "role": "REPORTES",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/sales/quote",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/sales/quote",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/sales/quote",
+    "role": "CAJA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/sales/quote",
+    "role": "SUPERVISOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/sales/order",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/sales/order",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/sales/order",
+    "role": "CAJA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/sales/order",
+    "role": "SUPERVISOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/sales/edit/:id",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/sales/edit/:id",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/sales/edit/:id",
+    "role": "SUPERVISOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/sales/edit/:id",
+    "role": "LOGISTICA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/sales/view/:id",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/sales/view/:id",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/sales/view/:id",
+    "role": "CAJA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/sales/view/:id",
+    "role": "SUPERVISOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/sales/view/:id",
+    "role": "LOGISTICA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/sales/view/:id",
+    "role": "REPORTES",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/returns",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/returns",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/returns",
+    "role": "CAJA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/returns",
+    "role": "SUPERVISOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/returns",
+    "role": "LOGISTICA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/returns",
+    "role": "REPORTES",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/returns/new",
+    "role": "ADMINISTRADOR",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/returns/new",
+    "role": "GERENCIA",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/returns/new",
+    "role": "SUPERVISOR",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/returns/new",
+    "role": "LOGISTICA",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/returns/view/:id",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/returns/view/:id",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/returns/view/:id",
+    "role": "CAJA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/returns/view/:id",
+    "role": "SUPERVISOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/returns/view/:id",
+    "role": "LOGISTICA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/returns/view/:id",
+    "role": "REPORTES",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/invoices",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/invoices",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/invoices",
+    "role": "SUPERVISOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/invoices",
+    "role": "LOGISTICA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/invoices",
+    "role": "INVENTARIO_COMPRAS",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/logistics/picking",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/logistics/picking",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/logistics/picking",
+    "role": "SUPERVISOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/logistics/picking",
+    "role": "LOGISTICA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/logistics/picking/print/:id",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/logistics/picking/print/:id",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/logistics/picking/print/:id",
+    "role": "SUPERVISOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/logistics/picking/print/:id",
+    "role": "LOGISTICA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/logistics/picking/:id",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/logistics/picking/:id",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/logistics/picking/:id",
+    "role": "SUPERVISOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/logistics/picking/:id",
+    "role": "LOGISTICA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/logistics/packing/:id",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/logistics/packing/:id",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/logistics/packing/:id",
+    "role": "SUPERVISOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/logistics/packing/:id",
+    "role": "LOGISTICA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/audit",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/audit",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/audit",
+    "role": "SUPERVISOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/audit",
+    "role": "REPORTES",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/admin/companies",
+    "role": "PLATAFORMA",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/admin/plans",
+    "role": "PLATAFORMA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/admin/users",
+    "role": "PLATAFORMA",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/admin/billing",
+    "role": "PLATAFORMA",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/admin/notifications/templates",
+    "role": "PLATAFORMA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/admin/notifications/send",
+    "role": "PLATAFORMA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/admin/landing-cms",
+    "role": "PLATAFORMA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/brands",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/brands",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/brands",
+    "role": "CAJA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/brands",
+    "role": "SUPERVISOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/brands",
+    "role": "INVENTARIO_COMPRAS",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/units-of-measure",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/units-of-measure",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/units-of-measure",
+    "role": "CAJA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/units-of-measure",
+    "role": "SUPERVISOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/units-of-measure",
+    "role": "INVENTARIO_COMPRAS",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/settings/database",
+    "role": "PLATAFORMA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/billing",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/billing",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/integrations",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/integrations",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/apps/installed/:slug/connections",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/apps/installed/:slug/connections",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/apps/admin",
+    "role": "PLATAFORMA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/commerce/branding",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/commerce/branding",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/commerce/design/collection",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/commerce/design/collection",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/commerce/design/search",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/commerce/design/search",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/commerce/design",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/commerce/design",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/commerce/logistics",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/commerce/logistics",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/commerce/products",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/commerce/products",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/commerce/collections",
+    "role": "ADMINISTRADOR",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/commerce/collections",
+    "role": "GERENCIA",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/commerce/navigation",
+    "role": "ADMINISTRADOR",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/commerce/navigation",
+    "role": "GERENCIA",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/commerce/coupons",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/commerce/coupons",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/commerce/promotions",
+    "role": "ADMINISTRADOR",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/commerce/promotions",
+    "role": "GERENCIA",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/apps/ecommerce/branding",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/apps/ecommerce/branding",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/apps/ecommerce/design/collection",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/apps/ecommerce/design/collection",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/apps/ecommerce/design/search",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/apps/ecommerce/design/search",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/apps/ecommerce/design",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/apps/ecommerce/design",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/apps/ecommerce/logistics",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/apps/ecommerce/logistics",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/apps/ecommerce/products",
+    "role": "ADMINISTRADOR",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/apps/ecommerce/products",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/apps/ecommerce/collections",
+    "role": "ADMINISTRADOR",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/apps/ecommerce/collections",
+    "role": "GERENCIA",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/apps/ecommerce/navigation",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/apps/ecommerce/navigation",
+    "role": "GERENCIA",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/apps/ecommerce/coupons",
+    "role": "ADMINISTRADOR",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/apps/ecommerce/coupons",
+    "role": "GERENCIA",
+    "search": null,
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/apps/ecommerce/promotions",
+    "role": "ADMINISTRADOR",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  },
+  {
+    "path": "/apps/ecommerce/promotions",
+    "role": "GERENCIA",
+    "search": {
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "pagination": null
+  }
+]

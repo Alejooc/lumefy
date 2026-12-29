@@ -1,0 +1,50 @@
+[
+  {
+    "path": "/users/roles",
+    "unreachable": []
+  },
+  {
+    "path": "/sales/quote",
+    "unreachable": []
+  },
+  {
+    "path": "/sales/order",
+    "unreachable": []
+  },
+  {
+    "path": "/sales/edit/:id",
+    "unreachable": []
+  },
+  {
+    "path": "/commerce/design/product",
+    "unreachable": []
+  },
+  {
+    "path": "/commerce/design/collection",
+    "unreachable": []
+  },
+  {
+    "path": "/commerce/design/search",
+    "unreachable": []
+  },
+  {
+    "path": "/commerce/design",
+    "unreachable": []
+  },
+  {
+    "path": "/apps/ecommerce/design/product",
+    "unreachable": []
+  },
+  {
+    "path": "/apps/ecommerce/design/collection",
+    "unreachable": []
+  },
+  {
+    "path": "/apps/ecommerce/design/search",
+    "unreachable": []
+  },
+  {
+    "path": "/apps/ecommerce/design",
+    "unreachable": []
+  }
+]

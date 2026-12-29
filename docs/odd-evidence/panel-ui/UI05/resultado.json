@@ -1,0 +1,266 @@
+[
+  {
+    "path": "/clients",
+    "width": 360,
+    "title": "Clientes",
+    "overflow": false
+  },
+  {
+    "path": "/clients",
+    "width": 768,
+    "title": "Clientes",
+    "overflow": false
+  },
+  {
+    "path": "/clients",
+    "width": 1440,
+    "title": "Clientes",
+    "overflow": false
+  },
+  {
+    "path": "/clients",
+    "width": 720,
+    "title": "Clientes",
+    "overflow": false
+  },
+  {
+    "path": "/clients/new",
+    "width": 360,
+    "title": "Formulario de cliente",
+    "overflow": false
+  },
+  {
+    "path": "/clients/new",
+    "width": 768,
+    "title": "Formulario de cliente",
+    "overflow": false
+  },
+  {
+    "path": "/clients/new",
+    "width": 1440,
+    "title": "Formulario de cliente",
+    "overflow": false
+  },
+  {
+    "path": "/clients/new",
+    "width": 720,
+    "title": "Formulario de cliente",
+    "overflow": false
+  },
+  {
+    "path": "/clients/edit/client-qa",
+    "width": 360,
+    "title": "Formulario de cliente",
+    "overflow": false
+  },
+  {
+    "path": "/clients/edit/client-qa",
+    "width": 768,
+    "title": "Formulario de cliente",
+    "overflow": false
+  },
+  {
+    "path": "/clients/edit/client-qa",
+    "width": 1440,
+    "title": "Formulario de cliente",
+    "overflow": false
+  },
+  {
+    "path": "/clients/edit/client-qa",
+    "width": 720,
+    "title": "Formulario de cliente",
+    "overflow": false
+  },
+  {
+    "path": "/clients/view/client-qa",
+    "width": 360,
+    "title": "Detalle de cliente",
+    "overflow": false
+  },
+  {
+    "path": "/clients/view/client-qa",
+    "width": 768,
+    "title": "Detalle de cliente",
+    "overflow": false
+  },
+  {
+    "path": "/clients/view/client-qa",
+    "width": 1440,
+    "title": "Detalle de cliente",
+    "overflow": false
+  },
+  {
+    "path": "/clients/view/client-qa",
+    "width": 720,
+    "title": "Detalle de cliente",
+    "overflow": false
+  },
+  {
+    "path": "/crm",
+    "width": 360,
+    "title": "CRM comercial",
+    "overflow": false
+  },
+  {
+    "path": "/crm",
+    "width": 768,
+    "title": "CRM comercial",
+    "overflow": false
+  },
+  {
+    "path": "/crm",
+    "width": 1440,
+    "title": "CRM comercial",
+    "overflow": false
+  },
+  {
+    "path": "/crm",
+    "width": 720,
+    "title": "CRM comercial",
+    "overflow": false
+  },
+  {
+    "path": "/invoices",
+    "width": 360,
+    "title": "Facturas y cartera",
+    "overflow": false
+  },
+  {
+    "path": "/invoices",
+    "width": 768,
+    "title": "Facturas y cartera",
+    "overflow": false
+  },
+  {
+    "path": "/invoices",
+    "width": 1440,
+    "title": "Facturas y cartera",
+    "overflow": false
+  },
+  {
+    "path": "/invoices",
+    "width": 720,
+    "title": "Facturas y cartera",
+    "overflow": false
+  },
+  {
+    "path": "/returns",
+    "width": 360,
+    "title": "Devoluciones",
+    "overflow": false
+  },
+  {
+    "path": "/returns",
+    "width": 768,
+    "title": "Devoluciones",
+    "overflow": false
+  },
+  {
+    "path": "/returns",
+    "width": 1440,
+    "title": "Devoluciones",
+    "overflow": false
+  },
+  {
+    "path": "/returns",
+    "width": 720,
+    "title": "Devoluciones",
+    "overflow": false
+  },
+  {
+    "path": "/returns/new",
+    "width": 360,
+    "title": "Formulario de devolución",
+    "overflow": false
+  },
+  {
+    "path": "/returns/new",
+    "width": 768,
+    "title": "Formulario de devolución",
+    "overflow": false
+  },
+  {
+    "path": "/returns/new",
+    "width": 1440,
+    "title": "Formulario de devolución",
+    "overflow": false
+  },
+  {
+    "path": "/returns/new",
+    "width": 720,
+    "title": "Formulario de devolución",
+    "overflow": false
+  },
+  {
+    "path": "/returns/view/return-qa",
+    "width": 360,
+    "title": "Detalle de devolución",
+    "overflow": false
+  },
+  {
+    "path": "/returns/view/return-qa",
+    "width": 768,
+    "title": "Detalle de devolución",
+    "overflow": false
+  },
+  {
+    "path": "/returns/view/return-qa",
+    "width": 1440,
+    "title": "Detalle de devolución",
+    "overflow": false
+  },
+  {
+    "path": "/returns/view/return-qa",
+    "width": 720,
+    "title": "Detalle de devolución",
+    "overflow": false
+  },
+  {
+    "path": "/reports",
+    "width": 360,
+    "title": "Informes",
+    "overflow": false
+  },
+  {
+    "path": "/reports",
+    "width": 768,
+    "title": "Informes",
+    "overflow": false
+  },
+  {
+    "path": "/reports",
+    "width": 1440,
+    "title": "Informes",
+    "overflow": false
+  },
+  {
+    "path": "/reports",
+    "width": 720,
+    "title": "Informes",
+    "overflow": false
+  },
+  {
+    "path": "/billing",
+    "width": 360,
+    "title": "Mi plan y cobros",
+    "overflow": false
+  },
+  {
+    "path": "/billing",
+    "width": 768,
+    "title": "Mi plan y cobros",
+    "overflow": false
+  },
+  {
+    "path": "/billing",
+    "width": 1440,
+    "title": "Mi plan y cobros",
+    "overflow": false
+  },
+  {
+    "path": "/billing",
+    "width": 720,
+    "title": "Mi plan y cobros",
+    "overflow": false
+  }
+]

@@ -1,7 +1,7 @@
 from typing import List
 from uuid import UUID
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import or_, select
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import String, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -48,8 +48,23 @@ async def create_bom(data: schemas.BomIn, db: AsyncSession=Depends(get_db), curr
     await db.commit(); await db.refresh(bom, attribute_names=['lines']); return bom
 
 @router.get('/orders', response_model=List[schemas.ManufacturingOrderOut])
-async def list_orders(db: AsyncSession=Depends(get_db), current_user: User=Depends(PermissionChecker('manage_inventory'))):
-    return (await db.execute(select(ManufacturingOrder).where(ManufacturingOrder.company_id==current_user.company_id).order_by(ManufacturingOrder.created_at.desc()))).scalars().all()
+async def list_orders(db: AsyncSession=Depends(get_db), current_user: User=Depends(PermissionChecker('manage_inventory')),
+                      search: str | None=Query(None, max_length=120), skip: int=Query(0, ge=0),
+                      limit: int | None=Query(None, ge=1, le=500)):
+    query = select(ManufacturingOrder).where(ManufacturingOrder.company_id == current_user.company_id)
+    if search and search.strip():
+        term = search.strip()
+        matching_boms = select(BillOfMaterials.id).join(Product, Product.id == BillOfMaterials.product_id).where(
+            BillOfMaterials.company_id == current_user.company_id, Product.company_id == current_user.company_id,
+            or_(Product.name.icontains(term, autoescape=True), Product.sku.icontains(term, autoescape=True)))
+        matching_branches = select(Branch.id).where(Branch.company_id == current_user.company_id, Branch.name.icontains(term, autoescape=True))
+        query = query.where(or_(ManufacturingOrder.id.cast(String).icontains(term, autoescape=True),
+            ManufacturingOrder.status.cast(String).icontains(term, autoescape=True),
+            ManufacturingOrder.bom_id.in_(matching_boms), ManufacturingOrder.branch_id.in_(matching_branches)))
+    query = query.order_by(ManufacturingOrder.created_at.desc(), ManufacturingOrder.id.desc()).offset(skip)
+    if limit is not None:
+        query = query.limit(limit)
+    return (await db.execute(query)).scalars().all()
 
 @router.post('/orders', response_model=schemas.ManufacturingOrderOut)
 async def create_order(data: schemas.ManufacturingOrderIn, db: AsyncSession=Depends(get_db), current_user: User=Depends(PermissionChecker('manage_inventory'))):

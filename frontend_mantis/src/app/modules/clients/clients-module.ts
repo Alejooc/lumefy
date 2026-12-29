@@ -1,3 +1,4 @@
+import { PanelTableDirective } from '../../theme/shared/components/panel-table.directive';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms'; // Ensure FormsModule and Reactive are here
@@ -16,7 +17,7 @@ import { ClientViewComponent } from './client-view/client-view.component';
     ClientFormComponent,
     ClientViewComponent
   ],
-  imports: [
+  imports: [PanelTableDirective,
     CommonModule,
     ClientsRoutingModule,
     SharedModule,

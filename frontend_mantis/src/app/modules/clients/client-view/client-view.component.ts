@@ -34,12 +34,28 @@ export class ClientViewComponent implements OnInit {
     clientId = '';
     readonly canManageClients = !!(this.auth.currentUserValue?.role?.permissions?.['manage_clients'] ||
         this.auth.currentUserValue?.role?.permissions?.['all']);
+    readonly canViewSales = !!(this.auth.currentUserValue?.role?.permissions?.['view_sales'] ||
+        this.auth.currentUserValue?.role?.permissions?.['manage_sales'] || this.auth.currentUserValue?.role?.permissions?.['all']);
     returnQueryParams: Record<string, string | number> = {};
     client: Client | null = null;
     statement: ClientStatement | null = null;
     stats: ClientStats | null = null;
     timeline: ClientTimelineEntry[] = [];
     sales: ClientSaleItem[] = [];
+    salesPage = 0;
+    salesSearch = '';
+    appliedSalesSearch = '';
+    readonly salesPageSize = 20;
+    salesTotal = 0;
+    get salesPageCount(): number { return Math.ceil(this.salesTotal / this.salesPageSize); }
+    get saleReturnUrl(): string {
+        const params = new URLSearchParams();
+        for (const [key, value] of Object.entries(this.returnQueryParams)) params.set(key, String(value));
+        params.set('tab', 'sales');
+        if (this.salesPage) params.set('salesPage', String(this.salesPage));
+        return '/clients/view/' + encodeURIComponent(this.clientId) + '?' + params.toString();
+    }
+    private salesRequest = 0;
 
     isLoading = true;
     clientLoadError = '';
@@ -53,8 +69,15 @@ export class ClientViewComponent implements OnInit {
     salesLoadError = '';
     isSubmittingPayment = false;
     isSubmittingActivity = false;
+    activityError = '';
 
     activeTab = 'general';
+    readonly tabs = [
+        { id: 'general', label: 'General', icon: 'ti-user' },
+        { id: 'timeline', label: 'Línea de tiempo', icon: 'ti-list' },
+        { id: 'sales', label: 'Ventas', icon: 'ti-shopping-cart' },
+        { id: 'statement', label: 'Estado de cuenta', icon: 'ti-file-text' }
+    ];
     activityForm: FormGroup;
 
     currencySymbol = '$';
@@ -64,12 +87,19 @@ export class ClientViewComponent implements OnInit {
         return labels[status] || 'Sin estado';
     }
 
+    saleStatusLabel(status: string): string {
+        return ({ QUOTE: 'Cotización', DRAFT: 'Borrador', CONFIRMED: 'Confirmada', PICKING: 'En preparación',
+            PACKING: 'Empacada', DISPATCHED: 'Despachada', DELIVERED: 'Entregada',
+            COMPLETED: 'Completada', CANCELLED: 'Cancelada' } as Record<string, string>)[status] || status;
+    }
+
     formatCompanyTimestamp(value: string | null | undefined): string {
         return formatCompanyDate(value, this.auth.currentCompanyValue?.timezone || 'America/Bogota');
     }
 
     paymentForm: FormGroup;
     showPaymentModal = false;
+    paymentError = '';
     private paymentModalTrigger: HTMLElement | null = null;
 
     constructor() {
@@ -94,6 +124,10 @@ export class ClientViewComponent implements OnInit {
         });
 
         const queryParams = this.route.snapshot.queryParamMap;
+        const tab = queryParams.get('tab');
+        if (tab && this.tabs.some(item => item.id === tab)) this.activeTab = tab;
+        const salesPage = Number(queryParams.get('salesPage') || 0);
+        this.salesPage = Number.isInteger(salesPage) && salesPage >= 0 && salesPage <= 10000 ? salesPage : 0;
         const returnSearch = queryParams.get('q');
         const returnStatus = queryParams.get('status');
         const returnSkip = Number(queryParams.get('skip') || 0);
@@ -193,15 +227,24 @@ export class ClientViewComponent implements OnInit {
     }
 
     loadSales() {
+        const request = ++this.salesRequest;
         this.isLoadingSales = true;
         this.salesLoadError = '';
-        this.clientService.getSales(this.clientId).subscribe({
+        this.clientService.getSales(this.clientId, {
+            skip: String(this.salesPage * this.salesPageSize), limit: String(this.salesPageSize),
+            search: this.appliedSalesSearch
+        }).subscribe({
             next: (data) => {
+                if (request !== this.salesRequest) return;
+                this.salesTotal = Number(data['total'] ?? data.items.length);
+                const lastPage = Math.max(0, Math.ceil(this.salesTotal / this.salesPageSize) - 1);
+                if (this.salesPage > lastPage) { this.salesPage = lastPage; this.loadSales(); return; }
                 this.sales = data.items;
                 this.isLoadingSales = false;
                 this.cdr.detectChanges();
             },
             error: () => {
+                if (request !== this.salesRequest) return;
                 this.isLoadingSales = false;
                 this.salesLoadError = 'No se pudieron cargar las ventas del cliente.';
                 this.cdr.detectChanges();
@@ -209,9 +252,32 @@ export class ClientViewComponent implements OnInit {
         });
     }
 
+    searchSales(): void {
+        this.appliedSalesSearch = this.salesSearch.trim();
+        this.salesPage = 0;
+        this.loadSales();
+    }
+
+    changeSalesPage(page: number): void {
+        if (this.isLoadingSales || page < 0 || page * this.salesPageSize >= this.salesTotal) return;
+        this.salesPage = page;
+        this.loadSales();
+    }
+
     setTab(tab: string) {
         this.activeTab = tab;
         this.cdr.detectChanges();
+    }
+
+    onTabKey(event: KeyboardEvent, index: number): void {
+        const count = this.tabs.length;
+        const next = event.key === 'ArrowRight' ? (index + 1) % count
+            : event.key === 'ArrowLeft' ? (index + count - 1) % count
+            : event.key === 'Home' ? 0 : event.key === 'End' ? count - 1 : -1;
+        if (next < 0) return;
+        event.preventDefault();
+        this.setTab(this.tabs[next].id);
+        document.getElementById('client-tab-' + this.tabs[next].id)?.focus();
     }
 
     get hasPendingPayment(): boolean { return !!this.payments.get(this.clientId); }
@@ -236,6 +302,7 @@ export class ClientViewComponent implements OnInit {
         if (this.hasPendingPayment) { void this.recoverPayment(); return; }
         if (!this.statement || this.isLoadingStatement || this.statementLoadError) return;
         this.paymentModalTrigger = event?.currentTarget instanceof HTMLElement ? event.currentTarget : null;
+        this.paymentError = '';
         this.paymentForm.reset({
             amount: this.statement?.current_balance > 0 ? this.statement.current_balance : null,
             description: 'Abono a cuenta',
@@ -287,6 +354,7 @@ export class ClientViewComponent implements OnInit {
         }
 
         this.isSubmittingPayment = true;
+        this.paymentError = '';
         const paymentData = {
             amount: this.paymentForm.getRawValue().amount,
             reference_id: this.paymentForm.getRawValue().reference_id?.trim() || undefined,
@@ -310,6 +378,12 @@ export class ClientViewComponent implements OnInit {
             },
             error: (err) => {
                 this.isSubmittingPayment = false;
+                if (err.status === 400 || err.status === 422) {
+                    this.payments.confirmed(paidId);
+                    this.paymentError = typeof err.error?.detail === 'string' ? err.error.detail : 'Revisa los datos del abono e inténtalo de nuevo.';
+                    this.cdr.detectChanges();
+                    return;
+                }
                 this.closePaymentModal();
                 this.cdr.detectChanges();
                 this.sweetAlert.error('Error', err.error?.detail || 'No se pudo registrar el pago.');
@@ -318,12 +392,13 @@ export class ClientViewComponent implements OnInit {
     }
 
     submitActivity() {
-        if (!this.canManageClients) return;
+        if (!this.canManageClients || this.isSubmittingActivity) return;
         if (this.activityForm.invalid) {
             this.activityForm.markAllAsTouched();
             return;
         }
         this.isSubmittingActivity = true;
+        this.activityError = '';
         this.clientService.createActivity(this.clientId, {
             ...this.activityForm.getRawValue(),
             content: this.activityForm.getRawValue().content?.trim()
@@ -336,6 +411,7 @@ export class ClientViewComponent implements OnInit {
             },
             error: () => {
                 this.isSubmittingActivity = false;
+                this.activityError = 'No se pudo guardar la actividad. Conservamos los datos para que puedas reintentar.';
                 this.cdr.detectChanges();
             }
         });

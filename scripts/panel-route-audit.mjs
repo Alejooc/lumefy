@@ -2,6 +2,12 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 
+async function auditOutput(name, fallback) {
+  if (!process.env.PANEL_AUDIT_OUTPUT_DIR) return fallback;
+  await mkdir(process.env.PANEL_AUDIT_OUTPUT_DIR, { recursive: true });
+  return join(process.env.PANEL_AUDIT_OUTPUT_DIR, name);
+}
+
 async function prepareAuditSession({ send, evaluate, origin, sleep }) {
   await send('Page.navigate', { url: origin + '/login' });
   for (let i = 0; i < 40 && await evaluate('location.origin') !== origin; i++) await sleep(250);
@@ -72,6 +78,7 @@ export async function auditPanelRoutes({ send, evaluate, origin, sleep, runtimeE
     }
     await sleep(500);
     let interaction = null;
+    try {
     if (menu === '/apps/ecommerce/logistics' && sessionPermissions.manage_storefront) {
       const cases = [
         { trigger: 'Importar Excel', title: 'shipping-import-modal-title', focus: 'shippingDestinationsFile', labels: ['shippingDestinationsFile'] },
@@ -171,7 +178,7 @@ export async function auditPanelRoutes({ send, evaluate, origin, sleep, runtimeE
           [...document.querySelectorAll('h3')].some(node => node.textContent.includes('Proveedor de prueba'))`);
         if (detailReady) break;
       }
-      await evaluate(`[...document.querySelectorAll('a.nav-link')].find(node => node.textContent.includes('Estado de Cuenta'))?.click()`);
+      await evaluate(`[...document.querySelectorAll('[role="tab"]')].find(node => node.textContent.toLowerCase().includes('estado de cuenta'))?.click()`);
       await sleep(150);
       await evaluate(`[...document.querySelectorAll('button')].find(node => node.textContent.includes('Registrar abono'))?.click()`);
       await sleep(100);
@@ -199,6 +206,7 @@ export async function auditPanelRoutes({ send, evaluate, origin, sleep, runtimeE
       await evaluate(`document.querySelector('[role="dialog"][aria-labelledby="supplier-payment-title"]')?.dispatchEvent(
         new KeyboardEvent('keydown', {key:'Escape', bubbles:true}))`);
       await sleep(100);
+      if (!supplierPayment) throw new Error('No se abrió el diálogo de abono a proveedor');
       supplierPayment.closed = await evaluate(`(() => {
         const dialog = document.querySelector('[role="dialog"][aria-labelledby="supplier-payment-title"]');
         return !dialog?.classList.contains('show') && !dialog?.classList.contains('d-block') &&
@@ -333,8 +341,11 @@ export async function auditPanelRoutes({ send, evaluate, origin, sleep, runtimeE
       packageType.wrapsBackward = await evaluate('document.activeElement?.textContent.includes("Crear")');
       await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
       await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
-      await sleep(100);
-      packageType.closed = await evaluate(`!document.querySelector('ngb-modal-window') && document.activeElement?.textContent.includes('Nuevo Tipo')`);
+      for (let i = 0; i < 20; i++) {
+        packageType.closed = await evaluate(`!document.querySelector('ngb-modal-window') && document.activeElement?.textContent.includes('Nuevo Tipo')`);
+        if (packageType.closed) break;
+        await sleep(100);
+      }
       interaction = {packageType};
       if (!packageType?.labelled || !packageType.modal || !packageType.initialFocus || !packageType.nameLabelled ||
           !packageType.wrapsForward || !packageType.wrapsBackward || !packageType.closed) {
@@ -401,6 +412,8 @@ export async function auditPanelRoutes({ send, evaluate, origin, sleep, runtimeE
           document.activeElement?.getAttribute('aria-label') === 'Ver cierre del día')()`);
         if (dailyClose.closed) break;
       }
+      dailyClose.closeState = await evaluate(`({shown:document.querySelector('#pos-daily-close-modal')?.classList.contains('show'),
+        active:document.activeElement?.outerHTML.slice(0, 250)})`);
       interaction = {dailyClose};
       if (!dailyClose?.labelled || !dailyClose.modal || !dailyClose.initialFocus || !dailyClose.backgroundInert ||
           !dailyClose.wrapsForward || !dailyClose.wrapsBackward || !dailyClose.closed) {
@@ -445,6 +458,9 @@ export async function auditPanelRoutes({ send, evaluate, origin, sleep, runtimeE
           !sessionsManager.closed || !sessionsManager.focusRestored) {
         throw new Error('La interacción accesible del gestor de cajas no pasó: ' + JSON.stringify(interaction));
       }
+    }
+    } catch (error) {
+      interaction = { ...(interaction || {}), error: String(error.message || error) };
     }
     const accessibility = await evaluate(`(() => {
       const visible = el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden' &&
@@ -538,7 +554,7 @@ export async function auditPanelRoutes({ send, evaluate, origin, sleep, runtimeE
       }
       if (menu === '/settings/health' && width === 768) {
         const screenshot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
-        await writeFile('docs/odd-evidence/odd04-system-health-768.png', Buffer.from(screenshot.data, 'base64'));
+        await writeFile(await auditOutput('system-health-768.png', 'docs/odd-evidence/odd04-system-health-768.png'), Buffer.from(screenshot.data, 'base64'));
       }
     }
     const mobileOverflow = responsiveOverflow[360];
@@ -560,7 +576,7 @@ export async function auditPanelRoutes({ send, evaluate, origin, sleep, runtimeE
   await send('Page.navigate', { url: origin + '/logistics/packing/audit-sale' });
   await sleep(800);
   await evaluate(`(() => {
-    const trigger = [...document.querySelectorAll('button')].find(node => node.textContent.includes('Nuevo Paquete'));
+    const trigger = [...document.querySelectorAll('button')].find(node => node.textContent.includes('Crear paquete'));
     trigger?.focus();
     trigger?.click();
   })()`);
@@ -590,7 +606,7 @@ export async function auditPanelRoutes({ send, evaluate, origin, sleep, runtimeE
   await evaluate(`document.querySelector('ngb-modal-window .btn-close')?.focus()`);
   await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, modifiers: 8 });
   await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, modifiers: 8 });
-  packingModal.wrapsBackward = await evaluate('document.activeElement?.textContent.includes("Crear")');
+  packingModal.wrapsBackward = await evaluate('document.activeElement?.textContent.includes("Guardar paquete") || document.activeElement?.textContent.includes("Cancelar")');
   await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
   await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
   await sleep(500);
@@ -598,7 +614,7 @@ export async function auditPanelRoutes({ send, evaluate, origin, sleep, runtimeE
     modalClosed: !document.querySelector('ngb-modal-window'),
     activeText: document.activeElement?.textContent?.trim().slice(0, 80) || '',
     activeTag: document.activeElement?.tagName || '',
-    triggerFocused: [...document.querySelectorAll('button')].some(node => node.textContent.includes('Nuevo Paquete') && node === document.activeElement)
+    triggerFocused: [...document.querySelectorAll('button')].some(node => node.textContent.includes('Crear paquete') && node === document.activeElement)
   }))()`);
   packingModal.closed = packingModal.closeState.modalClosed;
   if (!packingModal.labelled || !packingModal.modal || !packingModal.initialFocus || !packingModal.fieldsLabelled ||
@@ -610,9 +626,9 @@ export async function auditPanelRoutes({ send, evaluate, origin, sleep, runtimeE
     routes: results,
     interactions: { packingModal }
   };
-  if (!process.env.PANEL_ROUTE_FILTER) await writeFile('docs/panel-route-smoke.json', JSON.stringify(report, null, 2) + '\n');
+  if (!process.env.PANEL_ROUTE_FILTER) await writeFile(await auditOutput('panel-route-smoke.json', 'docs/panel-route-smoke.json'), JSON.stringify(report, null, 2) + '\n');
   const issues = results.filter(row => row.path !== row.menu || !row.tag || !row.text ||
-    row.mobileOverflow || row.tabletOverflow || row.desktopOverflow || row.zoom200Overflow || row.errors.length || row.interaction?.warehouseClosed === false ||
+    row.mobileOverflow || row.tabletOverflow || row.desktopOverflow || row.zoom200Overflow || row.errors.length || row.interaction?.error || row.interaction?.warehouseClosed === false ||
     row.interaction?.supplierPayment?.closed === false || row.interaction?.clientPayment?.closed === false ||
     row.interaction?.saleDelivery?.closed === false || row.interaction?.packageType?.closed === false ||
     row.interaction?.purchaseDraftDelete?.removedFromList === false ||
@@ -652,7 +668,7 @@ print(json.dumps([{ 'name': r['name'], 'permissions': r['permissions'] } for r i
     ['/users/edit/audit-id', ['manage_users']],
     ['/sales/view/audit-id', ['view_sales']],
     ['/sales/edit/audit-id', ['view_sales', 'manage_sales']],
-    ['/purchasing/suppliers/view/audit-id', ['view_inventory', 'view_products']],
+    ['/purchasing/suppliers/view/audit-id', ['view_products']],
     ['/purchasing/suppliers/edit/audit-id', ['view_inventory', 'manage_inventory']],
     ['/purchasing/orders/view/audit-id', ['view_inventory']],
     ['/purchasing/pricelists/edit/audit-id', ['view_inventory', 'manage_inventory']],
@@ -684,7 +700,7 @@ print(json.dumps([{ 'name': r['name'], 'permissions': r['permissions'] } for r i
         pass: actual === (allowed ? path : '/access-denied') });
     }
   }
-  await writeFile('docs/panel-role-routes.json', JSON.stringify({
+  await writeFile(await auditOutput('panel-role-routes.json', 'docs/panel-role-routes.json'), JSON.stringify({
     scope: 'Plantillas del backend y roles personalizados; navegación directa en Chrome con API ficticia.',
     results
   }, null, 2) + '\n');

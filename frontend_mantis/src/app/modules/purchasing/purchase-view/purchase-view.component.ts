@@ -1,10 +1,13 @@
+import { PanelTableDirective } from '../../../theme/shared/components/panel-table.directive';
+import { PanelActionDirective } from '../../../theme/shared/components/panel-action.directive';
+import { PanelHeaderComponent } from '../../../theme/shared/components/panel-header.component';
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { PurchaseService, PurchaseOrder } from '../../../core/services/purchase.service';
 import { InvoiceService } from '../../../core/services/invoice.service';
-import Swal from 'sweetalert2';
+import Swal from 'src/app/theme/shared/services/panel-alert';
 import { PermissionService } from '../../../core/services/permission.service';
 import { RequestFeedbackComponent } from '../../../theme/shared/components/request-feedback/request-feedback.component';
 import { PurchaseReceiptAttempts } from '../../../core/services/purchase-receipt-attempts';
@@ -14,7 +17,7 @@ import { AuthService } from '../../../core/services/auth.service';
 @Component({
     selector: 'app-purchase-view',
     standalone: true,
-    imports: [CommonModule, RouterModule, FormsModule, RequestFeedbackComponent],
+    imports: [PanelTableDirective, PanelActionDirective, PanelHeaderComponent, CommonModule, RouterModule, FormsModule, RequestFeedbackComponent],
     templateUrl: './purchase-view.component.html',
     styleUrls: ['./purchase-view.component.scss']
 })
@@ -23,6 +26,7 @@ export class PurchaseViewComponent implements OnInit {
 
     purchase: PurchaseOrder | null = null;
     loading = false;
+    confirmingStatus = false;
     loadError: string | null = null;
     receiveMode = false;
     returnMode = false;
@@ -116,7 +120,7 @@ export class PurchaseViewComponent implements OnInit {
     }
 
     confirmReceive() {
-        if (!this.purchase || !this.canManageInventory) return;
+        if (!this.purchase || !this.canManageInventory || this.loading || this.confirmingStatus) return;
         const purchaseId = this.purchase.id;
         if (this.receiptAttempts.get(purchaseId)) {
             Swal.fire('Recepción pendiente', 'Recupera el intento anterior antes de registrar otra recepción.', 'warning');
@@ -143,6 +147,7 @@ export class PurchaseViewComponent implements OnInit {
             return;
         }
 
+        this.confirmingStatus = true;
         Swal.fire({
             title: '¿Confirmar Recepción?',
             text: `Se recibirán ${items.length} producto(s). Esto actualizará el inventario.`,
@@ -151,7 +156,8 @@ export class PurchaseViewComponent implements OnInit {
             confirmButtonText: 'Sí, recibir',
             cancelButtonText: 'Cancelar'
         }).then((result) => {
-            if (result.isConfirmed) {
+            this.confirmingStatus = false;
+            if (result.isConfirmed && this.currentPurchaseId === purchaseId && !this.loading) {
                 this.receiptAttempts.start(purchaseId, items);
                 this.retryReceipt(purchaseId);
             }
@@ -283,7 +289,7 @@ export class PurchaseViewComponent implements OnInit {
     }
 
     updateStatus(status: 'VALIDATION' | 'CONFIRMED' | 'CANCELLED') {
-        if (!this.purchase || !this.canManageInventory) return;
+        if (!this.purchase || !this.canManageInventory || this.loading || this.confirmingStatus) return;
         const purchaseId = this.purchase.id;
 
         let confirmText = '';
@@ -295,6 +301,7 @@ export class PurchaseViewComponent implements OnInit {
             case 'CANCELLED': confirmText = '¿Cancelar esta orden?'; buttonText = 'Sí, cancelar'; break;
         }
 
+        this.confirmingStatus = true;
         Swal.fire({
             title: '¿Estás seguro?',
             text: confirmText,
@@ -303,7 +310,8 @@ export class PurchaseViewComponent implements OnInit {
             confirmButtonText: buttonText,
             cancelButtonText: 'Cancelar'
         }).then((result) => {
-            if (result.isConfirmed) {
+            this.confirmingStatus = false;
+            if (result.isConfirmed && this.currentPurchaseId === purchaseId && !this.loading) {
                 this.loading = true;
                 this.purchaseService.updateStatus(purchaseId, status).subscribe({
                     next: (updated) => {
@@ -325,7 +333,7 @@ export class PurchaseViewComponent implements OnInit {
     }
 
     createSupplierInvoice() {
-        if (!this.canManageInventory) return;
+        if (!this.canManageInventory || this.loading || this.confirmingStatus) return;
         if (!this.purchase) return;
         const purchaseId = this.purchase.id;
         this.loading = true;

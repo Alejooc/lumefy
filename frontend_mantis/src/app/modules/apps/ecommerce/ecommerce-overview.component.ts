@@ -1,3 +1,5 @@
+import { PanelActionDirective } from '../../../theme/shared/components/panel-action.directive';
+import { PanelHeaderComponent } from '../../../theme/shared/components/panel-header.component';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -10,7 +12,7 @@ import { SweetAlertService } from 'src/app/theme/shared/services/sweet-alert.ser
 @Component({
   selector: 'app-ecommerce-overview',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [PanelActionDirective, PanelHeaderComponent, CommonModule, RouterLink],
   templateUrl: './ecommerce-overview.component.html',
   styleUrls: ['./ecommerce-shared.component.scss', './ecommerce-overview.component.scss']
 })

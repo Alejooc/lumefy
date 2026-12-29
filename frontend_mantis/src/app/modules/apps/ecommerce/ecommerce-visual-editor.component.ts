@@ -1,3 +1,4 @@
+import { PanelHeaderComponent } from '../../../theme/shared/components/panel-header.component';
 import { CommonModule } from '@angular/common';
 import { HttpEventType } from '@angular/common/http';
 import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
@@ -240,7 +241,7 @@ interface VisualLinkOption {
 @Component({
   selector: 'app-ecommerce-visual-editor',
   standalone: true,
-  imports: [CommonModule, FormsModule, DragDropModule, RouterLink, EcommerceEditorPagePickerComponent, AccessibleDialogDirective],
+  imports: [PanelHeaderComponent, CommonModule, FormsModule, DragDropModule, RouterLink, EcommerceEditorPagePickerComponent, AccessibleDialogDirective],
   templateUrl: './ecommerce-visual-editor.component.html',
   styleUrls: ['./ecommerce-visual-editor.component.scss']
 })
@@ -258,6 +259,8 @@ export class EcommerceVisualEditorComponent implements OnInit, OnDestroy {
   publishing = false;
   loadingHistory = false;
   dirty = false;
+  get isSaving(): boolean { return this.saving || this.publishing; }
+  hasUnsavedChanges(): boolean { return this.dirty; }
   showHistory = false;
   sidebarOpen = true;
   sidebarMode: VisualSidebarMode = 'sections';
@@ -1497,8 +1500,14 @@ export class EcommerceVisualEditorComponent implements OnInit, OnDestroy {
     });
   }
 
-  publish(): void {
-    if (!this.storefront || !this.theme || this.publishing) return;
+  private confirmingPublish = false;
+
+  async publish(): Promise<void> {
+    if (!this.storefront || !this.theme || this.publishing || this.saving || this.confirmingPublish) return;
+    this.confirmingPublish = true;
+    const result = await this.swal.confirm('Publicar diseño', 'Los cambios quedarán visibles para los clientes de esta tienda.');
+    this.confirmingPublish = false;
+    if (!result.isConfirmed || !this.storefront || !this.theme || this.saving || this.publishing) return;
     const publishNow = (): void => {
       if (!this.storefront || !this.theme) return;
       this.publishing = true;
@@ -1614,9 +1623,11 @@ export class EcommerceVisualEditorComponent implements OnInit, OnDestroy {
     this.showHistory = false;
     if (!this.storefront) return;
 
+    const storefrontId = this.storefront.id;
     this.loading = true;
-    this.storefrontService.getThemeComponents(this.storefront.id).subscribe({
+    this.storefrontService.getThemeComponents(storefrontId).subscribe({
       next: (response) => {
+        if (this.storefront?.id !== storefrontId) return;
         const remoteComponents = Array.isArray(response.components) ? response.components : [];
         const remoteByType = new Map(remoteComponents.map((component) => [component.type, component]));
         const localComponents = this.defaultComponents().map((component) => remoteByType.get(component.type) || component);
@@ -1627,10 +1638,9 @@ export class EcommerceVisualEditorComponent implements OnInit, OnDestroy {
         ];
       },
       error: () => {
-        this.components = this.defaultComponents();
+        if (this.storefront?.id === storefrontId) this.components = this.defaultComponents();
       }
     });
-    const storefrontId = this.storefront.id;
     this.storefrontService.getCollections(storefrontId).subscribe({
       next: (collections) => {
         if (this.storefront?.id === storefrontId) this.collections = collections;
@@ -1646,6 +1656,7 @@ export class EcommerceVisualEditorComponent implements OnInit, OnDestroy {
     this.loadMediaAssets(storefrontId);
     this.storefrontService.getThemeDocument(this.storefront.id).subscribe({
       next: (theme) => {
+        if (this.storefront?.id !== storefrontId) return;
         this.theme = theme;
         this.document = this.normalizeDocument(theme.draft_document);
         this.selectedHeroSlideIndex = 0;
@@ -1656,6 +1667,7 @@ export class EcommerceVisualEditorComponent implements OnInit, OnDestroy {
         this.loading = false;
       },
       error: (err) => {
+        if (this.storefront?.id !== storefrontId) return;
         this.loading = false;
         this.errorMessage = err?.error?.detail || 'No se pudo cargar el editor visual.';
       }

@@ -1,0 +1,200 @@
+{
+  "checked": 32,
+  "failures": [],
+  "negativeRejected": true,
+  "results": [
+    {
+      "ruta": "/admin/plans",
+      "rol": "PLATAFORMA",
+      "tarea": "acciones",
+      "valid": true
+    },
+    {
+      "ruta": "/admin/plans",
+      "rol": "PLATAFORMA",
+      "tarea": "lista y búsqueda",
+      "valid": true
+    },
+    {
+      "ruta": "/admin/plans",
+      "rol": "PLATAFORMA",
+      "tarea": "diálogo",
+      "valid": true
+    },
+    {
+      "ruta": "/inventory/stock-take/:id",
+      "rol": "ADMINISTRADOR",
+      "tarea": "acciones",
+      "valid": true
+    },
+    {
+      "ruta": "/inventory/stock-take/:id",
+      "rol": "ADMINISTRADOR",
+      "tarea": "lista y búsqueda",
+      "valid": true
+    },
+    {
+      "ruta": "/inventory/stock-take/:id",
+      "rol": "ADMINISTRADOR",
+      "tarea": "paginación",
+      "valid": true
+    },
+    {
+      "ruta": "/inventory/stock-take/:id",
+      "rol": "GERENCIA",
+      "tarea": "acciones",
+      "valid": true
+    },
+    {
+      "ruta": "/inventory/stock-take/:id",
+      "rol": "GERENCIA",
+      "tarea": "lista y búsqueda",
+      "valid": true
+    },
+    {
+      "ruta": "/inventory/stock-take/:id",
+      "rol": "GERENCIA",
+      "tarea": "paginación",
+      "valid": true
+    },
+    {
+      "ruta": "/inventory/stock-take/:id",
+      "rol": "LOGISTICA",
+      "tarea": "acciones",
+      "valid": true
+    },
+    {
+      "ruta": "/inventory/stock-take/:id",
+      "rol": "LOGISTICA",
+      "tarea": "lista y búsqueda",
+      "valid": true
+    },
+    {
+      "ruta": "/inventory/stock-take/:id",
+      "rol": "LOGISTICA",
+      "tarea": "paginación",
+      "valid": true
+    },
+    {
+      "ruta": "/inventory/stock-take/:id",
+      "rol": "INVENTARIO_COMPRAS",
+      "tarea": "acciones",
+      "valid": true
+    },
+    {
+      "ruta": "/inventory/stock-take/:id",
+      "rol": "INVENTARIO_COMPRAS",
+      "tarea": "lista y búsqueda",
+      "valid": true
+    },
+    {
+      "ruta": "/inventory/stock-take/:id",
+      "rol": "INVENTARIO_COMPRAS",
+      "tarea": "paginación",
+      "valid": true
+    },
+    {
+      "ruta": "/inventory/stock-take/:id",
+      "rol": "REPORTES",
+      "tarea": "acciones",
+      "valid": true
+    },
+    {
+      "ruta": "/inventory/stock-take/:id",
+      "rol": "REPORTES",
+      "tarea": "lista y búsqueda",
+      "valid": true
+    },
+    {
+      "ruta": "/inventory/stock-take/:id",
+      "rol": "REPORTES",
+      "tarea": "paginación",
+      "valid": true
+    },
+    {
+      "ruta": "/crm",
+      "rol": "ADMINISTRADOR",
+      "tarea": "formulario",
+      "valid": true
+    },
+    {
+      "ruta": "/crm",
+      "rol": "GERENCIA",
+      "tarea": "formulario",
+      "valid": true
+    },
+    {
+      "ruta": "/crm",
+      "rol": "CAJA",
+      "tarea": "formulario",
+      "valid": true
+    },
+    {
+      "ruta": "/crm",
+      "rol": "SUPERVISOR",
+      "tarea": "formulario",
+      "valid": true
+    },
+    {
+      "ruta": "/manufacturing",
+      "rol": "ADMINISTRADOR",
+      "tarea": "formulario",
+      "valid": true
+    },
+    {
+      "ruta": "/manufacturing",
+      "rol": "GERENCIA",
+      "tarea": "formulario",
+      "valid": true
+    },
+    {
+      "ruta": "/manufacturing",
+      "rol": "INVENTARIO_COMPRAS",
+      "tarea": "formulario",
+      "valid": true
+    },
+    {
+      "ruta": "/inventory/picking/print/:id",
+      "rol": "ADMINISTRADOR",
+      "tarea": "lista y búsqueda",
+      "valid": true
+    },
+    {
+      "ruta": "/inventory/picking/print/:id",
+      "rol": "GERENCIA",
+      "tarea": "lista y búsqueda",
+      "valid": true
+    },
+    {
+      "ruta": "/inventory/picking/print/:id",
+      "rol": "LOGISTICA",
+      "tarea": "lista y búsqueda",
+      "valid": true
+    },
+    {
+      "ruta": "/logistics/picking/print/:id",
+      "rol": "ADMINISTRADOR",
+      "tarea": "lista y búsqueda",
+      "valid": true
+    },
+    {
+      "ruta": "/logistics/picking/print/:id",
+      "rol": "GERENCIA",
+      "tarea": "lista y búsqueda",
+      "valid": true
+    },
+    {
+      "ruta": "/logistics/picking/print/:id",
+      "rol": "SUPERVISOR",
+      "tarea": "lista y búsqueda",
+      "valid": true
+    },
+    {
+      "ruta": "/logistics/picking/print/:id",
+      "rol": "LOGISTICA",
+      "tarea": "lista y búsqueda",
+      "valid": true
+    }
+  ],
+  "scope": "Contraste independiente de operaciones de alto riesgo con resultados de navegador por ruta y rol."
+}

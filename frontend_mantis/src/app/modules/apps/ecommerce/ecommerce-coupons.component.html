@@ -1,3 +1,4 @@
+<app-panel-header class="d-print-none" heading="Cupones"></app-panel-header>
 <div class="ecommerce-section coupons-page">
   <div class="section-header d-flex justify-content-between align-items-start flex-wrap gap-3">
     <div>
@@ -36,7 +37,7 @@
                 <small class="text-muted">{{ storefrontName(form.storefront_id) }}</small>
               </div>
               @if (editingCouponId) {
-                <button class="btn btn-outline-secondary btn-sm" type="button" (click)="cancelEdit()">Cancelar</button>
+                <button class="btn" appPanelAction="secondary" type="button" (click)="cancelEdit()">Cancelar</button>
               }
             </div>
 
@@ -76,7 +77,7 @@
                 <input id="coupon-enabled" class="form-check-input" name="is_enabled" type="checkbox" [(ngModel)]="form.is_enabled" />
                 <label class="form-check-label" for="coupon-enabled">Disponible en checkout</label>
               </div>
-              <button class="btn btn-primary w-100 mt-4" type="submit" [disabled]="saving">
+              <button class="btn w-100 mt-4" appPanelAction="primary" type="submit" [disabled]="saving">
                 {{ saving ? 'Guardando…' : (editingCouponId ? 'Guardar cambios' : 'Crear cupón') }}
               </button>
             </form>
@@ -94,30 +95,54 @@
               </div>
             </div>
 
+            <div class="row g-2 align-items-end mb-3">
+              <div class="col-12 col-md">
+                <label class="form-label" for="coupon-search">Buscar código</label>
+                <input id="coupon-search" class="form-control" type="search" [(ngModel)]="searchDraft" (keyup.enter)="applyFilters()" />
+              </div>
+              <div class="col-12 col-md">
+                <label class="form-label" for="coupon-status">Estado</label>
+                <select id="coupon-status" class="form-select" [(ngModel)]="enabledFilter" (ngModelChange)="applyFilters()">
+                  <option value="">Todos</option><option value="true">Activos</option><option value="false">Desactivados</option>
+                </select>
+              </div>
+              <div class="col-12 col-md-auto d-flex gap-2">
+                <button type="button" class="btn" appPanelAction="secondary" (click)="applyFilters()">Buscar</button>
+                <button type="button" class="btn" appPanelAction="quiet" (click)="clearFilters()">Limpiar</button>
+              </div>
+            </div>
             @if (loading) {
               <div class="text-center py-5"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Cargando</span></div></div>
+            } @else if (listError) {
+              <div class="alert alert-danger" role="alert">{{ listError }}
+                <button type="button" class="btn" appPanelAction="secondary" (click)="loadCoupons()">Reintentar</button>
+              </div>
             } @else if (!coupons.length) {
               <div class="empty-state border rounded p-4 text-center text-muted">
-                <p class="mb-1">Aún no hay cupones</p>
-                <small>Crea el primero desde el formulario.</small>
+                <p class="mb-1">{{ search || enabledFilter ? 'Sin coincidencias' : 'Aún no hay cupones' }}</p>
+                <small>{{ search || enabledFilter ? 'Ajusta los filtros o límpialos.' : 'Crea el primero desde el formulario.' }}</small>
               </div>
             } @else {
-              <div class="table-responsive">
-                <table class="table align-middle mb-0">
+              <div class="table-responsive" tabindex="0" role="region" aria-label="Tabla de cupones">
+                <table appPanelTable="Cupones" class="table panel-stacked-table align-middle mb-0">
                   <thead><tr><th>Código</th><th>Descuento</th><th>Vigencia</th><th>Estado</th><th></th></tr></thead>
                   <tbody>
                     @for (coupon of coupons; track coupon.id) {
                       <tr>
-                        <td><strong>{{ coupon.code }}</strong><small class="d-block text-muted">Mínimo: {{ coupon.minimum_amount }}</small></td>
-                        <td>{{ coupon.discount_type === 'PERCENT' ? coupon.value + '%' : coupon.value }}</td>
-                        <td><small>{{ coupon.starts_at ? (coupon.starts_at | date:'dd/MM/yyyy HH:mm') : 'Desde ahora' }}</small><small class="d-block text-muted">{{ coupon.ends_at ? (coupon.ends_at | date:'dd/MM/yyyy HH:mm') : 'Sin vencimiento' }}</small></td>
-                        <td><span class="badge" [ngClass]="coupon.is_enabled ? 'text-bg-success' : 'text-bg-secondary'">{{ coupon.is_enabled ? 'Activo' : 'Desactivado' }}</span></td>
-                        <td class="text-end text-nowrap"><button class="btn btn-outline-primary btn-sm me-1" type="button" (click)="startEdit(coupon)">Editar</button><button class="btn btn-outline-danger btn-sm" type="button" (click)="disableCoupon(coupon)" [disabled]="!coupon.is_enabled || saving">Desactivar</button></td>
+                        <td data-label="Código"><strong>{{ coupon.code }}</strong><small class="d-block text-muted">Mínimo: {{ coupon.minimum_amount }}</small></td>
+                        <td data-label="Descuento">{{ coupon.discount_type === 'PERCENT' ? coupon.value + '%' : coupon.value }}</td>
+                        <td data-label="Vigencia"><small>{{ coupon.starts_at ? (coupon.starts_at | date:'dd/MM/yyyy HH:mm') : 'Desde ahora' }}</small><small class="d-block text-muted">{{ coupon.ends_at ? (coupon.ends_at | date:'dd/MM/yyyy HH:mm') : 'Sin vencimiento' }}</small></td>
+                        <td data-label="Estado"><span class="badge" [ngClass]="coupon.is_enabled ? 'text-bg-success' : 'text-bg-secondary'">{{ coupon.is_enabled ? 'Activo' : 'Desactivado' }}</span></td>
+                        <td><div class="panel-actions d-flex flex-wrap gap-2 justify-content-end"><button class="btn" appPanelAction="secondary" type="button" (click)="startEdit(coupon)">Editar</button><button class="btn btn-outline-danger btn-sm" type="button" (click)="disableCoupon(coupon)" [disabled]="!coupon.is_enabled || saving">Desactivar</button></div></td>
                       </tr>
                     }
                   </tbody>
                 </table>
               </div>
+            }
+            @if (!loading && !listError && (page > 0 || hasNext)) {
+              <app-panel-pagination [page]="page" [count]="coupons.length" [hasNext]="hasNext" noun="cupones" singularNoun="cupón"
+                (previous)="changePage(-1)" (nextPage)="changePage(1)" />
             }
           </div>
         </div>

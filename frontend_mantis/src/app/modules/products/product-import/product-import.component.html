@@ -1,3 +1,4 @@
+<app-panel-header heading="Importar productos"></app-panel-header>
 <div class="row">
   <div class="col-sm-12">
     <app-card cardTitle="Importar Productos Masivamente">
@@ -16,12 +17,13 @@
 
       <div class="form-group mb-4">
         <label for="fileInput" class="form-label">Seleccionar Archivo</label>
-        <input type="file" class="form-control" id="fileInput" (change)="onFileSelected($event)"
+        <input type="file" class="form-control" id="fileInput" [disabled]="isLoading" (change)="onFileSelected($event)"
           accept=".csv, .xlsx, .xls">
+        @if (fileError) { <div class="alert alert-danger mt-2" role="alert">{{ fileError }}</div> }
         </div>
 
         <div class="d-flex gap-2">
-          <button class="btn btn-primary" (click)="uploadFile()" [disabled]="!file || isLoading">
+          <button class="btn" appPanelAction="primary" (click)="uploadFile()" [disabled]="!file || isLoading || processed">
             @if (isLoading) {
               <span class="spinner-border spinner-border-sm me-1" role="status"
               aria-hidden="true"></span>
@@ -30,7 +32,7 @@
               <i class="ti ti-upload me-1"></i>
               } Importar
             </button>
-            <button class="btn btn-secondary" (click)="cancel()">Cancelar</button>
+            <button class="btn" appPanelAction="secondary" (click)="cancel()">Cancelar</button>
           </div>
 
           <!-- Results Report -->

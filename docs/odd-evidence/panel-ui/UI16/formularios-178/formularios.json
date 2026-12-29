@@ -1,0 +1,254 @@
+[
+  {
+    "path": "/management/branches/create",
+    "role": "GERENCIA",
+    "verified": true,
+    "invalidBlocked": true,
+    "saved": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/management/branches/edit/:id",
+    "role": "GERENCIA",
+    "verified": true,
+    "invalidBlocked": true,
+    "saved": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/branches/create",
+    "role": "GERENCIA",
+    "verified": true,
+    "invalidBlocked": true,
+    "saved": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/branches/edit/:id",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "invalidBlocked": true,
+    "saved": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/branches/edit/:id",
+    "role": "GERENCIA",
+    "verified": true,
+    "invalidBlocked": true,
+    "saved": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/categories/create",
+    "role": "GERENCIA",
+    "verified": true,
+    "invalidBlocked": true,
+    "saved": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/categories/create",
+    "role": "INVENTARIO_COMPRAS",
+    "verified": true,
+    "invalidBlocked": true,
+    "saved": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/categories/edit/:id",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "invalidBlocked": true,
+    "saved": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/categories/edit/:id",
+    "role": "GERENCIA",
+    "verified": true,
+    "invalidBlocked": true,
+    "saved": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/categories/edit/:id",
+    "role": "INVENTARIO_COMPRAS",
+    "verified": true,
+    "invalidBlocked": true,
+    "saved": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/clients/new",
+    "role": "GERENCIA",
+    "verified": true,
+    "invalidBlocked": true,
+    "saved": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/clients/new",
+    "role": "CAJA",
+    "verified": true,
+    "invalidBlocked": true,
+    "saved": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/clients/new",
+    "role": "SUPERVISOR",
+    "verified": true,
+    "invalidBlocked": true,
+    "saved": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/clients/edit/:id",
+    "role": "GERENCIA",
+    "verified": true,
+    "invalidBlocked": true,
+    "saved": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/clients/edit/:id",
+    "role": "CAJA",
+    "verified": true,
+    "invalidBlocked": true,
+    "saved": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/clients/edit/:id",
+    "role": "SUPERVISOR",
+    "verified": true,
+    "invalidBlocked": true,
+    "saved": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/purchasing/suppliers/add",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "invalidBlocked": true,
+    "saved": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/purchasing/suppliers/add",
+    "role": "GERENCIA",
+    "verified": true,
+    "invalidBlocked": true,
+    "saved": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/purchasing/suppliers/add",
+    "role": "INVENTARIO_COMPRAS",
+    "verified": true,
+    "invalidBlocked": true,
+    "saved": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/purchasing/suppliers/edit/:id",
+    "role": "GERENCIA",
+    "verified": true,
+    "invalidBlocked": true,
+    "saved": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/purchasing/suppliers/edit/:id",
+    "role": "INVENTARIO_COMPRAS",
+    "verified": true,
+    "invalidBlocked": true,
+    "saved": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  }
+]

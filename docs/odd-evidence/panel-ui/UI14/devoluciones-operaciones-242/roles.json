@@ -1,0 +1,94 @@
+{
+  "verified": true,
+  "results": [
+    {
+      "role": "ADMINISTRADOR",
+      "manage": true,
+      "create": true,
+      "recovery": true,
+      "approve": true,
+      "reject": true,
+      "detail": true,
+      "noSearch": true,
+      "sourceSearch": true,
+      "listSearch": true,
+      "listPagination": true,
+      "listDialog": true
+    },
+    {
+      "role": "GERENCIA",
+      "manage": true,
+      "create": true,
+      "recovery": true,
+      "approve": true,
+      "reject": true,
+      "detail": true,
+      "noSearch": true,
+      "sourceSearch": true,
+      "listSearch": true,
+      "listPagination": true,
+      "listDialog": true
+    },
+    {
+      "role": "SUPERVISOR",
+      "manage": true,
+      "create": true,
+      "recovery": true,
+      "approve": true,
+      "reject": true,
+      "detail": true,
+      "noSearch": true,
+      "sourceSearch": true,
+      "listSearch": true,
+      "listPagination": true,
+      "listDialog": true
+    },
+    {
+      "role": "LOGISTICA",
+      "manage": true,
+      "create": true,
+      "recovery": true,
+      "approve": true,
+      "reject": true,
+      "detail": true,
+      "noSearch": true,
+      "sourceSearch": true,
+      "listSearch": true,
+      "listPagination": true,
+      "listDialog": true
+    },
+    {
+      "role": "CAJA",
+      "manage": false,
+      "create": false,
+      "recovery": false,
+      "approve": false,
+      "reject": false,
+      "detail": true,
+      "noSearch": true,
+      "sourceSearch": false,
+      "listSearch": true,
+      "listPagination": true,
+      "listDialog": false
+    },
+    {
+      "role": "REPORTES",
+      "manage": false,
+      "create": false,
+      "recovery": false,
+      "approve": false,
+      "reject": false,
+      "detail": true,
+      "noSearch": true,
+      "sourceSearch": false,
+      "listSearch": true,
+      "listPagination": true,
+      "listDialog": false
+    }
+  ],
+  "widths": [
+    360,
+    768,
+    1440
+  ]
+}

@@ -25,7 +25,7 @@ describe('CategoryListComponent permissions', () => {
 
     const fixture = TestBed.createComponent(CategoryListComponent);
     fixture.detectChanges();
-    fixture.componentInstance.deleteCategory('cat-1');
+    fixture.componentInstance.deleteCategory({ id: 'cat-1', name: 'Test' });
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).not.toContain('Nueva categoría');
@@ -51,11 +51,11 @@ describe('CategoryListComponent permissions', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.loadError).toBeTruthy();
     expect(fixture.nativeElement.textContent).toContain('No se pudieron cargar las categorías.');
-    expect(fixture.nativeElement.textContent).not.toContain('No se encontraron categorías.');
+    expect(fixture.nativeElement.textContent).not.toContain('No hay categorías registradas.');
 
     fixture.componentInstance.loadCategories();
     fixture.detectChanges();
     expect(fixture.componentInstance.loadError).toBe('');
-    expect(fixture.nativeElement.textContent).toContain('No se encontraron categorías.');
+    expect(fixture.nativeElement.textContent).toContain('No hay categorías registradas.');
   });
 });

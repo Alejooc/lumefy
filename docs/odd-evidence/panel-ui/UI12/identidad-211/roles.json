@@ -1,0 +1,34 @@
+[
+  {
+    "path": "/commerce/branding",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "discard": true,
+    "retry": true,
+    "noSearch": true
+  },
+  {
+    "path": "/commerce/branding",
+    "role": "GERENCIA",
+    "verified": true,
+    "discard": true,
+    "retry": true,
+    "noSearch": true
+  },
+  {
+    "path": "/apps/ecommerce/branding",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "discard": true,
+    "retry": true,
+    "noSearch": true
+  },
+  {
+    "path": "/apps/ecommerce/branding",
+    "role": "GERENCIA",
+    "verified": true,
+    "discard": true,
+    "retry": true,
+    "noSearch": true
+  }
+]

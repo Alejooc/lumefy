@@ -1,6 +1,10 @@
+import { PanelActionDirective } from '../../../theme/shared/components/panel-action.directive';
+import { PanelHeaderComponent } from '../../../theme/shared/components/panel-header.component';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { forkJoin } from 'rxjs';
+import { PanelPaginationComponent } from '../../../theme/shared/components/panel-pagination.component';
 
 import {
   PublishedProduct,
@@ -56,7 +60,7 @@ interface PromotionForm {
 @Component({
   selector: 'app-ecommerce-promotions',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [PanelActionDirective, PanelHeaderComponent, PanelPaginationComponent, CommonModule, FormsModule],
   templateUrl: './ecommerce-promotions.component.html',
   styleUrls: ['./ecommerce-shared.component.scss', './ecommerce-promotions.component.scss']
 })
@@ -76,6 +80,14 @@ export class EcommercePromotionsComponent implements OnInit {
   loading = false;
   saving = false;
   errorMessage = '';
+  listError = '';
+  searchDraft = '';
+  search = '';
+  enabledFilter = '';
+  page = 0;
+  readonly pageSize = 25;
+  hasNext = false;
+  private listRequest = 0;
   form: PromotionForm = this.emptyForm();
 
   ngOnInit(): void {
@@ -103,30 +115,66 @@ export class EcommercePromotionsComponent implements OnInit {
       this.loading = false;
       return;
     }
+    const storefrontId = this.selectedStorefrontId;
+    ++this.listRequest;
     this.loading = true;
-    this.storefrontService.getCollections(this.selectedStorefrontId).subscribe({
-      next: (collections) => {
+    forkJoin({
+      collections: this.storefrontService.getCollections(this.selectedStorefrontId),
+      products: this.storefrontService.getPublishedProducts(this.selectedStorefrontId)
+    }).subscribe({
+      next: ({ collections, products }) => {
+        if (storefrontId !== this.selectedStorefrontId) return;
         this.collections = collections;
-        this.storefrontService.getPublishedProducts(this.selectedStorefrontId).subscribe({
-          next: (products) => {
-            this.products = products;
-            this.storefrontService.getPromotions(this.selectedStorefrontId).subscribe({
-              next: (promotions) => {
-                this.promotions = promotions;
-                this.loading = false;
-                this.errorMessage = '';
-              },
-              error: (err) => this.showError(err)
-            });
-          },
-          error: (err) => this.showError(err)
-        });
+        this.products = products;
+        this.loadPromotions();
       },
-      error: (err) => this.showError(err)
+      error: (err) => { if (storefrontId === this.selectedStorefrontId) this.showError(err); }
     });
   }
 
+  loadPromotions(): void {
+    this.loading = true;
+    this.listError = '';
+    const request = ++this.listRequest;
+    this.storefrontService.getPromotions(this.selectedStorefrontId, {
+      search: this.search || undefined, enabled: this.enabledFilter === '' ? undefined : this.enabledFilter === 'true',
+      skip: this.page * this.pageSize, limit: this.pageSize + 1
+    }).subscribe({
+      next: (items) => {
+        if (request !== this.listRequest) return;
+        this.hasNext = items.length > this.pageSize;
+        this.promotions = items.slice(0, this.pageSize);
+        this.loading = false;
+      },
+      error: (err) => {
+        if (request !== this.listRequest) return;
+        this.loading = false;
+        this.listError = err?.error?.detail || 'No se pudieron cargar las promociones.';
+      }
+    });
+  }
+
+  applyFilters(): void {
+    this.search = this.searchDraft.trim();
+    this.page = 0;
+    this.loadPromotions();
+  }
+
+  clearFilters(): void {
+    this.searchDraft = '';
+    this.enabledFilter = '';
+    this.applyFilters();
+  }
+
+  changePage(delta: number): void {
+    if (this.loading || this.page + delta < 0 || (delta > 0 && !this.hasNext)) return;
+    this.page += delta;
+    this.loadPromotions();
+  }
+
   onStorefrontChange(): void {
+    this.page = 0;
+    this.search = this.searchDraft = this.enabledFilter = '';
     this.cancelEdit();
     this.form.storefront_id = this.selectedStorefrontId;
     this.loadStorefrontData();
@@ -336,6 +384,7 @@ export class EcommercePromotionsComponent implements OnInit {
   }
 
   savePromotion(): void {
+    if (this.saving) return;
     const value = Number(this.form.discount_value);
     const isBuyXGetY = this.form.promotion_type === 'BUY_X_GET_Y';
     const rewardValue = Number(this.form.get_discount_value);
@@ -391,6 +440,12 @@ export class EcommercePromotionsComponent implements OnInit {
       this.errorMessage = 'Indica una cantidad mínima mayor que cero.';
       return;
     }
+    if ((this.form.starts_at && !Number.isFinite(new Date(this.form.starts_at).getTime())) ||
+        (this.form.ends_at && !Number.isFinite(new Date(this.form.ends_at).getTime())) ||
+        (this.form.starts_at && this.form.ends_at && this.form.starts_at > this.form.ends_at)) {
+      this.errorMessage = 'Revisa las fechas de inicio y fin de la promocion.';
+      return;
+    }
     this.saving = true;
     this.errorMessage = '';
     const payload = {
@@ -417,7 +472,8 @@ export class EcommercePromotionsComponent implements OnInit {
       next: () => {
         this.saving = false;
         this.cancelEdit();
-        this.loadStorefrontData();
+        this.page = 0;
+        this.loadPromotions();
       },
       error: (err) => {
         this.saving = false;
@@ -436,7 +492,8 @@ export class EcommercePromotionsComponent implements OnInit {
       this.storefrontService.disablePromotion(promotion.id).subscribe({
         next: () => {
           this.saving = false;
-          this.loadStorefrontData();
+          this.page = 0;
+        this.loadPromotions();
         },
         error: (err) => {
           this.saving = false;
@@ -457,7 +514,8 @@ export class EcommercePromotionsComponent implements OnInit {
         next: (duplicate) => {
           this.saving = false;
           this.startEdit(duplicate);
-          this.loadStorefrontData();
+          this.page = 0;
+        this.loadPromotions();
         },
         error: (err) => {
           this.saving = false;
@@ -544,7 +602,10 @@ export class EcommercePromotionsComponent implements OnInit {
   }
 
   private toDateTimeInput(value?: string | null): string {
-    return value ? value.slice(0, 16) : '';
+    if (!value) return '';
+    const date = new Date(value);
+    return Number.isFinite(date.getTime())
+      ? new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
   }
 
   private toIsoOrNull(value: string): string | null {

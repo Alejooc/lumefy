@@ -1,12 +1,12 @@
+<app-panel-header heading="Productos"></app-panel-header>
 <div class="row">
   <div class="col-sm-12">
     <app-card cardClass="product-list-card" [showHeader]="false" aria-label="Catálogo de productos">
-      <h1 class="product-list-heading">Productos</h1>
       <div class="product-action-toolbar" aria-label="Acciones de productos">
         @if (selectedBrandId) {
           <div class="alert alert-light border py-2 px-3 mb-2 d-flex flex-wrap align-items-center justify-content-between gap-2" role="status">
             <span>Filtrando por marca: <strong>{{ selectedBrandName || 'Cargando marca…' }}</strong></span>
-            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="clearBrandFilter()">Quitar filtro</button>
+            <button type="button" class="btn" appPanelAction="secondary" (click)="clearBrandFilter()">Quitar filtro</button>
           </div>
         }
         @if (selectedSupplierId) {
@@ -17,10 +17,10 @@
         <div class="product-action-row product-action-row-primary">
           @if (canManageInventory) {
           <div class="product-action-group">
-            <button class="btn btn-primary btn-sm" routerLink="/products/create">
+            <button class="btn" appPanelAction="primary" routerLink="/products/create">
               <i class="ti ti-plus"></i> Nuevo producto
             </button>
-            <button class="btn btn-outline-primary btn-sm" routerLink="/products/import">
+            <button class="btn" appPanelAction="secondary" routerLink="/products/import">
               <i class="ti ti-upload"></i> Importar catálogo
             </button>
           </div>
@@ -30,24 +30,24 @@
             <label class="visually-hidden" for="product-search">Buscar productos</label>
             <div class="input-group">
               <span class="input-group-text bg-transparent"><i class="ti ti-search"></i></span>
-              <input id="product-search" type="text" class="form-control" [(ngModel)]="searchQuery"
+              <input id="product-search" type="search" class="form-control" [(ngModel)]="searchQuery" (ngModelChange)="onSearchInput()"
                 placeholder="Buscar por nombre, SKU o código..." (keyup.enter)="onSearch()">
-              <button class="btn btn-outline-secondary" (click)="onSearch()" title="Buscar productos" aria-label="Buscar productos">
+              <button class="btn" appPanelAction="secondary" (click)="onSearch()" title="Buscar productos" aria-label="Buscar productos">
                 <i class="ti ti-arrow-right"></i>
               </button>
             </div>
           </div>
           <div class="product-action-group product-action-group-tools">
             <div class="btn-group btn-group-sm" role="group" aria-label="Exportar productos">
-              <button class="btn btn-outline-secondary" (click)="exportData('excel')"
+              <button class="btn" appPanelAction="secondary" (click)="exportData('excel')"
                 title="Exportar Excel editable con IDs de producto y variante">
                 <i class="ti ti-file"></i> Excel
               </button>
-              <button class="btn btn-outline-secondary" (click)="exportData('csv')" title="Exportar CSV">
+              <button class="btn" appPanelAction="secondary" (click)="exportData('csv')" title="Exportar CSV">
                 <i class="ti ti-file-text"></i> CSV
               </button>
             </div>
-            <button class="btn btn-outline-secondary btn-sm" (click)="toggleArchivedView()" [disabled]="isLoading"
+            <button class="btn" appPanelAction="secondary" (click)="toggleArchivedView()" [disabled]="isLoading"
               [title]="showArchived ? 'Volver a los productos activos' : 'Mostrar productos archivados'">
               <i class="ti" [ngClass]="showArchived ? 'ti-package' : 'ti-archive'"></i>
               {{ showArchived ? 'Ver activos' : 'Ver archivados' }}
@@ -58,7 +58,7 @@
         @if (totalProducts > 0) {
           <div class="product-action-row product-action-row-context">
             @if (canPublishToStorefront && !showArchived) {
-              <button class="btn btn-outline-primary btn-sm" (click)="publishToEcommerce()" [disabled]="isLoading"
+              <button class="btn" appPanelAction="secondary" (click)="publishToEcommerce()" [disabled]="isLoading"
                 title="Publicar los productos seleccionados o todo el catálogo activo">
                 <i class="ti ti-world-upload"></i>
                 {{ selectedCount > 0 ? 'Publicar seleccionados' : 'Publicar en ecommerce' }}
@@ -141,11 +141,19 @@
         }
 
         @if (!isLoading && !loadError && products.length > 0) {
+          <div class="product-mobile-select">
+            <label class="d-flex align-items-center gap-2">
+              <input type="checkbox" class="form-check-input" [checked]="allVisibleSelected()"
+                [indeterminate]="someVisibleSelected()" (change)="toggleAllVisible($any($event.target).checked)">
+              Seleccionar productos visibles
+            </label>
+          </div>
           <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 product-table">
+            <table appPanelTable class="table table-hover align-middle mb-0 product-table">
               <thead>
                 <tr>
                   <th class="selection-column">
+                      <label class="product-selection-target">
                     <input
                       type="checkbox"
                       class="form-check-input"
@@ -153,6 +161,7 @@
                       [indeterminate]="someVisibleSelected()"
                       (change)="toggleAllVisible($any($event.target).checked)"
                       aria-label="Seleccionar todos los productos visibles">
+                      </label>
                   </th>
                   <th>Producto</th>
                   <th>SKU</th>
@@ -169,12 +178,14 @@
                 @for (product of products; track trackByFn($index, product)) {
                   <tr>
                     <td class="selection-column">
+                      <label class="product-selection-target">
                       <input
                         type="checkbox"
                         class="form-check-input"
                         [checked]="isSelected(product.id)"
                         (change)="toggleSelection(product.id, $any($event.target).checked)"
                         aria-label="Seleccionar {{ product.name }}">
+                      </label>
                     </td>
                     <td class="product-cell">
                       <div class="d-flex align-items-center gap-2">
@@ -203,7 +214,7 @@
                         </div>
                       </div>
                     </td>
-                    <td>
+                    <td data-label="SKU">
                       @if (product.sku) {
                         <code>{{ product.sku }}</code>
                       }
@@ -211,30 +222,30 @@
                         <span class="text-muted">—</span>
                       }
                     </td>
-                    <td>
+                    <td data-label="Tipo">
                       <span [ngClass]="getTypeBadgeClass(product.product_type)">
                         {{ getTypeLabel(product.product_type) }}
                       </span>
                     </td>
-                    <td>{{ product.category?.name || '—' }}</td>
-                    <td>{{ product.brand?.name || '—' }}</td>
-                    <td>
+                    <td data-label="Categoría">{{ product.category?.name || '—' }}</td>
+                    <td data-label="Marca">{{ product.brand?.name || '—' }}</td>
+                    <td data-label="Ecommerce">
                       <span class="badge" [class.bg-light-primary]="product.visible_in_ecommerce" [class.text-primary]="product.visible_in_ecommerce" [class.bg-light-secondary]="!product.visible_in_ecommerce" [class.text-muted]="!product.visible_in_ecommerce">
                         {{ product.visible_in_ecommerce ? 'Publicado' : 'No publicado' }}
                       </span>
                     </td>
-                    <td class="fw-bold">{{ currencySymbol }} {{ product.price | number:'1.2-2' }}</td>
-                    <td>{{ currencySymbol }} {{ product.cost | number:'1.2-2' }}</td>
+                    <td data-label="Precio" class="fw-bold">{{ currencySymbol }} {{ product.price | number:'1.2-2' }}</td>
+                    <td data-label="Costo">{{ currencySymbol }} {{ product.cost | number:'1.2-2' }}</td>
                     <td class="text-center">
                       @if (canManageInventory) {
                       <a [routerLink]="['/products/edit', product.id]" [queryParams]="catalogReturnParams"
                         class="btn btn-icon btn-outline-primary btn-sm me-1" title="Editar producto" aria-label="Editar {{ product.name }}">
-                        <i class="ti ti-edit"></i>
+                        <i class="ti ti-edit" aria-hidden="true"></i><span class="product-action-label">Editar</span>
                       </a>
                       <button (click)="deleteProduct(product.id)"
                         class="btn btn-icon btn-outline-danger btn-sm" [disabled]="isLoading"
                         title="Eliminar producto" aria-label="Eliminar {{ product.name }}">
-                        <i class="ti ti-trash"></i>
+                        <i class="ti ti-trash" aria-hidden="true"></i><span class="product-action-label">Eliminar</span>
                       </button>
                       }
                     </td>
@@ -255,29 +266,14 @@
                 <option [ngValue]="50">50</option>
                 <option [ngValue]="100">100</option>
               </select>
-              <span>Página {{ page }} de {{ totalPages }}</span>
             </div>
             @if (totalPages > 1) {
-              <nav aria-label="Paginación de productos">
-                <ul class="pagination pagination-sm mb-0">
-                  <li class="page-item" [class.disabled]="page === 1">
-                    <button class="page-link" type="button" (click)="goToPage(page - 1)" [disabled]="page === 1">
-                      <i class="ti ti-chevron-left"></i><span class="visually-hidden">Anterior</span>
-                    </button>
-                  </li>
-                  @for (pageNumber of pageNumbers; track pageNumber) {
-                    <li class="page-item" [class.active]="pageNumber === page">
-                      <button class="page-link" type="button" (click)="goToPage(pageNumber)"
-                        [attr.aria-current]="pageNumber === page ? 'page' : null">{{ pageNumber }}</button>
-                    </li>
-                  }
-                  <li class="page-item" [class.disabled]="page === totalPages">
-                    <button class="page-link" type="button" (click)="goToPage(page + 1)" [disabled]="page === totalPages">
-                      <i class="ti ti-chevron-right"></i><span class="visually-hidden">Siguiente</span>
-                    </button>
-                  </li>
-                </ul>
-              </nav>
+              <app-panel-pagination noun="productos" singularNoun="producto" [page]="page - 1" [pageCount]="totalPages"
+                [pages]="pageNumbers" [hasNext]="page < totalPages" [busy]="isLoading"
+                (previous)="goToPage(page - 1)" (nextPage)="goToPage(page + 1)"
+                (pageSelected)="goToPage($event)"></app-panel-pagination>
+            } @else {
+              <span class="small text-muted">Página {{ page }} de {{ totalPages }}</span>
             }
           </div>
         }
@@ -299,8 +295,8 @@
             }
             @if (canManageInventory && !searchQuery) {
             <div class="d-flex justify-content-center gap-2 flex-wrap">
-              <a routerLink="/products/create" class="btn btn-primary btn-sm"><i class="ti ti-plus"></i> Crear primer producto</a>
-              <a routerLink="/products/import" class="btn btn-outline-primary btn-sm"><i class="ti ti-upload"></i> Importar catálogo</a>
+              <a routerLink="/products/create" class="btn" appPanelAction="primary"><i class="ti ti-plus"></i> Crear primer producto</a>
+              <a routerLink="/products/import" class="btn" appPanelAction="secondary"><i class="ti ti-upload"></i> Importar catálogo</a>
             </div>
             }
           </div>

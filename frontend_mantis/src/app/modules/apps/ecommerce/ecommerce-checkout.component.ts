@@ -1,3 +1,5 @@
+import { PanelActionDirective } from '../../../theme/shared/components/panel-action.directive';
+import { PanelHeaderComponent } from '../../../theme/shared/components/panel-header.component';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -37,7 +39,7 @@ type CheckoutAppearance = {
 @Component({
   selector: 'app-ecommerce-checkout',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [PanelActionDirective, PanelHeaderComponent, CommonModule, FormsModule],
   templateUrl: './ecommerce-checkout.component.html',
   styleUrls: ['./ecommerce-shared.component.scss', './ecommerce-checkout.component.scss']
 })
@@ -49,6 +51,7 @@ export class EcommerceCheckoutComponent implements OnInit {
 
   loading = false;
   saving = false;
+  loadError = '';
   storefronts: Storefront[] = [];
   selectedStorefrontId = '';
   storefront: Storefront | null = null;
@@ -75,6 +78,7 @@ export class EcommerceCheckoutComponent implements OnInit {
 
   loadStorefronts(): void {
     this.loading = true;
+    this.loadError = '';
     this.storefrontService.getStorefronts().subscribe({
       next: (storefronts) => {
         this.storefronts = storefronts;
@@ -84,7 +88,7 @@ export class EcommerceCheckoutComponent implements OnInit {
       },
       error: (err) => {
         this.loading = false;
-        this.swal.error('Error', err?.error?.detail || 'No se pudo cargar la configuracion de checkout.');
+        this.loadError = err?.error?.detail || 'No se pudo cargar la configuración de compra.';
       }
     });
   }
@@ -95,7 +99,7 @@ export class EcommerceCheckoutComponent implements OnInit {
   }
 
   save(): void {
-    if (!this.storefront) {
+    if (!this.storefront || this.saving || this.validationError) {
       return;
     }
 
@@ -115,6 +119,24 @@ export class EcommerceCheckoutComponent implements OnInit {
           this.swal.error('Error', err?.error?.detail || 'No se pudo guardar el checkout.');
         }
       });
+  }
+
+  get validationError(): string {
+    const { flat_shipping_rate, free_shipping_threshold, tax_rate, appearance } = this.form;
+    if (![flat_shipping_rate, free_shipping_threshold, tax_rate, appearance.radius].every(value =>
+      typeof value === 'number' && Number.isFinite(value) && value >= 0))
+      return 'Ingresa importes y medidas válidos, mayores o iguales a cero.';
+    if (tax_rate > 100 || appearance.radius > 24)
+      return 'El impuesto debe estar entre 0 y 100 y el radio entre 0 y 24.';
+    const colors = [appearance.background_color, appearance.card_background_color, appearance.accent_color,
+      appearance.accent_text_color, appearance.field_background_color, appearance.border_color];
+    if (!colors.every(color => /^#[0-9a-f]{6}$/i.test(color)))
+      return 'Usa códigos de color hexadecimales de seis dígitos, por ejemplo #FFFFFF.';
+    return '';
+  }
+
+  resetChanges(): void {
+    if (!this.saving) this.applySelectedStorefront();
   }
 
   private applySelectedStorefront(): void {

@@ -1,3 +1,4 @@
+<app-panel-header class="d-print-none" heading="Menú de tienda"></app-panel-header>
 <div class="ecommerce-section">
   <div class="section-header d-flex justify-content-between align-items-start flex-wrap gap-3">
     <div>
@@ -8,7 +9,7 @@
       @if (storefronts.length > 0) {
         <span class="settings-pill">{{ storefronts[0].name }}</span>
       }
-      <button class="btn btn-primary" (click)="createItemOfType('group')" [disabled]="!selectedStorefrontId">Nuevo item</button>
+      <button class="btn" appPanelAction="primary" (click)="createItemOfType('group')" [disabled]="!selectedStorefrontId">Nuevo item</button>
     </div>
   </div>
 
@@ -80,8 +81,8 @@
             }
 
             @if (filteredNavigationItems.length > 0) {
-              <div class="table-responsive">
-                <table class="table table-sm align-middle">
+              <div class="table-responsive" tabindex="0" role="region" aria-label="Tabla de menú de tienda">
+                <table appPanelTable class="table table-sm align-middle">
                   <thead>
                     <tr>
                       <th>Label</th>
@@ -112,14 +113,14 @@
                         </td>
                         <td class="text-end">
                           <div class="d-inline-flex gap-1 align-items-center">
-                            <button class="btn btn-sm btn-outline-secondary nav-order-button" (click)="moveItem(item, 'up')" [disabled]="saving" title="Subir">
+                            <button class="btn nav-order-button" appPanelAction="secondary" (click)="moveItem(item, 'up')" [disabled]="saving" title="Subir">
                               Subir
                             </button>
-                            <button class="btn btn-sm btn-outline-secondary nav-order-button" (click)="moveItem(item, 'down')" [disabled]="saving" title="Bajar">
+                            <button class="btn nav-order-button" appPanelAction="secondary" (click)="moveItem(item, 'down')" [disabled]="saving" title="Bajar">
                               Bajar
                             </button>
-                            <button class="btn btn-sm btn-link" (click)="edit(item)">Editar</button>
-                            <button class="btn btn-sm btn-link text-danger" (click)="deleteItem(item)">Eliminar</button>
+                            <button class="btn" appPanelAction="quiet" (click)="edit(item)">Editar</button>
+                            <button class="btn text-danger" appPanelAction="quiet" (click)="deleteItem(item)">Eliminar</button>
                           </div>
                         </td>
                       </tr>
@@ -192,7 +193,7 @@
 
   @if (showEditor) {
     <div class="modal-backdrop-soft" (click)="closeEditor()"></div>
-    <div class="collection-modal">
+    <div class="collection-modal" role="dialog" aria-modal="true" aria-label="Editor de menú" tabindex="-1" appAccessibleDialog (closeRequested)="closeEditor()">
       <div class="card collection-modal__card navigation-modal-card">
         <div class="navigation-modal__header">
           <div class="d-flex justify-content-between align-items-start gap-3">
@@ -200,7 +201,7 @@
               <h5 class="mb-1">{{ editingId ? 'Editar item de menu' : 'Nuevo item de menu' }}</h5>
               <small class="text-muted">{{ typeDescription(form.item_type) }}</small>
             </div>
-            <button class="btn btn-outline-secondary btn-sm" (click)="closeEditor()">Cerrar</button>
+            <button class="btn" appPanelAction="secondary" (click)="closeEditor()" [disabled]="saving">Cerrar</button>
           </div>
         </div>
 
@@ -264,7 +265,7 @@
                         <h6 class="mb-1">Submenu</h6>
                         <small class="text-muted">{{ childItems.length }} hijos</small>
                       </div>
-                      <button class="btn btn-outline-primary btn-sm" type="button" (click)="addChildItem()">Agregar hijo</button>
+                      <button class="btn" appPanelAction="secondary" type="button" (click)="addChildItem()">Agregar hijo</button>
                     </div>
 
                     @if (childItems.length === 0) {
@@ -277,9 +278,9 @@
                           <strong>{{ child.label || 'Nuevo hijo' }}</strong>
                           <div class="d-flex gap-2 align-items-center">
                             @if (child.is_visible === false) {
-                              <button class="btn btn-link btn-sm p-0" type="button" (click)="restoreChildItem(child.temp_id)">Restaurar</button>
+                              <button class="btn p-0" appPanelAction="quiet" type="button" (click)="restoreChildItem(child.temp_id)">Restaurar</button>
                             } @else {
-                              <button class="btn btn-link btn-sm p-0 text-danger" type="button" (click)="removeChildItem(child.temp_id)">
+                              <button class="btn p-0 text-danger" appPanelAction="quiet" type="button" (click)="removeChildItem(child.temp_id)">
                                 {{ child.id ? 'Ocultar' : 'Quitar' }}
                               </button>
                             }
@@ -336,8 +337,8 @@
               <div class="col-md-6">
                 <div class="settings-switch-grid h-100">
                   <div class="form-check form-switch">
-                    <input class="form-check-input" type="checkbox" [(ngModel)]="form.is_visible" />
-                    <label class="form-check-label">Visible en el menu</label>
+                    <input id="ecommerce-form-is_visible" class="form-check-input" type="checkbox" [(ngModel)]="form.is_visible" />
+                <label class="form-check-label" for="ecommerce-form-is_visible">Visible en el menu</label>
                   </div>
                 </div>
               </div>
@@ -350,8 +351,8 @@
             @if (editingId) {
               <button class="btn btn-outline-danger" (click)="deleteCurrentItem()" [disabled]="saving">Eliminar</button>
             }
-            <button class="btn btn-outline-secondary w-100" (click)="closeEditor()">Cancelar</button>
-            <button class="btn btn-primary w-100" (click)="save()" [disabled]="saving || !selectedStorefrontId">
+            <button class="btn w-100" appPanelAction="secondary" (click)="closeEditor()" [disabled]="saving">Cancelar</button>
+            <button class="btn w-100" appPanelAction="primary" (click)="save()" [disabled]="saving || !selectedStorefrontId || !validItem">
               {{ editingId ? 'Guardar cambios' : 'Crear item' }}
             </button>
           </div>

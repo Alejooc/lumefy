@@ -8,13 +8,13 @@ import { PriceListListComponent } from './pricelist-list.component';
 
 describe('PriceListListComponent loading states', () => {
   it('does not classify a failed price-list request as an empty catalog', () => {
-    const service = { getPriceLists: vi.fn().mockReturnValueOnce(throwError(() => new Error('offline'))).mockReturnValueOnce(of([])) };
+    const service = { searchPriceLists: vi.fn().mockReturnValueOnce(throwError(() => new Error('offline'))).mockReturnValueOnce(of([])) };
     TestBed.configureTestingModule({ providers: [
       { provide: PriceListService, useValue: service },
-      { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } }
+      { provide: ChangeDetectorRef, useValue: { markForCheck: vi.fn() } }
     ] });
     const component = TestBed.runInInjectionContext(() => new PriceListListComponent());
-    component.loadPriceLists();
+    component.ngOnInit();
     expect(component.loadError).toBeTruthy();
     component.loadPriceLists();
     expect(component.loadError).toBe('');

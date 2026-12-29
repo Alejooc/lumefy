@@ -1,0 +1,29 @@
+{
+  "verified": true,
+  "results": [
+    {
+      "role": "GERENCIA",
+      "search": true,
+      "pagination": true,
+      "refresh": true
+    },
+    {
+      "role": "LOGISTICA",
+      "search": true,
+      "pagination": true,
+      "refresh": true
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "search": true,
+      "pagination": true,
+      "refresh": true
+    },
+    {
+      "role": "REPORTES",
+      "search": true,
+      "pagination": true,
+      "refresh": true
+    }
+  ]
+}

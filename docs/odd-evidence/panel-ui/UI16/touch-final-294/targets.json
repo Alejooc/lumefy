@@ -1,0 +1,435 @@
+[
+  {
+    "path": "/management/branches/create",
+    "targets": []
+  },
+  {
+    "path": "/management/branches/edit/:id",
+    "targets": []
+  },
+  {
+    "path": "/branches/create",
+    "targets": []
+  },
+  {
+    "path": "/branches/edit/:id",
+    "targets": []
+  },
+  {
+    "path": "/products",
+    "targets": [
+      {
+        "tag": "INPUT",
+        "type": "checkbox",
+        "className": "form-check-input",
+        "label": "Seleccionar Producto QA 0",
+        "size": [
+          13,
+          13
+        ]
+      },
+      {
+        "tag": "INPUT",
+        "type": "checkbox",
+        "className": "form-check-input",
+        "label": "Seleccionar Producto QA 1",
+        "size": [
+          13,
+          13
+        ]
+      },
+      {
+        "tag": "INPUT",
+        "type": "checkbox",
+        "className": "form-check-input",
+        "label": "Seleccionar Producto QA 2",
+        "size": [
+          13,
+          13
+        ]
+      }
+    ]
+  },
+  {
+    "path": "/products/create",
+    "targets": []
+  },
+  {
+    "path": "/products/edit/:id",
+    "targets": []
+  },
+  {
+    "path": "/inventory/movement",
+    "targets": [
+      {
+        "tag": "SPAN",
+        "type": null,
+        "className": "ng-clear-wrapper",
+        "label": "×",
+        "size": [
+          17,
+          21
+        ]
+      },
+      {
+        "tag": "SPAN",
+        "type": null,
+        "className": "ng-clear-wrapper",
+        "label": "×",
+        "size": [
+          17,
+          21
+        ]
+      }
+    ]
+  },
+  {
+    "path": "/users/roles",
+    "targets": []
+  },
+  {
+    "path": "/users/new",
+    "targets": []
+  },
+  {
+    "path": "/users/edit/:id",
+    "targets": []
+  },
+  {
+    "path": "/purchasing/orders/add",
+    "targets": []
+  },
+  {
+    "path": "/purchasing/pricelists/add",
+    "targets": []
+  },
+  {
+    "path": "/purchasing/pricelists/edit/:id",
+    "targets": []
+  },
+  {
+    "path": "/sales/quote",
+    "targets": [
+      {
+        "tag": "SPAN",
+        "type": null,
+        "className": "ng-clear-wrapper",
+        "label": "×",
+        "size": [
+          17,
+          21
+        ]
+      }
+    ]
+  },
+  {
+    "path": "/sales/order",
+    "targets": [
+      {
+        "tag": "SPAN",
+        "type": null,
+        "className": "ng-clear-wrapper",
+        "label": "×",
+        "size": [
+          17,
+          21
+        ]
+      }
+    ]
+  },
+  {
+    "path": "/sales/edit/:id",
+    "targets": []
+  },
+  {
+    "path": "/returns/view/:id",
+    "targets": [
+      {
+        "tag": "A",
+        "type": null,
+        "className": "",
+        "label": "venta-qa",
+        "size": [
+          54,
+          16
+        ]
+      }
+    ]
+  },
+  {
+    "path": "/admin/companies/new",
+    "targets": []
+  },
+  {
+    "path": "/admin/companies/edit/:id",
+    "targets": []
+  },
+  {
+    "path": "/admin/plans/new",
+    "targets": []
+  },
+  {
+    "path": "/admin/plans/edit/:id",
+    "targets": []
+  },
+  {
+    "path": "/admin/notifications/send",
+    "targets": []
+  },
+  {
+    "path": "/admin/settings",
+    "targets": []
+  },
+  {
+    "path": "/settings/health",
+    "targets": []
+  },
+  {
+    "path": "/apps/developers",
+    "targets": [
+      {
+        "tag": "A",
+        "type": null,
+        "className": "",
+        "label": "← Tienda de apps",
+        "size": [
+          114,
+          16
+        ]
+      }
+    ]
+  },
+  {
+    "path": "/commerce/settings",
+    "targets": []
+  },
+  {
+    "path": "/commerce/store",
+    "targets": []
+  },
+  {
+    "path": "/commerce/design/product",
+    "targets": [
+      {
+        "tag": "A",
+        "type": null,
+        "className": "product-editor-icon-button",
+        "label": "Volver al ecommerce",
+        "size": [
+          34,
+          34
+        ]
+      },
+      {
+        "tag": "A",
+        "type": null,
+        "className": "",
+        "label": "Editar encabezado y pie",
+        "size": [
+          235,
+          15
+        ]
+      }
+    ]
+  },
+  {
+    "path": "/commerce/design/collection",
+    "targets": [
+      {
+        "tag": "A",
+        "type": null,
+        "className": "collection-editor-back",
+        "label": "Volver al ecommerce",
+        "size": [
+          34,
+          34
+        ]
+      }
+    ]
+  },
+  {
+    "path": "/commerce/design/search",
+    "targets": [
+      {
+        "tag": "A",
+        "type": null,
+        "className": "collection-editor-back",
+        "label": "Volver al ecommerce",
+        "size": [
+          34,
+          34
+        ]
+      }
+    ]
+  },
+  {
+    "path": "/commerce/design/cart",
+    "targets": [
+      {
+        "tag": "A",
+        "type": null,
+        "className": "cart-editor-icon-button",
+        "label": "Volver al ecommerce",
+        "size": [
+          40,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "path": "/commerce/design/pages",
+    "targets": [
+      {
+        "tag": "A",
+        "type": null,
+        "className": "pages-editor-icon-button",
+        "label": "Volver al ecommerce",
+        "size": [
+          40,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "path": "/commerce/design",
+    "targets": []
+  },
+  {
+    "path": "/commerce/checkout",
+    "targets": []
+  },
+  {
+    "path": "/commerce/coupons",
+    "targets": []
+  },
+  {
+    "path": "/commerce/promotions",
+    "targets": []
+  },
+  {
+    "path": "/apps/ecommerce/settings",
+    "targets": []
+  },
+  {
+    "path": "/apps/ecommerce/store",
+    "targets": []
+  },
+  {
+    "path": "/apps/ecommerce/design/product",
+    "targets": [
+      {
+        "tag": "A",
+        "type": null,
+        "className": "product-editor-icon-button",
+        "label": "Volver al ecommerce",
+        "size": [
+          34,
+          34
+        ]
+      },
+      {
+        "tag": "A",
+        "type": null,
+        "className": "",
+        "label": "Editar encabezado y pie",
+        "size": [
+          235,
+          15
+        ]
+      }
+    ]
+  },
+  {
+    "path": "/apps/ecommerce/design/collection",
+    "targets": [
+      {
+        "tag": "A",
+        "type": null,
+        "className": "collection-editor-back",
+        "label": "Volver al ecommerce",
+        "size": [
+          34,
+          34
+        ]
+      }
+    ]
+  },
+  {
+    "path": "/apps/ecommerce/design/search",
+    "targets": [
+      {
+        "tag": "A",
+        "type": null,
+        "className": "collection-editor-back",
+        "label": "Volver al ecommerce",
+        "size": [
+          34,
+          34
+        ]
+      }
+    ]
+  },
+  {
+    "path": "/apps/ecommerce/design/cart",
+    "targets": [
+      {
+        "tag": "A",
+        "type": null,
+        "className": "cart-editor-icon-button",
+        "label": "Volver al ecommerce",
+        "size": [
+          40,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "path": "/apps/ecommerce/design/pages",
+    "targets": [
+      {
+        "tag": "A",
+        "type": null,
+        "className": "pages-editor-icon-button",
+        "label": "Volver al ecommerce",
+        "size": [
+          40,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "path": "/apps/ecommerce/design",
+    "targets": []
+  },
+  {
+    "path": "/apps/ecommerce/checkout",
+    "targets": []
+  },
+  {
+    "path": "/apps/ecommerce/coupons",
+    "targets": []
+  },
+  {
+    "path": "/apps/ecommerce/promotions",
+    "targets": []
+  },
+  {
+    "path": "/apps/developers?section=review",
+    "targets": [
+      {
+        "tag": "A",
+        "type": null,
+        "className": "",
+        "label": "← Tienda de apps",
+        "size": [
+          114,
+          16
+        ]
+      }
+    ]
+  }
+]

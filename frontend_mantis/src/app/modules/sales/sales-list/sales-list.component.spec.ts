@@ -14,6 +14,25 @@ import { StorefrontAdminService } from '../../../core/services/storefront-admin.
 import { SalesListComponent } from './sales-list.component';
 
 describe('SalesListComponent request ordering', () => {
+  it('exports the same search and operational filters as the list', () => {
+    const download = vi.fn();
+    TestBed.configureTestingModule({ providers: [
+      { provide: SaleService, useValue: {} }, { provide: PermissionService, useValue: {} },
+      { provide: ChangeDetectorRef, useValue: {} }, { provide: ExportService, useValue: { download } },
+      { provide: IntegrationService, useValue: {} }, { provide: StorefrontAdminService, useValue: {} },
+      { provide: AuthService, useValue: {} }, { provide: AppMarketplaceService, useValue: {} }
+    ] });
+    const component = TestBed.runInInjectionContext(() => new SalesListComponent());
+    component.searchQuery = ' Cliente QA ';
+    component.filterBranchId = 'branch-qa';
+    component.pendingOnly = true;
+    component.filterStatus = 'CONFIRMED';
+    component.exportData('csv');
+    expect(download).toHaveBeenCalledWith('/sales/export', 'csv', {
+      status:'CONFIRMED', branch_id:'branch-qa', actionable_only:'true', search:'Cliente QA'
+    });
+  });
+
   it('loads the pending-only route using the backend lifecycle filter', () => {
     const getSales = vi.fn().mockReturnValue(of([]));
     const queryParamMap = of(convertToParamMap({ pending: '1', branch_id: 'branch-one' }));

@@ -1,0 +1,76 @@
+{
+  "verified": true,
+  "results": [
+    {
+      "role": "ADMINISTRADOR",
+      "manage": true,
+      "create": true,
+      "recovery": true,
+      "approve": true,
+      "reject": true,
+      "detail": true,
+      "noSearch": true,
+      "sourceSearch": true
+    },
+    {
+      "role": "GERENCIA",
+      "manage": true,
+      "create": true,
+      "recovery": true,
+      "approve": true,
+      "reject": true,
+      "detail": true,
+      "noSearch": true,
+      "sourceSearch": true
+    },
+    {
+      "role": "SUPERVISOR",
+      "manage": true,
+      "create": true,
+      "recovery": true,
+      "approve": true,
+      "reject": true,
+      "detail": true,
+      "noSearch": true,
+      "sourceSearch": true
+    },
+    {
+      "role": "LOGISTICA",
+      "manage": true,
+      "create": true,
+      "recovery": true,
+      "approve": true,
+      "reject": true,
+      "detail": true,
+      "noSearch": true,
+      "sourceSearch": true
+    },
+    {
+      "role": "CAJA",
+      "manage": false,
+      "create": false,
+      "recovery": false,
+      "approve": false,
+      "reject": false,
+      "detail": true,
+      "noSearch": true,
+      "sourceSearch": false
+    },
+    {
+      "role": "REPORTES",
+      "manage": false,
+      "create": false,
+      "recovery": false,
+      "approve": false,
+      "reject": false,
+      "detail": true,
+      "noSearch": true,
+      "sourceSearch": false
+    }
+  ],
+  "widths": [
+    360,
+    768,
+    1440
+  ]
+}

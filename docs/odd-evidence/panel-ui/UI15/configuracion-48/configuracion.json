@@ -1,0 +1,174 @@
+{
+  "settingsReads": 2,
+  "settingsWrites": [
+    {
+      "path": "/admin/settings/bulk",
+      "body": [
+        {
+          "key": "system_name",
+          "value": "Lumefy Prueba QA",
+          "group": "branding",
+          "is_public": true
+        },
+        {
+          "key": "logo_url",
+          "value": "",
+          "group": "branding",
+          "is_public": true
+        },
+        {
+          "key": "primary_color",
+          "value": "#083b77",
+          "group": "branding",
+          "is_public": true
+        },
+        {
+          "key": "default_currency",
+          "value": "COP",
+          "group": "defaults",
+          "is_public": false
+        },
+        {
+          "key": "default_language",
+          "value": "es",
+          "group": "defaults",
+          "is_public": false
+        },
+        {
+          "key": "maintenance_mode",
+          "value": "false",
+          "group": "system",
+          "is_public": true
+        },
+        {
+          "key": "allow_registrations",
+          "value": "false",
+          "group": "system",
+          "is_public": false
+        }
+      ]
+    },
+    {
+      "path": "/admin/settings/bulk",
+      "body": [
+        {
+          "key": "system_name",
+          "value": "Lumefy Prueba QA",
+          "group": "branding",
+          "is_public": true
+        },
+        {
+          "key": "logo_url",
+          "value": "",
+          "group": "branding",
+          "is_public": true
+        },
+        {
+          "key": "primary_color",
+          "value": "#083b77",
+          "group": "branding",
+          "is_public": true
+        },
+        {
+          "key": "default_currency",
+          "value": "COP",
+          "group": "defaults",
+          "is_public": false
+        },
+        {
+          "key": "default_language",
+          "value": "es",
+          "group": "defaults",
+          "is_public": false
+        },
+        {
+          "key": "maintenance_mode",
+          "value": "false",
+          "group": "system",
+          "is_public": true
+        },
+        {
+          "key": "allow_registrations",
+          "value": "false",
+          "group": "system",
+          "is_public": false
+        }
+      ]
+    },
+    {
+      "path": "/system/landing"
+    }
+  ],
+  "settings": [
+    {
+      "key": "system_name",
+      "value": "Lumefy Prueba QA",
+      "group": "branding",
+      "is_public": true
+    },
+    {
+      "key": "logo_url",
+      "value": "",
+      "group": "branding",
+      "is_public": true
+    },
+    {
+      "key": "primary_color",
+      "value": "#083b77",
+      "group": "branding",
+      "is_public": true
+    },
+    {
+      "key": "default_currency",
+      "value": "COP",
+      "group": "defaults",
+      "is_public": false
+    },
+    {
+      "key": "default_language",
+      "value": "es",
+      "group": "defaults",
+      "is_public": false
+    },
+    {
+      "key": "maintenance_mode",
+      "value": "false",
+      "group": "system",
+      "is_public": true
+    },
+    {
+      "key": "allow_registrations",
+      "value": "false",
+      "group": "system",
+      "is_public": false
+    }
+  ],
+  "landing": {
+    "enabled": true,
+    "hero": {
+      "title": "Inicio actualizado QA",
+      "subtitle": "Prueba",
+      "cta_text": "Ver",
+      "cta_link": "/",
+      "image_url": ""
+    },
+    "features": [
+      {
+        "title": "Característica QA",
+        "description": "Descripción...",
+        "icon": "check-circle"
+      }
+    ],
+    "clients": [
+      {
+        "name": "Cliente CMS QA",
+        "logo_url": "assets/images/logo.png"
+      }
+    ],
+    "social": {},
+    "contact": {
+      "email": "landing@example.test"
+    },
+    "pricing_visible": false
+  }
+}

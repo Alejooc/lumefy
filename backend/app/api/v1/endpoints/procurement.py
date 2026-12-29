@@ -2,8 +2,8 @@ from datetime import datetime, timezone
 from typing import Any, List
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import String, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -65,13 +65,28 @@ async def _validate_request_products_and_branch(
 @router.get("/requests", response_model=List[schemas.PurchaseRequestOut])
 async def list_purchase_requests(
     db: AsyncSession = Depends(get_db),
+    search: str | None = Query(None, max_length=120),
+    status: str | None = None,
+    skip: int = Query(0, ge=0),
+    limit: int | None = Query(None, ge=1, le=500),
     current_user: User = Depends(PermissionChecker("manage_inventory")),
 ) -> Any:
-    result = await db.execute(
-        select(PurchaseRequest).options(*_request_options()).where(
-            PurchaseRequest.company_id == current_user.company_id,
-        ).order_by(PurchaseRequest.created_at.desc())
-    )
+    query = select(PurchaseRequest).options(*_request_options()).where(
+        PurchaseRequest.company_id == current_user.company_id)
+    if status:
+        try:
+            query = query.where(PurchaseRequest.status == PurchaseRequestStatus(status.upper()))
+        except ValueError:
+            raise HTTPException(status_code=400, detail="Estado de solicitud inválido")
+    if search and search.strip():
+        term = search.strip()
+        query = query.where(or_(PurchaseRequest.id.cast(String).icontains(term, autoescape=True),
+            PurchaseRequest.notes.icontains(term, autoescape=True),
+            PurchaseRequest.items.any(PurchaseRequestItem.product.has(Product.name.icontains(term, autoescape=True)))))
+    query = query.order_by(PurchaseRequest.created_at.desc(), PurchaseRequest.id.desc()).offset(skip)
+    if limit is not None:
+        query = query.limit(limit)
+    result = await db.execute(query)
     return result.scalars().unique().all()
 
 
@@ -190,7 +205,8 @@ async def create_supplier_quote(
     result = await db.execute(
         select(SupplierQuote).options(
             selectinload(SupplierQuote.items),
-        ).where(SupplierQuote.id == quote.id)
+            selectinload(SupplierQuote.supplier),
+        ).where(SupplierQuote.id == quote.id, SupplierQuote.company_id == current_user.company_id)
     )
     return result.scalars().first()
 

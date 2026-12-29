@@ -1,15 +1,20 @@
+<app-panel-header class="d-print-none" heading="Tipos de paquete"></app-panel-header>
 <div class="row mb-3">
   <div class="col-12 d-flex justify-content-between align-items-center">
     <h5 class="mb-0">
       <i class="ti ti-box me-2"></i>Tipos de Empaque
     </h5>
-    <button class="btn btn-primary" (click)="openModal(formModal)">
+    <button class="btn" appPanelAction="primary" (click)="openModal(formModal)">
       <i class="ti ti-plus me-1"></i>Nuevo Tipo
     </button>
   </div>
 </div>
 
-@if (loadError) { <div class="alert alert-danger" role="alert">{{ loadError }} <button class="btn btn-link p-0" (click)="loadTypes()">Reintentar</button></div> }
+<div class="mb-3">
+  <label class="form-label" for="package-type-search">Buscar tipo de empaque</label>
+  <input id="package-type-search" class="form-control" type="search" maxlength="120" [value]="query" (input)="search($any($event.target).value)">
+</div>
+@if (loadError) { <div class="alert alert-danger" role="alert">{{ loadError }} <button class="btn p-0" appPanelAction="quiet" (click)="loadTypes()">Reintentar</button></div> }
 
 @if (!loading && hasLoaded && !loadError) {
   <div class="row">
@@ -22,11 +27,12 @@
                 <i class="ti ti-box me-1 text-primary"></i>{{ type.name }}
               </h6>
               <div class="btn-group btn-group-sm">
-                <button class="btn btn-outline-secondary btn-sm" (click)="openModal(formModal, type)"
+                <button class="btn" appPanelAction="secondary" (click)="openModal(formModal, type)"
                   title="Editar">
-                  <i class="ti ti-edit"></i>
+                  <i class="ti ti-edit" aria-hidden="true"></i><span class="visually-hidden">Editar {{ type.name }}</span>
                 </button>
-                <button class="btn btn-outline-danger btn-sm" (click)="deleteType(type)" title="Eliminar">
+                <button class="btn btn-outline-danger btn-sm" (click)="deleteType(type)" title="Eliminar"
+                  [attr.aria-label]="'Eliminar tipo de empaque ' + type.name">
                   <i class="ti ti-trash"></i>
                 </button>
               </div>
@@ -48,13 +54,15 @@
     @if (packageTypes.length === 0) {
       <div class="col-12 text-center py-5">
         <i class="ti ti-inbox" style="font-size: 3rem; opacity: 0.3;"></i>
-        <p class="text-muted mt-2">No hay tipos de empaque creados</p>
-        <button class="btn btn-primary" (click)="openModal(formModal)">
-          <i class="ti ti-plus me-1"></i>Crear el primero
-        </button>
+        <p class="text-muted mt-2">{{ query ? 'Sin coincidencias.' : 'No hay tipos de empaque creados' }}</p>
       </div>
     }
   </div>
+  @if (hasNext || page > 0) {
+    <app-panel-pagination [page]="page" [count]="packageTypes.length" [hasNext]="hasNext"
+      noun="tipos en esta página" singularNoun="tipo en esta página"
+      (previous)="changePage(page-1)" (nextPage)="changePage(page+1)" />
+  }
 }
 
 @if (loading) {
@@ -71,6 +79,7 @@
     <button type="button" class="btn-close" aria-label="Cerrar tipo de empaque" (click)="modal.dismiss()"></button>
   </div>
   <div class="modal-body">
+    @if (formError) { <div class="alert alert-danger" role="alert">{{ formError }}</div> }
     <div class="mb-3">
       <label class="form-label" for="package-type-name">Nombre *</label>
       <input id="package-type-name" ngbAutofocus type="text" class="form-control" [(ngModel)]="form.name"
@@ -96,9 +105,9 @@
       </div>
     </div>
     <div class="modal-footer">
-      <button type="button" class="btn btn-secondary" (click)="modal.dismiss()">Cancelar</button>
-      <button type="button" class="btn btn-primary" (click)="save()">
-        <i class="ti ti-check me-1"></i>{{ editMode ? 'Guardar' : 'Crear' }}
+      <button type="button" class="btn" appPanelAction="secondary" (click)="modal.dismiss()">Cancelar</button>
+      <button type="button" class="btn" appPanelAction="primary" [panelActionBusy]="saving" (click)="save()">
+        <i class="ti ti-check me-1"></i>{{ saving ? 'Guardando…' : editMode ? 'Guardar' : 'Crear' }}
       </button>
     </div>
   </ng-template>

@@ -1,0 +1,9 @@
+{
+  "verified": true,
+  "search": true,
+  "keyboard": true,
+  "cancel": true,
+  "deactivate": true,
+  "credentials": true,
+  "permission": true
+}

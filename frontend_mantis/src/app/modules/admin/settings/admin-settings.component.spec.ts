@@ -34,6 +34,8 @@ describe('AdminSettingsComponent saved configuration safety', () => {
     expect(component.loadError).toBe('');
     component.onSubmit();
     expect(service.updateSettings).toHaveBeenCalledWith(expect.any(Array), true);
-    expect(alert).toHaveBeenCalledWith('Guardado', expect.any(String), 'success');
+    expect(alert).toHaveBeenCalledWith(expect.objectContaining({
+      title: 'Guardado', html: expect.any(String), icon: 'success', returnFocus: true
+    }));
   });
 });

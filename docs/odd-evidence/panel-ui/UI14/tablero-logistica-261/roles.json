@@ -1,0 +1,135 @@
+{
+  "verified": true,
+  "results": [
+    {
+      "path": "/logistics/board",
+      "role": "ADMINISTRADOR",
+      "allowed": true,
+      "manage": true,
+      "search": true,
+      "pagination": true,
+      "move": true,
+      "cancel": true
+    },
+    {
+      "path": "/logistics/board",
+      "role": "GERENCIA",
+      "allowed": true,
+      "manage": true,
+      "search": true,
+      "pagination": true,
+      "move": true,
+      "cancel": true
+    },
+    {
+      "path": "/logistics/board",
+      "role": "CAJA",
+      "allowed": true,
+      "manage": false,
+      "search": true,
+      "pagination": true,
+      "move": false,
+      "cancel": false
+    },
+    {
+      "path": "/logistics/board",
+      "role": "SUPERVISOR",
+      "allowed": true,
+      "manage": true,
+      "search": true,
+      "pagination": true,
+      "move": true,
+      "cancel": true
+    },
+    {
+      "path": "/logistics/board",
+      "role": "LOGISTICA",
+      "allowed": true,
+      "manage": true,
+      "search": true,
+      "pagination": true,
+      "move": true,
+      "cancel": true
+    },
+    {
+      "path": "/logistics/board",
+      "role": "INVENTARIO_COMPRAS",
+      "allowed": false
+    },
+    {
+      "path": "/logistics/board",
+      "role": "REPORTES",
+      "allowed": true,
+      "manage": false,
+      "search": true,
+      "pagination": true,
+      "move": false,
+      "cancel": false
+    },
+    {
+      "path": "/logistics/board",
+      "role": "SIN_PERMISOS",
+      "allowed": false
+    },
+    {
+      "path": "/inventory/logistics-board",
+      "role": "ADMINISTRADOR",
+      "allowed": true,
+      "manage": true,
+      "search": true,
+      "pagination": true,
+      "move": true,
+      "cancel": true
+    },
+    {
+      "path": "/inventory/logistics-board",
+      "role": "GERENCIA",
+      "allowed": true,
+      "manage": true,
+      "search": true,
+      "pagination": true,
+      "move": true,
+      "cancel": true
+    },
+    {
+      "path": "/inventory/logistics-board",
+      "role": "CAJA",
+      "allowed": false
+    },
+    {
+      "path": "/inventory/logistics-board",
+      "role": "SUPERVISOR",
+      "allowed": false
+    },
+    {
+      "path": "/inventory/logistics-board",
+      "role": "LOGISTICA",
+      "allowed": true,
+      "manage": true,
+      "search": true,
+      "pagination": true,
+      "move": true,
+      "cancel": true
+    },
+    {
+      "path": "/inventory/logistics-board",
+      "role": "INVENTARIO_COMPRAS",
+      "allowed": false
+    },
+    {
+      "path": "/inventory/logistics-board",
+      "role": "REPORTES",
+      "allowed": true,
+      "manage": false,
+      "search": true,
+      "pagination": true,
+      "move": false,
+      "cancel": false
+    },
+    {
+      "path": "/inventory/logistics-board",
+      "role": "SIN_PERMISOS",
+      "allowed": false
+    }
+  ]
+}

@@ -13,6 +13,30 @@ import { PurchaseOrder, PurchaseService } from '../../../core/services/purchase.
 import { PurchaseViewComponent } from './purchase-view.component';
 
 describe('PurchaseViewComponent route request ordering', () => {
+  it('prevents duplicate status confirmations and ignores confirmation after navigation', async () => {
+    let confirm!: (value: never) => void;
+    const alert = vi.spyOn(Swal, 'fire').mockReturnValue(new Promise(resolve => { confirm = resolve; }) as never);
+    const updateStatus = vi.fn();
+    TestBed.configureTestingModule({ providers: [
+      { provide: ActivatedRoute, useValue: {} }, { provide: Router, useValue: {} },
+      { provide: PurchaseService, useValue: { updateStatus } }, { provide: InvoiceService, useValue: {} },
+      { provide: PermissionService, useValue: { hasPermission: () => true } },
+      { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } }
+    ] });
+    try {
+      const component = TestBed.runInInjectionContext(() => new PurchaseViewComponent());
+      component.currentPurchaseId = 'first';
+      component.purchase = { id: 'first' } as PurchaseOrder;
+      component.updateStatus('CONFIRMED');
+      component.updateStatus('CANCELLED');
+      expect(alert).toHaveBeenCalledTimes(1);
+      component.currentPurchaseId = 'second';
+      confirm({ isConfirmed: true } as never);
+      await Promise.resolve();
+      expect(updateStatus).not.toHaveBeenCalled();
+      expect(component.confirmingStatus).toBe(false);
+    } finally { alert.mockRestore(); }
+  });
   it('formats amounts and dates using the company context', () => {
     TestBed.configureTestingModule({ providers: [
       { provide: ActivatedRoute, useValue: {} }, { provide: Router, useValue: {} },

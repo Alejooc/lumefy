@@ -1,0 +1,10 @@
+{
+  "verified": true,
+  "recoveryAttempts": 2,
+  "supportWrites": 1,
+  "cases": [
+    "cancelación",
+    "error y reintento de recuperación",
+    "sesión delegada con motivo"
+  ]
+}

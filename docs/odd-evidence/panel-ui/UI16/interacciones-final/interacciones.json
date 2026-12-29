@@ -1,0 +1,1066 @@
+[
+  {
+    "path": "/apps/store",
+    "search": {
+      "focused": true,
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "focusedFields": 1,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/installed/:slug",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/pos",
+    "search": {
+      "focused": true,
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "focusedFields": 2,
+    "exceptions": []
+  },
+  {
+    "path": "/dashboard/default",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/management/branches",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/management/branches/create",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/management/branches/edit/:id",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/branches",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/branches/create",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/branches/edit/:id",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/products",
+    "search": {
+      "focused": true,
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "focusedFields": 1,
+    "exceptions": []
+  },
+  {
+    "path": "/products/create",
+    "search": null,
+    "tabs": [
+      {
+        "name": "General",
+        "selected": true
+      },
+      {
+        "name": "Inventario y precios",
+        "selected": true
+      },
+      {
+        "name": "Variantes",
+        "selected": true
+      }
+    ],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/products/edit/:id",
+    "search": null,
+    "tabs": [
+      {
+        "name": "General",
+        "selected": true
+      },
+      {
+        "name": "Proveedores",
+        "selected": true
+      },
+      {
+        "name": "Inventario y precios",
+        "selected": true
+      },
+      {
+        "name": "Variantes",
+        "selected": true
+      }
+    ],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/products/import",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 1,
+    "exceptions": []
+  },
+  {
+    "path": "/categories",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/categories/create",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 2,
+    "exceptions": []
+  },
+  {
+    "path": "/categories/edit/:id",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 2,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 2,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/lots",
+    "search": {
+      "focused": true,
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "focusedFields": 2,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/warehouses",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/movement",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/transfers",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/history/:productId",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/picking",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/picking/print/:id",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/stock-take",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 1,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/stock-take/:id",
+    "search": {
+      "focused": true,
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "focusedFields": 1,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/logistics-board",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/reports",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/clients",
+    "search": {
+      "focused": true,
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "focusedFields": 2,
+    "exceptions": []
+  },
+  {
+    "path": "/clients/new",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/clients/edit/:id",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/clients/view/:id",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/crm",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/manufacturing",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/users",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/users/roles",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 2,
+    "exceptions": []
+  },
+  {
+    "path": "/users/new",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/users/edit/:id",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/suppliers",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/suppliers/add",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/suppliers/edit/:id",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/suppliers/view/:id",
+    "search": null,
+    "tabs": [
+      {
+        "name": "Información general",
+        "selected": true
+      },
+      {
+        "name": "Estado de cuenta",
+        "selected": true
+      },
+      {
+        "name": "Productos y referencias",
+        "selected": true
+      },
+      {
+        "name": "Compras",
+        "selected": true
+      }
+    ],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/requests",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/orders",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/orders/add",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/orders/view/:id",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/pricelists",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/pricelists/add",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/pricelists/edit/:id",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/sales",
+    "search": {
+      "focused": true,
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "focusedFields": 1,
+    "exceptions": []
+  },
+  {
+    "path": "/sales/quote",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/sales/order",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/sales/edit/:id",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/sales/view/:id",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/returns",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 1,
+    "exceptions": []
+  },
+  {
+    "path": "/returns/new",
+    "search": {
+      "focused": true,
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "focusedFields": 1,
+    "exceptions": []
+  },
+  {
+    "path": "/returns/view/:id",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/invoices",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/board",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/picking",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/picking/print/:id",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/picking/:id",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/packing/:id",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/package-types",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/audit",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/dashboard",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/companies",
+    "search": {
+      "focused": true,
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "focusedFields": 1,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/companies/new",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/companies/edit/:id",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/plans",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/plans/new",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/plans/edit/:id",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/users",
+    "search": {
+      "focused": true,
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "focusedFields": 1,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/billing",
+    "search": {
+      "focused": true,
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "focusedFields": 2,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/notifications/templates",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/notifications/send",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/landing-cms",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/settings",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/brands",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 2,
+    "exceptions": []
+  },
+  {
+    "path": "/units-of-measure",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 2,
+    "exceptions": []
+  },
+  {
+    "path": "/company/profile",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/settings/health",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 2,
+    "exceptions": []
+  },
+  {
+    "path": "/settings/database",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/profile/view",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/profile/edit",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/billing",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/integrations",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 1,
+    "exceptions": []
+  },
+  {
+    "path": "/access-denied",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/installed/:slug/connections",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 1,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/developers",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 1,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/admin",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/settings",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/store",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/branding",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/home",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/design/product",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 1,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/design/collection",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 1,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/design/search",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/design/cart",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/design/pages",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/design",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/home-legacy",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/checkout",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/logistics",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 1,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/seo",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/products",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 1,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/collections",
+    "search": {
+      "focused": true,
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "focusedFields": 1,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/navigation",
+    "search": {
+      "focused": true,
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "focusedFields": 2,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/payments",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/coupons",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/promotions",
+    "search": {
+      "focused": true,
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/settings",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/store",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/branding",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/home",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/design/product",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 1,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/design/collection",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 1,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/design/search",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/design/cart",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/design/pages",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/design",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/home-legacy",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/checkout",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/logistics",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 1,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/seo",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/products",
+    "search": {
+      "focused": true,
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "focusedFields": 1,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/collections",
+    "search": {
+      "focused": true,
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "focusedFields": 1,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/navigation",
+    "search": {
+      "focused": true,
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "focusedFields": 2,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/payments",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 0,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/coupons",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/promotions",
+    "search": {
+      "focused": true,
+      "retained": true,
+      "cleared": true
+    },
+    "tabs": [],
+    "focusedFields": 3,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/developers?section=review",
+    "search": null,
+    "tabs": [],
+    "focusedFields": 2,
+    "exceptions": []
+  }
+]

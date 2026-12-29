@@ -1,0 +1,12 @@
+{
+  "theme/layouts/landing-layout/landing-layout.ts": "Contenedor de páginas públicas.",
+  "theme/layouts/guest-layout/guest-layout.component.ts": "Contenedor de autenticación.",
+  "demo/pages/authentication/auth-login/auth-login.component.ts": "Acceso público sin sesión de panel.",
+  "demo/pages/authentication/auth-forgot-password/auth-forgot-password.component.ts": "Recuperación pública de acceso.",
+  "demo/pages/authentication/auth-reset-password/auth-reset-password.component.ts": "Restablecimiento público de acceso.",
+  "demo/pages/authentication/auth-register/auth-register.component.ts": "Registro público.",
+  "theme/layouts/admin-layout/admin-layout.component.ts": "Contenedor del panel y navegación.",
+  "core/access-denied.component.ts": "Pantalla autónoma de denegación de acceso.",
+  "demo/pages/not-found/not-found.component.ts": "Pantalla autónoma de ruta inexistente.",
+  "modules/apps/ecommerce/ecommerce-shell.component.ts": "Contenedor de navegación con cabeceras en sus rutas hijas."
+}

@@ -35,3 +35,13 @@
   .scope-indicator,
   .notifications-menu { display: none !important; }
 }
+
+.scope-short { display:none; }
+@media(max-width:575.98px) {
+  .scope-short { display:inline; }
+  .scope-full, .profile-name { display:none; }
+  .scope-chip { max-width:90px; }
+  .scope-indicator { padding:0 .15rem; }
+  .header-user-profile .user-avatar { margin-right:0 !important; }
+  .list-unstyled { gap:.15rem; }
+}

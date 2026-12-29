@@ -1,4 +1,29 @@
 // Shared refinements for product modules that sit on top of the Mantis shell.
+.swal2-popup.panel-alert:not(.swal2-toast) {
+  width: min(32rem, calc(100% - 1.5rem));
+  border: 1px solid var(--bs-border-color);
+  border-radius: .875rem;
+  background: var(--bs-body-bg);
+  color: var(--bs-body-color);
+  .swal2-actions { gap: .5rem; flex-wrap: wrap; }
+  .swal2-styled {
+    min-height: 2.75rem;
+    margin: 0;
+    border-radius: .5rem;
+    font-weight: 600;
+    &:focus-visible { outline: 2px solid var(--bs-primary); outline-offset: 2px; box-shadow: none; }
+  }
+  .swal2-confirm { background-color: var(--bs-primary) !important; }
+  .swal2-cancel {
+    background-color: var(--bs-body-bg) !important;
+    color: var(--bs-body-color) !important;
+    border: 1px solid var(--bs-border-color);
+  }
+}
+.swal2-popup.panel-alert.panel-alert-danger:not(.swal2-toast) .swal2-confirm {
+  background-color: var(--bs-danger) !important;
+}
+
 i.ti {
   display: inline-block;
   line-height: 1;
@@ -22,6 +47,39 @@ i.ti {
   animation: icon-spin 0.9s linear infinite;
 }
 
+.panel-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .375rem;
+  min-height: 2.5rem;
+  padding: .5rem .875rem;
+  border-radius: .5rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  > i.ti { margin: 0; }
+  &:focus-visible { outline: 2px solid var(--bs-primary); outline-offset: 3px; }
+  &[aria-disabled="true"] { opacity: .65; cursor: not-allowed; }
+}
+.panel-field {
+  display: grid;
+  gap: .375rem;
+  min-width: 0;
+  .form-label { margin: 0; font-weight: 600; }
+  .panel-field-hint { color: var(--bs-secondary-color); }
+  .panel-field-error { color: var(--bs-danger-text-emphasis, #842029); }
+  [aria-invalid="true"] { border-color: var(--bs-danger); }
+}
+.panel-form-section {
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--bs-border-color);
+  h2 { margin: 0 0 1rem; font-size: 1.125rem; font-weight: 650; }
+  .row > * { min-width: 0; }
+}
+@media (max-width: 767.98px), (pointer: coarse) {
+  .panel-action { min-height: 2.75rem; min-width: 2.75rem; }
+}
+
 // -----------------------------------------------------------------------------
 // Lumefy admin UI foundation
 // Keeps list, form and detail modules visually consistent without coupling
@@ -29,10 +87,52 @@ i.ti {
 // -----------------------------------------------------------------------------
 .pc-container {
   --lumefy-surface: var(--bs-body-bg, #fff);
-  --lumefy-surface-muted: #f8fafc;
-  --lumefy-border: #e6ebf2;
+  --lumefy-surface-muted: var(--bs-tertiary-bg, #f8fafc);
+  --lumefy-border: var(--bs-border-color, #e6ebf2);
   --lumefy-radius: #{$border-radius};
   --lumefy-control-height: 2.5rem;
+
+  .panel-toolbar {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin-block-end: 1rem;
+    > * { min-width: 0; }
+    > .panel-search { flex: 1 1 16rem; }
+    .input-group > .form-control { min-width: 0; }
+  }
+  .panel-section { min-width: 0; }
+  .panel-form-actions {
+    padding-block: 1rem;
+    border-top: 1px solid var(--lumefy-border);
+    > :first-child:not(.btn) { margin-inline-end: auto; }
+  }
+  :is(.panel-toolbar, .panel-form-actions, app-panel-header) :focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 3px;
+  }
+
+  .panel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .5rem;
+
+    > .btn {
+      min-height: var(--lumefy-control-height);
+      padding: .5rem .875rem;
+      border-radius: .5rem;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      &:focus-visible { outline: 2px solid var(--bs-primary); outline-offset: 3px; }
+    }
+
+    @media (max-width: 767.98px) {
+      > .btn { min-height: 2.75rem; flex: 1 1 auto; }
+    }
+  }
 
   .page-wrapper > * {
     display: block;
@@ -72,7 +172,7 @@ i.ti {
       padding: 0.9rem 1.25rem;
       border-bottom: 1px solid var(--lumefy-border);
       border-radius: var(--lumefy-radius) var(--lumefy-radius) 0 0;
-      background: linear-gradient(180deg, #fff 0%, var(--lumefy-surface-muted) 100%);
+      background: var(--lumefy-surface-muted);
 
       h5 {
         margin: 0;
@@ -171,7 +271,7 @@ i.ti {
 
   .form-text,
   .text-muted {
-    color: #718096 !important;
+    color: var(--bs-secondary-color) !important;
   }
 
   .table-responsive {
@@ -210,6 +310,39 @@ i.ti {
   .table-hover > tbody > tr:hover > * {
     --bs-table-accent-bg: #f8fbff;
     color: inherit;
+  }
+
+  @media (max-width: 767.98px) {
+    .table-responsive:has(> .panel-stacked-table) { overflow: visible; border: 0; }
+    .panel-stacked-table {
+      display: block;
+      width: 100%;
+      thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      tbody, tr, td { display: block; width: 100%; }
+      tbody tr {
+        border: 1px solid var(--lumefy-border);
+        border-radius: var(--lumefy-radius);
+        margin-block-end: .75rem;
+        overflow: hidden;
+      }
+      tbody td { padding: .4rem .75rem; border: 0; overflow-wrap: anywhere; }
+      tbody td:first-child { padding-block-start: .75rem; }
+      tbody td:last-child { padding-block-end: .75rem; }
+      td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        color: var(--bs-secondary-color);
+        font-size: .72rem;
+        font-weight: 600;
+      }
+      .panel-actions { justify-content: flex-start; margin-block-start: .35rem; }
+    }
   }
 
   .badge {
@@ -276,6 +409,123 @@ i.ti {
   }
 }
 
+// The shared page header supplies the title while breadcrumbs retain navigation.
+.coded-inner-content:has(.page-wrapper app-panel-header) app-breadcrumb .page-header-title {
+  display: none;
+}
+
 @keyframes icon-spin {
   to { transform: rotate(360deg); }
+}
+
+/* The page header supplies the title when present. */
+app-admin:has(.page-wrapper app-panel-header) app-breadcrumb .page-header-title { display: none; }
+app-admin:has(.page-wrapper app-panel-header) app-breadcrumb .panel-breadcrumb { margin-bottom: 0; }
+app-admin .page-wrapper:focus { outline: none; }
+app-admin .page-wrapper :is(input, select, textarea)[aria-invalid="true"]:focus {
+  outline: 2px solid var(--bs-danger);
+  outline-offset: 2px;
+}
+app-navigation .nav-card h5 { overflow-wrap: anywhere; }
+
+.panel-dialog .modal-header, .panel-dialog .modal-footer { gap:.5rem; }
+.panel-dialog .modal-body { overscroll-behavior:contain; }
+.panel-dialog .modal-footer { flex-wrap:wrap; }
+@media(max-width:575.98px) {
+  .panel-dialog .modal-dialog { margin:.5rem; }
+  .panel-dialog .modal-footer .btn { min-height:44px; flex:1 1 auto; }
+}
+
+@media (max-width: 767.98px) {
+  app-admin .page-wrapper .panel-record-link {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  app-admin .page-wrapper :is(.product-editor-icon-button, .collection-editor-back, .cart-editor-icon-button, .pages-editor-icon-button),
+  app-admin .page-wrapper :is(.product-editor-global-group, .portal) a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  app-admin .page-wrapper ng-select .ng-clear-wrapper {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  app-admin .page-wrapper .product-selection-target {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  [class*="-editor-shell"] :is(.form-select, .form-control) {
+    min-height: 44px !important;
+  }
+  app-admin .page-wrapper :is(.form-control, .form-select, button.btn, a.btn) {
+    min-height: 44px;
+  }
+  app-admin .page-wrapper :is(button, .form-control-color, ng-select .ng-select-container) {
+    min-height: 44px;
+  }
+  app-admin .page-wrapper button {
+    min-width: 44px;
+  }
+  app-admin .page-wrapper :is(.btn-icon, .btn-close) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  app-admin .page-wrapper .form-check {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding-left: 0;
+  }
+  app-admin .page-wrapper .form-check-input {
+    float: none;
+    margin: 0;
+    flex: 0 0 auto;
+  }
+  app-admin .page-wrapper .form-check-label {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  app-admin .page-wrapper .form-control-color { min-width: 44px; }
+  app-admin .page-wrapper .panel-switch-target {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  app-admin .page-wrapper ng-select .ng-select-container { min-height: 44px !important; }
+  app-admin .page-wrapper label:has(> input:is([type="checkbox"], [type="radio"])):not([class*="-editor-switch"]) {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  app-admin .page-wrapper [class*="-editor-shell"] button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  app-admin .page-wrapper [class*="-editor-shell"] label[class*="-editor-switch"]::before {
+    content: "";
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
 }

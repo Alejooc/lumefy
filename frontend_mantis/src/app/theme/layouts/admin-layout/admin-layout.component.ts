@@ -1,7 +1,7 @@
 // Angular import
-import { Component, inject } from '@angular/core';
+import { Component, inject, HostListener, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { NavigationEnd, Router, RouterModule } from '@angular/router';
 
 // Project import
 import { SharedModule } from '../../shared/shared.module';
@@ -21,14 +21,20 @@ import { LayoutStateService } from '../../shared/service/layout-state.service';
 export class AdminLayout {
   private layoutState = inject(LayoutStateService);
 
+  constructor() {
+    const subscription = inject(Router).events.subscribe(event => {
+      if (event instanceof NavigationEnd && this.navCollapsedMob) {
+        this.layoutState.closeNavCollapsedMob();
+        requestAnimationFrame(() => document.querySelector<HTMLElement>('.page-wrapper')?.focus());
+      }
+    });
+    inject(DestroyRef).onDestroy(() => subscription.unsubscribe());
+    this.windowWidth = window.innerWidth;
+  }
+
   // public props
   navCollapsed: boolean;
   windowWidth: number;
-
-  // Constructor
-  constructor() {
-    this.windowWidth = window.innerWidth;
-  }
 
   get navCollapsedMob(): boolean {
     return this.layoutState.navCollapsedMob();
@@ -36,19 +42,19 @@ export class AdminLayout {
 
   // public method
   navMobClick() {
-    this.layoutState.toggleNavCollapsedMob();
-    if (document.querySelector('app-navigation.pc-sidebar')?.classList.contains('navbar-collapsed')) {
-      document.querySelector('app-navigation.pc-sidebar')?.classList.remove('navbar-collapsed');
-    }
+    if (this.navCollapsedMob) { this.closeMenu(); return; }
+    this.layoutState.openNavCollapsedMob();
+    requestAnimationFrame(() => document.querySelector<HTMLElement>('app-navigation a.nav-link')?.focus());
   }
 
-  handleKeyDown(event: KeyboardEvent): void {
-    if (event.key === 'Escape') {
-      this.closeMenu();
-    }
+  @HostListener('document:keydown.escape')
+  handleEscape() {
+    if (this.navCollapsedMob) this.closeMenu();
   }
 
   closeMenu() {
+    const wasOpen = this.navCollapsedMob;
     this.layoutState.closeNavCollapsedMob();
+    if (wasOpen) requestAnimationFrame(() => document.getElementById('mobile-collapse1')?.focus());
   }
 }

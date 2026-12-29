@@ -1,0 +1,11 @@
+{
+  "verified": true,
+  "failedLoad": true,
+  "retry": true,
+  "saveBlockedUntilLoaded": true,
+  "widths": [
+    360,
+    768,
+    1440
+  ]
+}

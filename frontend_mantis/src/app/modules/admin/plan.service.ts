@@ -48,13 +48,15 @@ export class PlanService {
         return this.http.get<Plan[]>(`${this.apiUrl}/all`, headers ? { headers } : {});
     }
 
-    createPlan(plan: PlanPayload): Observable<Plan> {
+    createPlan(plan: PlanPayload, suppressGlobalError = false): Observable<Plan> {
         // FastAPI defines the collection endpoint with a trailing slash. Posting
         // to the canonical URL avoids a proxy-dependent 307 redirect in production.
-        return this.http.post<Plan>(`${this.apiUrl}/`, plan);
+        const headers = suppressGlobalError ? new HttpHeaders({ 'X-Suppress-Error': 'true' }) : undefined;
+        return this.http.post<Plan>(`${this.apiUrl}/`, plan, headers ? { headers } : {});
     }
 
-    updatePlan(id: string, plan: Partial<PlanPayload>): Observable<Plan> {
-        return this.http.put<Plan>(`${this.apiUrl}/${id}`, plan);
+    updatePlan(id: string, plan: Partial<PlanPayload>, suppressGlobalError = false): Observable<Plan> {
+        const headers = suppressGlobalError ? new HttpHeaders({ 'X-Suppress-Error': 'true' }) : undefined;
+        return this.http.put<Plan>(`${this.apiUrl}/${id}`, plan, headers ? { headers } : {});
     }
 }

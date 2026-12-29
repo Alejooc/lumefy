@@ -11,7 +11,9 @@ export class ManufacturingService {
   private api = inject(ApiService);
   listBoms(): Observable<Bom[]> { return this.api.get<Bom[]>('/manufacturing/boms'); }
   createBom(payload: Omit<Bom, 'id'>): Observable<Bom> { return this.api.post<Bom>('/manufacturing/boms', payload); }
-  listOrders(): Observable<ManufacturingOrder[]> { return this.api.get<ManufacturingOrder[]>('/manufacturing/orders'); }
+  listOrders(search = '', skip = 0, limit?: number): Observable<ManufacturingOrder[]> {
+    return this.api.get<ManufacturingOrder[]>('/manufacturing/orders', { search, skip, limit });
+  }
   createOrder(payload: Omit<ManufacturingOrder, 'id' | 'status'>): Observable<ManufacturingOrder> { return this.api.post<ManufacturingOrder>('/manufacturing/orders', payload); }
   completeOrder(id: string): Observable<ManufacturingOrder> { return this.api.post<ManufacturingOrder>(`/manufacturing/orders/${id}/complete`, {}); }
   confirmOrder(id: string): Observable<ManufacturingOrder> { return this.api.post<ManufacturingOrder>(`/manufacturing/orders/${id}/confirm`, {}); }

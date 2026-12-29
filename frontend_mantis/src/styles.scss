@@ -253,3 +253,5 @@ Lumefy application styles
     white-space: normal;
   }
 }
+// Appended ng-select panels calculate their offsets relative to the body.
+body { position: relative; }

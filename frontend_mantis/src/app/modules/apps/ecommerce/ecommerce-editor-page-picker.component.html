@@ -2,6 +2,7 @@
   <button
     class="editor-page-picker__trigger"
     type="button"
+    aria-label="Seleccionar página de vista previa"
     aria-haspopup="menu"
     aria-controls="ecommerce-editor-pages"
     [attr.aria-expanded]="menuOpen"
@@ -31,7 +32,7 @@
               <i class="ti ti-check editor-page-picker__check"></i>
             </button>
           } @else {
-            <a class="editor-page-picker__option" [routerLink]="page.route" role="menuitem" (click)="onNavigate($event)">
+            <a class="editor-page-picker__option" [routerLink]="page.route" role="menuitem" (click)="onNavigate()">
               <span class="editor-page-picker__option-icon"><i [class]="'ti ti-' + page.icon"></i></span>
               <span class="editor-page-picker__option-copy"><strong>{{ page.label }}</strong><small>{{ page.description }}</small></span>
               <i class="ti ti-chevron-right editor-page-picker__arrow"></i>

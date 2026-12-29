@@ -1,0 +1,41 @@
+{
+  "verified": true,
+  "results": [
+    {
+      "path": "integraciones",
+      "role": "ADMINISTRADOR",
+      "search": true,
+      "pagination": true,
+      "tabs": true,
+      "edit": true,
+      "close": true
+    },
+    {
+      "path": "conexiones",
+      "role": "ADMINISTRADOR",
+      "search": true,
+      "pagination": true,
+      "tabs": true,
+      "edit": true,
+      "close": true
+    },
+    {
+      "path": "integraciones",
+      "role": "GERENCIA",
+      "search": true,
+      "pagination": true,
+      "tabs": true,
+      "edit": true,
+      "close": true
+    },
+    {
+      "path": "conexiones",
+      "role": "GERENCIA",
+      "search": true,
+      "pagination": true,
+      "tabs": true,
+      "edit": true,
+      "close": true
+    }
+  ]
+}

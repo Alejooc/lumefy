@@ -1,8 +1,9 @@
+<app-panel-header class="d-print-none" heading="Lista de preparación"></app-panel-header>
 @if (sale) {
   <div class="print-container">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
       <h2>LISTA DE PREPARACIÓN DE PEDIDOS (PICKING)</h2>
-      <button class="btn btn-primary no-print" (click)="print()">
+      <button class="btn no-print" appPanelAction="primary" (click)="print()">
         <i class="ti ti-printer"></i> Imprimir
       </button>
     </div>
@@ -24,6 +25,8 @@
         <strong>Sucursal:</strong> {{ sale.branch?.name }}
       </div>
     </div>
+    <p class="scroll-hint text-muted small">Desliza la tabla para consultar todas las columnas.</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Productos para preparar">
     <table>
       <thead>
         <tr>
@@ -39,22 +42,23 @@
       <tbody>
         @for (item of itemsWithLocation; track item) {
           <tr>
-            <td><input type="checkbox" style="transform: scale(1.5);"></td>
-            <td>{{ item.product?.sku }}</td>
-            <td>{{ item.product?.name }}</td>
+            <td><input type="checkbox" [attr.aria-label]="'Marcar preparado ' + (item.product?.name || '')" style="transform: scale(1.5);"></td>
+            <td>{{ item.variant?.sku || item.product?.sku || '—' }}</td>
+            <td>{{ item.product?.name }} @if (item.variant?.name) { · {{ item.variant?.name }} }</td>
             <td><strong>{{ item.location }}</strong></td>
             <td class="text-center"><strong>{{ item.quantity }}</strong></td>
-            <td class="text-center text-muted">{{ item.stock }}</td>
+            <td class="text-center text-muted">{{ item.stock ?? '—' }}</td>
             <td style="border-bottom: 1px dashed #ccc;"></td>
           </tr>
         }
       </tbody>
     </table>
+    </div>
     <div class="footer">
-      <div class="d-flex justify-content-between">
+      <div class="d-flex flex-wrap justify-content-between gap-2">
         <div>
           <p><strong>Notas de Entrega:</strong></p>
-          <div style="border: 1px solid #eee; height: 80px; width: 400px; padding: 10px;">
+          <div class="delivery-notes">
             {{ sale.notes || '' }}
           </div>
         </div>
@@ -77,5 +81,10 @@
 @if (loading) {
   <div class="text-center mt-5">
     Cargando datos de picking...
+  </div>
+}
+@if (error) {
+  <div class="alert alert-warning" role="alert">{{ error }}
+    <button class="btn" appPanelAction="secondary" (click)="loadData(saleId)">Reintentar</button>
   </div>
 }

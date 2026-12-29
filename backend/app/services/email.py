@@ -12,6 +12,8 @@ logger = logging.getLogger(__name__)
 class EmailService:
     @staticmethod
     async def send_email(email_to: EmailStr, subject: str, html_content: str):
+        if not settings.MAIL_DELIVERY_ENABLED:
+            return
         message = EmailMessage()
         message["From"] = formataddr((settings.MAIL_FROM_NAME, settings.MAIL_FROM))
         message["To"] = str(email_to)

@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from '../../../core/services/api.service';
 import { SweetAlertService } from '../../../theme/shared/services/sweet-alert.service';
@@ -53,7 +53,7 @@ interface ProductPageResponse {
     templateUrl: './product-list.component.html',
     styleUrls: ['./product-list.component.scss']
 })
-export class ProductListComponent implements OnInit {
+export class ProductListComponent implements OnInit, OnDestroy {
     private apiService = inject(ApiService);
     private swal = inject(SweetAlertService);
     private auth = inject(AuthService);
@@ -63,6 +63,7 @@ export class ProductListComponent implements OnInit {
     private route = inject(ActivatedRoute);
     private router = inject(Router);
     private loadRequestId = 0;
+    private searchTimer: ReturnType<typeof setTimeout> | undefined;
 
     products: Product[] = [];
     isLoading = false;
@@ -95,7 +96,7 @@ export class ProductListComponent implements OnInit {
     get catalogReturnParams(): Record<string, string | number> {
         return {
             ...(this.searchQuery.trim() ? { search: this.searchQuery.trim() } : {}),
-            ...(this.selectedBrandId ? { brand_id: this.selectedBrandId } : {}),
+            ...(this.selectedBrandId ? { brand_id: this.selectedBrandId, brand_name: this.selectedBrandName } : {}),
             ...(this.selectedSupplierId ? { supplier_id: this.selectedSupplierId, supplier_name: this.selectedSupplierName } : {}),
             page: this.page,
             page_size: this.pageSize,
@@ -111,11 +112,14 @@ export class ProductListComponent implements OnInit {
         const query = this.route.snapshot.queryParamMap;
         this.searchQuery = query.get('search') || '';
         this.selectedBrandId = query.get('brand_id') || '';
+        this.selectedBrandName = query.get('brand_name') || '';
         this.selectedSupplierId = query.get('supplier_id') || '';
         this.selectedSupplierName = query.get('supplier_name') || 'Proveedor seleccionado';
-        if (this.selectedBrandId) {
-            this.apiService.get<Array<{ id: string; name: string }>>('/brands').subscribe({
-                next: brands => { this.selectedBrandName = brands.find(brand => brand.id === this.selectedBrandId)?.name || 'Marca seleccionada'; this.cdr.detectChanges(); }
+        if (this.selectedBrandId && !this.selectedBrandName) {
+            const brandId = this.selectedBrandId;
+            this.apiService.get<{ name: string }>('/brands/' + brandId).subscribe({
+                next: brand => { if (this.selectedBrandId === brandId) this.selectedBrandName = brand.name; this.cdr.markForCheck(); },
+                error: () => { if (this.selectedBrandId === brandId) this.selectedBrandName = 'Marca seleccionada'; this.cdr.markForCheck(); }
             });
         }
         this.page = Math.max(1, Number(query.get('page')) || 1);
@@ -168,7 +172,22 @@ export class ProductListComponent implements OnInit {
         });
     }
 
+    onSearchInput(): void {
+        this.loadRequestId++;
+        this.isLoading = true;
+        this.loadError = false;
+        this.clearSelection();
+        clearTimeout(this.searchTimer);
+        this.searchTimer = setTimeout(() => this.onSearch(), 300);
+    }
+
+    ngOnDestroy(): void {
+        clearTimeout(this.searchTimer);
+        this.loadRequestId++;
+    }
+
     onSearch() {
+        clearTimeout(this.searchTimer);
         this.clearSelection();
         this.page = 1;
         this.updateCatalogUrl();
@@ -472,7 +491,8 @@ export class ProductListComponent implements OnInit {
             return;
         }
 
-        this.swal.confirmDelete().then((confirmed) => {
+        const name = this.products.find(product => product.id === id)?.name;
+        this.swal.confirmDelete(name ? `el producto «${name}»` : 'este producto').then((confirmed) => {
             if (confirmed) {
                 this.isLoading = true;
                 this.apiService.delete(`/products/${id}`).subscribe({

@@ -1,0 +1,8 @@
+{
+  "searchAttempts": 2,
+  "retry": true,
+  "supportReasonRequired": true,
+  "cancelWrites": 0,
+  "planSearchAndClear": true,
+  "planNavigation": true
+}

@@ -1,14 +1,14 @@
 from typing import List, Optional
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from uuid import UUID
 
 # Package Type
 class PackageTypeBase(BaseModel):
-    name: str
-    width: float
-    height: float
-    length: float
-    max_weight: float
+    name: str = Field(min_length=1, max_length=100, pattern=r".*\S.*")
+    width: float = Field(ge=0, allow_inf_nan=False)
+    height: float = Field(ge=0, allow_inf_nan=False)
+    length: float = Field(ge=0, allow_inf_nan=False)
+    max_weight: float = Field(ge=0, allow_inf_nan=False)
 
 class PackageTypeCreate(PackageTypeBase):
     pass

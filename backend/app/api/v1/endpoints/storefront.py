@@ -11,11 +11,11 @@ import uuid
 from urllib.parse import quote, urlencode, urlsplit
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
-from typing import Any, List
+from typing import Annotated, Any, List
 import requests
 import dns.resolver
 
-from fastapi import APIRouter, Depends, File, HTTPException, Request, Response, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, Response, UploadFile
 from fastapi.responses import FileResponse
 from sqlalchemy import and_, delete, exists, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -2830,6 +2830,9 @@ async def delete_storefront_domain(
 async def read_collections(
     db: AsyncSession = Depends(get_db),
     storefront_id: uuid.UUID | None = None,
+    search: str | None = None,
+    skip: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int | None, Query(ge=1, le=101)] = None,
     current_user: User = Depends(StorefrontPermissionChecker("view_storefront")),
 ) -> Any:
     query = select(StoreCollection).where(
@@ -2838,7 +2841,12 @@ async def read_collections(
     )
     if storefront_id:
         query = query.where(StoreCollection.storefront_id == storefront_id)
-    query = query.order_by(StoreCollection.sort_order.asc(), StoreCollection.name.asc())
+    if search and search.strip():
+        query = query.where(or_(StoreCollection.name.icontains(search.strip(), autoescape=True),
+                                StoreCollection.slug.icontains(search.strip(), autoescape=True)))
+    query = query.order_by(StoreCollection.sort_order.asc(), StoreCollection.name.asc(), StoreCollection.id.asc()).offset(skip)
+    if limit is not None:
+        query = query.limit(limit)
     result = await db.execute(query)
     return result.scalars().all()
 

@@ -1,9 +1,8 @@
+<app-panel-header class="d-print-none" [heading]="isEditing ? 'Editar plan' : 'Nuevo plan'"></app-panel-header>
 <div class="row">
   <div class="col-sm-12">
     <div class="card">
-      <div class="card-header">
-        <h5>{{ isEditing ? 'Editar Plan' : 'Nuevo Plan' }}</h5>
-      </div>
+
       <div class="card-body">
         @if (loadError) {
           <div class="alert alert-warning d-flex justify-content-between align-items-center" role="alert">
@@ -13,73 +12,69 @@
             }
           </div>
         }
-        <form [formGroup]="planForm" (ngSubmit)="onSubmit()">
-          <div class="row">
-            <!-- Basics -->
-            <div class="col-md-6 mb-3">
-              <label class="form-label">Nombre del Plan</label>
-              <input aria-label="Nombre del Plan" type="text" class="form-control" formControlName="name"
-                placeholder="Ej. Pro Mensual">
-              </div>
-              <div class="col-md-6 mb-3">
-                <label class="form-label">Código (Único)</label>
-                <input aria-label="Código (Único)" type="text" class="form-control" formControlName="code"
-                  placeholder="Ej. PRO_MONTHLY">
-                </div>
-
-                <div class="col-md-12 mb-3">
-                  <label class="form-label">Descripción</label>
-                  <textarea aria-label="Descripción" class="form-control" formControlName="description" rows="2"></textarea>
-                </div>
-
-                <div class="col-md-12 mb-3">
-                  <label class="form-label">Texto del botón</label>
-                  <input aria-label="Texto del Botón (CTA)" type="text" class="form-control" formControlName="button_text"
-                    placeholder="Ej. Comenzar Prueba Gratis">
-                  </div>
-
-                  <div class="col-md-4 mb-3">
-                    <label class="form-label">Precio</label>
-                    <input aria-label="Precio" type="number" class="form-control" formControlName="price">
-                  </div>
-                  <div class="col-md-4 mb-3">
-                    <label class="form-label">Moneda</label>
-                    <select aria-label="Moneda" class="form-control" formControlName="currency">
-                      <option value="USD">USD</option>
-                      <option value="EUR">EUR</option>
-                      <option value="COP">COP</option>
-                    </select>
-                  </div>
-                  <div class="col-md-4 mb-3">
-                    <label class="form-label">Duración (Días)</label>
-                    <input aria-label="Duración (Días)" type="number" class="form-control" formControlName="duration_days">
-                  </div>
-                </div>
-
-                <h5 class="mt-4">Límites</h5>
-                <p class="text-muted small">Deja el campo vacío para indicar que el recurso no tiene un límite configurado. Los límites afectan recursos nuevos.</p>
-                <div class="row">
-                  <div class="col-md-4 mb-3">
-                    <label class="form-label">Usuarios Máximos</label>
-                    <input aria-label="Usuarios Máximos" type="number" min="0" step="1" class="form-control" formControlName="limit_users" placeholder="Sin límite">
-                  </div>
-                  <div class="col-md-4 mb-3">
-                    <label class="form-label">Productos</label>
-                    <input aria-label="Productos" type="number" min="0" step="1" class="form-control" formControlName="limit_products" placeholder="Sin límite">
-                  </div>
-                  <div class="col-md-4 mb-3">
-                    <label class="form-label">Sucursales Permitidas</label>
-                    <input aria-label="Sucursales Permitidas" type="number" min="0" step="1" class="form-control" formControlName="limit_branches" placeholder="Sin límite">
-                  </div>
-                  <div class="col-md-4 mb-3">
-                    <label class="form-label">Tiendas online</label>
-                    <input aria-label="Tiendas online" type="number" min="0" step="1" class="form-control" formControlName="limit_storefronts" placeholder="Sin límite">
-                  </div>
-                  <div class="col-md-4 mb-3">
-                    <label class="form-label">Aplicaciones instaladas</label>
-                    <input aria-label="Aplicaciones instaladas" type="number" min="0" step="1" class="form-control" formControlName="limit_apps" placeholder="Sin límite">
-                  </div>
-                </div>
+        @if (saveError) { <div class="alert alert-danger" role="alert">{{ saveError }}</div> }
+        <form [formGroup]="planForm" appPanelForm [panelWarnOnLeave]="true" (ngSubmit)="onSubmit()">
+          <section class="panel-form-section" aria-labelledby="plan-identity">
+            <h2 id="plan-identity">Identificación</h2>
+            <div class="row"><div class="col-12 col-md-4 mb-3">
+  <app-panel-field #field controlId="plan-name" label="Nombre del plan" [required]="true" hint="" [error]="fieldError('name')">
+    <input id="plan-name" type="text" class="form-control" formControlName="name" [attr.aria-describedby]="field.describedBy" [attr.aria-invalid]="!!fieldError('name')" >
+  </app-panel-field>
+</div><div class="col-12 col-md-4 mb-3">
+  <app-panel-field #field controlId="plan-code" label="Código único" [required]="true" hint="" [error]="fieldError('code')">
+    <input id="plan-code" type="text" class="form-control" formControlName="code" [attr.aria-describedby]="field.describedBy" [attr.aria-invalid]="!!fieldError('code')" >
+  </app-panel-field>
+</div><div class="col-12 col-md-4 mb-3">
+  <app-panel-field #field controlId="plan-description" label="Descripción" [required]="false" hint="" [error]="fieldError('description')">
+    <textarea id="plan-description" class="form-control" formControlName="description" rows="2" [attr.aria-describedby]="field.describedBy"></textarea>
+  </app-panel-field>
+</div><div class="col-12 col-md-4 mb-3">
+  <app-panel-field #field controlId="plan-button-text" label="Texto del botón" [required]="false" hint="" [error]="fieldError('button_text')">
+    <input id="plan-button-text" type="text" class="form-control" formControlName="button_text" [attr.aria-describedby]="field.describedBy" [attr.aria-invalid]="!!fieldError('button_text')" >
+  </app-panel-field>
+</div></div>
+          </section>
+          <section class="panel-form-section" aria-labelledby="plan-pricing-heading">
+            <h2 id="plan-pricing-heading">Precio y vigencia</h2>
+            <div class="row"><div class="col-12 col-md-4 mb-3">
+  <app-panel-field #field controlId="plan-price" label="Precio" [required]="true" hint="" [error]="fieldError('price')">
+    <input id="plan-price" type="number" class="form-control" formControlName="price" [attr.aria-describedby]="field.describedBy" [attr.aria-invalid]="!!fieldError('price')" min="0" step="0.01">
+  </app-panel-field>
+</div><div class="col-12 col-md-4 mb-3">
+  <app-panel-field #field controlId="plan-currency" label="Moneda" [required]="true" hint="" [error]="fieldError('currency')">
+    <select id="plan-currency" class="form-select" formControlName="currency" [attr.aria-describedby]="field.describedBy"><option value="USD">USD</option><option value="EUR">EUR</option><option value="COP">COP</option></select>
+  </app-panel-field>
+</div><div class="col-12 col-md-4 mb-3">
+  <app-panel-field #field controlId="plan-duration-days" label="Duración en días" [required]="true" hint="" [error]="fieldError('duration_days')">
+    <input id="plan-duration-days" type="number" class="form-control" formControlName="duration_days" [attr.aria-describedby]="field.describedBy" [attr.aria-invalid]="!!fieldError('duration_days')" min="1" step="1">
+  </app-panel-field>
+</div></div>
+          </section>
+          <section class="panel-form-section" aria-labelledby="plan-limits">
+            <h2 id="plan-limits">Límites</h2>
+            <p class="text-muted">Vacío indica sin límite. Cero impide crear recursos nuevos.</p>
+            <div class="row"><div class="col-12 col-md-4 mb-3">
+  <app-panel-field #field controlId="plan-limit-users" label="Usuarios" [required]="false" hint="" [error]="fieldError('limit_users')">
+    <input id="plan-limit-users" type="number" class="form-control" formControlName="limit_users" [attr.aria-describedby]="field.describedBy" [attr.aria-invalid]="!!fieldError('limit_users')" min="0" step="1" placeholder="Sin límite">
+  </app-panel-field>
+</div><div class="col-12 col-md-4 mb-3">
+  <app-panel-field #field controlId="plan-limit-products" label="Productos" [required]="false" hint="" [error]="fieldError('limit_products')">
+    <input id="plan-limit-products" type="number" class="form-control" formControlName="limit_products" [attr.aria-describedby]="field.describedBy" [attr.aria-invalid]="!!fieldError('limit_products')" min="0" step="1" placeholder="Sin límite">
+  </app-panel-field>
+</div><div class="col-12 col-md-4 mb-3">
+  <app-panel-field #field controlId="plan-limit-branches" label="Sucursales" [required]="false" hint="" [error]="fieldError('limit_branches')">
+    <input id="plan-limit-branches" type="number" class="form-control" formControlName="limit_branches" [attr.aria-describedby]="field.describedBy" [attr.aria-invalid]="!!fieldError('limit_branches')" min="0" step="1" placeholder="Sin límite">
+  </app-panel-field>
+</div><div class="col-12 col-md-4 mb-3">
+  <app-panel-field #field controlId="plan-limit-storefronts" label="Tiendas en línea" [required]="false" hint="" [error]="fieldError('limit_storefronts')">
+    <input id="plan-limit-storefronts" type="number" class="form-control" formControlName="limit_storefronts" [attr.aria-describedby]="field.describedBy" [attr.aria-invalid]="!!fieldError('limit_storefronts')" min="0" step="1" placeholder="Sin límite">
+  </app-panel-field>
+</div><div class="col-12 col-md-4 mb-3">
+  <app-panel-field #field controlId="plan-limit-apps" label="Aplicaciones instaladas" [required]="false" hint="" [error]="fieldError('limit_apps')">
+    <input id="plan-limit-apps" type="number" class="form-control" formControlName="limit_apps" [attr.aria-describedby]="field.describedBy" [attr.aria-invalid]="!!fieldError('limit_apps')" min="0" step="1" placeholder="Sin límite">
+  </app-panel-field>
+</div></div>
+          </section>
                 <div class="alert alert-info" role="note">
                   Almacenamiento aún no tiene medición ni bloqueo automático. El valor heredado
                   @if (planLimits['storage'] !== undefined && planLimits['storage'] !== null) {
@@ -101,7 +96,7 @@
                       <input id="plan-feature-input" type="text" class="form-control" placeholder="Escriba una característica..."
                         [(ngModel)]="newFeatureText" [ngModelOptions]="{standalone: true}"
                         (keydown)="onFeatureKeydown($event)">
-                        <button class="btn btn-outline-primary" type="button" (click)="addFeature()">
+                        <button class="btn" appPanelAction="secondary" type="button" (click)="addFeature()">
                           <i class="ti ti-plus"></i> Agregar
                         </button>
                       </div>
@@ -115,7 +110,7 @@
                           <div class="list-group-item d-flex justify-content-between align-items-center"
                             >
                             <span><i class="ti ti-circle-check text-success me-2"></i> {{ feat }}</span>
-                            <button type="button" class="btn btn-icon btn-sm btn-outline-danger"
+                            <button type="button" class="btn btn-icon btn-sm btn-outline-danger" [attr.aria-label]="'Eliminar característica ' + feat"
                               (click)="removeFeature(i)">
                               <i class="ti ti-trash"></i>
                             </button>
@@ -154,26 +149,24 @@
                   <div class="row mt-4">
                     <div class="col-md-6">
                       <div class="form-check">
-                        <input class="form-check-input" type="checkbox" formControlName="is_active"
-                          id="isActive">
+                        <input class="form-check-input" id="isActive" type="checkbox" formControlName="is_active">
                           <label class="form-check-label" for="isActive">Activo · Disponible para asignar</label>
                         </div>
                         <div class="form-check">
-                          <input class="form-check-input" type="checkbox" formControlName="is_public"
-                            id="isPublic">
+                          <input class="form-check-input" id="isPublic" type="checkbox" formControlName="is_public">
                             <label class="form-check-label" for="isPublic">Visible en la página pública</label>
                           </div>
                         </div>
                       </div>
 
-                      <div class="mt-4 text-end">
+                      <div appPanelFormActions class="mt-4">
                         <button type="button" [routerLink]="['/admin/plans']"
-                        class="btn btn-secondary me-2">Cancelar</button>
-                        <button type="submit" class="btn btn-primary" [disabled]="loading || !!loadError || planForm.invalid">
+                        class="btn me-2" appPanelAction="secondary">Cancelar</button>
+                        <button type="submit" class="btn" appPanelAction="primary" [panelActionBusy]="loading" [disabled]="!!loadError">
                           @if (loading) {
                             <span class="spinner-border spinner-border-sm me-1"></span>
                           }
-                          Guardar
+                          {{ loading ? 'Guardando…' : 'Guardar plan' }}
                         </button>
                       </div>
                     </form>

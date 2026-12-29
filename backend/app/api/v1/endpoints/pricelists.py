@@ -99,6 +99,7 @@ async def read_pricelists(
     skip: int = 0,
     limit: int = 100,
     type: str = None,
+    search: str | None = None,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(PermissionChecker("manage_inventory")),
 ) -> Any:
@@ -112,8 +113,10 @@ async def read_pricelists(
     )
     if type:
         query = query.where(PriceList.type == type)
+    if search and search.strip():
+        query = query.where(PriceList.name.icontains(search.strip(), autoescape=True))
     
-    query = query.offset(skip).limit(limit)
+    query = query.order_by(PriceList.name, PriceList.id).offset(skip).limit(limit)
     result = await db.execute(query)
     return result.scalars().all()
 

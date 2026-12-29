@@ -1,0 +1,550 @@
+[
+  {
+    "path": "/apps/store",
+    "small": []
+  },
+  {
+    "path": "/apps/installed/:slug",
+    "small": []
+  },
+  {
+    "path": "/pos",
+    "small": []
+  },
+  {
+    "path": "/dashboard/default",
+    "small": []
+  },
+  {
+    "path": "/management/branches",
+    "small": []
+  },
+  {
+    "path": "/management/branches/create",
+    "small": []
+  },
+  {
+    "path": "/management/branches/edit/:id",
+    "small": []
+  },
+  {
+    "path": "/branches",
+    "small": []
+  },
+  {
+    "path": "/branches/create",
+    "small": []
+  },
+  {
+    "path": "/branches/edit/:id",
+    "small": []
+  },
+  {
+    "path": "/products",
+    "small": []
+  },
+  {
+    "path": "/products/create",
+    "small": []
+  },
+  {
+    "path": "/products/edit/:id",
+    "small": []
+  },
+  {
+    "path": "/products/import",
+    "small": []
+  },
+  {
+    "path": "/categories",
+    "small": []
+  },
+  {
+    "path": "/categories/create",
+    "small": []
+  },
+  {
+    "path": "/categories/edit/:id",
+    "small": []
+  },
+  {
+    "path": "/inventory",
+    "small": []
+  },
+  {
+    "path": "/inventory/lots",
+    "small": []
+  },
+  {
+    "path": "/inventory/warehouses",
+    "small": []
+  },
+  {
+    "path": "/inventory/movement",
+    "small": []
+  },
+  {
+    "path": "/inventory/transfers",
+    "small": []
+  },
+  {
+    "path": "/inventory/history/:productId",
+    "small": []
+  },
+  {
+    "path": "/inventory/picking",
+    "small": []
+  },
+  {
+    "path": "/inventory/picking/print/:id",
+    "small": []
+  },
+  {
+    "path": "/inventory/stock-take",
+    "small": []
+  },
+  {
+    "path": "/inventory/stock-take/:id",
+    "small": []
+  },
+  {
+    "path": "/inventory/logistics-board",
+    "small": []
+  },
+  {
+    "path": "/reports",
+    "small": []
+  },
+  {
+    "path": "/clients",
+    "small": []
+  },
+  {
+    "path": "/clients/new",
+    "small": []
+  },
+  {
+    "path": "/clients/edit/:id",
+    "small": []
+  },
+  {
+    "path": "/clients/view/:id",
+    "small": []
+  },
+  {
+    "path": "/crm",
+    "small": []
+  },
+  {
+    "path": "/manufacturing",
+    "small": []
+  },
+  {
+    "path": "/users",
+    "small": []
+  },
+  {
+    "path": "/users/roles",
+    "small": []
+  },
+  {
+    "path": "/users/new",
+    "small": []
+  },
+  {
+    "path": "/users/edit/:id",
+    "small": []
+  },
+  {
+    "path": "/purchasing/suppliers",
+    "small": []
+  },
+  {
+    "path": "/purchasing/suppliers/add",
+    "small": []
+  },
+  {
+    "path": "/purchasing/suppliers/edit/:id",
+    "small": []
+  },
+  {
+    "path": "/purchasing/suppliers/view/:id",
+    "small": []
+  },
+  {
+    "path": "/purchasing/requests",
+    "small": []
+  },
+  {
+    "path": "/purchasing/orders",
+    "small": []
+  },
+  {
+    "path": "/purchasing/orders/add",
+    "small": []
+  },
+  {
+    "path": "/purchasing/orders/view/:id",
+    "small": []
+  },
+  {
+    "path": "/purchasing/pricelists",
+    "small": []
+  },
+  {
+    "path": "/purchasing/pricelists/add",
+    "small": []
+  },
+  {
+    "path": "/purchasing/pricelists/edit/:id",
+    "small": []
+  },
+  {
+    "path": "/sales",
+    "small": []
+  },
+  {
+    "path": "/sales/quote",
+    "small": []
+  },
+  {
+    "path": "/sales/order",
+    "small": []
+  },
+  {
+    "path": "/sales/edit/:id",
+    "small": []
+  },
+  {
+    "path": "/sales/view/:id",
+    "small": []
+  },
+  {
+    "path": "/returns",
+    "small": []
+  },
+  {
+    "path": "/returns/new",
+    "small": []
+  },
+  {
+    "path": "/returns/view/:id",
+    "small": []
+  },
+  {
+    "path": "/invoices",
+    "small": []
+  },
+  {
+    "path": "/logistics/board",
+    "small": []
+  },
+  {
+    "path": "/logistics/picking",
+    "small": []
+  },
+  {
+    "path": "/logistics/picking/print/:id",
+    "small": []
+  },
+  {
+    "path": "/logistics/picking/:id",
+    "small": []
+  },
+  {
+    "path": "/logistics/packing/:id",
+    "small": []
+  },
+  {
+    "path": "/logistics/package-types",
+    "small": []
+  },
+  {
+    "path": "/audit",
+    "small": []
+  },
+  {
+    "path": "/admin/dashboard",
+    "small": []
+  },
+  {
+    "path": "/admin/companies",
+    "small": []
+  },
+  {
+    "path": "/admin/companies/new",
+    "small": []
+  },
+  {
+    "path": "/admin/companies/edit/:id",
+    "small": []
+  },
+  {
+    "path": "/admin/plans",
+    "small": []
+  },
+  {
+    "path": "/admin/plans/new",
+    "small": []
+  },
+  {
+    "path": "/admin/plans/edit/:id",
+    "small": []
+  },
+  {
+    "path": "/admin/users",
+    "small": []
+  },
+  {
+    "path": "/admin/billing",
+    "small": []
+  },
+  {
+    "path": "/admin/notifications/templates",
+    "small": []
+  },
+  {
+    "path": "/admin/notifications/send",
+    "small": []
+  },
+  {
+    "path": "/admin/landing-cms",
+    "small": []
+  },
+  {
+    "path": "/admin/settings",
+    "small": []
+  },
+  {
+    "path": "/brands",
+    "small": []
+  },
+  {
+    "path": "/units-of-measure",
+    "small": []
+  },
+  {
+    "path": "/company/profile",
+    "small": []
+  },
+  {
+    "path": "/settings/health",
+    "small": []
+  },
+  {
+    "path": "/settings/database",
+    "small": []
+  },
+  {
+    "path": "/profile/view",
+    "small": []
+  },
+  {
+    "path": "/profile/edit",
+    "small": []
+  },
+  {
+    "path": "/billing",
+    "small": []
+  },
+  {
+    "path": "/integrations",
+    "small": []
+  },
+  {
+    "path": "/access-denied",
+    "small": []
+  },
+  {
+    "path": "/apps/installed/:slug/connections",
+    "small": []
+  },
+  {
+    "path": "/apps/developers",
+    "small": []
+  },
+  {
+    "path": "/apps/admin",
+    "small": []
+  },
+  {
+    "path": "/commerce",
+    "small": []
+  },
+  {
+    "path": "/commerce/settings",
+    "small": []
+  },
+  {
+    "path": "/commerce/store",
+    "small": []
+  },
+  {
+    "path": "/commerce/branding",
+    "small": []
+  },
+  {
+    "path": "/commerce/home",
+    "small": []
+  },
+  {
+    "path": "/commerce/design/product",
+    "small": []
+  },
+  {
+    "path": "/commerce/design/collection",
+    "small": []
+  },
+  {
+    "path": "/commerce/design/search",
+    "small": []
+  },
+  {
+    "path": "/commerce/design/cart",
+    "small": []
+  },
+  {
+    "path": "/commerce/design/pages",
+    "small": []
+  },
+  {
+    "path": "/commerce/design",
+    "small": []
+  },
+  {
+    "path": "/commerce/home-legacy",
+    "small": []
+  },
+  {
+    "path": "/commerce/checkout",
+    "small": []
+  },
+  {
+    "path": "/commerce/logistics",
+    "small": []
+  },
+  {
+    "path": "/commerce/seo",
+    "small": []
+  },
+  {
+    "path": "/commerce/products",
+    "small": []
+  },
+  {
+    "path": "/commerce/collections",
+    "small": []
+  },
+  {
+    "path": "/commerce/navigation",
+    "small": []
+  },
+  {
+    "path": "/commerce/payments",
+    "small": []
+  },
+  {
+    "path": "/commerce/coupons",
+    "small": []
+  },
+  {
+    "path": "/commerce/promotions",
+    "small": []
+  },
+  {
+    "path": "/apps/ecommerce",
+    "small": []
+  },
+  {
+    "path": "/apps/ecommerce/settings",
+    "small": []
+  },
+  {
+    "path": "/apps/ecommerce/store",
+    "small": []
+  },
+  {
+    "path": "/apps/ecommerce/branding",
+    "small": []
+  },
+  {
+    "path": "/apps/ecommerce/home",
+    "small": []
+  },
+  {
+    "path": "/apps/ecommerce/design/product",
+    "small": [
+      {
+        "tag": "SELECT",
+        "cls": "form-select form-select-sm ng-untouched ng-pristine ng-valid",
+        "name": "Producto para la vista previa",
+        "width": 235,
+        "height": 32
+      }
+    ]
+  },
+  {
+    "path": "/apps/ecommerce/design/collection",
+    "small": []
+  },
+  {
+    "path": "/apps/ecommerce/design/search",
+    "small": []
+  },
+  {
+    "path": "/apps/ecommerce/design/cart",
+    "small": []
+  },
+  {
+    "path": "/apps/ecommerce/design/pages",
+    "small": []
+  },
+  {
+    "path": "/apps/ecommerce/design",
+    "small": []
+  },
+  {
+    "path": "/apps/ecommerce/home-legacy",
+    "small": []
+  },
+  {
+    "path": "/apps/ecommerce/checkout",
+    "small": []
+  },
+  {
+    "path": "/apps/ecommerce/logistics",
+    "small": []
+  },
+  {
+    "path": "/apps/ecommerce/seo",
+    "small": []
+  },
+  {
+    "path": "/apps/ecommerce/products",
+    "small": []
+  },
+  {
+    "path": "/apps/ecommerce/collections",
+    "small": []
+  },
+  {
+    "path": "/apps/ecommerce/navigation",
+    "small": []
+  },
+  {
+    "path": "/apps/ecommerce/payments",
+    "small": []
+  },
+  {
+    "path": "/apps/ecommerce/coupons",
+    "small": []
+  },
+  {
+    "path": "/apps/ecommerce/promotions",
+    "small": []
+  },
+  {
+    "path": "/apps/developers?section=review",
+    "small": []
+  }
+]

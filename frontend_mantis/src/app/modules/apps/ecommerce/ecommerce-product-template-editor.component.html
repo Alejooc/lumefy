@@ -1,3 +1,4 @@
+<app-panel-header class="d-print-none" heading="Editor de producto"></app-panel-header>
 <div class="product-editor-shell" [class.product-editor-shell--sidebar-collapsed]="!sidebarOpen">
   @if (loading && !theme) {
     <div class="product-editor-loading" aria-label="Cargando editor">
@@ -6,7 +7,7 @@
     </div>
   } @else if (!storefront) {
     <section class="product-editor-empty">
-      <i class="ti ti-shopping-bag"></i>
+      <i class="ti ti-shopping-cart"></i>
       <span class="product-editor-kicker">Editor visual</span>
       <h4>Elige una tienda para empezar</h4>
       <p>Activa una tienda para personalizar la página de producto.</p>
@@ -31,7 +32,7 @@
           } @else { <strong>{{ storefront.name }}</strong> }
           <span class="product-editor-live-pill"><span></span>{{ storefront.is_enabled ? 'Activa' : 'Borrador' }}</span>
         </div>
-        <app-ecommerce-editor-page-picker activePage="product" [hasUnsavedChanges]="dirty" />
+        <app-ecommerce-editor-page-picker activePage="product" />
       </div>
 
       <div class="product-editor-topbar__right">
@@ -41,7 +42,7 @@
           <button type="button" [class.active]="previewViewport === 'tablet'" (click)="setViewport('tablet')" title="Tablet"><i class="ti ti-device-tablet"></i></button>
           <button type="button" [class.active]="previewViewport === 'mobile'" (click)="setViewport('mobile')" title="Móvil"><i class="ti ti-device-mobile"></i></button>
         </div>
-        <button class="product-editor-icon-button product-editor-selector" type="button" [class.active]="selectionMode" (click)="toggleSelectionMode()" aria-label="Seleccionar elemento" title="Seleccionar elemento"><i class="ti ti-pointer"></i></button>
+        <button class="product-editor-icon-button product-editor-selector" type="button" [class.active]="selectionMode" (click)="toggleSelectionMode()" aria-label="Seleccionar elemento" title="Seleccionar elemento"><i class="ti ti-click"></i></button>
         @if (previewUrl) { <a class="product-editor-icon-button" [href]="previewUrl" target="_blank" rel="noopener noreferrer" aria-label="Abrir preview" title="Abrir preview"><i class="ti ti-external-link"></i></a> }
         <button class="btn btn-outline-primary btn-sm product-editor-save" type="button" (click)="saveDraft()" [disabled]="saving || publishing || !dirty" [attr.aria-label]="saving ? 'Guardando cambios' : 'Guardar cambios'" title="Guardar cambios"><i class="ti" [class.ti-device-floppy]="!saving" [class.ti-loader]="saving" [class.icon-spin]="saving"></i><span class="visually-hidden">Guardar</span></button>
         <button class="btn btn-primary btn-sm product-editor-publish" type="button" (click)="publish()" [disabled]="!canPublish">{{ publishing ? 'Publicando...' : 'Publicar' }}</button>
@@ -56,7 +57,7 @@
           @if (sidebarMode === 'sections') {
             <div class="product-editor-panel-header">
               <div><span class="product-editor-kicker">Página de producto</span><h5>Detalle del producto</h5></div>
-              <button class="product-editor-icon-button" type="button" (click)="toggleSidebar()" aria-label="Ocultar panel" title="Ocultar panel"><i class="ti ti-layout-sidebar-left-collapse"></i></button>
+              <button class="product-editor-icon-button" type="button" (click)="toggleSidebar()" aria-label="Ocultar panel" title="Ocultar panel"><i class="ti ti-arrow-bar-left"></i></button>
             </div>
             <div class="product-editor-preview-product">
               <span class="product-editor-preview-product__icon"><i class="ti ti-eye"></i></span>
@@ -92,11 +93,11 @@
       }
 
       <section class="product-editor-canvas-panel" aria-label="Vista previa de la página de producto">
-        @if (!sidebarOpen) { <button class="product-editor-canvas-open" type="button" (click)="showSections()"><i class="ti ti-layout-sidebar-left-expand"></i>Mostrar estructura</button> }
+        @if (!sidebarOpen) { <button class="product-editor-canvas-open" type="button" (click)="showSections()"><i class="ti ti-arrow-bar-right"></i>Mostrar estructura</button> }
         <div class="product-editor-canvas-stage">
           <div class="product-editor-device" [class.tablet]="previewViewport === 'tablet'" [class.mobile]="previewViewport === 'mobile'">
             @if (safePreviewUrl) { <iframe #previewFrame class="product-editor-preview-frame" [src]="safePreviewUrl" (load)="onPreviewLoad()" title="Vista previa del detalle de producto"></iframe> }
-            @else { <div class="product-editor-preview-empty"><i class="ti ti-shopping-bag"></i><strong>Selecciona un producto</strong><span>Publica al menos un producto para activar esta vista previa.</span></div> }
+            @else { <div class="product-editor-preview-empty"><i class="ti ti-shopping-cart"></i><strong>Selecciona un producto</strong><span>Publica al menos un producto para activar esta vista previa.</span></div> }
           </div>
         </div>
       </section>
@@ -125,7 +126,7 @@
           } @else if (selectedSection) {
             <div class="product-editor-inspector-header"><div><span class="product-editor-kicker">Sección</span><h5>{{ sectionLabel(selectedSection) }}</h5><p>Configura qué se muestra y cómo se presenta en la página.</p></div><button class="product-editor-icon-button" type="button" (click)="showSections()" aria-label="Volver"><i class="ti ti-arrow-left"></i></button></div>
             <div class="product-editor-inspector-scroll">
-              <div class="product-editor-visibility-card"><div><strong>Mostrar sección</strong><small>{{ selectedSection.enabled ? 'Visible para tus clientes' : 'Oculta en la tienda' }}</small></div><label class="product-editor-switch"><input type="checkbox" [checked]="selectedSection.enabled" (change)="toggleSection(selectedSection, $event)" /><span></span></label></div>
+              <div class="product-editor-visibility-card"><div><strong>Mostrar sección</strong><small>{{ selectedSection.enabled ? 'Visible para tus clientes' : 'Oculta en la tienda' }}</small></div><label class="product-editor-switch"><input type="checkbox" aria-label="Mostrar sección seleccionada" [checked]="selectedSection.enabled" (change)="toggleSection(selectedSection, $event)" /><span></span></label></div>
               @switch (selectedSection.type) {
                 @case ('product_gallery') {
                   <div class="product-editor-form-section"><div class="product-editor-field-heading"><strong>Galería</strong><span>Visual</span></div><label class="product-editor-field"><span>Distribución</span><select class="form-select" [ngModel]="getSectionSetting('gallery_layout', 'split')" (ngModelChange)="updateSectionSetting('gallery_layout', $event)"><option value="split">Imagen grande y miniaturas</option><option value="grid">Cuadrícula de imágenes</option></select></label><label class="product-editor-check"><input type="checkbox" [checked]="getSectionSetting('show_thumbnails', true)" (change)="updateSectionSetting('show_thumbnails', $any($event.target).checked)" /><span>Mostrar miniaturas</span></label><label class="product-editor-check"><input type="checkbox" [checked]="getSectionSetting('open_gallery', true)" (change)="updateSectionSetting('open_gallery', $any($event.target).checked)" /><span>Permitir ampliar imágenes</span></label></div>

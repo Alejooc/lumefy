@@ -1,0 +1,56 @@
+{
+  "verified": true,
+  "results": [
+    {
+      "role": "ADMINISTRADOR",
+      "allowed": true,
+      "visited": [
+        "statement",
+        "products",
+        "purchases",
+        "connections"
+      ]
+    },
+    {
+      "role": "GERENCIA",
+      "allowed": true,
+      "visited": [
+        "statement",
+        "products",
+        "purchases",
+        "connections"
+      ]
+    },
+    {
+      "role": "CAJA",
+      "allowed": true,
+      "visited": []
+    },
+    {
+      "role": "SUPERVISOR",
+      "allowed": true,
+      "visited": []
+    },
+    {
+      "role": "LOGISTICA",
+      "allowed": false
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "allowed": true,
+      "visited": [
+        "statement",
+        "products",
+        "purchases"
+      ]
+    },
+    {
+      "role": "REPORTES",
+      "allowed": false
+    },
+    {
+      "role": "SIN_PERMISOS",
+      "allowed": false
+    }
+  ]
+}

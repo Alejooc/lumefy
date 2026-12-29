@@ -1,0 +1,68 @@
+[
+  {
+    "path": "/users/roles",
+    "unreachable": []
+  },
+  {
+    "path": "/sales/quote",
+    "unreachable": [
+      {
+        "tag": "INPUT",
+        "name": "Dirección de envío",
+        "hit": false,
+        "width": 247,
+        "height": 44,
+        "blocker": "<strong _ngcontent-ng-c113557316=\"\" aria-live=\"polite\" class=\"fs-5\">Total <bdi _ngcontent-ng-c113557316=\"\">COP 0.00</bdi></strong>"
+      }
+    ]
+  },
+  {
+    "path": "/sales/order",
+    "unreachable": [
+      {
+        "tag": "INPUT",
+        "name": "Dirección de envío",
+        "hit": false,
+        "width": 247,
+        "height": 44,
+        "blocker": "<strong _ngcontent-ng-c113557316=\"\" aria-live=\"polite\" class=\"fs-5\">Total <bdi _ngcontent-ng-c113557316=\"\">COP 0.00</bdi></strong>"
+      }
+    ]
+  },
+  {
+    "path": "/sales/edit/:id",
+    "unreachable": []
+  },
+  {
+    "path": "/commerce/design/product",
+    "unreachable": []
+  },
+  {
+    "path": "/commerce/design/collection",
+    "unreachable": []
+  },
+  {
+    "path": "/commerce/design/search",
+    "unreachable": []
+  },
+  {
+    "path": "/commerce/design",
+    "unreachable": []
+  },
+  {
+    "path": "/apps/ecommerce/design/product",
+    "unreachable": []
+  },
+  {
+    "path": "/apps/ecommerce/design/collection",
+    "unreachable": []
+  },
+  {
+    "path": "/apps/ecommerce/design/search",
+    "unreachable": []
+  },
+  {
+    "path": "/apps/ecommerce/design",
+    "unreachable": []
+  }
+]

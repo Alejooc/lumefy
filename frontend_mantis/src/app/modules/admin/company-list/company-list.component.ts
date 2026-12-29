@@ -3,7 +3,9 @@ import { Router } from '@angular/router';
 import { ApiService } from '../../../core/services/api.service';
 import { AdminService } from '../admin.service';
 import { AuthService } from 'src/app/core/services/auth.service';
-import Swal from 'sweetalert2';
+import Swal from 'src/app/theme/shared/services/panel-alert';
+import { OnDestroy } from '@angular/core';
+import { Subscription } from 'rxjs';
 
 interface Company {
     id: string;
@@ -22,11 +24,17 @@ interface Company {
     templateUrl: './company-list.component.html',
     styleUrls: ['./company-list.component.scss']
 })
-export class CompanyListComponent implements OnInit {
+export class CompanyListComponent implements OnInit, OnDestroy {
     companies: Company[] = [];
     searchTerm = '';
+    pageIndex = 0;
+    readonly pageSize = 50;
+    hasNextPage = false;
+    private request?: Subscription;
+    private searchTimer?: ReturnType<typeof setTimeout>;
     loading = false;
     loadError = '';
+    impersonatingId: string | null = null;
 
     private api = inject(ApiService);
     private adminService = inject(AdminService);
@@ -38,19 +46,27 @@ export class CompanyListComponent implements OnInit {
         this.loadCompanies();
     }
 
-    get visibleCompanies(): Company[] {
-        const query = this.searchTerm.trim().toLocaleLowerCase();
-        if (!query) return this.companies;
-        return this.companies.filter(company => [company.name, company.tax_id, company.email]
-            .some(value => value?.toLocaleLowerCase().includes(query)));
+    get visibleCompanies(): Company[] { return this.companies; }
+
+    searchChanged(value: string) {
+        this.searchTerm = value;
+        this.pageIndex = 0;
+        this.request?.unsubscribe();
+        clearTimeout(this.searchTimer);
+        this.loading = true;
+        this.searchTimer = setTimeout(() => this.loadCompanies(), 250);
     }
 
     loadCompanies() {
+        this.request?.unsubscribe();
         this.loading = true;
         this.loadError = '';
-        this.api.get<Company[]>('/admin/companies').subscribe({
+        this.request = this.api.get<Company[]>('/admin/companies', {
+            skip: this.pageIndex * this.pageSize, limit: this.pageSize + 1, search: this.searchTerm.trim() || undefined
+        }).subscribe({
             next: (data) => {
-                this.companies = data;
+                this.hasNextPage = data.length > this.pageSize;
+                this.companies = data.slice(0, this.pageSize);
                 this.loading = false;
                 this.cdr.detectChanges();
             },
@@ -62,7 +78,25 @@ export class CompanyListComponent implements OnInit {
         });
     }
 
+    previousPage() {
+        if (this.loading || !this.pageIndex) return;
+        this.pageIndex--;
+        this.loadCompanies();
+    }
+
+    nextPage() {
+        if (this.loading || !this.hasNextPage) return;
+        this.pageIndex++;
+        this.loadCompanies();
+    }
+
+    ngOnDestroy() {
+        clearTimeout(this.searchTimer);
+        this.request?.unsubscribe();
+    }
+
     impersonate(company: Company) {
+        if (this.impersonatingId) return;
         Swal.fire({
             title: '¿Iniciar sesión como administrador?',
             text: `Entrarás a la cuenta de ${company.name}`,
@@ -74,17 +108,16 @@ export class CompanyListComponent implements OnInit {
                 : 'Indica un motivo de al menos 3 caracteres.',
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
+            focusCancel: true, reverseButtons: true,
             confirmButtonText: 'Sí, entrar'
         }).then((result) => {
             if (result.isConfirmed) {
-                this.loading = true;
+                this.impersonatingId = company.id;
                 this.adminService.impersonateCompany(company.id, result.value.trim()).subscribe({
                     next: (res) => {
                         this.authService.startImpersonation(res.access_token).subscribe({
                             next: () => {
-                                this.loading = false;
+                                this.impersonatingId = null;
                                 Swal.fire(
                                     'Sesión delegada iniciada',
                                     `Ahora estás operando como ${res.user.email}`,
@@ -94,14 +127,14 @@ export class CompanyListComponent implements OnInit {
                                 });
                             },
                             error: (err) => {
-                                this.loading = false;
+                                this.impersonatingId = null;
                                 Swal.fire('Error', err.error?.detail || 'No se pudo cargar la sesión delegada', 'error');
                                 this.cdr.detectChanges();
                             }
                         });
                     },
                     error: (err) => {
-                        this.loading = false;
+                        this.impersonatingId = null;
                         Swal.fire('Error', err.error?.detail || 'No se pudo iniciar sesión', 'error');
                         this.cdr.detectChanges();
                     }

@@ -1,17 +1,21 @@
+<app-panel-header class="d-print-none" heading="Clientes"></app-panel-header>
 <div class="row">
   <div class="col-sm-12">
     <app-card [cardTitle]="'Lista de Clientes'" [showHeader]="true">
-      <div class="row g-2 mb-3 align-items-end">
-        <div class="col-md-4 col-lg-4">
-          <label class="form-label visually-hidden" for="client-search">Buscar cliente</label>
-          <div class="input-group">
-            <span class="input-group-text bg-transparent"><i class="ti ti-search"></i></span>
-            <input id="client-search" type="text" class="form-control" placeholder="Buscar cliente..." [(ngModel)]="searchQuery"
+      <div appPanelToolbar>
+        <div class="panel-search">
+          <label class="form-label" for="client-search">Buscar cliente</label>
+          <div class="input-group" role="search" aria-label="Buscar clientes">
+            <input id="client-search" type="search" class="form-control" placeholder="Nombre o identificación" [(ngModel)]="searchQuery"
               (keyup.enter)="loadClients()">
+            <button type="button" appPanelAction="secondary" (click)="loadClients()" [disabled]="isLoading">Buscar</button>
+            @if (searchQuery || selectedStatus) {
+              <button type="button" appPanelAction="secondary" (click)="clearFilters()" aria-label="Limpiar filtros de clientes">Limpiar</button>
+            }
           </div>
         </div>
-        <div class="col-md-2">
-          <label class="form-label visually-hidden" for="client-status">Estado del cliente</label>
+        <div class="client-status-filter">
+          <label class="form-label" for="client-status">Estado</label>
           <select id="client-status" class="form-select" [(ngModel)]="selectedStatus" (change)="loadClients()">
             <option value="">Todos los estados</option>
             <option value="active">Activo</option>
@@ -20,7 +24,7 @@
             <option value="at_risk">En riesgo</option>
           </select>
         </div>
-        <div class="col-md-6 d-flex flex-wrap justify-content-end gap-2 client-list-actions">
+        <div class="d-flex flex-wrap justify-content-end gap-2 client-list-actions">
           @if (canManageClients) { <div class="btn-group btn-group-sm client-export-desktop">
             <button type="button" class="btn btn-outline-success" (click)="exportData('excel')">
               <i class="ti ti-file"></i> Excel
@@ -36,7 +40,7 @@
               <button type="button" class="btn btn-outline-success" (click)="exportData('csv')">CSV</button>
             </div>
           </details> }
-          @if (canManageClients) { <button type="button" class="btn btn-primary" [routerLink]="['/clients/new']" [queryParams]="listQueryParams">
+          @if (canManageClients) { <button type="button" class="btn" appPanelAction="primary" [routerLink]="['/clients/new']" [queryParams]="listQueryParams">
             <i class="ti ti-plus"></i> Nuevo cliente
           </button> }
         </div>
@@ -69,7 +73,7 @@
                   @if (client.email) {
                     <div class="client-email-line">
                       <a class="client-email" [href]="'mailto:' + client.email">{{ client.email }}</a>
-                      <button type="button" class="btn btn-sm btn-outline-secondary" (click)="copyEmail(client.email)"
+                      <button type="button" class="btn" appPanelAction="secondary" (click)="copyEmail(client.email)"
                         [attr.aria-label]="'Copiar correo de ' + client.name" [title]="copiedEmail === client.email ? 'Copiado' : 'Copiar correo'">
                         <i class="ti" [ngClass]="copiedEmail === client.email ? 'ti-check' : 'ti-copy'"></i>
                       </button>
@@ -81,9 +85,9 @@
                 </div>
                 @if (client.notes) { <p class="client-mobile-card__notes">{{ client.notes }}</p> }
                 <div class="client-mobile-card__actions">
-                  <a class="btn btn-primary" [routerLink]="['/clients/view', client.id]" [queryParams]="listQueryParams">Abrir ficha</a>
+                  <a class="btn" appPanelAction="primary" [routerLink]="['/clients/view', client.id]" [queryParams]="listQueryParams">Abrir ficha</a>
                   @if (canManageClients) {
-                    <a class="btn btn-outline-primary" [routerLink]="['/clients/edit', client.id]" [queryParams]="listQueryParams" [attr.aria-label]="'Editar ' + client.name">Editar</a>
+                    <a class="btn" appPanelAction="secondary" [routerLink]="['/clients/edit', client.id]" [queryParams]="listQueryParams" [attr.aria-label]="'Editar ' + client.name">Editar</a>
                     <button type="button" class="btn btn-outline-danger" (click)="deleteClient(client.id)" [attr.aria-label]="'Eliminar ' + client.name">Eliminar</button>
                   }
                 </div>
@@ -91,7 +95,7 @@
             }
           </div>
           <div class="table-responsive client-desktop-table d-none d-lg-block">
-            <table class="table table-hover">
+            <table appPanelTable class="table table-hover">
               <thead>
                 <tr>
                   <th>Nombre</th>
@@ -125,7 +129,7 @@
                       @if (client.email) {
                         <div class="client-email-line">
                           <a class="client-email" [href]="'mailto:' + client.email">{{ client.email }}</a>
-                          <button type="button" class="btn btn-sm btn-outline-secondary client-copy-button" (click)="copyEmail(client.email)"
+                          <button type="button" class="btn client-copy-button" appPanelAction="secondary" (click)="copyEmail(client.email)"
                             [attr.aria-label]="'Copiar correo de ' + client.name" [title]="copiedEmail === client.email ? 'Copiado' : 'Copiar correo'">
                             <i class="ti" [ngClass]="copiedEmail === client.email ? 'ti-check' : 'ti-copy'"></i>
                           </button>
@@ -156,34 +160,24 @@
               </tbody>
             </table>
           </div>
-          <div class="d-flex justify-content-between align-items-center gap-2 py-2">
-            <small class="text-muted">Clientes {{ pageSkip + 1 }}–{{ pageSkip + clients.length }}{{ canLoadMore ? '+' : '' }}</small>
-            <div class="btn-group" role="group" aria-label="Paginación de clientes">
-              <button class="btn btn-outline-secondary btn-sm" type="button" (click)="previousPage()" [disabled]="pageSkip === 0 || isLoading">Anterior</button>
-              <button class="btn btn-outline-secondary btn-sm" type="button" (click)="nextPage()" [disabled]="!canLoadMore || isLoading">Siguiente</button>
-            </div>
-          </div>
+          <app-panel-pagination [page]="pageSkip / pageSize" [count]="clients.length" [hasNext]="canLoadMore"
+            [busy]="isLoading" [noun]="clients.length === 1 ? 'cliente' : 'clientes'" (previous)="previousPage()" (nextPage)="nextPage()" />
         }
 
         @if (clients.length === 0 && !isLoading && !loadError) {
           <div class="text-center py-5 border rounded bg-light-subtle">
-            <h6 class="mb-2">{{ pageSkip > 0 ? 'No hay más clientes' : 'No hay clientes registrados' }}</h6>
+            <h6 class="mb-2">{{ pageSkip > 0 ? 'No hay más clientes' : (searchQuery || selectedStatus ? 'Sin coincidencias' : 'No hay clientes registrados') }}</h6>
             @if (pageSkip > 0) {
               <p class="text-muted mb-3">Llegaste al final de esta lista.</p>
-              <button class="btn btn-outline-secondary btn-sm" type="button" (click)="previousPage()">Volver a la página anterior</button>
+              <button class="btn" appPanelAction="secondary" type="button" (click)="previousPage()">Volver a la página anterior</button>
             }
-            @if (!searchQuery) {
+            @if (!searchQuery && !selectedStatus && pageSkip === 0) {
               <p class="text-muted mb-3">Crea tu primer cliente para asociarlo a ventas y
               reportes.</p>
             }
-            @if (searchQuery) {
-              <p class="text-muted mb-3">No hubo coincidencias para <strong>"{{ searchQuery
-              }}"</strong>.</p>
-            }
-            @if (pageSkip === 0 && canManageClients) {
-              <div class="d-flex justify-content-center gap-2 flex-wrap">
-                <a class="btn btn-primary btn-sm" [routerLink]="['/clients/new']">Crear primer cliente</a>
-              </div>
+            @if ((searchQuery || selectedStatus) && pageSkip === 0) {
+              <p class="text-muted mb-3">No hay clientes que coincidan con los filtros aplicados.</p>
+              <button type="button" class="btn" appPanelAction="secondary" (click)="clearFilters()">Limpiar filtros</button>
             }
           </div>
         }

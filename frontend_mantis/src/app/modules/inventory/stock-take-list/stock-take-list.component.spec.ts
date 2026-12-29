@@ -34,13 +34,15 @@ describe('StockTakeListComponent loading states', () => {
     fixture.detectChanges();
 
     expect(getStockTakes).toHaveBeenCalledTimes(2);
-    expect(fixture.nativeElement.textContent).toContain('No hay tomas de inventario.');
+    expect(fixture.nativeElement.textContent).toContain('No hay conteos para estos filtros.');
     expect(fixture.nativeElement.textContent).not.toContain('No pudimos cargar las tomas de inventario');
   });
 
   it('shows a separate branch-load error and retries the branch request', async () => {
-    permissions.hasPermission.mockReturnValue(false);
-    const api = { get: vi.fn().mockReturnValueOnce(throwError(() => new Error('offline'))).mockReturnValueOnce(of([])) };
+    permissions.hasPermission.mockReturnValue(true);
+    let branchAttempts = 0;
+    const api = { get: vi.fn((path: string) => path === '/branches' && ++branchAttempts === 1
+      ? throwError(() => new Error('offline')) : of([])) };
     const inventory = { getStockTakes: vi.fn().mockReturnValue(of([])), createStockTake: vi.fn() };
     await TestBed.configureTestingModule({
       imports: [StockTakeListComponent],
@@ -56,7 +58,7 @@ describe('StockTakeListComponent loading states', () => {
     retry.click();
     fixture.detectChanges();
 
-    expect(api.get).toHaveBeenCalledTimes(2);
+    expect(api.get).toHaveBeenCalledTimes(3);
     expect(fixture.nativeElement.textContent).not.toContain('No pudimos cargar las sucursales');
     expect(fixture.componentInstance.branchesError).toBe(false);
   });

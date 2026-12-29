@@ -1,0 +1,8 @@
+{
+  "expected": 135,
+  "checked": 135,
+  "visits": 135,
+  "missing": [],
+  "errors": [],
+  "scope": "Zoom de navegador al 200 %, con DPR 2 y escala visual 1 en un perfil temporal de Chrome."
+}

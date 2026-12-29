@@ -1,23 +1,30 @@
+<app-panel-header class="d-print-none" heading="Usuarios"></app-panel-header>
 <div class="row">
   <div class="col-sm-12">
     <app-card [cardTitle]="'Gestión de Usuarios'" [showHeader]="true">
       <div class="row mb-3">
         <div class="col-md-12 d-flex flex-wrap justify-content-end gap-2">
           @if (canManageRoles) {
-            <button class="btn btn-outline-secondary" [routerLink]="['/users/roles']">
+            <button class="btn" appPanelAction="secondary" [routerLink]="['/users/roles']">
               <i class="ti ti-shield"></i> Roles y Permisos
             </button>
           }
           @if (canManageUsers) {
-            <button class="btn btn-primary" [routerLink]="['/users/new']">
+            <button class="btn" appPanelAction="primary" [routerLink]="['/users/new']">
               <i class="ti ti-plus"></i> Nuevo Usuario
             </button>
           }
         </div>
       </div>
 
-      <div class="table-responsive">
-        <table class="table table-hover">
+      <form class="d-flex flex-wrap align-items-end gap-2 mb-3" (ngSubmit)="searchUsers()">
+        <div class="flex-grow-1"><label class="form-label" for="user-search">Buscar usuario</label>
+          <input id="user-search" class="form-control" name="search" [(ngModel)]="search" placeholder="Nombre, correo o rol"></div>
+        <button class="btn btn-outline-primary" type="submit">Buscar</button>
+      </form>
+      @if (loadError) { <div class="alert alert-danger" role="alert">{{ loadError }} <button class="btn btn-sm btn-outline-danger" (click)="loadUsers()">Reintentar</button></div> }
+      <div class="table-responsive" tabindex="0" role="region" aria-label="Tabla de usuarios">
+        <table appPanelTable class="table table-hover panel-stacked-table">
           <thead>
             <tr>
               <th>Nombre</th>
@@ -30,20 +37,20 @@
           <tbody>
             @for (user of users; track user) {
               <tr>
-                <td>
+                <td data-label="Nombre">
                   <h6 class="m-b-0">{{ user.full_name }}</h6>
                 </td>
-                <td>{{ user.email }}</td>
-                <td>
+                <td data-label="Correo">{{ user.email }}</td>
+                <td data-label="Rol">
                   <span class="badge bg-light-primary text-primary">{{ user.role?.name || 'Sin Rol'
                   }}</span>
                 </td>
-                <td>
+                <td data-label="Estado">
                   <span class="badge" [ngClass]="user.is_active ? 'bg-success' : 'bg-danger'">
                     {{ user.is_active ? 'Activo' : 'Inactivo' }}
                   </span>
                 </td>
-                <td class="text-end">
+                <td data-label="Acciones" class="text-end">
                   @if (canManageUsers) {
                     <button [routerLink]="['/users/edit', user.id]" aria-label="Editar usuario"
                       class="btn btn-icon btn-outline-primary btn-sm me-1">
@@ -71,6 +78,11 @@
           </tbody>
         </table>
       </div>
+      <nav aria-label="Paginación de usuarios" class="d-flex justify-content-between align-items-center gap-2 mt-3">
+        <button class="btn btn-outline-secondary" [disabled]="isLoading || page === 0" (click)="changePage(-1)">Anterior</button>
+        <span>Página {{ page + 1 }}</span>
+        <button class="btn btn-outline-secondary" [disabled]="isLoading || !hasNext" (click)="changePage(1)">Siguiente</button>
+      </nav>
     </app-card>
   </div>
 </div>

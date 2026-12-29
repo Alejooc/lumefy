@@ -1,11 +1,10 @@
+<app-panel-header class="d-print-none" heading="Cartera y renovaciones"></app-panel-header>
 <div class="billing-page">
   <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
     <div>
-      <div class="text-uppercase text-muted small fw-semibold">Operación SaaS</div>
-      <h3 class="mb-1">Cartera y renovaciones</h3>
       <p class="text-muted mb-0">Revisa cobros por verificar, suscripciones y su historial; registra pagos manuales cuando corresponda.</p>
     </div>
-    <a class="btn btn-outline-primary" routerLink="/admin/companies">Ver empresas</a>
+    <a class="btn" appPanelAction="secondary" routerLink="/admin/companies">Ver empresas</a>
   </div>
 
   @if (errorMessage) {
@@ -41,7 +40,7 @@
           } @else if (portfolioLoadFailed && !portfolio.length) {
             <div class="p-4 text-center">
               <p class="text-danger mb-3">No se pudo cargar la cartera de empresas.</p>
-              <button class="btn btn-outline-primary btn-sm" type="button" (click)="loadPortfolio()">Reintentar</button>
+              <button class="btn" appPanelAction="secondary" type="button" (click)="loadPortfolio()">Reintentar</button>
             </div>
           } @else if (!portfolio.length) {
             <div class="p-4 text-center text-muted">No hay empresas registradas.</div>
@@ -57,8 +56,8 @@
                 ? 'No hay empresas que coincidan con la búsqueda.'
                 : 'No hay empresas con estado “' + stateFilterLabel() + '”.' }}</div>
             } @else {
-            <div class="table-responsive">
-              <table class="table align-middle mb-0 portfolio-table">
+            <div class="table-responsive" tabindex="0" role="region" aria-label="Tabla de cartera y renovaciones">
+              <table appPanelTable class="table align-middle mb-0 portfolio-table">
                 <thead><tr><th>Empresa</th><th>Plan</th><th>Vencimiento</th><th>Estado</th><th>Último cobro</th><th></th></tr></thead>
                 <tbody>
                   @for (company of filteredPortfolio; track company.company_id) {
@@ -79,8 +78,8 @@
                         }
                       </td>
                       <td data-label="Acciones" class="text-end text-nowrap">
-                        <button class="btn btn-outline-secondary btn-sm me-1" type="button" (click)="loadCompanyHistory(company)">Historial</button>
-                        <button class="btn btn-outline-primary btn-sm me-1" type="button" (click)="selectCompany(company)">Registrar</button>
+                        <button class="btn me-1" appPanelAction="secondary" type="button" (click)="loadCompanyHistory(company)">Historial</button>
+                        <button class="btn me-1" appPanelAction="secondary" type="button" (click)="selectCompany(company)">Registrar</button>
                         @if (company.latest_record?.status === 'PENDING') {
                           <button class="btn btn-success btn-sm me-1" type="button" (click)="approve(company.latest_record!)" [disabled]="saving">Aprobar</button>
                           <button class="btn btn-outline-danger btn-sm" type="button" (click)="reject(company.latest_record!)" [disabled]="saving">Rechazar</button>
@@ -109,8 +108,8 @@
           } @else if (!historyRecords.length) {
             <div class="card-body text-muted">Esta empresa todavía no tiene cobros registrados.</div>
           } @else {
-            <div class="table-responsive">
-              <table class="table table-sm align-middle mb-0 history-table">
+            <div class="table-responsive" tabindex="0" role="region" aria-label="Tabla de cartera y renovaciones">
+              <table appPanelTable class="table table-sm align-middle mb-0 history-table">
                 <thead><tr><th>Periodo</th><th>Plan</th><th>Importe</th><th>Estado</th><th>Referencia / comprobante</th><th>Verificado</th></tr></thead>
                 <tbody>
                   @for (record of historyRecords; track record.id) {
@@ -150,6 +149,7 @@
               <div class="alert alert-warning" role="status">No hay planes activos configurados para registrar cobros.</div>
             }
             <form (ngSubmit)="saveRecord()">
+              @if (formError) { <div class="alert alert-danger" role="alert">{{ formError }}</div> }
               <div class="row g-3">
                 <div class="col-12 col-md-6 col-xl-4">
                   <label class="form-label" for="billing-company">Empresa</label>
@@ -207,7 +207,7 @@
                   <textarea id="billing-notes" class="form-control" name="notes" rows="2" maxlength="4000" [(ngModel)]="form.notes"></textarea>
                 </div>
                 <div class="col-12">
-                  <button class="btn btn-primary" type="submit" [disabled]="saving || plansLoadFailed || !plans.length || form.amount <= 0">{{ saving ? 'Guardando…' : 'Registrar cobro pendiente' }}</button>
+                  <button class="btn" appPanelAction="primary" type="submit" [disabled]="saving || plansLoadFailed || !plans.length || form.amount <= 0">{{ saving ? 'Guardando…' : 'Registrar cobro pendiente' }}</button>
                 </div>
               </div>
             </form>
