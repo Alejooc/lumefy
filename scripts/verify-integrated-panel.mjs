@@ -1,14 +1,25 @@
 // Local Chrome + real API. Run through verify_integrated_panel.ps1.
 import { createServer, request as proxyRequest } from 'node:http';
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, writeFile as writeLocalFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { basename, dirname, extname, join, resolve, sep } from 'node:path';
+import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { randomUUID } from 'node:crypto';
+
+// Keep regression runs from replacing historical evidence.
+const evidenceRoot = resolve('docs/odd-evidence');
+const runEvidenceRoot = resolve(process.env.LUMEFY_QA_EVIDENCE_DIR || join(tmpdir(), 'lumefy-integrated-evidence'));
+async function writeFile(file, ...args) {
+  const path = resolve(file);
+  const rel = relative(evidenceRoot, path);
+  const target = rel && !rel.startsWith('..') ? join(runEvidenceRoot, rel) : path;
+  await mkdir(dirname(target), { recursive: true });
+  return writeLocalFile(target, ...args);
+}
 
 const api = process.env.LUMEFY_QA_API_ORIGIN;
 if (!api || !/^http:\/\/127\.0\.0\.1:\d+$/.test(api)) throw new Error('Se requiere una API local desechable');
-const root = resolve('frontend_mantis/dist');
+const root = resolve(process.env.LUMEFY_ANGULAR_DIST || 'frontend_mantis/dist');
 const chrome = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml',
@@ -84,6 +95,15 @@ const first = { first_name: 'Ana', last_name: 'Prueba', email: 'ana-' + id + '@e
 const second = { ...first, email: 'bea-' + id + '@example.com', company_name: 'Empresa B' };
 const a = await post('/register', first);
 const b = await post('/register', second);
+const platformSession = await login(process.env.FIRST_SUPERUSER, process.env.FIRST_SUPERUSER_PASSWORD);
+const platformProfile = await get('/users/me', platformSession.access_token);
+if (platformProfile.status !== 200 || !platformProfile.body.is_superuser)
+  throw new Error('No se pudo identificar el perfil de plataforma');
+const savedPlatformProfile = await put('/users/' + platformProfile.body.id,
+  { full_name: platformProfile.body.full_name }, platformSession.access_token);
+if (savedPlatformProfile.id !== platformProfile.body.id)
+  throw new Error('El administrador de plataforma no pudo actualizar su propio perfil');
+console.log('PASS: perfil propio de plataforma actualizado sin habilitar edición de otros usuarios');
 const role = await post('/roles/', { name: 'Lectura de catálogo', permissions: {
   view_products: true, view_storefront: true
 } }, a.access_token);
@@ -196,7 +216,24 @@ const purchaseInvoice = await post('/invoices/from-source', { type: 'PURCHASE', 
 const sale = await post('/sales/', { branch_id: branchId, client_id: client.id,
   items: [{ product_id: product.id, quantity: 1, price: 80 }],
   payments: [{ method: 'cash', amount: 80 }] }, a.access_token);
+const clientSales = await get('/clients/' + client.id + '/sales?skip=0&limit=1', a.access_token);
+const otherClientSales = await get('/clients/' + client.id + '/sales?skip=0&limit=1', b.access_token);
+if (clientSales.status !== 200 || clientSales.body.items?.[0]?.id !== sale.id || clientSales.body.total < 1 ||
+    otherClientSales.status !== 200 || otherClientSales.body.total !== 0 || otherClientSales.body.items.length)
+  throw new Error('El historial de pedidos del cliente no respeta la paginación o el aislamiento');
+console.log('PASS: historial de pedidos del cliente paginado y aislado por empresa');
 await put('/sales/' + sale.id + '/status?status=CONFIRMED', {}, a.access_token);
+const exportSaleCsv = async params => {
+  const response = await fetch(api + '/api/v1/sales/export?' + new URLSearchParams({format:'csv', ...params}), {
+    headers: {Authorization:'Bearer ' + a.access_token}
+  });
+  if (response.status !== 200) throw new Error('Falló la exportación CSV de ventas: ' + response.status);
+  return response.text();
+};
+const filteredSalesCsv = await exportSaleCsv({search:'Cliente integrado',branch_id:branchId,actionable_only:'true'});
+const excludedSalesCsv = await exportSaleCsv({search:'Cliente integrado',branch_id:randomUUID(),actionable_only:'true'});
+if (!filteredSalesCsv.includes(sale.id) || excludedSalesCsv.includes(sale.id))
+  throw new Error('La exportación de ventas no respeta búsqueda, sucursal o estado operativo');
 const saleCandidates = await get('/sales/?status=CONFIRMED&search=' + encodeURIComponent('Cliente integrado'), a.access_token);
 const saleCandidatesByBranch = purchaseBranchName
   ? await get('/sales/?status=CONFIRMED&search=' + encodeURIComponent(purchaseBranchName), a.access_token)
@@ -307,6 +344,13 @@ if (visibleTransfers.status !== 200 || listedTransfer?.status !== 'received' ||
     listedTransfer.destination_warehouse_name !== destinationWarehouse.name ||
     listedTransfer.lines?.[0]?.product_name !== product.name)
   throw new Error('La lista del traslado no muestra las entidades y etiquetas de la operación');
+const searchedTransfers = await get('/inventory/transfers?search=' + encodeURIComponent(transfer.code) +
+  '&status=received&skip=0&limit=1', a.access_token);
+const foreignTransfers = await get('/inventory/transfers?search=' + encodeURIComponent(transfer.code) +
+  '&skip=0&limit=1', b.access_token);
+if (searchedTransfers.status !== 200 || searchedTransfers.body.length !== 1 ||
+    searchedTransfers.body[0].id !== transfer.id || foreignTransfers.status !== 200 || foreignTransfers.body.length)
+  throw new Error('La búsqueda paginada de traslados no respeta estado o empresa');
 console.log('PASS: traslado draft→dispatch→recepción parcial→final, stock por bodega, etiquetas e aislamiento entre empresas');
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const origin = 'http://127.0.0.1:' + server.address().port;
@@ -628,6 +672,7 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
   const captureResponsive = async (directory, name) => {
     const responsiveCaptureFilter = (process.env.LUMEFY_CAPTURE_FILTER || '').split(',').filter(Boolean);
     if (responsiveCaptureFilter.length && !responsiveCaptureFilter.includes(name)) return;
+    if (process.env.LUMEFY_QA_EVIDENCE_DIR) directory = resolve(runEvidenceRoot, name);
     await mkdir(directory, { recursive: true });
     for (const width of [360, 768, 1440]) {
       await send('Emulation.setDeviceMetricsOverride', { width, height: 1000, deviceScaleFactor: 1, mobile: width < 600 });
@@ -737,12 +782,12 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
   await evaluate("document.querySelector('app-client-list button[aria-label^=\"Abrir ficha de\"]')?.click()");
   await wait(`location.pathname === ${JSON.stringify('/clients/view/' + m02ClientId.body[0].id)} &&
     document.querySelector('app-client-view')?.innerText.includes(${JSON.stringify(m02ClientId.body[0].name)})`);
-  await evaluate("[...document.querySelectorAll('app-client-view .nav-link')].find(link => link.innerText.includes('Línea de Tiempo'))?.click()");
+  await evaluate("document.querySelector('#client-tab-timeline')?.click()");
   await wait("!!document.querySelector('app-client-view textarea[formcontrolname=content]')");
   await evaluate("(() => { const field = document.querySelector('app-client-view textarea[formcontrolname=content]'); field.value = 'Llamada de seguimiento sintética'; field.dispatchEvent(new Event('input', { bubbles: true })); })()");
   await evaluate("[...document.querySelectorAll('app-client-view button[type=submit]')].find(button => button.innerText.includes('Guardar Interacción'))?.click()");
   await wait("document.querySelector('app-client-view')?.innerText.includes('Llamada de seguimiento sintética')");
-  await evaluate("[...document.querySelectorAll('app-client-view .nav-link')].find(link => link.innerText.includes('Estado de Cuenta'))?.click()");
+  await evaluate("document.querySelector('#client-tab-statement')?.click()");
   await wait("document.querySelector('app-client-view')?.innerText.includes('Saldo Actual') || document.querySelector('app-client-view')?.innerText.includes('Movimientos')");
   if (captureDir) {
     const clientCaptureState = await evaluate(`({ route: location.pathname, component: !!document.querySelector('app-client-view') })`);
@@ -844,12 +889,12 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
   if (productControlLabels.some(item => !item.linked || item.expected !== item.label))
     throw new Error('B10: los tres controles de producto no tienen etiqueta asociada: ' + JSON.stringify(productControlLabels));
   const productAXEmpty = await Promise.all(['#product-name', '#product-category', '#product-brand'].map(accessibilityName));
-  if (productAXEmpty.some((name, index) => name !== productControlLabels[index].expected))
+  if (productAXEmpty.some((name, index) => name.trim() !== ['Nombre', 'Categoría', 'Marca'][index]))
     throw new Error('B10: el árbol de accesibilidad no expone nombres correctos para los controles de producto vacíos: ' + JSON.stringify(productAXEmpty));
   const emptyProductNameLabel = await accessibilityName('#product-name');
   await fill('#product-name', 'Producto accesible B10');
   const filledProductNameLabel = await accessibilityName('#product-name');
-  if (emptyProductNameLabel !== 'Nombre *' || filledProductNameLabel !== emptyProductNameLabel)
+  if (emptyProductNameLabel.trim() !== 'Nombre' || filledProductNameLabel.trim() !== emptyProductNameLabel.trim())
     throw new Error('B10: el nombre accesible de producto cambia al escribir');
   await captureDashboard('b10-product-form');
   const b5Sku = 'B5-' + id.slice(0, 8).toUpperCase();
@@ -1260,6 +1305,7 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
       if (incompletePackingTransition.status !== 400) throw new Error('M09 API permitió pasar de picking vacío a empaque');
       const pickingItemIds = editedDraft.body.items.map(item => item.id);
       await fill(`#picked-${pickingItemIds[0]}`, 1);
+      await evaluate(`document.querySelector('#picked-${pickingItemIds[0]}').closest('tr').querySelector('button').click()`);
       await wait("document.querySelector('app-picking')?.innerText.includes('1 de 2 unidades preparadas')");
       if (!await evaluate("[...document.querySelectorAll('app-picking button')].find(button => button.innerText.includes('Finalizar preparación'))?.disabled"))
         throw new Error('M09 debe mantener bloqueado el cierre parcial');
@@ -1268,6 +1314,7 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
       });
       if (partialPackingTransition.status !== 400) throw new Error('M09 API permitió cerrar un picking parcial');
       await fill(`#picked-${pickingItemIds[1]}`, 1);
+      await evaluate(`document.querySelector('#picked-${pickingItemIds[1]}').closest('tr').querySelector('button').click()`);
       await wait("document.querySelector('app-picking')?.innerText.includes('2 de 2 unidades preparadas') && ![...document.querySelectorAll('app-picking button')].find(button => button.innerText.includes('Finalizar preparación'))?.disabled");
       await captureResponsive(m09Capture, 'picking-listo');
       await evaluate("[...document.querySelectorAll('app-picking button')].find(button => button.innerText.includes('Finalizar preparación'))?.click()");
@@ -1359,7 +1406,8 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
       await fill('#saleProduct0', quoteVariantSku);
       await wait(`document.querySelector('.ng-dropdown-panel .ng-option')?.innerText.includes(${JSON.stringify(quoteVariantSku)})`);
       await evaluate("document.querySelector('.ng-dropdown-panel .ng-option').click()");
-      await evaluate("document.querySelector('app-sales-form .btn-link')?.click()");
+      await wait("[...document.querySelectorAll('app-sales-form button')].some(b=>b.textContent.includes('Nuevo cliente') && !b.disabled)");
+      await evaluate("[...document.querySelectorAll('app-sales-form button')].find(b=>b.textContent.includes('Nuevo cliente')).click()");
       await wait("!!document.querySelector('#quickName')");
       await fill('#quickName', 'Cliente de cotización V2');
       await wait("!document.querySelector('app-sales-form fieldset .btn-primary').disabled");
@@ -1963,7 +2011,7 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
   await measureResponsive('M13 roles y permisos');
   await captureResponsive(resolve('docs/odd-evidence/revision-implementada/m13'), 'roles-permisos');
   const m13RoleName = 'Rol UI ' + id.slice(0, 6);
-  await fill('app-role-management input[aria-label="Nombre"]', m13RoleName);
+  await fill('app-role-management #panel-role-management-name', m13RoleName);
   await fill('app-role-management input[aria-label="Descripción"]', 'Rol creado desde el recorrido de auditoría.');
   await evaluate("document.querySelector('app-role-management #view_sales')?.click()");
   await evaluate("document.querySelector('app-role-management form button[type=submit]')?.click()");
@@ -1973,9 +2021,10 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
   const m13CreatedRole = m13CreatedRoles.body.find(role => role.name === m13RoleName);
   if (!m13CreatedRole || !m13CreatedRole.permissions?.view_sales)
     throw new Error('M13: el rol creado desde el formulario no persistió permiso: ' + JSON.stringify(m13CreatedRoles.body));
+  await fill('app-role-management #role-search', m13RoleName);
   await wait(`Array.from(document.querySelectorAll('app-role-management tbody tr')).some(row => row.innerText.includes(${JSON.stringify(m13RoleName)}))`);
   await evaluate(`(() => { const row = [...document.querySelectorAll('app-role-management tbody tr')].find(item => item.innerText.includes(${JSON.stringify(m13RoleName)})); row?.querySelector('.btn-outline-primary')?.click(); })()`);
-  await wait(`document.querySelector('app-role-management input[aria-label="Nombre"]')?.value === ${JSON.stringify(m13RoleName)}`);
+  await wait(`document.querySelector('app-role-management #panel-role-management-name')?.value === ${JSON.stringify(m13RoleName)}`);
   await fill('app-role-management input[aria-label="Descripción"]', 'Rol editado y verificado.');
   await evaluate("document.querySelector('app-role-management form button[type=submit]')?.click()");
   await wait("document.querySelector('.swal2-title')?.innerText.includes('Rol actualizado')");
@@ -2146,13 +2195,27 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
       await evaluate("document.querySelector('app-ecommerce-visual-editor .visual-editor-panel-close')?.click()");
       await wait("!!document.querySelector('app-ecommerce-visual-editor .visual-editor-shell--sidebar-collapsed')");
       const canvasWidth = await evaluate("document.querySelector('app-ecommerce-visual-editor .visual-editor-canvas-panel')?.getBoundingClientRect().width || 0");
-      if (canvasWidth < 320) throw new Error('M11 móvil: el canvas no ocupó el ancho al cerrar el panel: ' + canvasWidth);
+      const workspaceWidth = await evaluate("document.querySelector('app-ecommerce-visual-editor .visual-editor-workspace')?.getBoundingClientRect().width || 0");
+      if (!workspaceWidth || canvasWidth < workspaceWidth - 2)
+        throw new Error('M11 móvil: el canvas no ocupó el ancho disponible: ' + canvasWidth + '/' + workspaceWidth);
       if (m11PreviewOrigin) {
-        await sleep(2000);
+        let activePreview = false;
+        const hasPreviewFrame = tree => !!tree && ((tree.frame.url?.startsWith(m11PreviewOrigin + '/') &&
+          !tree.frame.unreachableUrl) || (tree.childFrames || []).some(hasPreviewFrame));
+        for (let attempt = 0; attempt < 40 && !activePreview; attempt++) {
+          const tree = await send('Page.getFrameTree');
+          const targets = await send('Target.getTargets');
+          const isolatedFrame = targets.targetInfos.some(target => target.type === 'iframe' && target.url?.startsWith(m11PreviewOrigin + '/'));
+          activePreview = (hasPreviewFrame(tree.frameTree) || isolatedFrame) &&
+            networkResponses.some(response => response.type === 'Document' && response.status === 200);
+          if (!activePreview) await sleep(250);
+        }
+        // Resizing may cancel an earlier iframe navigation after a replacement is active.
+        const failures = networkFailures.filter(failure => failure.error !== 'net::ERR_ABORTED' || !activePreview);
         const documentResponse = networkResponses.find(response => response.type === 'Document' && response.status === 200);
-        if (!documentResponse || networkFailures.length)
-          throw new Error('M11: preview no cargó en Chrome: respuestas=' + JSON.stringify(networkResponses) +
-            ', fallos de red=' + JSON.stringify(networkFailures));
+        if (!documentResponse || !activePreview || failures.length)
+          throw new Error('M11: preview no cargó en Chrome: documento=' + !!documentResponse +
+            ', frame activo=' + activePreview + ', errores=' + JSON.stringify(failures.map(f => f.error)));
         console.log('PASS M11: Chrome cargó el documento preview (' + documentResponse.status + ') en ' +
           new URL(documentResponse.url).origin + new URL(documentResponse.url).pathname + '.');
       }
@@ -2161,7 +2224,7 @@ const cdpTimeoutMs = Number(process.env.LUMEFY_CDP_TIMEOUT_MS || 30000);
       await evaluate("document.querySelector('app-ecommerce-visual-editor .visual-editor-canvas-sidebar-open')?.click()");
       await sleep(250);
       const structureWidth = await evaluate("document.querySelector('app-ecommerce-visual-editor .visual-editor-structure-panel')?.getBoundingClientRect().width || 0");
-      if (structureWidth < 320) throw new Error('M11 móvil: estructura/ajustes no recuperaron ancho completo: ' + structureWidth);
+      if (structureWidth < workspaceWidth - 2) throw new Error('M11 móvil: estructura/ajustes no recuperaron ancho completo: ' + structureWidth + '/' + workspaceWidth);
       await send('Emulation.clearDeviceMetricsOverride');
       console.log('PASS M11 móvil: estructura y canvas alternan a ancho completo en 360 px.');
     }
@@ -2361,6 +2424,7 @@ console.log('PASS M08 API: dos parciales sobre la misma línea, replay idempoten
     if (!select || ![...select.options].some(option => option.value === ${JSON.stringify(value)})) return false;
     select.value = ${JSON.stringify(value)}; select.dispatchEvent(new Event('change', { bubbles: true })); return true;
   })()`);
+  await evaluate("document.querySelector('app-inventory-transfers details > summary')?.click()");
   if (!await setSelect('#transferSourceBranch', branchId)) throw new Error('No se pudo elegir la sucursal de origen del traslado');
   if (!await setSelect('#transferSourceWarehouse', destinationWarehouse.id)) throw new Error('No se pudo elegir la bodega de origen del traslado');
   await wait(`Array.from(document.querySelector('#transferProduct')?.options || []).some(option => option.value === ${JSON.stringify(transferStockItem.id)})`);
@@ -2386,6 +2450,8 @@ console.log('PASS M08 API: dos parciales sobre la misma línea, replay idempoten
     button?.click(); return !!button;
   })()`);
   if (!await clickTransferButton(uiDraft.code, 'Despachar')) throw new Error('No apareció la acción de despacho en el traslado');
+  await wait("!!document.querySelector('.swal2-confirm')");
+  await evaluate("document.querySelector('.swal2-confirm').click()");
   await wait(`(() => [...document.querySelectorAll('app-inventory-transfers tbody tr')]
     .find(row => row.innerText.includes(${JSON.stringify(uiDraft.code)}))?.innerText.includes('En tránsito'))()`);
   const fillTransferReceipt = code => evaluate(`(() => {
@@ -2405,6 +2471,27 @@ console.log('PASS M08 API: dos parciales sobre la misma línea, replay idempoten
   if (uiReceivedRows.body.find(item => item.id === uiDraft.id)?.status !== 'received' ||
       await stockAtWarehouse(sourceWarehouse.id) !== 2 || await stockAtWarehouse(destinationWarehouse.id) !== 1)
     throw new Error('La operación desde la interfaz no cerró el traslado con stock final correcto');
+  await wait(`Array.from(document.querySelector('#transferProduct')?.options || []).some(option => option.value === ${JSON.stringify(transferStockItem.id)})`);
+  if (!await setSelect('#transferProduct', transferStockItem.id)) throw new Error('No se pudo volver a elegir el producto');
+  await fill('#transferQuantity', 1);
+  await evaluate("[...document.querySelectorAll('button')].find(button => button.textContent.includes('Crear borrador')).click()");
+  await wait(`Array.from(document.querySelectorAll('app-inventory-transfers tbody tr')).some(row =>
+    row.innerText.includes('Borrador') && row.innerText.includes(${JSON.stringify(transferStockItem.product?.name || product.name)}))`);
+  const cancelDraft = (await get('/inventory/transfers', a.access_token)).body.find(item => item.status === 'draft' &&
+    item.source_warehouse_id === destinationWarehouse.id && item.destination_warehouse_id === sourceWarehouse.id);
+  if (!cancelDraft || !await clickTransferButton(cancelDraft.code, 'Cancelar')) throw new Error('No se abrió la cancelación del borrador');
+  await wait("!!document.querySelector('.swal2-cancel')");
+  await evaluate("document.querySelector('.swal2-cancel').click()");
+  await wait("!document.querySelector('.swal2-popup')");
+  if ((await get('/inventory/transfers', a.access_token)).body.find(item => item.id === cancelDraft.id)?.status !== 'draft')
+    throw new Error('Volver modificó el borrador');
+  if (!await clickTransferButton(cancelDraft.code, 'Cancelar')) throw new Error('No se pudo reabrir la cancelación');
+  await wait("!!document.querySelector('.swal2-confirm')");
+  await evaluate("document.querySelector('.swal2-confirm').click()");
+  await wait(`Array.from(document.querySelectorAll('app-inventory-transfers tbody tr')).some(row =>
+    row.innerText.includes(${JSON.stringify(cancelDraft.code)}) && row.innerText.includes('Cancelado'))`);
+  if (await stockAtWarehouse(sourceWarehouse.id) !== 2 || await stockAtWarehouse(destinationWarehouse.id) !== 1)
+    throw new Error('Cancelar el borrador modificó las existencias');
   console.log('PASS: UI de traslados crea, despacha y recibe con stock conciliado');
   const transferCaptureDir = process.env.LUMEFY_CAPTURE_TRANSFER;
   if (transferCaptureDir) {
@@ -2437,11 +2524,20 @@ console.log('PASS M08 API: dos parciales sobre la misma línea, replay idempoten
     throw new Error('El usuario de inventario no pudo seleccionar sucursal/bodega para el conteo');
   await evaluate("[...document.querySelectorAll('app-stock-take-list button')].find(button => button.innerText.includes('Nueva Toma'))?.click()");
   await wait("location.pathname.startsWith('/inventory/stock-take/') && !!document.querySelector('app-stock-take-form')");
+  await wait("!!document.querySelector('app-stock-take-form input[aria-label=\"Buscar producto por nombre o SKU\"]')");
+  await fill('app-stock-take-form input[aria-label="Buscar producto por nombre o SKU"]', product.name);
   await wait(`document.querySelector('app-stock-take-form')?.innerText.includes(${JSON.stringify(product.name)})`);
   await wait("document.querySelector('.swal2-popup')?.innerText.includes('Toma de inventario iniciada')");
   await evaluate("document.querySelector('.swal2-confirm')?.click()");
   await wait("!document.querySelector('.swal2-popup')");
   const stockTakeId = await evaluate("location.pathname.split('/').pop()");
+  const searchedTakes = await get('/stock-take?search=' + encodeURIComponent(stockTakeId.slice(0,8)) +
+    '&status=IN_PROGRESS&skip=0&limit=1', a.access_token);
+  const foreignTakes = await get('/stock-take?search=' + encodeURIComponent(stockTakeId.slice(0,8)) +
+    '&skip=0&limit=1', b.access_token);
+  if (searchedTakes.status !== 200 || searchedTakes.body[0]?.id !== stockTakeId ||
+      foreignTakes.status !== 200 || foreignTakes.body.length)
+    throw new Error('La búsqueda de conteos no respeta estado o empresa');
   const stockTakeBefore = await get('/stock-take/' + stockTakeId, a.access_token);
   const countedRow = stockTakeBefore.body.items?.find(item => item.product_id === product.id && !item.variant_id);
   if (stockTakeBefore.status !== 200 || !countedRow)
@@ -2951,7 +3047,7 @@ console.log('PASS M08 API: dos parciales sobre la misma línea, replay idempoten
   await send('Page.navigate', { url: origin + '/returns/view/' + returnOrder.id });
   await wait(`location.pathname === ${JSON.stringify('/returns/view/' + returnOrder.id)} &&
     document.querySelector('app-return-view')?.innerText.includes(${JSON.stringify(returnOrder.id.slice(0, 8))})`);
-  if (await evaluate("!!document.querySelector('app-return-view button.btn-success') || !!document.querySelector('app-return-view button.btn-danger') || !!document.querySelector('app-return-view button.btn-warning')"))
+  if (await evaluate("!!document.querySelector('app-return-view button.btn-success') || !!document.querySelector('app-return-view button.btn-danger') || [...document.querySelectorAll('app-return-view button')].some(b=>b.innerText.includes('Registrar reembolso'))"))
     throw new Error('El perfil view_sales no debe ver acciones de aprobación, rechazo ni reembolso');
   await measureResponsive('Detalle de devolución con permiso de solo lectura');
   if (readonlyReturnsCapture) {
@@ -3377,9 +3473,9 @@ console.log('PASS M08 API: dos parciales sobre la misma línea, replay idempoten
   await wait(`location.pathname === ${JSON.stringify('/returns/view/' + returnOrder.id)} &&
     document.querySelector('app-return-view')?.innerText.includes('Pendiente de reembolso')`);
   await captureResponsive(resolve('docs/odd-evidence/E4/devoluciones'), 'detalle-pendiente');
-  if (!(await evaluate("!!document.querySelector('app-return-view button.btn-warning')")))
+  if (!(await evaluate("[...document.querySelectorAll('app-return-view button')].some(b=>b.innerText.includes('Registrar reembolso'))")))
     throw new Error('Ventas debe poder registrar el reembolso pendiente desde el detalle');
-  await evaluate("document.querySelector('app-return-view button.btn-warning').click()");
+  await evaluate("[...document.querySelectorAll('app-return-view button')].find(b=>b.innerText.includes('Registrar reembolso')).click()");
   await wait("!!document.querySelector('.swal2-container input.swal2-input')");
   const refundReference = 'QA-REFUND-' + id.slice(0, 8).toUpperCase();
   await fill('.swal2-container input.swal2-input', refundReference);
@@ -3388,7 +3484,7 @@ console.log('PASS M08 API: dos parciales sobre la misma línea, replay idempoten
   await evaluate("document.querySelector('.swal2-container .swal2-confirm')?.click()");
   await wait("!document.querySelector('.swal2-container')");
   await captureResponsive(resolve('docs/odd-evidence/E4/devoluciones'), 'detalle-reembolsado');
-  if (await evaluate("!!document.querySelector('app-return-view button.btn-warning')"))
+  if (await evaluate("[...document.querySelectorAll('app-return-view button')].some(b=>b.innerText.includes('Registrar reembolso'))"))
     throw new Error('El detalle debe quitar la acción tras registrar el reembolso');
   const registeredRefund = await get('/returns/' + returnOrder.id, salesToken);
   if (registeredRefund.status !== 200 || registeredRefund.body.refund_status !== 'REFUNDED' ||

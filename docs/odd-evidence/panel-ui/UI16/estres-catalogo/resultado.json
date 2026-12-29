@@ -1,0 +1,62 @@
+{
+  "verified": true,
+  "staleRejected": true,
+  "options": 120,
+  "firstPage": 100,
+  "lastSelected": "CAT-119",
+  "requests": [
+    {
+      "term": "",
+      "skip": 0
+    },
+    {
+      "term": "LENTO",
+      "skip": 0
+    },
+    {
+      "term": "RAPIDO",
+      "skip": 0
+    },
+    {
+      "term": "CATALOGO",
+      "skip": 0
+    },
+    {
+      "term": "",
+      "skip": 0
+    },
+    {
+      "term": "CATALOGO",
+      "skip": 0
+    },
+    {
+      "term": "",
+      "skip": 0
+    },
+    {
+      "term": "CATALOGO",
+      "skip": 0
+    },
+    {
+      "term": "",
+      "skip": 0
+    },
+    {
+      "term": "CATALOGO",
+      "skip": 0
+    },
+    {
+      "term": "CATALOGO",
+      "skip": 100
+    },
+    {
+      "term": "",
+      "skip": 0
+    }
+  ],
+  "widths": [
+    360,
+    768,
+    1440
+  ]
+}

@@ -82,11 +82,14 @@ export class ProductService {
 
     private apiUrl = `${environment.apiUrl}/products`;
 
-    getProducts(search = '', skip = 0, limit = 100): Observable<Product[]> {
-        return this.http.get<Product[]>(this.apiUrl, { params: { search, skip, limit } });
+    getProducts(search = '', skip = 0, limit = 100, suppressError = false): Observable<Product[]> {
+        return this.http.get<Product[]>(this.apiUrl, { params: { search, skip, limit },
+            headers: suppressError ? { 'X-Suppress-Error': 'true' } : undefined });
     }
 
-    getProductsForPriceList(): Observable<Product[]> {
-        return this.http.get<Product[]>(`${this.apiUrl}?limit=10000`);
+    getProductById(id: string): Observable<Product> {
+        return this.http.get<Product>(`${this.apiUrl}/${encodeURIComponent(id)}`, { headers: { 'X-Suppress-Error': 'true' } });
     }
+
+
 }

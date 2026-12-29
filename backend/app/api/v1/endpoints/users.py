@@ -2,7 +2,7 @@ from typing import Any, List
 from uuid import UUID
 from fastapi import APIRouter, Body, Depends, HTTPException, Query
 from fastapi.encoders import jsonable_encoder
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import selectinload, joinedload
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.core import auth
@@ -51,8 +51,9 @@ async def read_user_me(
 @router.get("/", response_model=List[schemas.User])
 async def read_users(
     db: AsyncSession = Depends(get_db),
-    skip: int = 0,
-    limit: int = 100,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1, le=500),
+    search: str | None = Query(None, max_length=120),
     current_user: User = Depends(PermissionChecker("manage_users")),
 ) -> Any:
     """
@@ -64,9 +65,12 @@ async def read_users(
             User.company_id == current_user.company_id,
             User.is_superuser.is_(False),
         )
-        .offset(skip)
-        .limit(limit)
     )
+    if search and search.strip():
+        term = search.strip()
+        query = query.where(or_(User.full_name.icontains(term, autoescape=True), User.email.icontains(term, autoescape=True),
+            User.role.has(Role.name.icontains(term, autoescape=True))))
+    query = query.order_by(User.full_name, User.id).offset(skip).limit(limit)
     result = await db.execute(query)
     # unique() is recommended with joinedload even for M2O to be safe/consistent
     return result.scalars().unique().all()
@@ -81,11 +85,9 @@ async def read_user(
     """
     Get user by ID.
     """
-    query = select(User).where(
-        User.id == user_id, 
-        User.company_id == current_user.company_id,
-        User.is_superuser.is_(False),
-    )
+    query = select(User).where(User.id == user_id, User.company_id == current_user.company_id)
+    if current_user.id != user_id:
+        query = query.where(User.is_superuser.is_(False))
     
     result = await db.execute(query)
     user = result.scalars().first() # Use scalar/first
@@ -200,11 +202,9 @@ async def update_user(
     elif "role_id" in user_in.model_dump(exclude_unset=True):
         raise HTTPException(status_code=403, detail="No puedes cambiar tu propio rol")
 
-    query = select(User).where(
-        User.id == user_id, 
-        User.company_id == current_user.company_id,
-        User.is_superuser.is_(False),
-    )
+    query = select(User).where(User.id == user_id)
+    if current_user.id != user_id:
+        query = query.where(User.company_id == current_user.company_id, User.is_superuser.is_(False))
     result = await db.execute(query)
     user = result.scalar_one_or_none()
     

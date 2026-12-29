@@ -1,0 +1,4 @@
+PASS: perfil propio de plataforma actualizado sin habilitar edición de otros usuarios
+PASS M13: CRUD de usuarios y roles coincide con permisos acumulados y aísla usuarios de otro tenant
+PASS: historial de pedidos del cliente paginado y aislado por empresa
+PASS: traslado draft→dispatch→recepción parcial→final, stock por bodega, etiquetas e aislamiento entre empresas

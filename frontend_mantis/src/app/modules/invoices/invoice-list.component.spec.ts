@@ -1,6 +1,6 @@
 import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { PermissionService } from '../../core/services/permission.service';
@@ -11,6 +11,31 @@ import { SaleService } from '../../core/services/sale.service';
 import { PurchaseService } from '../../core/services/purchase.service';
 
 describe('InvoiceListComponent loading states', () => {
+  it('debounces search and ignores responses for earlier filters', () => {
+    vi.useFakeTimers();
+    try {
+      const old = new Subject<Invoice[]>(), current = new Subject<Invoice[]>();
+      const list = vi.fn().mockReturnValueOnce(old).mockReturnValueOnce(current);
+      TestBed.configureTestingModule({ providers: [
+        { provide: PermissionService, useValue: { hasPermission: () => true } },
+        { provide: AuthService, useValue: { currentCompanyValue: { currency: 'COP' } } },
+        { provide: InvoiceService, useValue: { list } },
+        { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } }
+      ] });
+      const component = TestBed.runInInjectionContext(() => new InvoiceListComponent());
+      component.loadInvoices();
+      component.searchInvoices('FAC');
+      component.searchInvoices('FAC-52');
+      old.next([{ id: 'old' } as Invoice]);
+      expect(component.invoices).toEqual([]);
+      vi.advanceTimersByTime(300);
+      expect(list).toHaveBeenLastCalledWith(undefined, undefined, 0, 100, 'FAC-52');
+      current.next([{ id: 'new', sale_id: 'sale-1' } as Invoice]);
+      expect(component.invoices[0].id).toBe('new');
+      expect(component.sourceAlreadyInvoiced('sale-1', 'SALE')).toBe(true);
+      component.ngOnDestroy();
+    } finally { vi.useRealTimers(); }
+  });
   it('preserves filters and distinguishes request failure from a successful empty result', async () => {
     const service = { list: vi.fn().mockReturnValueOnce(throwError(() => new Error('offline'))).mockReturnValueOnce(of([])) };
     await TestBed.configureTestingModule({ providers: [
@@ -28,7 +53,7 @@ describe('InvoiceListComponent loading states', () => {
     expect(component.hasLoaded).toBe(false);
 
     component.loadInvoices();
-    expect(service.list).toHaveBeenLastCalledWith('SALE', 'POSTED', 0, 100);
+    expect(service.list).toHaveBeenLastCalledWith('SALE', 'POSTED', 0, 100, '');
     expect(component.loadError).toBe('');
     expect(component.hasLoaded).toBe(true);
     expect(component.invoices).toEqual([]);
@@ -55,7 +80,7 @@ describe('InvoiceListComponent permissions', () => {
     expect(component.invoiceTypes).toEqual(expected);
     if (expected.length === 1) {
       expect(component.sourceType).toBe(expected[0]);
-      expect(list).toHaveBeenCalledWith(expected[0], undefined, 0, 100);
+      expect(list).toHaveBeenCalledWith(expected[0], undefined, 0, 100, '');
     }
   });
 });
@@ -75,7 +100,7 @@ describe('InvoiceListComponent pagination', () => {
     component.loadInvoices();
     expect(component.hasMore).toBe(true);
     component.loadMoreInvoices();
-    expect(list).toHaveBeenLastCalledWith(undefined, undefined, 100, 100);
+    expect(list).toHaveBeenLastCalledWith(undefined, undefined, 100, 100, '');
     expect(component.invoices).toHaveLength(101);
     expect(component.hasMore).toBe(false);
   });
@@ -149,6 +174,8 @@ describe('InvoiceListComponent source lookup', () => {
     const component = await sourceComponent(vi.fn(), vi.fn());
     component.invoices = [{ id: 'invoice-1', number: 'FV-1', type: 'SALE', status: 'DRAFT', sale_id: 'sale-1',
       issue_date: '2026-12-22', total: 10, amount_paid: 0, items: [], payments: [] } as Invoice];
+    vi.mocked(TestBed.inject(InvoiceService).list).mockReturnValue(of(component.invoices));
+    component.loadInvoices();
     expect(component.sourceAlreadyInvoiced('sale-1', 'SALE')).toBe(true);
     expect(component.sourceAlreadyInvoiced('purchase-1', 'PURCHASE')).toBe(false);
   });

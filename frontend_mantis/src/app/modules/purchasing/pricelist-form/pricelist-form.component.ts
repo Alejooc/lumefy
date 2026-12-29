@@ -1,26 +1,43 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { PanelFormActionsDirective } from '../../../theme/shared/components/panel-layout.directives';
+import { PanelFormDirective } from '../../../theme/shared/components/panel-form.directive';
+import { PanelActionDirective } from '../../../theme/shared/components/panel-action.directive';
+import { PanelHeaderComponent } from '../../../theme/shared/components/panel-header.component';
+import { Component, DestroyRef, HostListener, OnInit, inject } from '@angular/core';
 
-import { FormBuilder, FormGroup, FormArray, ReactiveFormsModule, Validators, FormsModule } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup, FormArray, ReactiveFormsModule, Validators, FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { forkJoin, of } from 'rxjs';
+import { catchError, forkJoin, of, Subject, switchMap, timer } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { PriceList, PriceListItem, PriceListService, PriceListSourceRule, PriceListSourceRulePayload } from '../../../core/services/pricelist.service';
 import { ProductService, Product } from '../../../core/services/product.service';
 import { IntegrationService, IntegrationSource } from '../../../core/services/integration.service';
-import Swal from 'sweetalert2';
+import Swal from 'src/app/theme/shared/services/panel-alert';
 
 @Component({
     selector: 'app-pricelist-form',
     standalone: true,
-    imports: [ReactiveFormsModule, FormsModule, RouterModule],
+    imports: [NgSelectModule, PanelFormActionsDirective, PanelFormDirective, PanelActionDirective, PanelHeaderComponent, ReactiveFormsModule, FormsModule, RouterModule],
     templateUrl: './pricelist-form.component.html',
     styleUrls: ['./pricelist-form.component.scss']
 })
 export class PriceListFormComponent implements OnInit {
     priceListForm: FormGroup;
     products: Product[] = [];
+    readonly remoteProductMatch = () => true;
+    readonly productTerms = new Subject<string>();
+    productSearching = false;
+    productSearchError = false;
+    productRestoreError = false;
+    private productTerm = '';
+    private readonly selectedProducts = new Map<string, Product>();
+    private readonly destroyRef = inject(DestroyRef);
     isEditMode = false;
     priceListId: string | null = null;
     loading = false;
+    recordLoaded = true;
+    loadError = '';
+    private loadRequest = 0;
     error = '';
     sources: IntegrationSource[] = [];
     globalPercent = 0;
@@ -62,7 +79,22 @@ export class PriceListFormComponent implements OnInit {
     }
 
     ngOnInit() {
-        this.loadProducts();
+        this.productTerms.pipe(
+            switchMap(term => {
+                this.productTerm = term;
+                this.productSearching = true;
+                this.productSearchError = false;
+                return timer(term.trim() ? 200 : 0).pipe(
+                    switchMap(() => this.productService.getProducts(term.trim(), 0, 50, true)),
+                    catchError(() => { this.productSearchError = true; return of([] as Product[]); })
+                );
+            }),
+            takeUntilDestroyed(this.destroyRef)
+        ).subscribe(products => {
+            this.productSearching = false;
+            this.products = [...new Map([...this.selectedProducts, ...products.map(p => [p.id, p] as const)]).values()];
+        });
+        this.productTerms.next('');
         this.integrationService.listSources().subscribe({ next: (sources) => this.sources = sources.filter((source) => source.is_active) });
         this.route.paramMap.subscribe(params => {
             this.priceListId = params.get('id');
@@ -73,12 +105,41 @@ export class PriceListFormComponent implements OnInit {
         });
     }
 
-    loadProducts() {
-        this.productService.getProductsForPriceList().subscribe(data => this.products = data);
+    retryProductSearch(): void { this.productTerms.next(this.productTerm); }
+
+    rememberProduct(product: Product | null): void {
+        if (product) this.selectedProducts.set(product.id, product);
+    }
+
+    productChanged(item: AbstractControl, product: Product | null): void {
+        this.rememberProduct(product);
+        item.get('variant_id')?.setValue(null);
+        item.markAsDirty();
+    }
+
+    retryRestoreProducts(): void {
+        this.restoreProducts(this.items.controls.map(item => item.get('product_id')?.value as string));
+    }
+
+    private restoreProducts(ids: string[]): void {
+        this.productRestoreError = false;
+        for (const id of new Set(ids.filter(Boolean))) {
+            this.productService.getProductById(id).pipe(catchError(() => of(null)), takeUntilDestroyed(this.destroyRef))
+                .subscribe(product => {
+                    if (!product) { this.productRestoreError = true; return; }
+                    this.rememberProduct(product);
+                    this.products = [...new Map([...this.products, product].map(p => [p.id, p])).values()];
+                });
+        }
     }
 
     loadPriceList(id: string) {
-        this.priceListService.getPriceList(id).subscribe(pl => {
+        const request = ++this.loadRequest;
+        this.recordLoaded = false;
+        this.loadError = '';
+        this.loading = true;
+        this.priceListService.getPriceList(id, true).subscribe({ next: pl => {
+            if (request !== this.loadRequest || id !== this.priceListId) return;
             this.priceListForm.patchValue({
                 name: pl.name,
                 type: pl.type,
@@ -99,10 +160,20 @@ export class PriceListFormComponent implements OnInit {
             pl.items?.forEach(item => {
                 this.items.push(this.createItemGroup(item));
             });
+            this.restoreProducts((pl.items || []).map(item => item.product_id));
             this.sourceRules = (pl.source_rules || []).map(rule => ({ ...rule }));
             this.removedSourceRuleIds.clear();
-        });
+            this.priceListForm.markAsPristine();
+            this.recordLoaded = true;
+            this.loading = false;
+        }, error: () => {
+            if (request !== this.loadRequest || id !== this.priceListId) return;
+            this.loading = false;
+            this.loadError = 'No se pudo cargar la lista de precios.';
+        } });
     }
+
+    retryLoad(): void { if (this.priceListId) this.loadPriceList(this.priceListId); }
 
     createItemGroup(item?: PriceListItem): FormGroup {
         return this.fb.group({
@@ -114,14 +185,25 @@ export class PriceListFormComponent implements OnInit {
         });
     }
 
+    get isSaving(): boolean { return this.loading || this.importing; }
+    hasUnsavedChanges(): boolean { return this.priceListForm.dirty; }
+    markDraftChanged(): void { this.priceListForm.markAsDirty(); }
+
+    @HostListener('window:beforeunload', ['$event'])
+    beforeUnload(event: BeforeUnloadEvent): void {
+        if (this.hasUnsavedChanges() || this.isSaving) { event.preventDefault(); event.returnValue = ''; }
+    }
+
     addItem() {
         this.items.push(this.createItemGroup());
+        this.markDraftChanged();
     }
 
     removeItem(index: number) {
         const id = this.items.at(index).get('id')?.value as string | null;
         if (id) this.removedItemIds.add(id);
         this.items.removeAt(index);
+        this.markDraftChanged();
     }
 
     addSourceRule(): void {
@@ -134,12 +216,14 @@ export class PriceListFormComponent implements OnInit {
             rounding_step: 0,
             min_margin_percent: null
         });
+        this.markDraftChanged();
     }
 
     removeSourceRule(index: number): void {
         const rule = this.sourceRules[index];
         if (rule?.id) this.removedSourceRuleIds.add(rule.id);
         this.sourceRules.splice(index, 1);
+        this.markDraftChanged();
     }
 
     private validateSourceRules(): string | null {
@@ -182,7 +266,7 @@ export class PriceListFormComponent implements OnInit {
     }
 
     onSubmit() {
-        if (this.priceListForm.invalid) return;
+        if (this.isSaving || (this.isEditMode && !this.recordLoaded) || this.priceListForm.invalid) return;
         const sourceRuleError = this.validateSourceRules();
         if (sourceRuleError) {
             Swal.fire('Revisa las reglas', sourceRuleError, 'warning');
@@ -226,6 +310,7 @@ export class PriceListFormComponent implements OnInit {
                     forkJoin(itemRequests.length ? itemRequests : [of(null)]).subscribe({
                         next: () => {
                             this.loading = false;
+                            this.priceListForm.markAsPristine();
                             Swal.fire('Guardado', 'Lista de precios actualizada correctamente.', 'success').then(() => this.router.navigate(['/purchasing/pricelists']));
                         },
                         error: (err) => {
@@ -240,20 +325,22 @@ export class PriceListFormComponent implements OnInit {
                 }
             });
         } else {
-            this.priceListService.createPriceList(formVal).subscribe({
-                next: (created) => {
-                    const ruleRequests = this.sourceRuleRequests(created.id);
-                    forkJoin(ruleRequests.length ? ruleRequests : [of(null)]).subscribe({
-                        next: () => {
-                            this.loading = false;
-                            Swal.fire('Creado', 'Lista de precios creada correctamente.', 'success').then(() => {
-                                this.router.navigate(['/purchasing/pricelists']);
-                            });
-                        },
-                        error: (err) => {
-                            this.loading = false;
-                            Swal.fire('Advertencia', 'La lista se creó, pero no se pudieron guardar todas las reglas por proveedor: ' + (err.error?.detail || err.message), 'warning');
-                        }
+            const payload = {
+                ...formVal,
+                items: this.items.controls.map(control => {
+                    const value = control.value;
+                    return { product_id: value.product_id, variant_id: value.variant_id || null,
+                        min_quantity: Number(value.min_quantity || 0),
+                        price: value.price === '' || value.price == null ? null : Number(value.price) };
+                }),
+                source_rules: formVal.type === 'SALE' ? this.sourceRules.map(rule => this.sourceRulePayload(rule)) : []
+            };
+            this.priceListService.createPriceList(payload).subscribe({
+                next: () => {
+                    this.loading = false;
+                    this.priceListForm.markAsPristine();
+                    Swal.fire('Creado', 'Lista de precios creada correctamente.', 'success').then(() => {
+                        this.router.navigate(['/purchasing/pricelists']);
                     });
                 },
                 error: (err) => {

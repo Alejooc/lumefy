@@ -1,0 +1,20 @@
+{
+  "verified": true,
+  "results": [
+    {
+      "role": "ADMINISTRADOR",
+      "categorySearch": true,
+      "selection": true
+    },
+    {
+      "role": "GERENCIA",
+      "categorySearch": true,
+      "selection": true
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "categorySearch": true,
+      "selection": true
+    }
+  ]
+}

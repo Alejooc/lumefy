@@ -1,0 +1,53 @@
+{
+  "verified": true,
+  "variantDirty": true,
+  "stay": true,
+  "discard": true,
+  "roles": [
+    {
+      "role": "ADMINISTRADOR",
+      "allowed": true,
+      "dirtyProtected": true
+    },
+    {
+      "role": "GERENCIA",
+      "allowed": true,
+      "dirtyProtected": true
+    },
+    {
+      "role": "CAJA",
+      "allowed": false,
+      "dirtyProtected": false
+    },
+    {
+      "role": "SUPERVISOR",
+      "allowed": false,
+      "dirtyProtected": false
+    },
+    {
+      "role": "LOGISTICA",
+      "allowed": false,
+      "dirtyProtected": false
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "allowed": true,
+      "dirtyProtected": true
+    },
+    {
+      "role": "REPORTES",
+      "allowed": false,
+      "dirtyProtected": false
+    },
+    {
+      "role": "PLATAFORMA",
+      "allowed": false,
+      "dirtyProtected": false
+    },
+    {
+      "role": "SIN_PERMISOS",
+      "allowed": false,
+      "dirtyProtected": false
+    }
+  ]
+}

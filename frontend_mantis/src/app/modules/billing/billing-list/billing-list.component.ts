@@ -1,3 +1,5 @@
+import { PanelTableDirective } from '../../../theme/shared/components/panel-table.directive';
+import { PanelHeaderComponent } from '../../../theme/shared/components/panel-header.component';
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
@@ -42,7 +44,7 @@ type PlanResourceUsage = {
 @Component({
     selector: 'app-billing-list',
     standalone: true,
-    imports: [CommonModule, SharedModule, RouterModule],
+    imports: [PanelTableDirective, PanelHeaderComponent, CommonModule, SharedModule, RouterModule],
     templateUrl: './billing-list.component.html',
     styleUrls: ['./billing-list.component.scss']
 })
@@ -51,6 +53,23 @@ export class BillingListComponent implements OnInit {
     readonly authService = inject(AuthService);
     subscription: SubscriptionSummary | null = null;
     records: BillingRecord[] = [];
+    billingSearch = '';
+    billingPage = 0;
+    readonly billingPageSize = 10;
+    get filteredRecords(): BillingRecord[] {
+      const term = this.billingSearch.trim().toLocaleLowerCase();
+      return this.records.filter(record => !term || [
+        record.plan_code, record.status, record.reference, record.period_start, record.period_end
+      ].join(' ').toLocaleLowerCase().includes(term));
+    }
+    get billingPages(): number { return Math.max(1, Math.ceil(this.filteredRecords.length / this.billingPageSize)); }
+    get visibleRecords(): BillingRecord[] {
+      return this.filteredRecords.slice(this.billingPage * this.billingPageSize, (this.billingPage + 1) * this.billingPageSize);
+    }
+    filterBilling(event: Event): void { this.billingSearch = (event.target as HTMLInputElement).value; this.billingPage = 0; }
+    changeBillingPage(delta: number): void {
+      this.billingPage = Math.min(this.billingPages - 1, Math.max(0, this.billingPage + delta));
+    }
     resourceUsage: PlanResourceUsage[] = [];
     loading = true;
     billingLoading = true;
@@ -125,6 +144,7 @@ export class BillingListComponent implements OnInit {
       this.api.get<BillingRecord[]>('/companies/me/billing').subscribe({
         next: (records) => {
           this.records = records;
+          this.billingPage = 0;
           this.billingLoading = false;
         },
         error: (err) => {

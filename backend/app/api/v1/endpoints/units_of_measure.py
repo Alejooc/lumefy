@@ -1,9 +1,10 @@
-from typing import Any, List
-from fastapi import APIRouter, Depends, HTTPException
+from typing import Annotated, Any, List
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import or_, select
 
 from app.core.database import get_db
+from app.core.text_search import accent_insensitive_contains
 from app.models.unit_of_measure import UnitOfMeasure
 from app.models.product import Product
 from app.models.user import User
@@ -16,6 +17,9 @@ router = APIRouter()
 @router.get("/", response_model=List[schemas.UnitOfMeasure])
 @router.get("", response_model=List[schemas.UnitOfMeasure], include_in_schema=False)
 async def list_units(
+    search: Annotated[str | None, Query(max_length=120)] = None,
+    skip: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int | None, Query(ge=1, le=200)] = None,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(PermissionChecker("view_products")),
 ) -> Any:
@@ -23,6 +27,11 @@ async def list_units(
         UnitOfMeasure.company_id == current_user.company_id,
         UnitOfMeasure.is_active == True
     )
+    if search and search.strip():
+        query = query.where(or_(accent_insensitive_contains(UnitOfMeasure.name, search), accent_insensitive_contains(UnitOfMeasure.abbreviation, search)))
+    query = query.order_by(UnitOfMeasure.name, UnitOfMeasure.id).offset(skip)
+    if limit is not None:
+        query = query.limit(limit)
     result = await db.execute(query)
     return result.scalars().all()
 

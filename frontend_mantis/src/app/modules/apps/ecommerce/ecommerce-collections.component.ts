@@ -1,3 +1,7 @@
+import { PanelTableDirective } from '../../../theme/shared/components/panel-table.directive';
+import { PanelPaginationComponent } from '../../../theme/shared/components/panel-pagination.component';
+import { PanelActionDirective } from '../../../theme/shared/components/panel-action.directive';
+import { PanelHeaderComponent } from '../../../theme/shared/components/panel-header.component';
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -22,7 +26,7 @@ import { SweetAlertService } from 'src/app/theme/shared/services/sweet-alert.ser
 @Component({
   selector: 'app-ecommerce-collections',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [PanelTableDirective, PanelPaginationComponent, PanelActionDirective, PanelHeaderComponent, CommonModule, FormsModule],
   templateUrl: './ecommerce-collections.component.html',
   styleUrls: ['./ecommerce-shared.component.scss', './ecommerce-collections.component.scss']
 })
@@ -65,6 +69,14 @@ export class EcommerceCollectionsComponent implements OnInit, OnDestroy {
   selectedCollectionId = '';
   form: Partial<StoreCollection> = this.createForm();
   collectionSearch = '';
+  private appliedSearch = '';
+  private collectionRequest = 0;
+  private savedForm = '';
+  private savedRules = '';
+  page = 0;
+  readonly pageSize = 25;
+  hasNext = false;
+  listError = '';
   ruleDraft: StoreCollectionRule = this.createRuleDraft();
   ruleSaving = false;
   readonly ruleFields: Array<{ value: CollectionRuleField; label: string; description: string }> = [
@@ -101,13 +113,7 @@ export class EcommerceCollectionsComponent implements OnInit, OnDestroy {
   selectedLinkedProductIds: string[] = [];
 
   get filteredCollections(): StoreCollection[] {
-    const query = this.collectionSearch.trim().toLowerCase();
-    if (!query) return this.collections;
-    return this.collections.filter((collection) =>
-      [collection.name, collection.slug, collection.description]
-        .filter(Boolean)
-        .some((value) => String(value).toLowerCase().includes(query))
-    );
+    return this.collections;
   }
 
   get rulePreviewIsAvailable(): boolean {
@@ -195,10 +201,14 @@ export class EcommerceCollectionsComponent implements OnInit, OnDestroy {
   onStorefrontChange(): void {
     this.context.setSelectedStorefrontId(this.selectedStorefrontId);
     this.resetSelection();
+    this.page = 0;
+    this.collectionSearch = this.appliedSearch = '';
     this.loadCollections();
   }
 
   loadCollections(): void {
+    const request = ++this.collectionRequest;
+    this.listError = '';
     if (!this.selectedStorefrontId) {
       this.productsRequestId += 1;
       this.collections = [];
@@ -209,9 +219,11 @@ export class EcommerceCollectionsComponent implements OnInit, OnDestroy {
       return;
     }
     this.loading = true;
-    this.storefrontService.getCollections(this.selectedStorefrontId).subscribe({
+    this.storefrontService.searchCollections(this.selectedStorefrontId, this.appliedSearch, this.page * this.pageSize, this.pageSize + 1).subscribe({
       next: (collections) => {
-        this.collections = collections;
+        if (request !== this.collectionRequest) return;
+        this.hasNext = collections.length > this.pageSize;
+        this.collections = collections.slice(0, this.pageSize);
         if (this.viewMode === 'list') {
           this.publishedProducts = [];
         }
@@ -219,10 +231,23 @@ export class EcommerceCollectionsComponent implements OnInit, OnDestroy {
         this.loading = false;
       },
       error: (err) => {
+        if (request !== this.collectionRequest) return;
         this.loading = false;
-        this.swal.error('Error', err?.error?.detail || 'No se pudo cargar la data de colecciones.');
+        this.listError = err?.error?.detail || 'No se pudieron cargar las colecciones.';
       }
     });
+  }
+
+  searchCollections(): void {
+    this.appliedSearch = this.collectionSearch.trim();
+    this.page = 0;
+    this.loadCollections();
+  }
+
+  changePage(delta: number): void {
+    if (this.loading || this.page + delta < 0 || (delta > 0 && !this.hasNext)) return;
+    this.page += delta;
+    this.loadCollections();
   }
 
   openCollection(collectionId: string): void {
@@ -231,6 +256,8 @@ export class EcommerceCollectionsComponent implements OnInit, OnDestroy {
     this.selectedCollectionId = collectionId;
     const selected = this.collections.find((item) => item.id === collectionId);
     this.form = selected ? { ...selected } : this.createForm();
+    this.savedForm = JSON.stringify(this.form);
+    this.savedRules = '[]';
     this.rules = [];
     this.collectionRulesLoading = false;
     this.collectionRulesLoadError = '';
@@ -292,6 +319,7 @@ export class EcommerceCollectionsComponent implements OnInit, OnDestroy {
       next: (rules) => {
         if (requestId !== this.collectionRulesRequestId || this.selectedCollectionId !== collectionId) return;
         this.rules = rules.map((rule, index) => ({ ...rule, position: index }));
+        this.savedRules = JSON.stringify(this.rules);
         this.collectionRulesLoading = false;
         this.scheduleRulePreview(0);
       },
@@ -325,6 +353,8 @@ export class EcommerceCollectionsComponent implements OnInit, OnDestroy {
 
   startNewCollection(): void {
     this.resetSelection();
+    this.savedForm = JSON.stringify(this.form);
+    this.savedRules = '[]';
     this.rules = [];
     this.ruleDraft = this.createRuleDraft();
     this.resetRulePreview();
@@ -333,7 +363,11 @@ export class EcommerceCollectionsComponent implements OnInit, OnDestroy {
   }
 
   save(): void {
-    if (!this.selectedStorefrontId) return;
+    if (!this.selectedStorefrontId || this.saving) return;
+    if (!this.form.name?.trim() || !this.form.slug?.trim()) {
+      this.swal.warning('Datos incompletos', 'Indica el nombre y el identificador de la colección.');
+      return;
+    }
     if (this.selectedCollectionId && (this.collectionRulesLoading || this.collectionRulesLoadError)) {
       this.swal.warning('Reglas no verificadas', 'Recupera las reglas de la colección antes de guardar para evitar reemplazarlas por una lista incompleta.');
       return;
@@ -353,7 +387,8 @@ export class EcommerceCollectionsComponent implements OnInit, OnDestroy {
         this.selectedCollectionId = collection.id;
         this.form = { ...collection };
         this.viewMode = 'detail';
-        this.showConfigPanel = false;
+        this.savedForm = JSON.stringify(this.form);
+        this.showConfigPanel = true;
         this.showAddProductsModal = false;
         this.persistRules(collection.id);
       },
@@ -561,6 +596,8 @@ export class EcommerceCollectionsComponent implements OnInit, OnDestroy {
     this.ruleSaving = true;
     this.storefrontService.applyCollectionRules(this.selectedCollectionId).subscribe({
       next: (result) => {
+        this.savedRules = JSON.stringify(this.rules);
+        this.showConfigPanel = false;
         this.ruleSaving = false;
         this.swal.success(
           'Colección actualizada',
@@ -724,8 +761,20 @@ export class EcommerceCollectionsComponent implements OnInit, OnDestroy {
   }
 
   backToList(): void {
+    if (this.saving || this.ruleSaving) return;
+    if (JSON.stringify(this.form) !== this.savedForm || JSON.stringify(this.rules) !== this.savedRules || this.ruleDraft.value) {
+      this.swal.confirm('¿Salir de la colección?', 'Los cambios sin guardar se perderán.').then(result => {
+        if (result.isConfirmed) this.closeDetail();
+      });
+      return;
+    }
+    this.closeDetail();
+  }
+
+  private closeDetail(): void {
     this.viewMode = 'list';
     this.showConfigPanel = false;
+    this.loadCollections();
   }
 
   toggleConfigPanel(): void {

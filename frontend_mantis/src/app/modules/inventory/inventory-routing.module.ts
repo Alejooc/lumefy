@@ -5,6 +5,8 @@ import { InventoryListComponent } from './inventory-list/inventory-list.componen
 import { InventoryMovementComponent } from './inventory-movement/inventory-movement.component';
 import { InventoryHistoryComponent } from './inventory-history/inventory-history.component';
 import { PermissionGuard } from 'src/app/core/permission.guard';
+import { panelUnsavedGuard } from '../../theme/shared/components/panel-unsaved.guard';
+import type { InventoryTransfersComponent } from './inventory-transfers/inventory-transfers.component';
 
 const routes: Routes = [
     {
@@ -22,11 +24,13 @@ const routes: Routes = [
     {
         path: 'movement',
         canActivate: [PermissionGuard],
+        canDeactivate: [panelUnsavedGuard],
         data: { requiredPermission: 'manage_inventory' },
         component: InventoryMovementComponent
     },
     {
         path: 'transfers',
+        canDeactivate: [(component: InventoryTransfersComponent) => component.canDeactivate()],
         loadComponent: () => import('./inventory-transfers/inventory-transfers.component').then(m => m.InventoryTransfersComponent)
     },
     {
@@ -51,10 +55,13 @@ const routes: Routes = [
     },
     {
         path: 'stock-take/:id',
+        canDeactivate: [panelUnsavedGuard],
         loadComponent: () => import('./stock-take-form/stock-take-form.component').then(m => m.StockTakeFormComponent)
     },
     {
         path: 'logistics-board',
+        canActivate: [PermissionGuard],
+        data: { requiredPermission: 'view_sales' },
         loadComponent: () => import('./logistics-board/logistics-board.component').then(m => m.LogisticsBoardComponent)
     }
 ];

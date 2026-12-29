@@ -1,0 +1,425 @@
+{
+  "routes": 135,
+  "sizes": 540,
+  "overflow": [],
+  "unnamed": [],
+  "covered": [],
+  "duplicatePrimaryHeaders": [],
+  "touchReview": [
+    {
+      "path": "/management/branches/create",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 2,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/management/branches/edit/:id",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 2,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/branches/create",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 2,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/branches/edit/:id",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 2,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/products",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 4,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/products/create",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 5,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/products/edit/:id",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 5,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/inventory/movement",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 2,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/users/roles",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 15,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/users/new",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 1,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/users/edit/:id",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 1,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/purchasing/orders/add",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 1,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/purchasing/pricelists/add",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 1,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/purchasing/pricelists/edit/:id",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 2,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/sales/quote",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 3,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/sales/order",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 3,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/sales/edit/:id",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 2,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/admin/companies/new",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 1,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/admin/companies/edit/:id",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 1,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/admin/plans/new",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 2,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/admin/plans/edit/:id",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 2,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/admin/notifications/send",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 2,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/admin/settings",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 2,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/settings/health",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 2,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/commerce/settings",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 2,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/commerce/store",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 2,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/commerce/design/product",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 4,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/commerce/design/collection",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 3,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/commerce/design/search",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 3,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/commerce/design/cart",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 4,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/commerce/design/pages",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 3,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/commerce/design",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 9,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/commerce/checkout",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 8,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/commerce/coupons",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 1,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/commerce/promotions",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 15,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/apps/ecommerce/settings",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 2,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/apps/ecommerce/store",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 2,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/apps/ecommerce/design/product",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 4,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/apps/ecommerce/design/collection",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 3,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/apps/ecommerce/design/search",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 3,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/apps/ecommerce/design/cart",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 4,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/apps/ecommerce/design/pages",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 3,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/apps/ecommerce/design",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 9,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/apps/ecommerce/checkout",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 8,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/apps/ecommerce/coupons",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 1,
+      "primaryHeaders": 0
+    },
+    {
+      "path": "/apps/ecommerce/promotions",
+      "width": 360,
+      "overflow": false,
+      "unnamed": 0,
+      "covered": 0,
+      "small": 15,
+      "primaryHeaders": 0
+    }
+  ],
+  "limits": "Los objetivos pequeños incluyen casillas y controles con etiquetas asociadas. Requieren revisión visual."
+}

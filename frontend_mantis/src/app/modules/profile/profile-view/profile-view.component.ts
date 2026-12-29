@@ -1,30 +1,43 @@
+import { PanelHeaderComponent } from '../../../theme/shared/components/panel-header.component';
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AuthService, MfaEnableResult, MfaSetup, MfaStatus } from 'src/app/core/services/auth.service';
+import { BranchService } from 'src/app/core/services/branch.service';
 import { SharedModule } from 'src/app/theme/shared/shared.module';
-import Swal from 'sweetalert2';
+import Swal from 'src/app/theme/shared/services/panel-alert';
 import { first } from 'rxjs/operators';
 
 @Component({
     selector: 'app-profile-view',
     standalone: true,
-    imports: [CommonModule, SharedModule, RouterModule, FormsModule],
+    imports: [PanelHeaderComponent, CommonModule, SharedModule, RouterModule, FormsModule],
     templateUrl: './profile-view.component.html',
     styleUrls: ['./profile-view.component.scss']
 })
 export class ProfileViewComponent implements OnInit {
     authService = inject(AuthService);
+    private branches = inject(BranchService);
     user$ = this.authService.currentUser;
+    company$ = this.authService.currentCompany;
+    branchName = '';
     mfaStatus: MfaStatus | null = null;
     mfaSetup: MfaSetup | null = null;
     recoveryCodes: string[] = [];
     mfaCode = '';
     mfaLoading = false;
+    mfaStatusLoading = false;
+    mfaStatusError = '';
 
     ngOnInit() {
         this.user$.pipe(first()).subscribe(user => {
+            if (user?.branch_id) {
+                this.branches.getBranches(true).subscribe({
+                    next: rows => this.branchName = rows.find(row => row.id === user.branch_id)?.name || '',
+                    error: () => this.branchName = ''
+                });
+            }
             if (user?.is_superuser) {
                 this.loadMfaStatus();
             }
@@ -80,7 +93,15 @@ export class ProfileViewComponent implements OnInit {
         });
     }
 
-    revokeSessions() {
+    async revokeSessions() {
+        if (this.mfaLoading) return;
+        const confirmation = await Swal.fire({
+            title: '¿Revocar todas las sesiones?',
+            text: 'Tendrás que iniciar sesión nuevamente en todos los dispositivos.',
+            icon: 'warning', showCancelButton: true, confirmButtonText: 'Revocar sesiones',
+            cancelButtonText: 'Cancelar', focusCancel: true
+        });
+        if (!confirmation.isConfirmed) return;
         this.mfaLoading = true;
         this.authService.revokeSessions().subscribe({
             next: () => {
@@ -95,10 +116,17 @@ export class ProfileViewComponent implements OnInit {
         });
     }
 
-    private loadMfaStatus() {
+    loadMfaStatus() {
+        if (this.mfaStatusLoading) return;
+        this.mfaStatusLoading = true;
+        this.mfaStatusError = '';
         this.authService.getMfaStatus().subscribe({
-            next: status => this.mfaStatus = status,
-            error: () => this.mfaStatus = null
+            next: status => { this.mfaStatus = status; this.mfaStatusLoading = false; },
+            error: () => {
+                this.mfaStatus = null;
+                this.mfaStatusLoading = false;
+                this.mfaStatusError = 'No se pudo consultar el estado de MFA.';
+            }
         });
     }
 }

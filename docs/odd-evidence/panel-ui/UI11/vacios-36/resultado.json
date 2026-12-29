@@ -1,0 +1,13 @@
+{
+  "verified": true,
+  "widths": [
+    360,
+    768,
+    1440
+  ],
+  "cases": [
+    "clientes vacíos",
+    "búsqueda y limpieza",
+    "tipos de empaque sin acción duplicada"
+  ]
+}

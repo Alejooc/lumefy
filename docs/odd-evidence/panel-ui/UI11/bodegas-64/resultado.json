@@ -1,0 +1,10 @@
+{
+  "verified": true,
+  "warehouses": 53,
+  "locations": 53,
+  "locationReads": 3,
+  "warehouseWrites": 2,
+  "locationWrites": 2,
+  "search": true,
+  "pagination": true
+}

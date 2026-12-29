@@ -1,3 +1,4 @@
+import { PanelHeaderComponent } from '../../theme/shared/components/panel-header.component';
 import { CommonModule } from '@angular/common';
 import { RequestFeedbackComponent } from '../../theme/shared/components/request-feedback/request-feedback.component';
 import { Component, OnInit, inject } from '@angular/core';
@@ -29,7 +30,7 @@ export interface SchemaField {
 @Component({
   selector: 'app-app-installed-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, RequestFeedbackComponent],
+  imports: [PanelHeaderComponent, CommonModule, FormsModule, RequestFeedbackComponent],
   templateUrl: './app-installed-detail.component.html',
   styleUrl: './app-installed-detail.component.scss'
 })

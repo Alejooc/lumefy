@@ -1,0 +1,46 @@
+[
+  {
+    "path": "/commerce/coupons",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "search": true,
+    "pagination": true,
+    "validation": true,
+    "retry": true,
+    "editCancel": true,
+    "disable": true
+  },
+  {
+    "path": "/commerce/coupons",
+    "role": "GERENCIA",
+    "verified": true,
+    "search": true,
+    "pagination": true,
+    "validation": true,
+    "retry": true,
+    "editCancel": true,
+    "disable": true
+  },
+  {
+    "path": "/apps/ecommerce/coupons",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "search": true,
+    "pagination": true,
+    "validation": true,
+    "retry": true,
+    "editCancel": true,
+    "disable": true
+  },
+  {
+    "path": "/apps/ecommerce/coupons",
+    "role": "GERENCIA",
+    "verified": true,
+    "search": true,
+    "pagination": true,
+    "validation": true,
+    "retry": true,
+    "editCancel": true,
+    "disable": true
+  }
+]

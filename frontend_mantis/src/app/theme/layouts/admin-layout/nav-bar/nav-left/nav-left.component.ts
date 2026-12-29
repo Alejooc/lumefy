@@ -25,6 +25,8 @@ export class NavLeftComponent {
   private router = inject(Router);
 
   // public props
+  readonly mobileOpen = input(false);
+  mobileSearchOpen = false;
   readonly navCollapsed = input.required<boolean>();
   readonly NavCollapse = output();
   readonly NavCollapsedMob = output();
@@ -89,6 +91,7 @@ export class NavLeftComponent {
 
   navigateTo(url: string) {
     this.showResults = false;
+    this.mobileSearchOpen = false;
     this.searchTerm = '';
     this.router.navigate([url]);
   }

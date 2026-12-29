@@ -1,0 +1,47 @@
+[
+  {
+    "path": "/sales/order",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/sales/order",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/sales/order",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/sales/order",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/sales/order",
+    "role": "CAJA",
+    "allowed": true,
+    "actual": "/sales/order",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/sales/order",
+    "role": "SUPERVISOR",
+    "allowed": true,
+    "actual": "/sales/order",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/sales/order",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied?forbidden=view_sales",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  }
+]

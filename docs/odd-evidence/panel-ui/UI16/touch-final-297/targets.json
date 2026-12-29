@@ -1,0 +1,209 @@
+[
+  {
+    "path": "/management/branches/create",
+    "targets": []
+  },
+  {
+    "path": "/management/branches/edit/:id",
+    "targets": []
+  },
+  {
+    "path": "/branches/create",
+    "targets": []
+  },
+  {
+    "path": "/branches/edit/:id",
+    "targets": []
+  },
+  {
+    "path": "/products",
+    "targets": []
+  },
+  {
+    "path": "/products/create",
+    "targets": []
+  },
+  {
+    "path": "/products/edit/:id",
+    "targets": []
+  },
+  {
+    "path": "/inventory/movement",
+    "targets": []
+  },
+  {
+    "path": "/users/roles",
+    "targets": []
+  },
+  {
+    "path": "/users/new",
+    "targets": []
+  },
+  {
+    "path": "/users/edit/:id",
+    "targets": []
+  },
+  {
+    "path": "/purchasing/orders/add",
+    "targets": []
+  },
+  {
+    "path": "/purchasing/pricelists/add",
+    "targets": []
+  },
+  {
+    "path": "/purchasing/pricelists/edit/:id",
+    "targets": []
+  },
+  {
+    "path": "/sales/quote",
+    "targets": []
+  },
+  {
+    "path": "/sales/order",
+    "targets": []
+  },
+  {
+    "path": "/sales/edit/:id",
+    "targets": []
+  },
+  {
+    "path": "/returns/view/:id",
+    "targets": [
+      {
+        "tag": "A",
+        "type": null,
+        "className": "",
+        "label": "venta-qa",
+        "size": [
+          54,
+          16
+        ]
+      }
+    ]
+  },
+  {
+    "path": "/admin/companies/new",
+    "targets": []
+  },
+  {
+    "path": "/admin/companies/edit/:id",
+    "targets": []
+  },
+  {
+    "path": "/admin/plans/new",
+    "targets": []
+  },
+  {
+    "path": "/admin/plans/edit/:id",
+    "targets": []
+  },
+  {
+    "path": "/admin/notifications/send",
+    "targets": []
+  },
+  {
+    "path": "/admin/settings",
+    "targets": []
+  },
+  {
+    "path": "/settings/health",
+    "targets": []
+  },
+  {
+    "path": "/apps/developers",
+    "targets": []
+  },
+  {
+    "path": "/commerce/settings",
+    "targets": []
+  },
+  {
+    "path": "/commerce/store",
+    "targets": []
+  },
+  {
+    "path": "/commerce/design/product",
+    "targets": []
+  },
+  {
+    "path": "/commerce/design/collection",
+    "targets": []
+  },
+  {
+    "path": "/commerce/design/search",
+    "targets": []
+  },
+  {
+    "path": "/commerce/design/cart",
+    "targets": []
+  },
+  {
+    "path": "/commerce/design/pages",
+    "targets": []
+  },
+  {
+    "path": "/commerce/design",
+    "targets": []
+  },
+  {
+    "path": "/commerce/checkout",
+    "targets": []
+  },
+  {
+    "path": "/commerce/coupons",
+    "targets": []
+  },
+  {
+    "path": "/commerce/promotions",
+    "targets": []
+  },
+  {
+    "path": "/apps/ecommerce/settings",
+    "targets": []
+  },
+  {
+    "path": "/apps/ecommerce/store",
+    "targets": []
+  },
+  {
+    "path": "/apps/ecommerce/design/product",
+    "targets": []
+  },
+  {
+    "path": "/apps/ecommerce/design/collection",
+    "targets": []
+  },
+  {
+    "path": "/apps/ecommerce/design/search",
+    "targets": []
+  },
+  {
+    "path": "/apps/ecommerce/design/cart",
+    "targets": []
+  },
+  {
+    "path": "/apps/ecommerce/design/pages",
+    "targets": []
+  },
+  {
+    "path": "/apps/ecommerce/design",
+    "targets": []
+  },
+  {
+    "path": "/apps/ecommerce/checkout",
+    "targets": []
+  },
+  {
+    "path": "/apps/ecommerce/coupons",
+    "targets": []
+  },
+  {
+    "path": "/apps/ecommerce/promotions",
+    "targets": []
+  },
+  {
+    "path": "/apps/developers?section=review",
+    "targets": []
+  }
+]

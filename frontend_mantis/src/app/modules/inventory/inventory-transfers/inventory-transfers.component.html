@@ -1,13 +1,30 @@
+<app-panel-header class="d-print-none" heading="Traslados"></app-panel-header>
+@if (uncertainReceipts.size) {
+  <div id="transfer-receipt-warning" class="alert alert-warning" role="alert" tabindex="-1" style="scroll-margin-top: 5rem">
+    No se pudo confirmar una recepción. Revisa las cantidades recibidas antes de registrar otra.
+    @if (!receiptReviewReady) {
+      <button type="button" class="btn ms-2" appPanelAction="secondary" [disabled]="loading.transfers"
+        (click)="refreshTransfers()">Actualizar traslados</button>
+    } @else {
+      <button type="button" class="btn ms-2" appPanelAction="secondary" (click)="acknowledgeReceipts()">
+        Ya revisé las cantidades
+      </button>
+    }
+  </div>
+}
+
 <div class="row">
   <div class="col-12">
     <div class="card">
       <div class="card-header d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2">
         <div><h5 class="mb-1">Traslados entre bodegas</h5><small class="text-muted">El stock sale al despachar y entra únicamente al confirmar la recepción.</small></div>
-        <a class="btn btn-outline-secondary btn-sm" routerLink="/inventory">Volver al inventario</a>
+        <a class="btn" appPanelAction="secondary" routerLink="/inventory">Volver al inventario</a>
       </div>
       <div class="card-body">
         @if (error) { <div class="alert alert-danger" role="alert">{{ error }}</div> }
-        @if (canManageInventory) { <h6>Crear borrador</h6>
+        @if (canManageInventory) {
+        <details class="mb-4">
+        <summary class="fw-semibold mb-3">Crear borrador</summary>
         @if (loadErrors.branches) { <app-request-feedback [error]="loadErrors.branches" (retry)="loadBranches()"></app-request-feedback> }
         @if (loadErrors.warehouses) { <app-request-feedback [error]="loadErrors.warehouses" (retry)="loadWarehouses()"></app-request-feedback> }
         @if (loadErrors.stock) { <app-request-feedback [error]="loadErrors.stock" (retry)="loadStock()"></app-request-feedback> }
@@ -19,10 +36,30 @@
           <div class="col-sm-6 col-lg-5"><label class="form-label" for="transferProduct">Producto / variante</label><select class="form-select" id="transferProduct" [(ngModel)]="stockItemId" [disabled]="!loaded.stock || loading.stock"><option value="">Seleccionar</option>@for (item of sourceStock; track item.id) { <option [value]="item.id">{{ item.product?.name || item.product_id }}{{ item.variant?.name ? ' · ' + item.variant.name : '' }} · disponible {{ item.quantity - item.reserved_quantity }}</option> }</select></div>
           <div class="col-sm-6 col-lg-2"><label class="form-label" for="transferQuantity">Cantidad</label><input class="form-control" type="number" min="0.001" [max]="availableSelectedQuantity" step="0.001" id="transferQuantity" [(ngModel)]="quantity"><small class="text-muted">Disponible: {{ availableSelectedQuantity }}</small></div>
           <div class="col-sm-6 col-lg-3"><label class="form-label" for="transferNotes">Nota</label><input class="form-control" id="transferNotes" [(ngModel)]="notes" maxlength="500"></div>
-          <div class="col-sm-6 col-lg-2"><button class="btn btn-primary w-100" [disabled]="!canCreateDraft" (click)="createDraft()">{{ saving ? 'Guardando…' : 'Crear borrador' }}</button></div>
-        </div> }
+          <div class="col-sm-6 col-lg-2"><button class="btn w-100" appPanelAction="primary" [disabled]="!canCreateDraft" (click)="createDraft()">{{ saving ? 'Guardando…' : 'Crear borrador' }}</button></div>
+        </div>
+        </details> }
 
         <h6>Seguimiento</h6>
+        <form class="row g-2 align-items-end mb-3" (ngSubmit)="searchTransfers()">
+          <div class="col-12 col-md-5">
+            <label class="form-label" for="transferSearch">Buscar traslados</label>
+            <input class="form-control" id="transferSearch" name="search" [(ngModel)]="search" maxlength="120" placeholder="Código, bodega, sucursal o producto">
+          </div>
+          <div class="col-12 col-md-3">
+            <label class="form-label" for="transferStatus">Estado</label>
+            <select class="form-select" id="transferStatus" name="status" [(ngModel)]="statusFilter" (ngModelChange)="searchTransfers()">
+              <option value="">Todos</option>
+              @for (status of ['draft', 'in_transit', 'partially_received', 'received', 'cancelled']; track status) {
+                <option [value]="status">{{ statusLabel($any(status)) }}</option>
+              }
+            </select>
+          </div>
+          <div class="col-12 col-md-auto d-flex gap-2">
+            <button type="submit" appPanelAction="primary" [disabled]="loading.transfers">Buscar</button>
+            <button type="button" appPanelAction="secondary" (click)="search = ''; statusFilter = ''; searchTransfers()">Limpiar</button>
+          </div>
+        </form>
         @if (loading.transfers && !loaded.transfers) { <div class="text-muted py-3" role="status">Cargando traslados…</div> }
         @if (loadErrors.transfers) { <app-request-feedback [error]="loadErrors.transfers" (retry)="refreshTransfers()"></app-request-feedback> }
         @if (loading.stock) { <div class="text-muted small" role="status">Cargando existencias de origen…</div> }
@@ -43,14 +80,14 @@
                         <div class="text-break">{{ line.product_name || 'Producto sin nombre disponible' }}{{ line.variant_name ? ' · ' + line.variant_name : '' }}</div>
                         <div class="small text-muted">{{ line.received_quantity }}/{{ line.quantity }} recibidas</div>
                         @if (canManageInventory && (transfer.status === 'in_transit' || transfer.status === 'partially_received')) {
-                          <div class="input-group input-group-sm mt-2"><input class="form-control" type="number" min="0.001" [max]="pending(line)" step="0.001" [attr.aria-label]="'Cantidad a recibir de ' + (line.product_name || 'producto')" [placeholder]="'Pendiente ' + pending(line)" [(ngModel)]="receiveQty[line.id]"><button class="btn btn-outline-primary" [disabled]="busyActions[transfer.id + ':receive:' + line.id] || !receiveQty[line.id] || receiveQty[line.id] > pending(line)" (click)="runAction('receive', transfer, line)">{{ busyActions[transfer.id + ':receive:' + line.id] ? 'Recibiendo…' : 'Recibir' }}</button></div>
+                          <div class="input-group input-group-sm mt-2"><input class="form-control" type="number" min="0.001" [max]="pending(line)" step="0.001" [attr.aria-label]="'Cantidad a recibir de ' + (line.product_name || 'producto')" [placeholder]="'Pendiente ' + pending(line)" [(ngModel)]="receiveQty[line.id]"><button class="btn" appPanelAction="secondary" [disabled]="transferBusy(transfer.id) || !canReceive(line)" (click)="runAction('receive', transfer, line)">{{ busyActions[transfer.id + ':receive:' + line.id] ? 'Recibiendo…' : 'Recibir' }}</button></div>
                         }
                       </div>
                     }
                   </dd></div>
                 </dl>
                 @if (canManageInventory && transfer.status === 'draft') {
-                  <div class="d-flex gap-2 mt-3"><button class="btn btn-sm btn-outline-primary" [disabled]="busyActions[transfer.id + ':dispatch:']" (click)="runAction('dispatch', transfer)">{{ busyActions[transfer.id + ':dispatch:'] ? 'Despachando…' : 'Despachar' }}</button><button class="btn btn-sm btn-outline-danger" [disabled]="busyActions[transfer.id + ':cancel:']" (click)="runAction('cancel', transfer)">Cancelar</button></div>
+                  <div class="d-flex gap-2 mt-3"><button class="btn" appPanelAction="secondary" [disabled]="transferBusy(transfer.id)" (click)="runAction('dispatch', transfer)">{{ busyActions[transfer.id + ':dispatch:'] ? 'Despachando…' : 'Despachar' }}</button><button class="btn btn-sm btn-outline-danger" [disabled]="transferBusy(transfer.id)" (click)="runAction('cancel', transfer)">Cancelar</button></div>
                 }
               </div>
             </article>
@@ -59,7 +96,7 @@
           }
         </div>
         <div class="table-responsive d-none d-lg-block">
-          <table class="table table-hover align-middle">
+          <table appPanelTable class="table table-hover align-middle">
             <thead><tr><th>Traslado</th><th>Origen → destino</th><th>Productos y cantidades</th><th>Estado</th><th>Acciones</th></tr></thead>
             <tbody>
               @for (transfer of transfers; track transfer.id) {
@@ -69,16 +106,20 @@
                   <td>@for (line of transfer.lines; track line.id) {
                     <div class="mb-1">{{ line.product_name || 'Producto sin nombre disponible' }}{{ line.variant_name ? ' · ' + line.variant_name : '' }} · {{ line.received_quantity }}/{{ line.quantity }} recibidas</div>
                       @if (canManageInventory && (transfer.status === 'in_transit' || transfer.status === 'partially_received')) {
-                      <div class="input-group input-group-sm mb-2" style="max-width: 260px"><input class="form-control" type="number" min="0.001" [max]="pending(line)" step="0.001" [attr.aria-label]="'Cantidad a recibir de ' + (line.product_name || 'producto')" [placeholder]="'Pendiente ' + pending(line)" [(ngModel)]="receiveQty[line.id]"><button class="btn btn-outline-primary" [disabled]="busyActions[transfer.id + ':receive:' + line.id] || !receiveQty[line.id] || receiveQty[line.id] > pending(line)" (click)="runAction('receive', transfer, line)">{{ busyActions[transfer.id + ':receive:' + line.id] ? 'Recibiendo…' : 'Recibir' }}</button></div>
+                      <div class="input-group input-group-sm mb-2" style="max-width: 260px"><input class="form-control" type="number" min="0.001" [max]="pending(line)" step="0.001" [attr.aria-label]="'Cantidad a recibir de ' + (line.product_name || 'producto')" [placeholder]="'Pendiente ' + pending(line)" [(ngModel)]="receiveQty[line.id]"><button class="btn" appPanelAction="secondary" [disabled]="transferBusy(transfer.id) || !canReceive(line)" (click)="runAction('receive', transfer, line)">{{ busyActions[transfer.id + ':receive:' + line.id] ? 'Recibiendo…' : 'Recibir' }}</button></div>
                     }
                   }</td>
                   <td><span class="badge" [class.bg-secondary]="transfer.status === 'draft'" [class.bg-info]="transfer.status === 'in_transit'" [class.bg-warning]="transfer.status === 'partially_received'" [class.bg-success]="transfer.status === 'received'" [class.bg-dark]="transfer.status === 'cancelled'">{{ statusLabel(transfer.status) }}</span></td>
-                  <td><div class="d-flex gap-2">@if (canManageInventory && transfer.status === 'draft') { <button class="btn btn-sm btn-outline-primary" [disabled]="busyActions[transfer.id + ':dispatch:']" (click)="runAction('dispatch', transfer)">{{ busyActions[transfer.id + ':dispatch:'] ? 'Despachando…' : 'Despachar' }}</button><button class="btn btn-sm btn-outline-danger" [disabled]="busyActions[transfer.id + ':cancel:']" (click)="runAction('cancel', transfer)">Cancelar</button> }</div></td>
+                  <td><div class="d-flex gap-2">@if (canManageInventory && transfer.status === 'draft') { <button class="btn" appPanelAction="secondary" [disabled]="transferBusy(transfer.id)" (click)="runAction('dispatch', transfer)">{{ busyActions[transfer.id + ':dispatch:'] ? 'Despachando…' : 'Despachar' }}</button><button class="btn btn-sm btn-outline-danger" [disabled]="transferBusy(transfer.id)" (click)="runAction('cancel', transfer)">Cancelar</button> }</div></td>
                 </tr>
               } @empty { @if (loaded.transfers && !loadErrors.transfers) { <tr><td colspan="5" class="text-center text-muted py-4">Aún no hay traslados.</td></tr> } }
             </tbody>
           </table>
         </div>
+        @if (!loadErrors.transfers && loaded.transfers) {
+          <app-panel-pagination [page]="page" [count]="transfers.length" noun="traslados" singularNoun="traslado" [hasNext]="hasNext" [busy]="loading.transfers"
+            (previous)="changePage(page - 1)" (nextPage)="changePage(page + 1)"></app-panel-pagination>
+        }
       </div>
     </div>
   </div>

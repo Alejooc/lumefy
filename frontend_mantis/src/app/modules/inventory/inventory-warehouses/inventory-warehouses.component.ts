@@ -1,3 +1,8 @@
+import { PanelTableDirective } from '../../../theme/shared/components/panel-table.directive';
+import { PanelActionDirective } from '../../../theme/shared/components/panel-action.directive';
+import { PanelHeaderComponent } from '../../../theme/shared/components/panel-header.component';
+import { PanelLocalList } from '../../../theme/shared/components/panel-local-list';
+import { PanelPaginationComponent } from '../../../theme/shared/components/panel-pagination.component';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -13,7 +18,7 @@ interface Location { id: string; warehouse_id?: string | null; name: string; cod
 @Component({
   selector: 'app-inventory-warehouses',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [PanelTableDirective, PanelActionDirective, PanelHeaderComponent, PanelPaginationComponent, CommonModule, FormsModule],
   templateUrl: './inventory-warehouses.component.html'
 })
 export class InventoryWarehousesComponent implements OnInit {
@@ -27,6 +32,12 @@ export class InventoryWarehousesComponent implements OnInit {
   selectedWarehouseId = '';
   loading = false;
   saving = false;
+  loadError = '';
+  locationError = '';
+  modalError = '';
+  private locationRequest = 0;
+  readonly warehouseList = new PanelLocalList<Warehouse>(item => `${item.name} ${item.code} ${this.branchName(item.branch_id)}`);
+  readonly locationList = new PanelLocalList<Location>(item => `${item.name} ${item.code} ${item.location_type}`);
   showWarehouseModal = false;
   private modalReturnFocus: HTMLElement | null = null;
   showLocationModal = false;
@@ -42,21 +53,47 @@ export class InventoryWarehousesComponent implements OnInit {
 
   load(): void {
     this.loading = true;
-    this.api.get<Branch[]>('/branches').subscribe({ next: (branches) => {
+    this.loadError = '';
+    this.api.get<Branch[]>('/branches', undefined, true).subscribe({ next: (branches) => {
       this.branches = branches;
-      this.api.get<Warehouse[]>('/warehouses/').subscribe({ next: (warehouses) => {
+      this.api.get<Warehouse[]>('/warehouses/', undefined, true).subscribe({ next: (warehouses) => {
         this.warehouses = warehouses;
-        this.selectedWarehouseId = this.selectedWarehouseId || warehouses[0]?.id || '';
+        this.warehouseList.setItems(warehouses);
+        this.selectedWarehouseId = warehouses.some(item => item.id === this.selectedWarehouseId)
+          ? this.selectedWarehouseId : warehouses[0]?.id || '';
         this.loadLocations();
       }, error: () => this.finishLoading('No se pudieron cargar las bodegas.') });
     }, error: () => this.finishLoading('No se pudieron cargar las sucursales.') });
   }
 
+  selectWarehouse(id: string): void {
+    if (id === this.selectedWarehouseId) return;
+    this.selectedWarehouseId = id;
+    this.loadLocations();
+  }
+
+  locationType(type: string): string {
+    return ({ RECEIVING: 'Recepción', STORAGE: 'Almacenamiento', PICKING: 'Preparación',
+      DISPATCH: 'Despacho', QUARANTINE: 'Cuarentena' } as Record<string, string>)[type] || type;
+  }
+
   loadLocations(): void {
-    if (!this.selectedWarehouseId) { this.locations = []; this.loading = false; return; }
-    this.api.get<Location[]>('/inventory/locations/', { warehouse_id: this.selectedWarehouseId }).subscribe({
-      next: (locations) => { this.locations = locations; this.loading = false; },
-      error: () => this.finishLoading('No se pudieron cargar las ubicaciones.')
+    const request = ++this.locationRequest;
+    this.locationError = '';
+    this.locations = [];
+    this.locationList.search('');
+    this.locationList.setItems([]);
+    if (!this.selectedWarehouseId) { this.loading = false; return; }
+    this.loading = true;
+    this.api.get<Location[]>('/inventory/locations/', { warehouse_id: this.selectedWarehouseId }, true).subscribe({
+      next: (locations) => {
+        if (request !== this.locationRequest) return;
+        this.locations = locations; this.locationList.setItems(locations); this.loading = false;
+      },
+      error: () => {
+        if (request !== this.locationRequest) return;
+        this.loading = false; this.locationError = 'No se pudieron cargar las ubicaciones.';
+      }
     });
   }
 
@@ -72,21 +109,33 @@ export class InventoryWarehousesComponent implements OnInit {
   }
 
   saveWarehouse(): void {
-    if (!this.canManageInventory || !this.warehouseForm.branch_id || !this.warehouseForm.name.trim() || !this.warehouseForm.code.trim()) return;
+    if (!this.canManageInventory || this.saving) return;
+    if (!this.warehouseForm.branch_id || !this.warehouseForm.name.trim() || !this.warehouseForm.code.trim()) {
+      this.modalError = 'Completa la sucursal, el nombre y el código.';
+      this.document.getElementById(!this.warehouseForm.branch_id ? 'warehouse-branch' :
+        !this.warehouseForm.name.trim() ? 'warehouse-name' : 'warehouse-code')?.focus(); return;
+    }
+    this.modalError = '';
     this.saving = true;
-    this.api.post<Warehouse>('/warehouses/', { ...this.warehouseForm, name: this.warehouseForm.name.trim(), code: this.warehouseForm.code.trim() }).subscribe({
-      next: (warehouse) => { this.closeModal('warehouse'); this.selectedWarehouseId = warehouse.id; this.saving = false; this.swal.success('Bodega creada'); this.load(); },
-      error: (err) => { this.saving = false; this.swal.error('Error', err?.error?.detail || 'No se pudo crear la bodega.'); }
+    this.api.post<Warehouse>('/warehouses/', { ...this.warehouseForm, name: this.warehouseForm.name.trim(), code: this.warehouseForm.code.trim() }, undefined, true).subscribe({
+      next: (warehouse) => { this.closeModal('warehouse'); this.selectedWarehouseId = warehouse.id; this.warehouseList.search('');
+        this.saving = false; this.swal.success('Bodega creada'); this.load(); },
+      error: (err) => { this.saving = false; this.modalError = this.errorDetail(err, 'No se pudo crear la bodega. Revisa los datos e inténtalo de nuevo.'); }
     });
   }
 
   saveLocation(): void {
     const warehouse = this.selectedWarehouse;
-    if (!this.canManageInventory || !warehouse || !this.locationForm.name.trim() || !this.locationForm.code.trim()) return;
+    if (!this.canManageInventory || !warehouse || this.saving) return;
+    if (!this.locationForm.name.trim() || !this.locationForm.code.trim()) {
+      this.modalError = 'Completa el nombre y el código.';
+      this.document.getElementById(!this.locationForm.name.trim() ? 'location-name' : 'location-code')?.focus(); return;
+    }
+    this.modalError = '';
     this.saving = true;
-    this.api.post<Location>('/inventory/locations/', { ...this.locationForm, branch_id: warehouse.branch_id, warehouse_id: warehouse.id, name: this.locationForm.name.trim(), code: this.locationForm.code.trim() }).subscribe({
+    this.api.post<Location>('/inventory/locations/', { ...this.locationForm, branch_id: warehouse.branch_id, warehouse_id: warehouse.id, name: this.locationForm.name.trim(), code: this.locationForm.code.trim() }, undefined, true).subscribe({
       next: () => { this.closeModal('location'); this.saving = false; this.swal.success('Ubicación creada'); this.loadLocations(); },
-      error: (err) => { this.saving = false; this.swal.error('Error', err?.error?.detail || 'No se pudo crear la ubicación.'); }
+      error: (err) => { this.saving = false; this.modalError = this.errorDetail(err, 'No se pudo crear la ubicación. Revisa los datos e inténtalo de nuevo.'); }
     });
   }
 
@@ -114,6 +163,7 @@ export class InventoryWarehousesComponent implements OnInit {
   }
 
   private openModal(kind: 'warehouse' | 'location'): void {
+    this.modalError = '';
     this.modalReturnFocus = this.document.activeElement instanceof HTMLElement ? this.document.activeElement : null;
     if (kind === 'warehouse') this.showWarehouseModal = true;
     else this.showLocationModal = true;
@@ -138,7 +188,11 @@ export class InventoryWarehousesComponent implements OnInit {
 
   private get document(): Document { return globalThis.document; }
 
-  private finishLoading(message: string): void { this.loading = false; this.swal.error('Error', message); }
+  private errorDetail(error: { error?: { detail?: unknown } }, fallback: string): string {
+    return typeof error?.error?.detail === 'string' ? error.error.detail : fallback;
+  }
+
+  private finishLoading(message: string): void { this.loading = false; this.loadError = message; }
   private newWarehouseForm() { return { branch_id: this.branches[0]?.id || '', name: '', code: '', is_default: false, allows_ecommerce: true }; }
   private newLocationForm() { return { name: '', code: '', location_type: 'STORAGE', is_dispatch_location: false }; }
 }

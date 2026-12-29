@@ -4,6 +4,7 @@ import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ApiService } from '../../core/services/api.service';
+import { PermissionService } from '../../core/services/permission.service';
 import { UomListComponent } from './uom-list.component';
 
 describe('UomListComponent loading states', () => {
@@ -11,6 +12,7 @@ describe('UomListComponent loading states', () => {
     const api = { get: vi.fn().mockReturnValueOnce(throwError(() => new Error('offline'))).mockReturnValueOnce(of([])) };
     await TestBed.configureTestingModule({ providers: [
       { provide: ApiService, useValue: api },
+      { provide: PermissionService, useValue: { hasPermission: () => false } },
       { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } }
     ] }).compileComponents();
 

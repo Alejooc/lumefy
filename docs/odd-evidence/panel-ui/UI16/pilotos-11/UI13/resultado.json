@@ -1,0 +1,10 @@
+{
+  "phase": "UI13",
+  "verified": true,
+  "fixture": "API sintética",
+  "widths": [
+    360,
+    768,
+    1440
+  ]
+}

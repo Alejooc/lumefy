@@ -30,22 +30,27 @@ export class SupplierService {
     private http = inject(HttpClient);
 
     private apiUrl = `${environment.apiUrl}/suppliers`;
+    private readonly localErrors = { 'X-Suppress-Error': 'true' };
 
     getSuppliers(search = '', skip = 0, limit = 100): Observable<Supplier[]> {
         let params = new HttpParams().set('skip', skip).set('limit', limit);
         if (search.trim()) params = params.set('search', search.trim());
-        return this.http.get<Supplier[]>(this.apiUrl, { params });
+        return this.http.get<Supplier[]>(this.apiUrl, { params, headers: this.localErrors });
+    }
+
+    getSupplier(id: string): Observable<Supplier> {
+        return this.http.get<Supplier>(`${this.apiUrl}/${id}`, { headers: this.localErrors });
     }
 
     createSupplier(supplier: SupplierPayload): Observable<Supplier> {
-        return this.http.post<Supplier>(this.apiUrl, supplier);
+        return this.http.post<Supplier>(this.apiUrl, supplier, { headers: this.localErrors });
     }
 
     updateSupplier(id: string, supplier: Partial<SupplierPayload>): Observable<Supplier> {
-        return this.http.put<Supplier>(`${this.apiUrl}/${id}`, supplier);
+        return this.http.put<Supplier>(`${this.apiUrl}/${id}`, supplier, { headers: this.localErrors });
     }
 
     deleteSupplier(id: string): Observable<unknown> {
-        return this.http.delete<unknown>(`${this.apiUrl}/${id}`);
+        return this.http.delete<unknown>(`${this.apiUrl}/${id}`, { headers: this.localErrors });
     }
 }

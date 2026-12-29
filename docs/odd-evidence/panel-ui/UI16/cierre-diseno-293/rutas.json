@@ -1,0 +1,1548 @@
+[
+  {
+    "path": "/commerce/design/collection",
+    "url": "/commerce/design/collection",
+    "component": "EcommerceCollectionTemplateEditorComponent",
+    "sizes": [
+      {
+        "width": 360,
+        "primaryHeaders": 0,
+        "heading": "Editor de colección",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "A",
+            "collection-editor-back",
+            "Volver al ecommerce"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Encabezado de colección"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Filtros y orden"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Grilla de productos"
+          ]
+        ],
+        "covered": [],
+        "controls": 19,
+        "screenshot": "0e8adeaa387e-360.png"
+      },
+      {
+        "width": 768,
+        "primaryHeaders": 0,
+        "heading": "Editor de colección",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "A",
+            "collection-editor-back",
+            "Volver al ecommerce"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-tool-button",
+            "Alternar vista previa"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-tool-button is-active",
+            "Estructura de la página"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-tool-button",
+            "Ajustes de la plantilla"
+          ],
+          [
+            "BUTTON",
+            "is-active",
+            "Vista escritorio"
+          ],
+          [
+            "BUTTON",
+            "",
+            "Vista tablet"
+          ],
+          [
+            "BUTTON",
+            "",
+            "Vista móvil"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-select-button is-active",
+            "Seleccionar elementos en la vista previa"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-save-button",
+            "Guardar cambios"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-publish-button",
+            "Publicar"
+          ],
+          [
+            "BUTTON",
+            "",
+            "Añadir sección"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Encabezado de colección"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-more",
+            "Eliminar Encabezado de colección"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Filtros y orden"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-more",
+            "Eliminar Filtros y orden"
+          ]
+        ],
+        "covered": [],
+        "controls": 19,
+        "screenshot": "0e8adeaa387e-768.png"
+      },
+      {
+        "width": 1440,
+        "primaryHeaders": 0,
+        "heading": "Editor de colección",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "A",
+            "collection-editor-back",
+            "Volver al ecommerce"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-tool-button",
+            "Alternar vista previa"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-tool-button is-active",
+            "Estructura de la página"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-tool-button",
+            "Ajustes de la plantilla"
+          ],
+          [
+            "BUTTON",
+            "editor-page-picker__trigger",
+            "Seleccionar página de vista previa"
+          ],
+          [
+            "BUTTON",
+            "is-active",
+            "Vista escritorio"
+          ],
+          [
+            "BUTTON",
+            "",
+            "Vista tablet"
+          ],
+          [
+            "BUTTON",
+            "",
+            "Vista móvil"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-select-button is-active",
+            "Seleccionar elementos en la vista previa"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-save-button",
+            "Guardar cambios"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-publish-button",
+            "Publicar"
+          ],
+          [
+            "BUTTON",
+            "",
+            "Añadir sección"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Encabezado de colección"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-more",
+            "Eliminar Encabezado de colección"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Filtros y orden"
+          ]
+        ],
+        "covered": [],
+        "controls": 19,
+        "screenshot": "0e8adeaa387e-1440.png"
+      },
+      {
+        "width": 720,
+        "primaryHeaders": 0,
+        "heading": "Editor de colección",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "A",
+            "collection-editor-back",
+            "Volver al ecommerce"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Encabezado de colección"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Filtros y orden"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Grilla de productos"
+          ]
+        ],
+        "covered": [],
+        "controls": 19,
+        "screenshot": null
+      }
+    ],
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/design/search",
+    "url": "/commerce/design/search",
+    "component": "EcommerceCollectionTemplateEditorComponent",
+    "sizes": [
+      {
+        "width": 360,
+        "primaryHeaders": 0,
+        "heading": "Editor de colección",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "A",
+            "collection-editor-back",
+            "Volver al ecommerce"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Encabezado de búsqueda"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Filtros y orden"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Grilla de resultados"
+          ]
+        ],
+        "covered": [],
+        "controls": 18,
+        "screenshot": "b7de4e82f60a-360.png"
+      },
+      {
+        "width": 768,
+        "primaryHeaders": 0,
+        "heading": "Editor de colección",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "A",
+            "collection-editor-back",
+            "Volver al ecommerce"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-tool-button",
+            "Alternar vista previa"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-tool-button is-active",
+            "Estructura de la página"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-tool-button",
+            "Ajustes de la plantilla"
+          ],
+          [
+            "BUTTON",
+            "is-active",
+            "Vista escritorio"
+          ],
+          [
+            "BUTTON",
+            "",
+            "Vista tablet"
+          ],
+          [
+            "BUTTON",
+            "",
+            "Vista móvil"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-select-button is-active",
+            "Seleccionar elementos en la vista previa"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-save-button",
+            "Guardar cambios"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-publish-button",
+            "Publicar"
+          ],
+          [
+            "BUTTON",
+            "",
+            "Añadir sección"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Encabezado de búsqueda"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-more",
+            "Eliminar Encabezado de búsqueda"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Filtros y orden"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-more",
+            "Eliminar Filtros y orden"
+          ]
+        ],
+        "covered": [],
+        "controls": 18,
+        "screenshot": "b7de4e82f60a-768.png"
+      },
+      {
+        "width": 1440,
+        "primaryHeaders": 0,
+        "heading": "Editor de colección",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "A",
+            "collection-editor-back",
+            "Volver al ecommerce"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-tool-button",
+            "Alternar vista previa"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-tool-button is-active",
+            "Estructura de la página"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-tool-button",
+            "Ajustes de la plantilla"
+          ],
+          [
+            "BUTTON",
+            "editor-page-picker__trigger",
+            "Seleccionar página de vista previa"
+          ],
+          [
+            "BUTTON",
+            "is-active",
+            "Vista escritorio"
+          ],
+          [
+            "BUTTON",
+            "",
+            "Vista tablet"
+          ],
+          [
+            "BUTTON",
+            "",
+            "Vista móvil"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-select-button is-active",
+            "Seleccionar elementos en la vista previa"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-save-button",
+            "Guardar cambios"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-publish-button",
+            "Publicar"
+          ],
+          [
+            "BUTTON",
+            "",
+            "Añadir sección"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Encabezado de búsqueda"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-more",
+            "Eliminar Encabezado de búsqueda"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Filtros y orden"
+          ]
+        ],
+        "covered": [],
+        "controls": 18,
+        "screenshot": "b7de4e82f60a-1440.png"
+      },
+      {
+        "width": 720,
+        "primaryHeaders": 0,
+        "heading": "Editor de colección",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "A",
+            "collection-editor-back",
+            "Volver al ecommerce"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Encabezado de búsqueda"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Filtros y orden"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Grilla de resultados"
+          ]
+        ],
+        "covered": [],
+        "controls": 18,
+        "screenshot": null
+      }
+    ],
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/design",
+    "url": "/commerce/design",
+    "component": "EcommerceVisualEditorComponent",
+    "sizes": [
+      {
+        "width": 360,
+        "primaryHeaders": 0,
+        "heading": "Editor visual",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "A",
+            "visual-editor-exit",
+            "Volver al panel de ecommerce"
+          ],
+          [
+            "BUTTON",
+            "visual-editor-panel-close",
+            "Ocultar panel"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Hero y promociones"
+          ],
+          [
+            "BUTTON",
+            "visual-editor-more",
+            "Duplicar Hero y promociones"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Categorías"
+          ],
+          [
+            "BUTTON",
+            "visual-editor-more",
+            "Duplicar Categorías"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Novedades"
+          ],
+          [
+            "BUTTON",
+            "visual-editor-more",
+            "Duplicar Novedades"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Banners editoriales"
+          ],
+          [
+            "BUTTON",
+            "visual-editor-more",
+            "Duplicar Banners editoriales"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Productos destacados"
+          ],
+          [
+            "BUTTON",
+            "visual-editor-more",
+            "Duplicar Productos destacados"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Cuenta regresiva"
+          ],
+          [
+            "BUTTON",
+            "visual-editor-more",
+            "Duplicar Cuenta regresiva"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Testimonios"
+          ]
+        ],
+        "covered": [],
+        "controls": 45,
+        "screenshot": "c2818e613116-360.png"
+      },
+      {
+        "width": 768,
+        "primaryHeaders": 0,
+        "heading": "Editor visual",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "INPUT",
+            "",
+            "Mostrar Hero y promociones"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Categorías"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Novedades"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Banners editoriales"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Productos destacados"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Cuenta regresiva"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Testimonios"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Newsletter"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Llamado final"
+          ]
+        ],
+        "covered": [],
+        "controls": 45,
+        "screenshot": "c2818e613116-768.png"
+      },
+      {
+        "width": 1440,
+        "primaryHeaders": 0,
+        "heading": "Editor visual",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "A",
+            "visual-editor-exit",
+            "Volver al panel de ecommerce"
+          ],
+          [
+            "BUTTON",
+            "visual-editor-mode-button active",
+            "Secciones"
+          ],
+          [
+            "BUTTON",
+            "visual-editor-mode-button",
+            "Ajustes del tema"
+          ],
+          [
+            "BUTTON",
+            "visual-editor-mode-button",
+            "Añadir sección"
+          ],
+          [
+            "BUTTON",
+            "editor-page-picker__trigger",
+            "Seleccionar página de vista previa"
+          ],
+          [
+            "BUTTON",
+            "active",
+            "Escritorio"
+          ],
+          [
+            "BUTTON",
+            "",
+            "Tablet"
+          ],
+          [
+            "BUTTON",
+            "",
+            "Móvil"
+          ],
+          [
+            "BUTTON",
+            "visual-editor-selector-toggle visual-editor-selector-toggle--icon",
+            "Modo selector"
+          ],
+          [
+            "BUTTON",
+            "visual-editor-icon-action",
+            "Deshacer"
+          ],
+          [
+            "BUTTON",
+            "visual-editor-icon-action",
+            "Rehacer"
+          ],
+          [
+            "BUTTON",
+            "btn btn-outline-primary btn-sm visual-editor-action visual-editor",
+            "Guardar cambios"
+          ],
+          [
+            "BUTTON",
+            "btn btn-primary btn-sm visual-editor-action visual-editor-action-",
+            "Publicar"
+          ],
+          [
+            "BUTTON",
+            "visual-editor-panel-close",
+            "Ocultar panel"
+          ],
+          [
+            "BUTTON",
+            "cdk-drag-handle visual-editor-drag-handle",
+            "Mover sección"
+          ]
+        ],
+        "covered": [],
+        "controls": 45,
+        "screenshot": "c2818e613116-1440.png"
+      },
+      {
+        "width": 720,
+        "primaryHeaders": 0,
+        "heading": "Editor visual",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "INPUT",
+            "",
+            "Mostrar Hero y promociones"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Categorías"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Novedades"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Banners editoriales"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Productos destacados"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Cuenta regresiva"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Testimonios"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Newsletter"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Llamado final"
+          ]
+        ],
+        "covered": [],
+        "controls": 45,
+        "screenshot": null
+      }
+    ],
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/design/collection",
+    "url": "/apps/ecommerce/design/collection",
+    "component": "EcommerceCollectionTemplateEditorComponent",
+    "sizes": [
+      {
+        "width": 360,
+        "primaryHeaders": 0,
+        "heading": "Editor de colección",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "A",
+            "collection-editor-back",
+            "Volver al ecommerce"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Encabezado de colección"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Filtros y orden"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Grilla de productos"
+          ]
+        ],
+        "covered": [],
+        "controls": 19,
+        "screenshot": "2c3e8a439d38-360.png"
+      },
+      {
+        "width": 768,
+        "primaryHeaders": 0,
+        "heading": "Editor de colección",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "A",
+            "collection-editor-back",
+            "Volver al ecommerce"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-tool-button",
+            "Alternar vista previa"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-tool-button is-active",
+            "Estructura de la página"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-tool-button",
+            "Ajustes de la plantilla"
+          ],
+          [
+            "BUTTON",
+            "is-active",
+            "Vista escritorio"
+          ],
+          [
+            "BUTTON",
+            "",
+            "Vista tablet"
+          ],
+          [
+            "BUTTON",
+            "",
+            "Vista móvil"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-select-button is-active",
+            "Seleccionar elementos en la vista previa"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-save-button",
+            "Guardar cambios"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-publish-button",
+            "Publicar"
+          ],
+          [
+            "BUTTON",
+            "",
+            "Añadir sección"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Encabezado de colección"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-more",
+            "Eliminar Encabezado de colección"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Filtros y orden"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-more",
+            "Eliminar Filtros y orden"
+          ]
+        ],
+        "covered": [],
+        "controls": 19,
+        "screenshot": "2c3e8a439d38-768.png"
+      },
+      {
+        "width": 1440,
+        "primaryHeaders": 0,
+        "heading": "Editor de colección",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "A",
+            "collection-editor-back",
+            "Volver al ecommerce"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-tool-button",
+            "Alternar vista previa"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-tool-button is-active",
+            "Estructura de la página"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-tool-button",
+            "Ajustes de la plantilla"
+          ],
+          [
+            "BUTTON",
+            "editor-page-picker__trigger",
+            "Seleccionar página de vista previa"
+          ],
+          [
+            "BUTTON",
+            "is-active",
+            "Vista escritorio"
+          ],
+          [
+            "BUTTON",
+            "",
+            "Vista tablet"
+          ],
+          [
+            "BUTTON",
+            "",
+            "Vista móvil"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-select-button is-active",
+            "Seleccionar elementos en la vista previa"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-save-button",
+            "Guardar cambios"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-publish-button",
+            "Publicar"
+          ],
+          [
+            "BUTTON",
+            "",
+            "Añadir sección"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Encabezado de colección"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-more",
+            "Eliminar Encabezado de colección"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Filtros y orden"
+          ]
+        ],
+        "covered": [],
+        "controls": 19,
+        "screenshot": "2c3e8a439d38-1440.png"
+      },
+      {
+        "width": 720,
+        "primaryHeaders": 0,
+        "heading": "Editor de colección",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "A",
+            "collection-editor-back",
+            "Volver al ecommerce"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Encabezado de colección"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Filtros y orden"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Grilla de productos"
+          ]
+        ],
+        "covered": [],
+        "controls": 19,
+        "screenshot": null
+      }
+    ],
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/design/search",
+    "url": "/apps/ecommerce/design/search",
+    "component": "EcommerceCollectionTemplateEditorComponent",
+    "sizes": [
+      {
+        "width": 360,
+        "primaryHeaders": 0,
+        "heading": "Editor de colección",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "A",
+            "collection-editor-back",
+            "Volver al ecommerce"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Encabezado de búsqueda"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Filtros y orden"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Grilla de resultados"
+          ]
+        ],
+        "covered": [],
+        "controls": 18,
+        "screenshot": "8080afc9e2af-360.png"
+      },
+      {
+        "width": 768,
+        "primaryHeaders": 0,
+        "heading": "Editor de colección",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "A",
+            "collection-editor-back",
+            "Volver al ecommerce"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-tool-button",
+            "Alternar vista previa"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-tool-button is-active",
+            "Estructura de la página"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-tool-button",
+            "Ajustes de la plantilla"
+          ],
+          [
+            "BUTTON",
+            "is-active",
+            "Vista escritorio"
+          ],
+          [
+            "BUTTON",
+            "",
+            "Vista tablet"
+          ],
+          [
+            "BUTTON",
+            "",
+            "Vista móvil"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-select-button is-active",
+            "Seleccionar elementos en la vista previa"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-save-button",
+            "Guardar cambios"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-publish-button",
+            "Publicar"
+          ],
+          [
+            "BUTTON",
+            "",
+            "Añadir sección"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Encabezado de búsqueda"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-more",
+            "Eliminar Encabezado de búsqueda"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Filtros y orden"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-more",
+            "Eliminar Filtros y orden"
+          ]
+        ],
+        "covered": [],
+        "controls": 18,
+        "screenshot": "8080afc9e2af-768.png"
+      },
+      {
+        "width": 1440,
+        "primaryHeaders": 0,
+        "heading": "Editor de colección",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "A",
+            "collection-editor-back",
+            "Volver al ecommerce"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-tool-button",
+            "Alternar vista previa"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-tool-button is-active",
+            "Estructura de la página"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-tool-button",
+            "Ajustes de la plantilla"
+          ],
+          [
+            "BUTTON",
+            "editor-page-picker__trigger",
+            "Seleccionar página de vista previa"
+          ],
+          [
+            "BUTTON",
+            "is-active",
+            "Vista escritorio"
+          ],
+          [
+            "BUTTON",
+            "",
+            "Vista tablet"
+          ],
+          [
+            "BUTTON",
+            "",
+            "Vista móvil"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-select-button is-active",
+            "Seleccionar elementos en la vista previa"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-save-button",
+            "Guardar cambios"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-publish-button",
+            "Publicar"
+          ],
+          [
+            "BUTTON",
+            "",
+            "Añadir sección"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Encabezado de búsqueda"
+          ],
+          [
+            "BUTTON",
+            "collection-editor-more",
+            "Eliminar Encabezado de búsqueda"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Filtros y orden"
+          ]
+        ],
+        "covered": [],
+        "controls": 18,
+        "screenshot": "8080afc9e2af-1440.png"
+      },
+      {
+        "width": 720,
+        "primaryHeaders": 0,
+        "heading": "Editor de colección",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "A",
+            "collection-editor-back",
+            "Volver al ecommerce"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Encabezado de búsqueda"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Filtros y orden"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Grilla de resultados"
+          ]
+        ],
+        "covered": [],
+        "controls": 18,
+        "screenshot": null
+      }
+    ],
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/design",
+    "url": "/apps/ecommerce/design",
+    "component": "EcommerceVisualEditorComponent",
+    "sizes": [
+      {
+        "width": 360,
+        "primaryHeaders": 0,
+        "heading": "Editor visual",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "INPUT",
+            "",
+            "Mostrar Hero y promociones"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Categorías"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Novedades"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Banners editoriales"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Productos destacados"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Cuenta regresiva"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Testimonios"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Newsletter"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Llamado final"
+          ]
+        ],
+        "covered": [],
+        "controls": 45,
+        "screenshot": "72413f9723a8-360.png"
+      },
+      {
+        "width": 768,
+        "primaryHeaders": 0,
+        "heading": "Editor visual",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "INPUT",
+            "",
+            "Mostrar Hero y promociones"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Categorías"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Novedades"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Banners editoriales"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Productos destacados"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Cuenta regresiva"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Testimonios"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Newsletter"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Llamado final"
+          ]
+        ],
+        "covered": [],
+        "controls": 45,
+        "screenshot": "72413f9723a8-768.png"
+      },
+      {
+        "width": 1440,
+        "primaryHeaders": 0,
+        "heading": "Editor visual",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "A",
+            "visual-editor-exit",
+            "Volver al panel de ecommerce"
+          ],
+          [
+            "BUTTON",
+            "visual-editor-mode-button active",
+            "Secciones"
+          ],
+          [
+            "BUTTON",
+            "visual-editor-mode-button",
+            "Ajustes del tema"
+          ],
+          [
+            "BUTTON",
+            "visual-editor-mode-button",
+            "Añadir sección"
+          ],
+          [
+            "BUTTON",
+            "editor-page-picker__trigger",
+            "Seleccionar página de vista previa"
+          ],
+          [
+            "BUTTON",
+            "active",
+            "Escritorio"
+          ],
+          [
+            "BUTTON",
+            "",
+            "Tablet"
+          ],
+          [
+            "BUTTON",
+            "",
+            "Móvil"
+          ],
+          [
+            "BUTTON",
+            "visual-editor-selector-toggle visual-editor-selector-toggle--icon",
+            "Modo selector"
+          ],
+          [
+            "BUTTON",
+            "visual-editor-icon-action",
+            "Deshacer"
+          ],
+          [
+            "BUTTON",
+            "visual-editor-icon-action",
+            "Rehacer"
+          ],
+          [
+            "BUTTON",
+            "btn btn-outline-primary btn-sm visual-editor-action visual-editor",
+            "Guardar cambios"
+          ],
+          [
+            "BUTTON",
+            "btn btn-primary btn-sm visual-editor-action visual-editor-action-",
+            "Publicar"
+          ],
+          [
+            "BUTTON",
+            "visual-editor-panel-close",
+            "Ocultar panel"
+          ],
+          [
+            "BUTTON",
+            "cdk-drag-handle visual-editor-drag-handle",
+            "Mover sección"
+          ]
+        ],
+        "covered": [],
+        "controls": 45,
+        "screenshot": "72413f9723a8-1440.png"
+      },
+      {
+        "width": 720,
+        "primaryHeaders": 0,
+        "heading": "Editor visual",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "INPUT",
+            "",
+            "Mostrar Hero y promociones"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Categorías"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Novedades"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Banners editoriales"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Productos destacados"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Cuenta regresiva"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Testimonios"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Newsletter"
+          ],
+          [
+            "INPUT",
+            "",
+            "Mostrar Llamado final"
+          ]
+        ],
+        "covered": [],
+        "controls": 45,
+        "screenshot": null
+      }
+    ],
+    "exceptions": []
+  }
+]

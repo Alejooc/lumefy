@@ -1,3 +1,4 @@
+<app-panel-header heading="Resumen del comercio"></app-panel-header>
 @if (isLoading) {
   <div class="d-flex justify-content-center align-items-center" style="height: 400px;">
     <div class="h4 text-muted" role="status">Cargando resumen…</div>
@@ -9,6 +10,7 @@
     <button type="button" class="btn btn-outline-danger btn-sm" (click)="loadDashboard()">Volver a intentar</button>
     </div>
   } @else {
+    @if (refreshing) { <p class="text-muted" role="status">Actualizando el resumen…</p> }
     <section class="dashboard-priority card mb-3" aria-labelledby="dashboard-priority-title">
       <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
@@ -23,7 +25,7 @@
           <button type="button" class="btn btn-outline-warning" (click)="loadOnboarding()">Reintentar avance</button>
         } @else if (priorityRoute) {
           <div class="dashboard-priority-actions d-flex flex-wrap gap-2">
-            <a class="btn btn-primary" [routerLink]="priorityRoute">{{ priorityAction }}</a>
+            <a class="btn" appPanelAction="primary" [routerLink]="priorityRoute">{{ priorityAction }}</a>
           </div>
         }
       </div>
@@ -77,14 +79,14 @@
               </div>
               @if (period === 'custom') {
               <div class="col-auto">
-                <input type="date" aria-label="Fecha desde" class="form-control form-control-sm" [(ngModel)]="dateFrom" placeholder="Desde"
-                  style="width: 150px;">
+                <label class="form-label small mb-1" for="dashboard-date-from">Desde</label>
+                <input id="dashboard-date-from" aria-label="Fecha desde" type="date" class="form-control form-control-sm" [(ngModel)]="dateFrom">
                 </div>
-              }
                 <div class="col-auto">
-                  <input type="date" aria-label="Fecha hasta" class="form-control form-control-sm" [(ngModel)]="dateTo" placeholder="Hasta"
-                    style="width: 150px;">
+                  <label class="form-label small mb-1" for="dashboard-date-to">Hasta</label>
+                  <input id="dashboard-date-to" aria-label="Fecha hasta" type="date" class="form-control form-control-sm" [(ngModel)]="dateTo">
                   </div>
+              }
                   @if (canManageSettings && branches.length > 0) {
                     <div class="col-auto">
                       <select class="form-select form-select-sm" [(ngModel)]="selectedBranchId" style="width: 200px;">
@@ -96,11 +98,11 @@
                     </div>
                   }
                   <div class="col-auto">
-                    <button class="btn btn-primary btn-sm me-1" (click)="applyFilters()">
+                    <button class="btn me-1" appPanelAction="primary" (click)="applyFilters()">
                       <i class="ti ti-filter"></i> Aplicar
                     </button>
                     @if (period === 'custom' || selectedBranchId) {
-                      <button class="btn btn-outline-secondary btn-sm" (click)="clearFilters()"
+                      <button class="btn" appPanelAction="secondary" (click)="clearFilters()"
                         >
                         <i class="ti ti-x"></i> Limpiar
                       </button>
@@ -109,6 +111,7 @@
                 </div>
               </div>
             </div>
+            @if (filterError) { <p class="text-danger mt-2 mb-0" role="alert">{{ filterError }}</p> }
           </div>
       }
           @if (onboardingSteps.length > 0) {
@@ -126,7 +129,7 @@
                   }
                 </ul>
                 @if (completedOnboardingSteps.length > 0) {
-                  <button type="button" class="btn btn-link px-0 mt-2" (click)="showCompletedSetup = !showCompletedSetup" [attr.aria-expanded]="showCompletedSetup">
+                  <button type="button" class="btn px-0 mt-2" appPanelAction="quiet" (click)="showCompletedSetup = !showCompletedSetup" [attr.aria-expanded]="showCompletedSetup">
                     {{ showCompletedSetup ? 'Ocultar' : 'Mostrar' }} {{ completedOnboardingSteps.length }} pasos completados
                   </button>
                   @if (showCompletedSetup) {
@@ -149,7 +152,7 @@
                     <h5 class="mb-1">Acciones frecuentes</h5>
                   </div>
                   @if (canManageCompany) {
-                  <a class="btn btn-outline-primary btn-sm" routerLink="/company/profile">Ver mi empresa</a>
+                  <a class="btn" appPanelAction="secondary" routerLink="/company/profile">Ver mi empresa</a>
                   }
                 </div>
                 <div class="row g-3">
@@ -208,7 +211,7 @@
               <h5 class="mb-3">Pedidos Recientes</h5>
               <div class="card tbl-card">
                 <div class="table-responsive">
-                  <table class="table table-hover mb-0">
+                  <table appPanelTable="Pedidos recientes" class="table table-hover mb-0">
                     <thead>
                       <tr>
                         <th>PEDIDO</th>

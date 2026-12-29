@@ -1,0 +1,44 @@
+[
+  {
+    "path": "/products/create",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "noPagination": true,
+    "fields": 10
+  },
+  {
+    "path": "/products/create",
+    "role": "GERENCIA",
+    "verified": true,
+    "noPagination": true,
+    "fields": 10
+  },
+  {
+    "path": "/products/create",
+    "role": "INVENTARIO_COMPRAS",
+    "verified": true,
+    "noPagination": true,
+    "fields": 10
+  },
+  {
+    "path": "/products/edit/:id",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "noPagination": true,
+    "fields": 10
+  },
+  {
+    "path": "/products/edit/:id",
+    "role": "GERENCIA",
+    "verified": true,
+    "noPagination": true,
+    "fields": 10
+  },
+  {
+    "path": "/products/edit/:id",
+    "role": "INVENTARIO_COMPRAS",
+    "verified": true,
+    "noPagination": true,
+    "fields": 10
+  }
+]

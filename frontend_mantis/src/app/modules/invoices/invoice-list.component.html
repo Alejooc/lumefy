@@ -1,3 +1,4 @@
+<app-panel-header class="d-print-none" heading="Facturas y cartera"></app-panel-header>
 <div class="row">
   <div class="col-12">
     <div class="card mb-3">
@@ -13,9 +14,9 @@
           }
           <div class="col-12 col-md-6"><label for="invoiceSourceId" class="form-label">Buscar por número, cliente, proveedor, sucursal o fecha</label>
             <input id="invoiceSourceId" class="form-control" [(ngModel)]="sourceSearch" placeholder="Número, nombre o fecha (dd/mm/aaaa)" (keydown.enter)="$event.preventDefault(); loadSourceOptions()"></div>
-          <div class="col-12 col-md-3 d-grid"><button type="button" class="btn btn-outline-primary" [disabled]="sourceLoading" (click)="loadSourceOptions()">{{ sourceLoading ? 'Buscando…' : 'Buscar documentos' }}</button></div>
+          <div class="col-12 col-md-3 d-grid"><button type="button" class="btn" appPanelAction="secondary" [disabled]="sourceLoading" (click)="loadSourceOptions()">{{ sourceLoading ? 'Buscando…' : 'Buscar documentos' }}</button></div>
           <div class="col-12 col-md-3"><label for="invoiceDueDate" class="form-label">Vencimiento</label><input id="invoiceDueDate" type="date" lang="es-CO" class="form-control" [(ngModel)]="dueDate"></div>
-          <div class="col-12 col-md-9"><button type="button" class="btn btn-primary" [disabled]="!sourceId || loading" (click)="createFromSource()"><i class="ti ti-file-invoice"></i> Crear factura desde selección</button>
+          <div class="col-12 col-md-9"><button type="button" class="btn" appPanelAction="primary" [disabled]="!sourceId || loading" (click)="createFromSource()"><i class="ti ti-file-invoice"></i> Crear factura desde selección</button>
             @if (sourceId) {<span class="ms-2 text-muted">Origen seleccionado: {{ sourceId.slice(0, 8) }}</span>}
           </div>
         </div>
@@ -43,6 +44,10 @@
     <div class="card">
       <div class="card-header d-flex justify-content-between align-items-center"><h5 class="mb-0">Documentos</h5><button class="btn btn-light btn-sm" (click)="loadInvoices()"><i class="ti ti-refresh"></i> Actualizar</button></div>
       <div class="card-body" [attr.aria-busy]="loading">
+        <div class="mb-3">
+          <label class="form-label" for="invoice-search">Buscar por número de factura</label>
+          <input id="invoice-search" type="search" class="form-control" maxlength="100" [ngModel]="invoiceSearch" (ngModelChange)="searchInvoices($event)">
+        </div>
         <div class="row g-2 mb-3"><div class="col-md-3"><select class="form-select" aria-label="Filtrar por tipo" [(ngModel)]="filterType" (change)="loadInvoices()">@if (invoiceTypes.length > 1) {<option value="">Todos los tipos</option>} @for (kind of invoiceTypes; track kind) {<option [value]="kind">{{ kind === 'SALE' ? 'Ventas' : 'Compras' }}</option>}</select></div><div class="col-md-3"><select class="form-select" aria-label="Filtrar por estado" [(ngModel)]="filterStatus" (change)="loadInvoices()"><option value="">Todos los estados</option><option value="DRAFT">Borrador</option><option value="POSTED">Contabilizada</option><option value="PARTIALLY_PAID">Pago parcial</option><option value="PAID">Pagada</option><option value="CANCELLED">Cancelada</option></select></div></div>
         @if (pendingPayments.length) {
           <div class="alert alert-warning" role="status">
@@ -65,16 +70,16 @@
                   <div><dt>Pagado</dt><dd>{{ invoice.amount_paid | currency:currencyCode }}</dd></div>
                 </dl>
                 <div class="invoice-card-actions">
-                  @if (invoice.status === 'DRAFT') {<button type="button" class="btn btn-sm btn-primary" (click)="post(invoice)">Contabilizar</button><button type="button" class="btn btn-sm btn-outline-danger" (click)="cancel(invoice)">Cancelar</button>}
+                  @if (canOperate(invoice) && invoice.status === 'DRAFT') {<button type="button" class="btn" appPanelAction="primary" (click)="post(invoice)">Contabilizar</button><button type="button" class="btn btn-sm btn-outline-danger" (click)="cancel(invoice)">Cancelar</button>}
                   @if (hasPendingPayment(invoice.id)) {<button type="button" class="btn btn-sm btn-warning" (click)="recoverPayment(invoice.id)">Revisar pago pendiente</button>}
-                  @else if (invoice.status === 'POSTED' || invoice.status === 'PARTIALLY_PAID') {<button type="button" class="btn btn-sm btn-success" (click)="pay(invoice)">Registrar pago</button>}
+                  @else if (canOperate(invoice) && (invoice.status === 'POSTED' || invoice.status === 'PARTIALLY_PAID')) {<button type="button" class="btn btn-sm btn-success" (click)="pay(invoice)">Registrar pago</button>}
                 </div>
               </article>
             }
           </div>
-          <div class="table-responsive invoice-table"><table class="table table-hover align-middle"><thead><tr><th>Número</th><th>Tipo</th><th>Emisión</th><th class="text-end">Total</th><th class="text-end">Pagado</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>@for (invoice of invoices; track invoice.id) {<tr><td class="fw-semibold">{{ invoice.number }}</td><td>{{ invoice.type === 'SALE' ? 'Venta' : 'Compra' }}</td><td>{{ invoice.issue_date | date:'mediumDate' }}</td><td class="text-end">{{ invoice.total | currency:currencyCode }}</td><td class="text-end">{{ invoice.amount_paid | currency:currencyCode }}</td><td><span class="badge" [ngClass]="statusClass(invoice.status)">{{ statusLabel(invoice.status) }}</span></td><td class="text-end">@if (invoice.status === 'DRAFT') {<button class="btn btn-sm btn-primary me-1" (click)="post(invoice)">Contabilizar</button><button class="btn btn-sm btn-outline-danger" (click)="cancel(invoice)">Cancelar</button>} @if (hasPendingPayment(invoice.id)) {<button class="btn btn-sm btn-warning" (click)="recoverPayment(invoice.id)">Revisar pago pendiente</button>} @else if (invoice.status === 'POSTED' || invoice.status === 'PARTIALLY_PAID') {<button class="btn btn-sm btn-success" (click)="pay(invoice)">Registrar pago</button>}</td></tr>}</tbody></table></div>
+          <div class="table-responsive invoice-table"><table appPanelTable class="table table-hover align-middle"><thead><tr><th>Número</th><th>Tipo</th><th>Emisión</th><th class="text-end">Total</th><th class="text-end">Pagado</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>@for (invoice of invoices; track invoice.id) {<tr><td class="fw-semibold">{{ invoice.number }}</td><td>{{ invoice.type === 'SALE' ? 'Venta' : 'Compra' }}</td><td>{{ invoice.issue_date | date:'mediumDate' }}</td><td class="text-end">{{ invoice.total | currency:currencyCode }}</td><td class="text-end">{{ invoice.amount_paid | currency:currencyCode }}</td><td><span class="badge" [ngClass]="statusClass(invoice.status)">{{ statusLabel(invoice.status) }}</span></td><td class="text-end">@if (canOperate(invoice) && invoice.status === 'DRAFT') {<button class="btn me-1" appPanelAction="primary" (click)="post(invoice)">Contabilizar</button><button class="btn btn-sm btn-outline-danger" (click)="cancel(invoice)">Cancelar</button>} @if (hasPendingPayment(invoice.id)) {<button class="btn btn-sm btn-warning" (click)="recoverPayment(invoice.id)">Revisar pago pendiente</button>} @else if (canOperate(invoice) && (invoice.status === 'POSTED' || invoice.status === 'PARTIALLY_PAID')) {<button class="btn btn-sm btn-success" (click)="pay(invoice)">Registrar pago</button>}</td></tr>}</tbody></table></div>
           @if (loadMoreError) {<app-request-feedback [error]="loadMoreError" (retry)="retryMoreInvoices()"></app-request-feedback>}
-          @if (hasMore) {<div class="d-flex justify-content-center mt-3"><button type="button" class="btn btn-outline-primary" [disabled]="loadingMore" (click)="loadMoreInvoices()">{{ loadingMore ? 'Cargando…' : 'Cargar más facturas' }}</button></div>}
+          @if (hasMore) {<div class="d-flex justify-content-center mt-3"><button type="button" class="btn" appPanelAction="secondary" [disabled]="loadingMore" (click)="loadMoreInvoices()">{{ loadingMore ? 'Cargando…' : 'Cargar más facturas' }}</button></div>}
         } @else if (!loading && !loadError && hasLoaded) {<app-request-feedback empty="Aún no hay facturas para estos filtros."></app-request-feedback>}
         @if (loading) {<app-skeleton type="table" [rowCount]="5" [colCount]="7"></app-skeleton>}
       </div>

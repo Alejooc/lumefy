@@ -1,4 +1,6 @@
-import { Component, OnInit, inject, ChangeDetectorRef, DestroyRef, HostListener } from '@angular/core';
+import { PanelTableDirective } from '../../../theme/shared/components/panel-table.directive';
+import { Component, OnInit, inject, ChangeDetectorRef, DestroyRef, HostListener, ViewChildren, QueryList } from '@angular/core';
+import { NgSelectComponent } from '@ng-select/ng-select';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, catchError, debounceTime, map, of, switchMap, timer } from 'rxjs';
 import { CommonModule } from '@angular/common';
@@ -10,10 +12,13 @@ import { BranchService, Branch } from '../../../core/services/branch.service';
 import { ClientService } from '../../clients/client.service';
 import { Client } from '../../clients/client.model';
 import { SharedModule } from '../../../theme/shared/shared.module';
+import { PanelHeaderComponent } from '../../../theme/shared/components/panel-header.component';
+import { PanelFormActionsDirective } from '../../../theme/shared/components/panel-layout.directives';
+import { salesReturnUrl } from '../sales-return-url';
 import { AuthService } from '../../../core/services/auth.service';
 import { PermissionService } from '../../../core/services/permission.service';
 import { RequestFeedbackComponent } from '../../../theme/shared/components/request-feedback/request-feedback.component';
-import Swal from 'sweetalert2';
+import Swal from 'src/app/theme/shared/services/panel-alert';
 
 export interface SaleOption {
     product_id: string;
@@ -55,7 +60,7 @@ export function saleOptions(products: Product[], term = ''): SaleOption[] {
 @Component({
     selector: 'app-sales-form',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, RouterModule, SharedModule, RequestFeedbackComponent],
+    imports: [PanelTableDirective, CommonModule, ReactiveFormsModule, RouterModule, SharedModule, RequestFeedbackComponent, PanelHeaderComponent, PanelFormActionsDirective],
     templateUrl: './sales-form.component.html',
     styles: [`
         .sale-product-thumb, .sale-product-fallback { width: 2.5rem; height: 2.5rem; flex: 0 0 2.5rem; border-radius: .375rem; object-fit: cover; }
@@ -79,7 +84,6 @@ export function saleOptions(products: Product[], term = ''): SaleOption[] {
             .sale-summary { gap: .5rem; padding-bottom: max(.5rem, env(safe-area-inset-bottom)); }
             .sale-summary strong { flex-basis: 100%; }
             .sale-summary button { flex: 1; }
-            form:not(:focus-within) .sale-summary.sale-summary-sticky { position: sticky; bottom: 0; z-index: 2; }
             .table-responsive { overflow: visible; }
             .table-responsive table, .table-responsive tbody { display: block; width: 100%; }
             .table-responsive thead { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
@@ -94,6 +98,13 @@ export function saleOptions(products: Product[], term = ''): SaleOption[] {
     `]
 })
 export class SalesFormComponent implements OnInit {
+    @ViewChildren('productSelect') private productSelects!: QueryList<NgSelectComponent>;
+
+    // An appended dropdown keeps its original coordinates when the viewport changes.
+    @HostListener('window:resize')
+    closeProductDropdownsOnResize() {
+        this.productSelects?.forEach(select => select.close());
+    }
     private readonly auth = inject(AuthService);
     private readonly permissions = inject(PermissionService);
     readonly currencyCode = this.auth.currentCompanyValue?.currency || this.auth.currentUserValue?.company?.currency || 'USD';
@@ -216,6 +227,7 @@ export class SalesFormComponent implements OnInit {
     });
     private router = inject(Router);
     private route = inject(ActivatedRoute);
+    get returnTo(): string { return salesReturnUrl(this.route.snapshot.queryParamMap.get('returnTo')); }
     private saleService = inject(SaleService);
     private productService = inject(ProductService);
     private branchService = inject(BranchService);
@@ -234,7 +246,7 @@ export class SalesFormComponent implements OnInit {
                 this.products = [];
                 return timer(term ? 200 : 0).pipe(
                     switchMap(() => this.productService.getProducts(term, 0, 100)),
-                    map(products => ({ options: saleOptions(products, term), hasMore: products.length === 100 })),
+                    map(products => ({ options: saleOptions(products, term), count: products.length })),
                     catchError(() => of(null))
                 );
             }),
@@ -243,8 +255,8 @@ export class SalesFormComponent implements OnInit {
             this.searching = false;
             this.searchFailed = results === null;
             this.products = results?.options ?? [];
-            this.productSkip = results?.options.length ?? 0;
-            this.productHasMore = results?.hasMore ?? false;
+            this.productSkip = results?.count ?? 0;
+            this.productHasMore = results?.count === 100;
             this.cdr.detectChanges();
         });
         this.clientTerms.pipe(
@@ -295,26 +307,27 @@ export class SalesFormComponent implements OnInit {
 
     @HostListener('window:beforeunload', ['$event'])
     warnBeforeUnload(event: BeforeUnloadEvent): void {
-        if (!this.saleForm?.dirty || this.loading) return;
+        if (!this.saleForm?.dirty && !this.loading && !this.createOutcomeUnknown) return;
         event.preventDefault();
         event.returnValue = '';
     }
 
-    cancelForm(): void {
+    async canDeactivate(): Promise<boolean> {
         if (this.createOutcomeUnknown) {
             this.error = 'Reintenta el mismo guardado antes de salir para evitar crear una orden duplicada.';
-            return;
+            return false;
         }
-        if (!this.saleForm.dirty) {
-            void this.router.navigate(['/sales']);
-            return;
-        }
-        void Swal.fire({
+        if (this.loading || this.creatingClient) return false;
+        if (!this.saleForm.dirty) return true;
+        const result = await Swal.fire({
             title: 'Hay cambios sin guardar', text: 'Si sales ahora, perderás los cambios de esta orden.',
             icon: 'warning', showCancelButton: true, confirmButtonText: 'Salir sin guardar',
-            cancelButtonText: 'Seguir editando', reverseButtons: true
-        }).then(result => { if (result.isConfirmed) void this.router.navigate(['/sales']); });
+            cancelButtonText: 'Seguir editando', reverseButtons: true, focusCancel: true
+        });
+        return result.isConfirmed;
     }
+
+    cancelForm(): void { void this.router.navigateByUrl(this.returnTo); }
 
     retryUncertainCreate(): void {
         if (!this.createOutcomeUnknown || !this.createRequestKey || !this.createRequestPayload || this.loading) return;
@@ -339,7 +352,7 @@ export class SalesFormComponent implements OnInit {
                 this.saleForm.enable();
                 this.saleForm.markAsPristine();
                 Swal.fire('Creado', this.isQuote ? 'Cotización creada con éxito.' : 'Orden de venta creada con éxito.', 'success')
-                    .then(() => { void this.router.navigate(['/sales']); });
+                    .then(() => { void this.router.navigateByUrl(this.returnTo); });
             },
             error: err => {
                 this.loading = false;
@@ -564,7 +577,13 @@ export class SalesFormComponent implements OnInit {
             variant_id: (item.get('selection')?.value as SaleOption | null)?.variant_id,
             quantity: Number(item.get('quantity')?.value || 1), price: Number(item.get('price')?.value || 0)
         })).filter((item): item is typeof item & { product_id: string } => !!item.product_id);
-        if (!rows.length) return;
+        if (!rows.length) {
+            this.pricingLoading = false;
+            this.pricingError = '';
+            this.pricingNotice = '';
+            this.effectivePriceListId = null;
+            return;
+        }
         this.pricingLoading = true;
         this.pricingError = '';
         this.saleService.previewPrices(clientId, rows).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
@@ -638,6 +657,7 @@ export class SalesFormComponent implements OnInit {
     removeItem(index: number) {
         this.items.removeAt(index);
         this.saleForm.markAsDirty();
+        this.refreshEffectivePrices();
     }
 
     getItemSubtotal(index: number): number {
@@ -732,7 +752,7 @@ export class SalesFormComponent implements OnInit {
                     this.loading = false;
                     this.saleForm.markAsPristine();
                     Swal.fire('Actualizado', 'Venta actualizada con éxito.', 'success').then(() => {
-                        this.router.navigate(['/sales']);
+                        this.router.navigateByUrl(this.returnTo);
                     });
                 },
                 error: (err) => {

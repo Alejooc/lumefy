@@ -1,11 +1,16 @@
+<app-panel-header class="d-print-none" [heading]="isEditMode ? 'Editar usuario' : 'Nuevo usuario'" description="Define sus datos y permisos de acceso."></app-panel-header>
 <div class="row">
   <div class="col-sm-12">
-    <app-card [cardTitle]="(isEditMode ? 'Editar' : 'Nuevo') + ' Usuario'" [showHeader]="true">
-      <form [formGroup]="userForm" (ngSubmit)="onSubmit()">
+    <app-card [showHeader]="false">
+      @if (loadError) { <div class="alert alert-danger" role="alert">{{ loadError }}
+        <button type="button" class="btn ms-2" appPanelAction="secondary" (click)="retryLoad()">Reintentar</button></div> }
+      @if (isEditMode && isLoading && !recordLoaded) { <p role="status">Cargando usuario…</p> }
+      <form appPanelForm [formGroup]="userForm" (ngSubmit)="onSubmit()">
+        <section appPanelSection><h2 class="h5 mb-3">Datos personales</h2>
         <div class="row">
           <div class="col-md-6 mb-3">
-            <label class="form-label required">Nombre Completo</label>
-            <input aria-label="Nombre Completo" type="text" class="form-control" formControlName="full_name" placeholder="Ej: Juan Pérez"
+            <label for="panel-user-form-full_name" class="form-label required">Nombre Completo</label>
+            <input id="panel-user-form-full_name" aria-label="Nombre Completo" type="text" class="form-control" formControlName="full_name" placeholder="Ej: Juan Pérez"
               [class.is-invalid]="userForm.get('full_name')?.invalid && userForm.get('full_name')?.touched">
               @if (userForm.get('full_name')?.errors?.['required']) {
                 <div class="invalid-feedback">
@@ -15,8 +20,8 @@
             </div>
 
             <div class="col-md-6 mb-3">
-              <label class="form-label required">Correo electrónico</label>
-              <input aria-label="Correo electrónico" type="email" class="form-control" formControlName="email" placeholder="juan@ejemplo.com"
+              <label for="panel-user-form-email" class="form-label required">Correo electrónico</label>
+              <input id="panel-user-form-email" aria-label="Correo electrónico" type="email" class="form-control" formControlName="email" placeholder="juan@ejemplo.com"
                 [class.is-invalid]="userForm.get('email')?.invalid && userForm.get('email')?.touched">
                 @if (userForm.get('email')?.errors?.['required']) {
                   <div class="invalid-feedback">
@@ -31,8 +36,8 @@
               </div>
 
               <div class="col-md-6 mb-3">
-                <label class="form-label" [class.required]="!isEditMode">Contraseña</label>
-                <input aria-label="Contraseña" type="password" class="form-control" formControlName="password"
+                <label for="panel-user-form-password" class="form-label" [class.required]="!isEditMode">Contraseña</label>
+                <input id="panel-user-form-password" aria-label="Contraseña" type="password" class="form-control" formControlName="password"
                   [placeholder]="isEditMode ? 'Dejar en blanco para mantener actual' : 'Mínimo 6 caracteres'"
                   [class.is-invalid]="userForm.get('password')?.invalid && userForm.get('password')?.touched">
                   @if (userForm.get('password')?.errors?.['required']) {
@@ -47,9 +52,15 @@
                   }
                 </div>
 
-                <div class="col-md-6 mb-3">
-                  <label class="form-label required">Rol</label>
-                  <select aria-label="Rol" class="form-select" formControlName="role_id"
+          </div></section>
+        <section appPanelSection><h2 class="h5 mb-3">Acceso y estado</h2>
+        @if (rolesLoading) { <p role="status">Cargando roles…</p> }
+        @if (rolesError) { <div class="alert alert-danger" role="alert">{{ rolesError }}
+          <button type="button" class="btn ms-2" appPanelAction="secondary" (click)="loadRoles()">Reintentar roles</button></div> }
+        <div class="row">
+              <div class="col-md-6 mb-3">
+                  <label for="panel-user-form-role_id" class="form-label required">Rol</label>
+                  <select id="panel-user-form-role_id" aria-label="Rol" class="form-select" formControlName="role_id"
                     [class.is-invalid]="userForm.get('role_id')?.invalid && userForm.get('role_id')?.touched">
                     <option [ngValue]="null" disabled>Seleccionar Rol</option>
                     @for (role of roles; track role) {
@@ -78,14 +89,15 @@
                 </div>
               </div>
 
-              <div class="mt-3">
-                <button type="submit" class="btn btn-primary me-2" [disabled]="userForm.invalid || isLoading">
+        </section>
+              <div appPanelFormActions class="mt-3">
+                <button type="submit" class="btn me-2" appPanelAction="primary" [panelActionBusy]="isLoading" [disabled]="isLoading || rolesLoading || !!rolesError || (isEditMode && !recordLoaded)">
                   @if (isLoading) {
                     <span class="spinner-border spinner-border-sm me-2"></span>
                   }
                   Guardar
                 </button>
-                <button type="button" class="btn btn-secondary" routerLink="/users">Cancelar</button>
+                <button type="button" class="btn" appPanelAction="secondary" routerLink="/users">Cancelar</button>
               </div>
             </form>
           </app-card>

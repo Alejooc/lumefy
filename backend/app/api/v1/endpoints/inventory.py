@@ -1,7 +1,7 @@
-from typing import Any, List
-from fastapi import APIRouter, Depends, HTTPException
+from typing import Annotated, Any, List
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import and_, func, select
+from sqlalchemy import and_, func, or_, select
 from app.core.database import get_db
 from app.models.inventory import Inventory
 from app.models.inventory_lot import InventoryLot
@@ -130,12 +130,30 @@ async def create_inventory_transfer(
 @router.get("/transfers", response_model=list[InventoryTransferOut])
 async def list_inventory_transfers(
     status: InventoryTransferStatus | None = None,
+    search: Annotated[str | None, Query(max_length=120)] = None,
+    skip: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int | None, Query(ge=1, le=500)] = None,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(PermissionChecker("view_inventory")),
 ) -> Any:
-    query = select(InventoryTransfer).where(InventoryTransfer.company_id == current_user.company_id).order_by(InventoryTransfer.created_at.desc())
+    query = select(InventoryTransfer).where(InventoryTransfer.company_id == current_user.company_id).order_by(
+        InventoryTransfer.created_at.desc(), InventoryTransfer.id.desc()
+    ).offset(skip)
     if status:
         query = query.where(InventoryTransfer.status == status)
+    term = (search or "").strip()
+    if term:
+        branches = select(Branch.id).where(Branch.company_id == current_user.company_id, Branch.name.icontains(term, autoescape=True))
+        warehouses = select(Warehouse.id).where(Warehouse.company_id == current_user.company_id, Warehouse.name.icontains(term, autoescape=True))
+        products = select(Product.id).where(Product.company_id == current_user.company_id, Product.name.icontains(term, autoescape=True))
+        query = query.where(or_(
+            InventoryTransfer.code.icontains(term, autoescape=True),
+            InventoryTransfer.source_branch_id.in_(branches), InventoryTransfer.destination_branch_id.in_(branches),
+            InventoryTransfer.source_warehouse_id.in_(warehouses), InventoryTransfer.destination_warehouse_id.in_(warehouses),
+            InventoryTransfer.lines.any(InventoryTransferLine.product_id.in_(products)),
+        ))
+    if limit is not None:
+        query = query.limit(limit)
     transfers = (await db.scalars(query.options(selectinload(InventoryTransfer.lines)))).all()
     if not transfers:
         return []
@@ -321,12 +339,33 @@ async def cancel_inventory_transfer(
     await db.refresh(transfer)
     return transfer
 
+def _inventory_search(query, search: str | None):
+    term = (search or "").strip()
+    if not term:
+        return query
+    return query.where(or_(
+        Inventory.product.has(or_(Product.name.icontains(term, autoescape=True),
+                                  Product.sku.icontains(term, autoescape=True),
+                                  Product.barcode.icontains(term, autoescape=True))),
+        Inventory.variant.has(or_(ProductVariant.name.icontains(term, autoescape=True),
+                                  ProductVariant.sku.icontains(term, autoescape=True),
+                                  ProductVariant.barcode.icontains(term, autoescape=True))),
+        Inventory.location.icontains(term, autoescape=True),
+        Inventory.batch_number.icontains(term, autoescape=True),
+        Inventory.branch.has(Branch.name.icontains(term, autoescape=True)),
+        Inventory.warehouse.has(Warehouse.name.icontains(term, autoescape=True)),
+    ))
+
+
 @router.get("/", response_model=List[schemas.Inventory])
 async def read_inventory(
     db: AsyncSession = Depends(get_db),
     branch_id: str = None,
     warehouse_id: str = None,
     product_id: str = None,
+    search: Annotated[str | None, Query(max_length=120)] = None,
+    skip: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int | None, Query(ge=1, le=500)] = None,
     current_user: User = Depends(PermissionChecker("view_inventory")),
 ) -> Any:
     """
@@ -355,6 +394,9 @@ async def read_inventory(
     if product_id:
         query = query.where(Inventory.product_id == product_id)
     
+    query = _inventory_search(query, search).order_by(Inventory.id).offset(skip)
+    if limit is not None:
+        query = query.limit(limit)
     result = await db.execute(query)
     return result.scalars().all()
 
@@ -364,6 +406,7 @@ async def export_inventory(
     format: str = "excel",
     branch_id: str = None,
     warehouse_id: str = None,
+    search: Annotated[str | None, Query(max_length=120)] = None,
     current_user: User = Depends(PermissionChecker("view_inventory")),
 ) -> Any:
     """Export inventory to Excel or CSV."""
@@ -380,7 +423,7 @@ async def export_inventory(
     if warehouse_id:
         query = query.where(Inventory.warehouse_id == warehouse_id)
 
-    result = await db.execute(query)
+    result = await db.execute(_inventory_search(query, search).order_by(Inventory.id))
     items = result.scalars().all()
 
     columns = {
@@ -511,6 +554,9 @@ async def read_inventory_lots(
     db: AsyncSession = Depends(get_db),
     branch_id: str = None,
     product_id: str = None,
+    search: str | None = Query(None, max_length=120),
+    skip: int = Query(0, ge=0),
+    limit: int | None = Query(None, ge=1, le=500),
     current_user: User = Depends(PermissionChecker("view_inventory")),
 ) -> Any:
     """Traceable lot and serial balances, including expiry information."""
@@ -525,6 +571,15 @@ async def read_inventory_lots(
         query = query.where(InventoryLot.branch_id == branch_id)
     if product_id:
         query = query.where(InventoryLot.product_id == product_id)
+    if search and search.strip():
+        term = search.strip()
+        query = query.where(or_(InventoryLot.lot_number.icontains(term, autoescape=True),
+            InventoryLot.serial_number.icontains(term, autoescape=True),
+            InventoryLot.product.has(or_(Product.name.icontains(term, autoescape=True), Product.sku.icontains(term, autoescape=True))),
+            InventoryLot.branch.has(Branch.name.icontains(term, autoescape=True))))
+    query = query.order_by(InventoryLot.id).offset(skip)
+    if limit is not None:
+        query = query.limit(limit)
     result = await db.execute(query)
     return [
         {
@@ -633,7 +688,9 @@ async def read_movements(
     db: AsyncSession = Depends(get_db),
     product_id: str = None,
     branch_id: str = None,
-    limit: int = 50,
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=50, ge=1, le=500),
+    movement_type: MovementType | None = None,
     current_user: User = Depends(PermissionChecker("view_inventory")),
 ) -> Any:
     """
@@ -654,12 +711,14 @@ async def read_movements(
 
     ).join(Branch, InventoryMovement.branch_id == Branch.id).where(
         Branch.company_id == current_user.company_id
-    ).order_by(InventoryMovement.created_at.desc()).limit(limit)
+    ).order_by(InventoryMovement.created_at.desc(), InventoryMovement.id.desc()).offset(skip).limit(limit)
     
     if product_id:
         query = query.where(InventoryMovement.product_id == product_id)
     if branch_id:
         query = query.where(InventoryMovement.branch_id == branch_id)
+    if movement_type:
+        query = query.where(InventoryMovement.type == movement_type)
         
     result = await db.execute(query)
     return result.scalars().all()

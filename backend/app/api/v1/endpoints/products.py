@@ -1,7 +1,7 @@
-from typing import Any, List
+from typing import Annotated, Any, List
 from uuid import UUID, uuid4
 from urllib.parse import urljoin, urlsplit
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import case, delete, func, or_, select, update
 from sqlalchemy.exc import IntegrityError
@@ -1112,6 +1112,9 @@ async def bulk_complete_image_urls(
 async def read_ecommerce_publishable_products(
     *,
     storefront_id: UUID,
+    search: str | None = None,
+    skip: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int | None, Query(ge=1, le=101)] = None,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(StorefrontPermissionChecker("manage_storefront_content")),
 ) -> List[schemas.ProductPublishableItem]:
@@ -1126,7 +1129,7 @@ async def read_ecommerce_publishable_products(
     if not storefront:
         raise HTTPException(status_code=404, detail="Tienda no encontrada")
 
-    result = await db.execute(
+    query = (
         select(Product.id, Product.name, Product.sku, Product.price, PublishedProduct.id)
         .outerjoin(
             PublishedProduct,
@@ -1141,8 +1144,14 @@ async def read_ecommerce_publishable_products(
             Product.is_active == True,
             Product.sale_ok == True,
         )
-        .order_by(Product.name.asc(), Product.id.asc())
     )
+    if search and search.strip():
+        query = query.where(or_(Product.name.icontains(search.strip(), autoescape=True),
+                                Product.sku.icontains(search.strip(), autoescape=True)))
+    query = query.order_by(Product.name.asc(), Product.id.asc()).offset(skip)
+    if limit is not None:
+        query = query.limit(limit)
+    result = await db.execute(query)
     return [
         schemas.ProductPublishableItem(
             id=row[0], name=row[1], sku=row[2], price=float(row[3] or 0), is_published=row[4] is not None

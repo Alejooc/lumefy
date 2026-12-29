@@ -1,0 +1,60 @@
+{
+  "verified": true,
+  "results": [
+    {
+      "role": "ADMINISTRADOR",
+      "manage": true,
+      "viewSales": true,
+      "activity": true,
+      "statement": true,
+      "sales": true,
+      "pagination": true,
+      "paymentRecovery": true,
+      "activityRecovery": true
+    },
+    {
+      "role": "GERENCIA",
+      "manage": true,
+      "viewSales": true,
+      "activity": true,
+      "statement": true,
+      "sales": true,
+      "pagination": true,
+      "paymentRecovery": true,
+      "activityRecovery": true
+    },
+    {
+      "role": "CAJA",
+      "manage": true,
+      "viewSales": true,
+      "activity": true,
+      "statement": true,
+      "sales": true,
+      "pagination": true,
+      "paymentRecovery": true,
+      "activityRecovery": true
+    },
+    {
+      "role": "SUPERVISOR",
+      "manage": true,
+      "viewSales": true,
+      "activity": true,
+      "statement": true,
+      "sales": true,
+      "pagination": true,
+      "paymentRecovery": true,
+      "activityRecovery": true
+    },
+    {
+      "role": "LECTOR_CLIENTES",
+      "manage": false,
+      "viewSales": false,
+      "activity": true,
+      "statement": true,
+      "sales": true,
+      "pagination": true,
+      "paymentRecovery": false,
+      "activityRecovery": false
+    }
+  ]
+}

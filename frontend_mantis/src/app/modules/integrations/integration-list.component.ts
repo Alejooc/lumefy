@@ -1,5 +1,8 @@
+import { PanelTableDirective } from '../../theme/shared/components/panel-table.directive';
+import { PanelActionDirective } from '../../theme/shared/components/panel-action.directive';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { PanelHeaderComponent } from '../../theme/shared/components/panel-header.component';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { attributeChoices } from './attribute-selection';
@@ -84,7 +87,7 @@ interface InventoryScheduleDraft {
 @Component({
   selector: 'app-integration-list',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [PanelTableDirective, PanelActionDirective, CommonModule, FormsModule, PanelHeaderComponent],
   templateUrl: './integration-list.component.html',
   styleUrls: ['./integration-list.component.scss']
 })
@@ -113,6 +116,31 @@ export class IntegrationListComponent implements OnInit, OnDestroy {
   }
 
   sources: IntegrationSource[] = [];
+  sourceSearch = '';
+  sourcePage = 0;
+  readonly sourcePageSize = 12;
+  get filteredSources(): IntegrationSource[] {
+    const connector = this.contextAppSlug ? this.connectors.find(c => c.app_slug === this.contextAppSlug) : undefined;
+    const term = this.sourceSearch.trim().toLocaleLowerCase();
+    return this.sources.filter(s => (!this.contextAppSlug || (!!connector && s.provider_key === connector.provider_key)) &&
+      (!term || [s.name, s.provider_key, s.base_url, s.status].join(' ').toLocaleLowerCase().includes(term)));
+  }
+  get visibleSources(): IntegrationSource[] {
+    return this.filteredSources.slice(this.sourcePage * this.sourcePageSize, (this.sourcePage + 1) * this.sourcePageSize);
+  }
+  get sourcePages(): number { return Math.max(1, Math.ceil(this.filteredSources.length / this.sourcePageSize)); }
+  filterSources(): void { this.sourcePage = 0; this.loadVisibleRuns(); }
+  changeSourcePage(delta: number): void {
+    const next = this.sourcePage + delta;
+    if (next < 0 || next >= this.sourcePages) return;
+    this.sourcePage = next; this.loadVisibleRuns();
+  }
+  private loadVisibleRuns(): void {
+    for (const source of this.visibleSources) {
+      this.scheduleDrafts[source.id] ??= { mode: source.inventory_sync_mode, interval_minutes: source.inventory_sync_interval_minutes || 15 };
+      this.loadLatestRun(source);
+    }
+  }
   connectors: IntegrationConnector[] = [];
   suppliers: Array<{ id: string; name: string }> = [];
   loading = false;
@@ -194,6 +222,7 @@ export class IntegrationListComponent implements OnInit, OnDestroy {
     this.integrationService.listConnectors().subscribe({
       next: connectors => {
         this.connectors = connectors;
+        if (!this.loading) this.loadVisibleRuns();
         if (this.contextAppSlug && !this.contextOpened) {
           const connector = connectors.find(item => item.app_slug === this.contextAppSlug);
         if (!connector) { this.dependencyError = 'Esta app no tiene un conector de proveedor disponible.'; return; }
@@ -279,13 +308,8 @@ export class IntegrationListComponent implements OnInit, OnDestroy {
           if (source) this.openEdit(source);
           else this.contextError = 'La conexión solicitada no está disponible para esta empresa.';
         }
-        for (const source of sources) {
-          this.scheduleDrafts[source.id] ??= {
-            mode: source.inventory_sync_mode,
-            interval_minutes: source.inventory_sync_interval_minutes || 15
-          };
-          this.loadLatestRun(source);
-        }
+        this.sourcePage = Math.min(this.sourcePage, this.sourcePages - 1);
+        this.loadVisibleRuns();
         this.loading = false;
       },
       error: () => {
@@ -408,6 +432,18 @@ export class IntegrationListComponent implements OnInit, OnDestroy {
 
   private focusField(selector: string): void {
     setTimeout(() => document.querySelector<HTMLElement>(selector)?.focus());
+  }
+
+  navigateFormTabs(event: KeyboardEvent): void {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    const tabs = Array.from((event.currentTarget as HTMLElement).querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const current = tabs.indexOf(event.target as HTMLButtonElement);
+    if (current < 0) return;
+    event.preventDefault();
+    const index = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1
+      : (current + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+    tabs[index].click();
+    tabs[index].focus();
   }
 
   selectFormTab(tab: 'connection' | 'catalog' | 'inventory'): void {

@@ -1,0 +1,27 @@
+{
+  "writes": [
+    {
+      "method": "POST",
+      "code": "QA_NOTICE"
+    },
+    {
+      "method": "POST",
+      "code": "QA_NOTICE"
+    },
+    {
+      "method": "PUT",
+      "code": "QA_NOTICE"
+    }
+  ],
+  "templates": [
+    {
+      "code": "QA_NOTICE",
+      "name": "Plantilla QA",
+      "type": "info",
+      "title_template": "Título editado QA",
+      "body_template": "Mensaje QA",
+      "is_active": true,
+      "id": "template-qa"
+    }
+  ]
+}

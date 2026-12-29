@@ -1,11 +1,14 @@
-import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { PanelTableDirective } from '../../theme/shared/components/panel-table.directive';
+import { PanelActionDirective } from '../../theme/shared/components/panel-action.directive';
+import { PanelHeaderComponent } from '../../theme/shared/components/panel-header.component';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { PermissionService } from '../../core/services/permission.service';
 import { InvoicePaymentPayload, PaymentAttempt, PaymentAttempts, paymentIdentity } from '../../core/services/payment-attempts';
 import { choosePaymentRecovery } from '../../core/services/payment-recovery';
 import { AuthService } from '../../core/services/auth.service';
-import Swal from 'sweetalert2';
+import Swal from 'src/app/theme/shared/services/panel-alert';
 
 import { Invoice, InvoiceService, InvoiceStatus, InvoiceType } from '../../core/services/invoice.service';
 import { SaleService } from '../../core/services/sale.service';
@@ -27,7 +30,7 @@ interface InvoiceSourceOption {
 @Component({
   selector: 'app-invoice-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, SkeletonComponent, RequestFeedbackComponent],
+  imports: [PanelTableDirective, PanelActionDirective, PanelHeaderComponent, CommonModule, FormsModule, SkeletonComponent, RequestFeedbackComponent],
   templateUrl: './invoice-list.component.html',
   styles: [`
     .btn-primary { background-color: #0958d9; border-color: #0958d9; color: #fff; }
@@ -48,7 +51,7 @@ interface InvoiceSourceOption {
     @media (max-width: 767.98px) { .invoice-cards { display: block; } .invoice-table { display: none; } }
   `]
 })
-export class InvoiceListComponent implements OnInit {
+export class InvoiceListComponent implements OnInit, OnDestroy {
   invoices: Invoice[] = [];
   loading = false;
   loadError = '';
@@ -58,6 +61,7 @@ export class InvoiceListComponent implements OnInit {
   loadMoreError = '';
   filterType = '';
   filterStatus = '';
+  invoiceSearch = '';
   sourceType: InvoiceType = 'SALE';
   sourceId = '';
   sourceSearch = '';
@@ -75,11 +79,28 @@ export class InvoiceListComponent implements OnInit {
     ...(this.canManageCompany || this.permissions.hasPermission('manage_inventory') ? ['PURCHASE' as const] : [])
   ];
   private get canManageCompany(): boolean { return this.permissions.hasPermission('manage_company'); }
+  canOperate(invoice: Invoice): boolean { return this.invoiceTypes.includes(invoice.type); }
   private readonly invoiceService = inject(InvoiceService);
   private readonly saleService = inject(SaleService, { optional: true });
   private readonly purchaseService = inject(PurchaseService, { optional: true });
   private readonly cdr = inject(ChangeDetectorRef);
   private sourceRequest = 0;
+  private invoiceRequest = 0;
+  private readonly knownInvoiceSources = new Set<string>();
+  private searchTimer: ReturnType<typeof setTimeout> | undefined;
+
+  searchInvoices(value: string): void {
+    this.invoiceSearch = value;
+    this.invoiceRequest++;
+    clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => this.loadInvoices(), 300);
+  }
+
+  ngOnDestroy(): void {
+    clearTimeout(this.searchTimer);
+    this.invoiceRequest++;
+    this.sourceRequest++;
+  }
 
   ngOnInit(): void {
     if (this.invoiceTypes.length) this.sourceType = this.invoiceTypes[0];
@@ -140,10 +161,19 @@ export class InvoiceListComponent implements OnInit {
   selectSource(source: InvoiceSourceOption): void { this.sourceId = source.id; }
 
   sourceAlreadyInvoiced(sourceId: string, type: InvoiceType): boolean {
-    return this.invoices.some((invoice) => type === 'SALE' ? invoice.sale_id === sourceId : invoice.purchase_id === sourceId);
+    return this.knownInvoiceSources.has(type + ':' + sourceId);
+  }
+
+  private rememberSources(invoices: Invoice[]): void {
+    for (const invoice of invoices) {
+      if (invoice.sale_id) this.knownInvoiceSources.add('SALE:' + invoice.sale_id);
+      if (invoice.purchase_id) this.knownInvoiceSources.add('PURCHASE:' + invoice.purchase_id);
+    }
   }
 
   loadInvoices(): void {
+    clearTimeout(this.searchTimer);
+    const request = ++this.invoiceRequest;
     this.loading = true;
     this.loadingMore = false;
     this.hasMore = false;
@@ -152,15 +182,18 @@ export class InvoiceListComponent implements OnInit {
     this.invoiceService.list(
       this.filterType ? this.filterType as InvoiceType : undefined,
       this.filterStatus ? this.filterStatus as InvoiceStatus : undefined
-    , 0, 100).subscribe({
+    , 0, 100, this.invoiceSearch).subscribe({
       next: (invoices) => {
+        if (request !== this.invoiceRequest) return;
         this.invoices = invoices;
+        this.rememberSources(invoices);
         this.hasMore = invoices.length === 100;
         this.hasLoaded = true;
         this.loading = false;
         this.cdr.detectChanges();
       },
       error: () => {
+        if (request !== this.invoiceRequest) return;
         this.loading = false;
         this.loadError = 'No se pudieron cargar las facturas. Revisa tu conexión e inténtalo de nuevo.';
         this.cdr.detectChanges();
@@ -170,20 +203,24 @@ export class InvoiceListComponent implements OnInit {
 
   loadMoreInvoices(): void {
     if (!this.hasMore || this.loading || this.loadingMore) return;
+    const request = this.invoiceRequest;
     this.loadingMore = true;
     this.loadMoreError = '';
     this.invoiceService.list(
       this.filterType ? this.filterType as InvoiceType : undefined,
       this.filterStatus ? this.filterStatus as InvoiceStatus : undefined,
-      this.invoices.length, 100
+      this.invoices.length, 100, this.invoiceSearch
     ).subscribe({
       next: (page) => {
+        if (request !== this.invoiceRequest) return;
         this.invoices = [...this.invoices, ...page];
+        this.rememberSources(page);
         this.hasMore = page.length === 100;
         this.loadingMore = false;
         this.cdr.detectChanges();
       },
       error: () => {
+        if (request !== this.invoiceRequest) return;
         this.loadingMore = false;
         this.loadMoreError = 'No se pudieron cargar más facturas. Inténtalo de nuevo.';
         this.cdr.detectChanges();
@@ -194,6 +231,7 @@ export class InvoiceListComponent implements OnInit {
   retryMoreInvoices(): void { this.loadMoreInvoices(); }
 
   createFromSource(): void {
+    if (this.loading || !this.invoiceTypes.includes(this.sourceType)) return;
     if (!this.sourceId.trim()) {
       Swal.fire('Falta el documento', 'Indica el ID de la venta u orden de compra.', 'warning');
       return;
@@ -208,6 +246,7 @@ export class InvoiceListComponent implements OnInit {
     this.loading = true;
     this.invoiceService.createFromSource(payload).subscribe({
       next: (invoice) => {
+        this.rememberSources([invoice]);
         this.sourceId = '';
         this.dueDate = '';
         this.loading = false;
@@ -219,6 +258,7 @@ export class InvoiceListComponent implements OnInit {
   }
 
   post(invoice: Invoice): void {
+    if (!this.canOperate(invoice) || this.loading) return;
     Swal.fire({
       title: `¿Contabilizar ${invoice.number}?`,
       text: 'Esto generará la cuenta por cobrar o por pagar.',
@@ -252,11 +292,15 @@ export class InvoiceListComponent implements OnInit {
     this.loading = true;
     this.invoiceService.registerPayment(id, attempt.payload, attempt.key).subscribe({
       next: () => { this.payments.confirmed(id); this.loadInvoices(); Swal.fire('Pago registrado', 'El saldo de la factura fue actualizado.', 'success'); },
-      error: (error) => this.handleError(error)
+      error: (error) => {
+        if (error.status === 400 || error.status === 422) this.payments.confirmed(id);
+        this.handleError(error);
+      }
     });
   }
 
   pay(invoice: Invoice): void {
+    if (!this.canOperate(invoice) || this.loading) return;
     if (this.hasPendingPayment(invoice.id)) { void this.recoverPayment(invoice.id); return; }
     const pending = invoice.total - invoice.amount_paid;
     Swal.fire({
@@ -286,6 +330,7 @@ export class InvoiceListComponent implements OnInit {
   }
 
   cancel(invoice: Invoice): void {
+    if (!this.canOperate(invoice) || this.loading) return;
     Swal.fire({ title: `¿Cancelar ${invoice.number}?`, text: 'Solo se puede cancelar un borrador.', icon: 'warning', showCancelButton: true }).then((result) => {
       if (!result.isConfirmed) return;
       this.loading = true;

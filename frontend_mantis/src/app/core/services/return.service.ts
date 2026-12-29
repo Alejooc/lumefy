@@ -52,13 +52,16 @@ export class ReturnService {
     private api = inject(ApiService);
     private basePath = '/returns';
 
-    getReturns(saleId?: string, status?: string): Observable<ReturnOrder[]> {
+    getReturns(saleId?: string, status?: string, suppressError = false, paging?: { search: string; skip: number; limit: number }): Observable<ReturnOrder[]> {
         const params: Record<string, string> = {};
         if (saleId) params['sale_id'] = saleId;
         if (status) params['status'] = status;
-        const queryStr = Object.entries(params).map(([k, v]) => `${k}=${v}`).join('&');
-        const path = queryStr ? `${this.basePath}?${queryStr}` : this.basePath;
-        return this.api.get<ReturnOrder[]>(path);
+        if (paging) {
+            params['search'] = paging.search;
+            params['skip'] = String(paging.skip);
+            params['limit'] = String(paging.limit);
+        }
+        return this.api.get<ReturnOrder[]>(this.basePath, params, suppressError);
     }
 
     getReturn(id: string): Observable<ReturnOrder> {
@@ -69,12 +72,12 @@ export class ReturnService {
         return this.api.post<ReturnOrder>(this.basePath, data, key);
     }
 
-    approveReturn(id: string): Observable<ReturnOrder> {
-        return this.api.post<ReturnOrder>(`${this.basePath}/${id}/approve`, {});
+    approveReturn(id: string, suppressError = false): Observable<ReturnOrder> {
+        return this.api.post<ReturnOrder>(`${this.basePath}/${id}/approve`, {}, undefined, suppressError);
     }
 
-    rejectReturn(id: string): Observable<ReturnOrder> {
-        return this.api.post<ReturnOrder>(`${this.basePath}/${id}/reject`, {});
+    rejectReturn(id: string, suppressError = false): Observable<ReturnOrder> {
+        return this.api.post<ReturnOrder>(`${this.basePath}/${id}/reject`, {}, undefined, suppressError);
     }
 
     registerManualRefund(id: string, reference: string, notes?: string): Observable<ReturnOrder> {

@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
@@ -20,7 +20,12 @@ export class BranchService {
 
     private apiUrl = `${environment.apiUrl}/branches`;
 
-    getBranches(): Observable<Branch[]> {
-        return this.http.get<Branch[]>(this.apiUrl);
+    getBranches(suppressGlobalError = false): Observable<Branch[]> {
+        return this.http.get<Branch[]>(this.apiUrl, suppressGlobalError ? { headers: { 'X-Suppress-Error': 'true' } } : {});
+    }
+
+    getBranchPage(search: string, skip: number, limit: number): Observable<Branch[]> {
+        const params = new HttpParams().set('search', search).set('skip', skip).set('limit', limit);
+        return this.http.get<Branch[]>(this.apiUrl, { params, headers: { 'X-Suppress-Error': 'true' } });
     }
 }

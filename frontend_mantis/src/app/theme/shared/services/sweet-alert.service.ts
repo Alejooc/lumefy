@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import Swal from 'sweetalert2';
+import Swal from 'src/app/theme/shared/services/panel-alert';
 import { SweetAlertOptions, SweetAlertResult } from 'sweetalert2';
 
 @Injectable({
@@ -9,14 +9,14 @@ export class SweetAlertService {
 
     constructor() { }
 
-    confirmDelete(): Promise<boolean> {
+    confirmDelete(subject?: string): Promise<boolean> {
         return Swal.fire({
             title: '¿Estás seguro?',
-            text: "¡No podrás revertir esto!",
+            text: subject ? `Se eliminará ${subject}. Esta acción no se puede revertir.` : "¡No podrás revertir esto!",
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonColor: 'var(--bs-primary)',
-            cancelButtonColor: 'var(--bs-danger)',
+            focusCancel: true,
+            reverseButtons: true,
             confirmButtonText: 'Sí, eliminar',
             cancelButtonText: 'Cancelar'
         }).then((result) => {
@@ -30,8 +30,8 @@ export class SweetAlertService {
             text: text,
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonColor: 'var(--bs-primary)',
-            cancelButtonColor: 'var(--bs-danger)',
+            focusCancel: true,
+            reverseButtons: true,
             confirmButtonText: 'Sí, continuar',
             cancelButtonText: 'Cancelar'
         });
@@ -75,7 +75,10 @@ export class SweetAlertService {
     }
 
     input(options: SweetAlertOptions): Promise<SweetAlertResult> {
-        return Swal.fire(options);
+        return Swal.fire({
+            ...(options.showCancelButton ? { focusCancel: true, reverseButtons: true } : {}),
+            ...options
+        });
     }
 
     close() {

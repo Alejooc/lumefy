@@ -1,3 +1,4 @@
+import { PanelTableDirective } from '../../theme/shared/components/panel-table.directive';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -13,7 +14,7 @@ import { ProductImportComponent } from './product-import/product-import.componen
     declarations: [
         ProductListComponent
     ],
-    imports: [
+    imports: [PanelTableDirective,
         CommonModule,
         FormsModule,
         ProductsRoutingModule,

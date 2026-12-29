@@ -1,0 +1,23 @@
+{
+  "verified": true,
+  "results": [
+    {
+      "role": "ADMINISTRADOR",
+      "search": true,
+      "invitation": true,
+      "drawer": true,
+      "keyboard": true,
+      "config": true,
+      "save": true
+    },
+    {
+      "role": "GERENCIA",
+      "search": true,
+      "invitation": true,
+      "drawer": true,
+      "keyboard": true,
+      "config": true,
+      "save": true
+    }
+  ]
+}

@@ -1,11 +1,19 @@
+<app-panel-header class="d-print-none" [heading]="isEdit ? 'Editar cliente' : 'Nuevo cliente'" description="Datos de contacto y condiciones comerciales."></app-panel-header>
 <div class="row">
   <div class="col-sm-12">
-    <app-card [cardTitle]="isEdit ? 'Editar Cliente' : 'Nuevo Cliente'" [showHeader]="true">
-      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+    <app-card [showHeader]="false">
+      @if (loadError) {
+        <div class="alert alert-danger" role="alert">{{ loadError }}
+          <button type="button" class="btn ms-2" appPanelAction="secondary" (click)="retryLoad()">Reintentar</button>
+        </div>
+      }
+      @if (isEdit && isLoading && !recordLoaded) { <p role="status">Cargando cliente…</p> }
+      <form appPanelForm [formGroup]="form" (ngSubmit)="onSubmit()">
+        <section appPanelSection><h2 class="h5 mb-3">Identificación</h2>
         <div class="row">
           <div class="col-md-6 mb-3">
-            <label class="form-label">Nombre *</label>
-            <input aria-label="Nombre *" type="text" class="form-control" formControlName="name"
+            <label for="panel-client-form-name" class="form-label">Nombre *</label>
+            <input id="panel-client-form-name" aria-label="Nombre *" type="text" class="form-control" formControlName="name"
               [ngClass]="{'is-invalid': form.get('name')?.invalid && form.get('name')?.touched}">
               @if (form.get('name')?.errors?.['required']) {
                 <div class="invalid-feedback">
@@ -14,7 +22,7 @@
               }
               @if (form.get('name')?.errors?.['minlength']) {
                 <div class="invalid-feedback">
-                  El nombre debe tener minimo 2 caracteres
+                  El nombre debe tener al menos 2 caracteres
                 </div>
               }
               @if (form.get('name')?.errors?.['maxlength']) {
@@ -24,12 +32,12 @@
               }
             </div>
             <div class="col-md-6 mb-3">
-              <label class="form-label">Identificación (RUC/NIT/DNI)</label>
-              <input aria-label="Identificación (RUC/NIT/DNI)" type="text" class="form-control" formControlName="tax_id"
+              <label for="panel-client-form-tax_id" class="form-label">Identificación (RUC/NIT/DNI)</label>
+              <input id="panel-client-form-tax_id" aria-label="Identificación (RUC/NIT/DNI)" type="text" class="form-control" formControlName="tax_id"
                 [class.is-invalid]="form.get('tax_id')?.invalid && form.get('tax_id')?.touched">
               @if (form.get('tax_id')?.errors?.['pattern']) {
                 <div class="invalid-feedback">
-                  Solo se permiten letras, numeros, espacios, punto, slash y guion
+                  Solo se permiten letras, números, espacios, punto, barra y guion
                 </div>
               }
               @if (form.get('tax_id')?.errors?.['maxlength']) {
@@ -40,10 +48,12 @@
             </div>
           </div>
 
+        </section>
+        <section appPanelSection><h2 class="h5 mb-3">Contacto</h2>
           <div class="row">
             <div class="col-md-6 mb-3">
-              <label class="form-label">Email</label>
-              <input aria-label="Email" type="email" class="form-control" formControlName="email"
+              <label for="panel-client-form-email" class="form-label">Email</label>
+              <input id="panel-client-form-email" aria-label="Email" type="email" class="form-control" formControlName="email"
                 [class.is-invalid]="form.get('email')?.invalid && form.get('email')?.touched">
               @if (form.get('email')?.errors?.['email']) {
                 <div class="invalid-feedback">
@@ -52,12 +62,12 @@
               }
             </div>
               <div class="col-md-6 mb-3">
-                <label class="form-label">Teléfono</label>
-                <input aria-label="Teléfono" type="text" class="form-control" formControlName="phone"
+                <label for="panel-client-form-phone" class="form-label">Teléfono</label>
+                <input id="panel-client-form-phone" aria-label="Teléfono" type="text" class="form-control" formControlName="phone"
                   [class.is-invalid]="form.get('phone')?.invalid && form.get('phone')?.touched">
                 @if (form.get('phone')?.errors?.['pattern']) {
                   <div class="invalid-feedback">
-                    El teléfono solo admite numeros, espacios, parentesis, + y guion
+                    El teléfono solo admite números, espacios, paréntesis, + y guion
                   </div>
                 }
                 @if (form.get('phone')?.errors?.['maxlength']) {
@@ -69,8 +79,8 @@
             </div>
 
             <div class="mb-3">
-              <label class="form-label">Dirección</label>
-              <input aria-label="Dirección" type="text" class="form-control" formControlName="address"
+              <label for="panel-client-form-address" class="form-label">Dirección</label>
+              <input id="panel-client-form-address" aria-label="Dirección" type="text" class="form-control" formControlName="address"
                 [class.is-invalid]="form.get('address')?.invalid && form.get('address')?.touched">
               @if (form.get('address')?.errors?.['maxlength']) {
                 <div class="invalid-feedback">
@@ -79,10 +89,12 @@
               }
             </div>
 
+        </section>
+        <section appPanelSection><h2 class="h5 mb-3">Condiciones comerciales</h2>
             <div class="row">
               <div class="col-md-4 mb-3">
-                <label class="form-label">Estado CRM</label>
-                <select aria-label="Estado CRM" class="form-select" formControlName="status">
+                <label for="panel-client-form-status" class="form-label">Estado CRM</label>
+                <select id="panel-client-form-status" aria-label="Estado CRM" class="form-select" formControlName="status">
                   <option value="active">Activo</option>
                   <option value="inactive">Inactivo</option>
                   <option value="prospective">Prospecto</option>
@@ -90,8 +102,8 @@
                 </select>
               </div>
               <div class="col-md-4 mb-3">
-                <label class="form-label">Límite de Crédito</label>
-                <input aria-label="Límite de Crédito" type="number" class="form-control" formControlName="credit_limit"
+                <label for="panel-client-form-credit_limit" class="form-label">Límite de Crédito</label>
+                <input id="panel-client-form-credit_limit" aria-label="Límite de Crédito" type="number" class="form-control" formControlName="credit_limit"
                   [class.is-invalid]="form.get('credit_limit')?.invalid && form.get('credit_limit')?.touched">
                 @if (form.get('credit_limit')?.errors?.['min']) {
                   <div class="invalid-feedback">
@@ -113,16 +125,13 @@
                   }
                 </div>
               }
-              <div class="col-md-4 mb-3">
-                <label class="form-label">Etiquetas (Opcional)</label>
-                <input aria-label="Etiquetas (Opcional)" type="text" class="form-control" placeholder="VIP, Mayorista..." disabled
-                  title="Próximamente: Tags dinámicos">
-                </div>
               </div>
 
+        </section>
+        <section appPanelSection><h2 class="h5 mb-3">Notas</h2>
               <div class="mb-3">
-                <label class="form-label">Notas</label>
-                <textarea aria-label="Notas" class="form-control" rows="3" formControlName="notes"
+                <label for="panel-client-form-notes" class="form-label">Notas</label>
+                <textarea id="panel-client-form-notes" aria-label="Notas" class="form-control" rows="3" formControlName="notes"
                   [class.is-invalid]="form.get('notes')?.invalid && form.get('notes')?.touched"></textarea>
                 @if (form.get('notes')?.errors?.['maxlength']) {
                   <div class="invalid-feedback">
@@ -131,9 +140,10 @@
                 }
               </div>
 
-              <div class="d-flex justify-content-end">
-                <button type="button" class="btn btn-secondary me-2" routerLink="/clients">Cancelar</button>
-                <button type="submit" class="btn btn-primary" [disabled]="form.invalid || isLoading">
+        </section>
+              <div appPanelFormActions>
+                <button type="button" class="btn me-2" appPanelAction="secondary" routerLink="/clients">Cancelar</button>
+                <button type="submit" class="btn" appPanelAction="primary" [panelActionBusy]="isLoading" [disabled]="isLoading || (isEdit && !recordLoaded)">
                   @if (isLoading) {
                     <span class="spinner-border spinner-border-sm me-1" role="status"
                     aria-hidden="true"></span>

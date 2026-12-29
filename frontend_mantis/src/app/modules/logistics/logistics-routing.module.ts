@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { PickingComponent } from './picking/picking.component';
+import { PickingComponent, pickingCanDeactivate } from './picking/picking.component';
 import { PackingComponent } from './packing/packing.component';
 import { PermissionGuard } from 'src/app/core/permission.guard';
 
@@ -26,6 +26,7 @@ const routes: Routes = [
     {
         path: 'picking/:id',
         canActivate: [PermissionGuard],
+        canDeactivate: [pickingCanDeactivate],
         data: { requiredPermission: 'manage_sales' },
         component: PickingComponent
     },

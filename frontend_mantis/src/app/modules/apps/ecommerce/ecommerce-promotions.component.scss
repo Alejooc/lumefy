@@ -120,7 +120,9 @@
     .promotion-toolbar .form-select { width: 100%; }
     .promotion-row { grid-template-columns: 44px minmax(0, 1fr); }
     .promotion-row__mark { width: 42px; height: 42px; }
-    .promotion-row__actions { grid-column: 1 / -1; justify-content: flex-end; }
+    .promotion-row { padding: .65rem; gap: .55rem; }
+    .promotion-row__actions { grid-column: 1 / -1; justify-content: flex-start; flex-wrap: wrap; }
+    .promotion-row__actions .btn { white-space: nowrap; }
     .promotion-summary-card { position: static; }
   }
 }

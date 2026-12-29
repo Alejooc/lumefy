@@ -1,7 +1,8 @@
+from typing import Annotated
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select, update
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import or_, select, update
 from sqlalchemy.orm import selectinload
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -89,6 +90,9 @@ async def list_supplier_product_links(
     product_id: UUID | None = None,
     supplier_id: UUID | None = None,
     include_inactive: bool = False,
+    skip: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int | None, Query(ge=1, le=200)] = None,
+    search: Annotated[str | None, Query(max_length=120)] = None,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(PermissionChecker("view_products")),
 ):
@@ -105,7 +109,15 @@ async def list_supplier_product_links(
         query = query.where(SupplierProductLink.supplier_id == supplier_id)
     if not include_inactive:
         query = query.where(SupplierProductLink.is_active == True)
-    result = await db.execute(query.order_by(SupplierProductLink.product_id, SupplierProductLink.variant_id, SupplierProductLink.is_preferred.desc(), SupplierProductLink.created_at))
+    if search and search.strip():
+        term = search.strip()
+        query = query.where(or_(SupplierProductLink.supplier_sku.icontains(term, autoescape=True),
+            SupplierProductLink.product.has(or_(Product.name.icontains(term, autoescape=True), Product.sku.icontains(term, autoescape=True))),
+            SupplierProductLink.variant.has(or_(ProductVariant.name.icontains(term, autoescape=True), ProductVariant.sku.icontains(term, autoescape=True)))))
+    query = query.order_by(SupplierProductLink.product_id, SupplierProductLink.variant_id, SupplierProductLink.is_preferred.desc(), SupplierProductLink.created_at, SupplierProductLink.id).offset(skip)
+    if limit is not None:
+        query = query.limit(limit)
+    result = await db.execute(query)
     rows = result.scalars().all()
     return [
         SupplierProductLinkRead.model_validate(link).model_copy(update={

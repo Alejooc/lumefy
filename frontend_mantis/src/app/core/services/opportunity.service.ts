@@ -26,8 +26,8 @@ export interface Opportunity {
 export class OpportunityService {
   private api = inject(ApiService);
 
-  list(): Observable<Opportunity[]> {
-    return this.api.get<Opportunity[]>('/crm/opportunities/');
+  list(stage?: OpportunityStage, search = '', skip = 0, limit?: number): Observable<Opportunity[]> {
+    return this.api.get<Opportunity[]>('/crm/opportunities/', { stage, search, skip, limit });
   }
 
   create(payload: Partial<Opportunity>): Observable<Opportunity> {

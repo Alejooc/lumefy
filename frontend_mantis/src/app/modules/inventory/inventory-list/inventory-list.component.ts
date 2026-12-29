@@ -1,10 +1,11 @@
-import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, inject } from '@angular/core';
 import { InventoryService, InventoryItem, InventoryValuation, InventoryWarehouse, ReplenishmentSuggestion } from '../inventory.service';
 import { ApiService } from '../../../core/services/api.service';
 import { ExportService } from '../../../core/services/export.service';
 import { Branch } from 'src/app/core/services/branch.service';
 import { availableInventoryQuantity, inventoryStockBadgeClass } from './inventory-stock.utils';
 import { PermissionService } from '../../../core/services/permission.service';
+import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
     selector: 'app-inventory-list',
@@ -12,14 +13,18 @@ import { PermissionService } from '../../../core/services/permission.service';
     templateUrl: './inventory-list.component.html',
     styleUrls: ['./inventory-list.component.scss']
 })
-export class InventoryListComponent implements OnInit {
+export class InventoryListComponent implements OnInit, OnDestroy {
     private inventoryService = inject(InventoryService);
     private api = inject(ApiService);
     private cdr = inject(ChangeDetectorRef);
     private exportService = inject(ExportService);
     private permissions = inject(PermissionService);
+    private auth = inject(AuthService);
+    readonly currencyCode = this.auth.currentCompanyValue?.currency || this.auth.currentUserValue?.company?.currency || 'USD';
 
     inventoryItems: InventoryItem[] = [];
+    readonly list = { query: '', page: 0, pageSize: 50, rows: [] as InventoryItem[], count: 0, hasNext: false };
+    private searchTimer?: ReturnType<typeof setTimeout>;
     replenishmentSuggestions: ReplenishmentSuggestion[] = [];
     valuation: InventoryValuation | null = null;
     branches: Branch[] = [];
@@ -77,22 +82,47 @@ export class InventoryListComponent implements OnInit {
         });
     }
 
-    loadInventory() {
+    ngOnDestroy(): void { clearTimeout(this.searchTimer); this.inventoryRequest++; }
+
+    searchInventory(value: string): void {
+        this.list.query = value;
+        this.list.page = 0;
+        this.inventoryRequest++;
+        clearTimeout(this.searchTimer);
+        this.searchTimer = setTimeout(() => this.loadInventory(false), 300);
+    }
+
+    changeInventoryPage(page: number): void {
+        if (this.isLoading || page < 0 || (page > this.list.page && !this.list.hasNext)) return;
+        this.list.page = page;
+        this.loadInventory(false);
+    }
+
+    loadInventory(reset = true) {
+        clearTimeout(this.searchTimer);
+        if (reset) this.list.page = 0;
         const request = ++this.inventoryRequest;
         const branchId = this.selectedBranchId || undefined;
         const warehouseId = this.selectedWarehouseId || undefined;
         this.inventoryError = null;
         this.inventoryItems = [];
+        this.list.rows = [];
+        this.list.count = 0;
+        this.list.hasNext = false;
         this.isLoading = true;
         this.inventoryService.getInventory(
             branchId,
             undefined,
             warehouseId,
-            true
+            true, this.list.query, this.list.page * this.list.pageSize, this.list.pageSize + 1
         ).subscribe({
             next: (data) => {
                 if (request !== this.inventoryRequest) return;
                 this.inventoryItems = data;
+                if (!data.length && this.list.page > 0) { this.list.page--; this.loadInventory(false); return; }
+                this.list.hasNext = data.length > this.list.pageSize;
+                this.list.rows = data.slice(0, this.list.pageSize);
+                this.list.count = this.list.rows.length;
                 this.isLoading = false;
                 this.inventoryError = null;
                 this.cdr.detectChanges();
@@ -147,6 +177,7 @@ export class InventoryListComponent implements OnInit {
         const params: Record<string, string> = {};
         if (this.selectedBranchId) params['branch_id'] = this.selectedBranchId;
         if (this.selectedWarehouseId) params['warehouse_id'] = this.selectedWarehouseId;
+        if (this.list.query.trim()) params['search'] = this.list.query.trim();
         this.exportService.download('/inventory/export', format, params);
     }
 

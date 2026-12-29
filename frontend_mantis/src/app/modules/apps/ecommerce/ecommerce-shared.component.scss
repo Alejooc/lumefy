@@ -108,6 +108,11 @@
     border-bottom: 1px solid var(--bs-border-color);
   }
 
+  .home-editor-modal__header .btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
   .home-editor-modal__body {
     flex: 1 1 auto;
     min-height: 0;
@@ -118,6 +123,19 @@
   .home-editor-modal__footer {
     border-top: 1px solid var(--bs-border-color);
     justify-content: flex-end;
+  }
+
+  .branding-editor {
+    .home-editor-modal__body {
+      overflow-y: auto;
+      padding: 1.25rem;
+    }
+
+    .home-editor-modal__header .btn,
+    .home-editor-modal__footer .btn {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
   }
 
   .home-editor-layout {
@@ -436,6 +454,22 @@
 
     .home-editor-location {
       white-space: normal;
+    }
+  }
+
+  @media (max-width: 575.98px) {
+    .home-editor-nav__item {
+      display: block;
+      padding: 0.5rem;
+    }
+
+    .home-editor-nav__index,
+    .home-editor-nav__item small {
+      display: none;
+    }
+
+    .home-editor-modal__footer .btn {
+      white-space: nowrap;
     }
   }
 }

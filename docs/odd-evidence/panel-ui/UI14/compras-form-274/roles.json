@@ -1,0 +1,29 @@
+{
+  "verified": true,
+  "results": [
+    {
+      "role": "ADMINISTRADOR",
+      "search": true,
+      "form": true,
+      "guard": true,
+      "stay": true,
+      "discard": true
+    },
+    {
+      "role": "GERENCIA",
+      "search": true,
+      "form": true,
+      "guard": true,
+      "stay": true,
+      "discard": true
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "search": true,
+      "form": true,
+      "guard": true,
+      "stay": true,
+      "discard": true
+    }
+  ]
+}

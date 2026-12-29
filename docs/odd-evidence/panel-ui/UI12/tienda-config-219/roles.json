@@ -1,0 +1,66 @@
+[
+  {
+    "path": "/commerce/settings",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "saveRetry": true,
+    "domainInstructions": true,
+    "discard": true
+  },
+  {
+    "path": "/commerce/settings",
+    "role": "GERENCIA",
+    "verified": true,
+    "saveRetry": true,
+    "domainInstructions": true,
+    "discard": true
+  },
+  {
+    "path": "/commerce/store",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "saveRetry": true,
+    "domainInstructions": true,
+    "discard": true
+  },
+  {
+    "path": "/commerce/store",
+    "role": "GERENCIA",
+    "verified": true,
+    "saveRetry": true,
+    "domainInstructions": true,
+    "discard": true
+  },
+  {
+    "path": "/apps/ecommerce/settings",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "saveRetry": true,
+    "domainInstructions": true,
+    "discard": true
+  },
+  {
+    "path": "/apps/ecommerce/settings",
+    "role": "GERENCIA",
+    "verified": true,
+    "saveRetry": true,
+    "domainInstructions": true,
+    "discard": true
+  },
+  {
+    "path": "/apps/ecommerce/store",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "saveRetry": true,
+    "domainInstructions": true,
+    "discard": true
+  },
+  {
+    "path": "/apps/ecommerce/store",
+    "role": "GERENCIA",
+    "verified": true,
+    "saveRetry": true,
+    "domainInstructions": true,
+    "discard": true
+  }
+]

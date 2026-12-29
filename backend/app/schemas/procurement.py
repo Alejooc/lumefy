@@ -5,6 +5,14 @@ from uuid import UUID
 from pydantic import BaseModel, Field
 
 
+class NamedEntity(BaseModel):
+    id: UUID
+    name: str
+
+    class Config:
+        from_attributes = True
+
+
 class PurchaseRequestItemCreate(BaseModel):
     product_id: UUID
     quantity: float = Field(gt=0, allow_inf_nan=False)
@@ -24,6 +32,7 @@ class PurchaseRequestStatusUpdate(BaseModel):
 
 class PurchaseRequestItemOut(PurchaseRequestItemCreate):
     id: UUID
+    product: Optional[NamedEntity] = None
 
     class Config:
         from_attributes = True
@@ -55,6 +64,7 @@ class SupplierQuoteOut(BaseModel):
     id: UUID
     request_id: UUID
     supplier_id: UUID
+    supplier: Optional[NamedEntity] = None
     status: str
     reference_number: Optional[str] = None
     valid_until: Optional[datetime] = None

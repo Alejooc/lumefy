@@ -1,0 +1,11 @@
+{
+  "verified": true,
+  "navigationGuard": true,
+  "stay": true,
+  "discard": true,
+  "widths": [
+    360,
+    768,
+    1440
+  ]
+}

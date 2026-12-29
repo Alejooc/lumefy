@@ -1,0 +1,50 @@
+{
+  "verified": true,
+  "results": [
+    {
+      "role": "ADMINISTRADOR",
+      "canManage": true,
+      "warehouseSearch": true,
+      "warehouseSelection": true,
+      "lotPagination": true,
+      "lotSearch": true,
+      "lotRefresh": true
+    },
+    {
+      "role": "GERENCIA",
+      "canManage": true,
+      "warehouseSearch": true,
+      "warehouseSelection": true,
+      "lotPagination": true,
+      "lotSearch": true,
+      "lotRefresh": true
+    },
+    {
+      "role": "LOGISTICA",
+      "canManage": false,
+      "warehouseSearch": true,
+      "warehouseSelection": true,
+      "lotPagination": true,
+      "lotSearch": true,
+      "lotRefresh": true
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "canManage": true,
+      "warehouseSearch": true,
+      "warehouseSelection": true,
+      "lotPagination": true,
+      "lotSearch": true,
+      "lotRefresh": true
+    },
+    {
+      "role": "REPORTES",
+      "canManage": false,
+      "warehouseSearch": true,
+      "warehouseSelection": true,
+      "lotPagination": true,
+      "lotSearch": true,
+      "lotRefresh": true
+    }
+  ]
+}

@@ -29,7 +29,7 @@ export class AuditService {
     getAuditLogs(
         page: number = 1,
         limit: number = 50,
-        filters: { user_id?: string, action?: string, entity_type?: string, date_from?: string, date_to?: string } = {}
+        filters: { user_id?: string, action?: string, entity_type?: string, date_from?: string, date_to?: string, search?: string } = {}
     ): Observable<AuditLog[]> {
         let params = new HttpParams()
             .set('skip', ((page - 1) * limit).toString())
@@ -40,7 +40,8 @@ export class AuditService {
         if (filters.entity_type) params = params.set('entity_type', filters.entity_type);
         if (filters.date_from) params = params.set('date_from', filters.date_from);
         if (filters.date_to) params = params.set('date_to', filters.date_to);
+        if (filters.search) params = params.set('search', filters.search);
 
-        return this.http.get<AuditLog[]>(this.apiUrl, { params });
+        return this.http.get<AuditLog[]>(this.apiUrl, { params, headers: { 'X-Suppress-Error': 'true' } });
     }
 }

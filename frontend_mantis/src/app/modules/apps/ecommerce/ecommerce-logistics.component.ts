@@ -1,7 +1,10 @@
+import { PanelTableDirective } from '../../../theme/shared/components/panel-table.directive';
+import { PanelActionDirective } from '../../../theme/shared/components/panel-action.directive';
+import { PanelHeaderComponent } from '../../../theme/shared/components/panel-header.component';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, TemplateRef, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { PanelDialogService } from 'src/app/theme/shared/services/panel-dialog.service';
 
 import { EcommerceContextService } from 'src/app/core/services/ecommerce-context.service';
 import {
@@ -15,6 +18,8 @@ import {
 } from 'src/app/core/services/storefront-admin.service';
 import { PermissionService } from 'src/app/core/services/permission.service';
 import { SweetAlertService } from 'src/app/theme/shared/services/sweet-alert.service';
+import { PanelLocalList } from 'src/app/theme/shared/components/panel-local-list';
+import { PanelPaginationComponent } from 'src/app/theme/shared/components/panel-pagination.component';
 
 type LogisticsSection = 'destinations' | 'methods' | 'rules';
 
@@ -65,7 +70,7 @@ type RuleForm = {
 @Component({
   selector: 'app-ecommerce-logistics',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [PanelTableDirective, PanelActionDirective, PanelHeaderComponent, PanelPaginationComponent, CommonModule, FormsModule],
   templateUrl: './ecommerce-logistics.component.html',
   styleUrls: ['./ecommerce-shared.component.scss', './ecommerce-logistics.component.scss']
 })
@@ -74,7 +79,7 @@ export class EcommerceLogisticsComponent implements OnInit {
   private context = inject(EcommerceContextService);
   private permissions = inject(PermissionService);
   private swal = inject(SweetAlertService);
-  private modalService = inject(NgbModal);
+  private modalService = inject(PanelDialogService);
 
   loading = false;
   saving = false;
@@ -85,6 +90,12 @@ export class EcommerceLogisticsComponent implements OnInit {
   destinations: StorefrontShippingDestination[] = [];
   methods: StorefrontShippingMethod[] = [];
   rules: StorefrontShippingRule[] = [];
+  readonly destinationList = new PanelLocalList<StorefrontShippingDestination>(d => [d.country_code,d.state_name,d.state_code,d.city_name,d.city_code].join(' '));
+  readonly methodList = new PanelLocalList<StorefrontShippingMethod>(m => [m.name,m.code,m.method_type].join(' '));
+  readonly ruleList = new PanelLocalList<StorefrontShippingRule>(r => [r.name,r.state_name,r.city_name,r.charge_type,this.methodName(r.method_id)].join(' '));
+  get activeList() { return this.section === 'destinations' ? this.destinationList : this.section === 'methods' ? this.methodList : this.ruleList; }
+  configError = '';
+  private configRequest = 0;
   importFile: File | null = null;
   importing = false;
   importResult: StorefrontShippingDestinationImportResult | null = null;
@@ -147,14 +158,19 @@ export class EcommerceLogisticsComponent implements OnInit {
       return;
     }
     this.loading = true;
+    this.configError = '';
+    const request = ++this.configRequest;
+    const id = this.selectedStorefrontId;
     this.storefrontService.getShippingConfig(this.selectedStorefrontId).subscribe({
       next: (config) => {
+        if (request !== this.configRequest || id !== this.selectedStorefrontId) return;
         this.applyConfig(config);
         this.loading = false;
       },
       error: (err) => {
+        if (request !== this.configRequest || id !== this.selectedStorefrontId) return;
         this.loading = false;
-        this.swal.error('Error', err?.error?.detail || 'No se pudo cargar la configuración logística.');
+        this.configError = err?.error?.detail || 'No se pudo cargar la configuración logística.';
       }
     });
   }
@@ -413,6 +429,8 @@ export class EcommerceLogisticsComponent implements OnInit {
 
   private applySelectedStorefront(): void {
     this.storefront = this.storefronts.find((item) => item.id === this.selectedStorefrontId) || null;
+    this.configRequest++;
+    this.applyConfig({ destinations: [], methods: [], rules: [] });
     this.resetDestination();
     this.resetMethod();
     this.resetRule();
@@ -423,6 +441,9 @@ export class EcommerceLogisticsComponent implements OnInit {
     this.destinations = config.destinations || [];
     this.methods = config.methods || [];
     this.rules = config.rules || [];
+    this.destinationList.setItems(this.destinations);
+    this.methodList.setItems(this.methods);
+    this.ruleList.setItems(this.rules);
     if (!this.ruleForm.method_id && this.methods.length) {
       this.ruleForm.method_id = this.methods[0].id;
     }

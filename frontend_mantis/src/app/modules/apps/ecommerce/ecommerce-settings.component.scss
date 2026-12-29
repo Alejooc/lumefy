@@ -103,6 +103,21 @@
 
   .domains-modal-card {
     width: min(980px, 100%);
+    overflow-y: auto;
+
+    .domains-modal-header .btn {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+
+    .domain-row--actions {
+      flex-wrap: wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .domain-row--actions > div:last-child {
+      flex-wrap: wrap;
+    }
   }
 
   .domains-form-panel {

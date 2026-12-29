@@ -116,12 +116,15 @@
 
           > a {
             &:after {
-              content: '\e844';
-              font-size: 15px;
-              border: none;
+              content: '';
+              width: .45rem;
+              height: .45rem;
+              border: solid currentColor;
+              border-width: 1.5px 1.5px 0 0;
               position: absolute;
-              top: 11px;
-              right: 20px;
+              top: 50%;
+              right: 22px;
+              transform: translateY(-50%) rotate(45deg);
               transition: 0.3s ease-in-out;
             }
           }
@@ -176,7 +179,7 @@
           &.coded-trigger {
             > a {
               &:after {
-                transform: rotate(90deg);
+                transform: translateY(-50%) rotate(135deg);
               }
             }
 

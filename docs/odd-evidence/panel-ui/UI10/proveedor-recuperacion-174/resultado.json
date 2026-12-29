@@ -1,0 +1,11 @@
+{
+  "verified": true,
+  "priceRetry": true,
+  "saveRetry": true,
+  "retained": true,
+  "widths": [
+    360,
+    768,
+    1440
+  ]
+}

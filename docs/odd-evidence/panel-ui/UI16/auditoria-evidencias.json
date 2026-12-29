@@ -1,0 +1,13 @@
+{
+  "rows": 1815,
+  "uniqueCaptures": 1782,
+  "counts": {
+    "Comercio / verificada local": 1588,
+    "Comercio / excepción justificada": 133,
+    "SaaS / verificada local": 92,
+    "SaaS / excepción justificada": 2
+  },
+  "open": 0,
+  "errors": [],
+  "scope": "Integridad de evidencias locales. No acredita revisión humana ni recorridos no registrados."
+}

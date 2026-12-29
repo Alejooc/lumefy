@@ -49,13 +49,14 @@ export class InvoiceService {
   private http = inject(HttpClient);
   private readonly apiUrl = `${environment.apiUrl}/invoices`;
 
-  list(type?: InvoiceType, status?: InvoiceStatus, skip = 0, limit = 100): Observable<Invoice[]> {
+  list(type?: InvoiceType, status?: InvoiceStatus, skip = 0, limit = 100, search = ''): Observable<Invoice[]> {
     const params: Record<string, string> = {};
     if (type) params['type'] = type;
     if (status) params['status'] = status;
     params['skip'] = String(skip);
     params['limit'] = String(limit);
-    return this.http.get<Invoice[]>(this.apiUrl, { params });
+    if (search.trim()) params['search'] = search.trim();
+    return this.http.get<Invoice[]>(this.apiUrl, { params, headers: { 'X-Suppress-Error': 'true' } });
   }
 
   createFromSource(payload: { type: InvoiceType; sale_id?: string; purchase_id?: string; due_date?: string; notes?: string }): Observable<Invoice> {

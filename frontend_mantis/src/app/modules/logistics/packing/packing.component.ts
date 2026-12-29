@@ -1,9 +1,13 @@
+import { PanelTableDirective } from '../../../theme/shared/components/panel-table.directive';
+import { PanelActionDirective } from '../../../theme/shared/components/panel-action.directive';
+import { PanelHeaderComponent } from '../../../theme/shared/components/panel-header.component';
 import { ChangeDetectorRef, Component, OnInit, TemplateRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormArray, FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { NgbModal, NgbNavModule } from '@ng-bootstrap/ng-bootstrap';
-import Swal from 'sweetalert2';
+import { NgbNavModule } from '@ng-bootstrap/ng-bootstrap';
+import { PanelDialogService } from 'src/app/theme/shared/services/panel-dialog.service';
+import Swal from 'src/app/theme/shared/services/panel-alert';
 import { Sale, SaleItem, SaleService } from '../../../core/services/sale.service';
 import { CreatePackageRequest, LogisticsService, PackageType, SalePackage } from '../logistics.service';
 
@@ -31,12 +35,18 @@ type PackageItemFormGroup = FormGroup<{
 @Component({
     selector: 'app-packing',
     standalone: true,
-    imports: [CommonModule, RouterModule, FormsModule, ReactiveFormsModule, NgbNavModule],
+    imports: [PanelTableDirective, PanelActionDirective, PanelHeaderComponent, CommonModule, RouterModule, FormsModule, ReactiveFormsModule, NgbNavModule],
     templateUrl: './packing.component.html',
     styleUrls: ['./packing.component.scss']
 })
 export class PackingComponent implements OnInit {
     savingPackage = false;
+    dispatching = false;
+    packageError = '';
+    packageUncertain = false;
+    reconciling = false;
+    pendingSearch = '';
+    packageSearch = '';
     saleId: string | null = null;
     sale: Sale | null = null;
     packages: SalePackage[] = [];
@@ -52,7 +62,7 @@ export class PackingComponent implements OnInit {
     private saleService = inject(SaleService);
     private logisticsService = inject(LogisticsService);
     private fb = inject(FormBuilder);
-    private modalService = inject(NgbModal);
+    private modalService = inject(PanelDialogService);
     private cdr = inject(ChangeDetectorRef);
 
     constructor() {
@@ -61,7 +71,7 @@ export class PackingComponent implements OnInit {
             carrier: [''],
             service_level: [''],
             tracking_number: [''],
-            weight: [0],
+            weight: [0, Validators.min(0)],
             items: this.fb.array<PackageItemFormGroup>([])
         });
     }
@@ -110,12 +120,11 @@ export class PackingComponent implements OnInit {
             .filter((item): item is SaleItem & { id: string } => !!item.id && item.product?.product_type !== 'SERVICE')
             .map((item) => ({ ...item, id: item.id, packed: 0 }));
 
-        this.packages.forEach((pkg) => {
-            pkg.items.forEach((packageItem) => {
-                const item = items.find((i) => i.id === packageItem.sale_item_id);
-                if (item) item.packed += packageItem.quantity;
-            });
-        });
+        const byId = new Map(items.map(item => [item.id, item]));
+        this.packages.forEach(pkg => pkg.items.forEach(packageItem => {
+            const item = byId.get(packageItem.sale_item_id);
+            if (item) item.packed += Number(packageItem.quantity);
+        }));
 
         return items.filter((item) => (item.quantity_picked || 0) - item.packed > 0);
     }
@@ -135,11 +144,30 @@ export class PackingComponent implements OnInit {
 
     get canFinishPacking(): boolean {
         return !!this.sale && this.loaded.sale && this.loaded.packages &&
-            !this.loadErrors.sale && !this.loadErrors.packages && this.getUnpackedItems().length === 0;
+            this.sale.status === 'PACKING' && !this.dispatching &&
+            !this.loadErrors.sale && !this.loadErrors.packages && this.getUnpackedItems().length === 0 &&
+            (this.sale.items || []).filter(item => item.product?.product_type !== 'SERVICE')
+                .every(item => Number(item.quantity_picked || 0) >= Number(item.quantity || 0));
     }
 
     get draftPackageUnits(): number {
         return this.itemsFormArray.controls.reduce((sum, control) => sum + Number(control.controls.quantity.value || 0), 0);
+    }
+
+    private matchesProduct(name: string, sku: string, search: string): boolean {
+        const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        return normalize(name + ' ' + sku).includes(normalize(search.trim()));
+    }
+
+    get visiblePendingItems(): UnpackedSaleItem[] {
+        return this.getUnpackedItems().filter(item =>
+            this.matchesProduct(item.product?.name || '', item.product?.sku || '', this.pendingSearch));
+    }
+
+    get visiblePackageItems(): { control: PackageItemFormGroup; index: number }[] {
+        return this.itemsFormArray.controls.map((control, index) => ({ control, index }))
+            .filter(({ control }) => this.matchesProduct(control.controls.product_name.value,
+                control.controls.product_sku.value, this.packageSearch));
     }
 
     get itemsFormArray(): FormArray<PackageItemFormGroup> {
@@ -147,7 +175,10 @@ export class PackingComponent implements OnInit {
     }
 
     createPackage(content: TemplateRef<unknown>) {
-        this.packageForm.reset();
+        this.packageError = '';
+        this.packageUncertain = false;
+        this.packageSearch = '';
+        this.packageForm.reset({ package_type_id: null, carrier: '', service_level: '', tracking_number: '', weight: 0 });
         this.itemsFormArray.clear();
 
         const unpacked = this.getUnpackedItems();
@@ -164,11 +195,13 @@ export class PackingComponent implements OnInit {
             );
         });
 
-        this.modalService.open(content, { size: 'lg', ariaLabelledBy: 'packing-package-modal-title', keyboard: true });
+        this.modalService.open(content, { size: 'lg', ariaLabelledBy: 'packing-package-modal-title', keyboard: true,
+            beforeDismiss: () => !this.savingPackage && !this.packageUncertain && !this.reconciling });
     }
 
     onSubmitPackage() {
-        if (!this.saleId || this.savingPackage) return;
+        if (!this.saleId || this.savingPackage || this.packageUncertain || this.packageForm.invalid) return;
+        this.packageError = '';
         const formVal = this.packageForm.value as {
             package_type_id: string | null;
             carrier: string;
@@ -209,9 +242,31 @@ export class PackingComponent implements OnInit {
                 this.cdr.detectChanges();
                 Swal.fire('Exito', 'Paquete creado', 'success');
             },
-            error: () => {
+            error: error => {
                 this.savingPackage = false;
-                Swal.fire('Error', 'No se pudo crear el paquete', 'error');
+                this.packageUncertain = !error?.status || error.status >= 500;
+                this.packageError = typeof error?.error?.detail === 'string' ? error.error.detail :
+                    'No se pudo crear el paquete. Revisa el contenido y vuelve a intentarlo.';
+                if (this.packageUncertain) this.packageError = 'No se pudo confirmar el resultado. Consulta los paquetes antes de volver a crear uno.';
+                this.cdr.detectChanges();
+            }
+        });
+    }
+
+    reconcilePackages(): void {
+        if (!this.saleId || this.reconciling) return;
+        this.reconciling = true;
+        this.logisticsService.getPackages(this.saleId).subscribe({
+            next: packages => {
+                this.packages = packages;
+                this.reconciling = false;
+                this.packageUncertain = false;
+                this.modalService.dismissAll();
+                this.cdr.detectChanges();
+            },
+            error: () => {
+                this.reconciling = false;
+                this.packageError = 'No se pudieron consultar los paquetes. Intenta de nuevo.';
                 this.cdr.detectChanges();
             }
         });
@@ -229,6 +284,7 @@ export class PackingComponent implements OnInit {
             return;
         }
 
+        this.dispatching = true;
         Swal.fire({
             title: 'Finalizar Empaque',
             text: 'Marcar como despachado?',
@@ -236,15 +292,17 @@ export class PackingComponent implements OnInit {
             showCancelButton: true,
             confirmButtonText: 'Si, despachar'
         }).then((result) => {
-            if (!result.isConfirmed) return;
+            if (!result.isConfirmed) { this.dispatching = false; return; }
             this.saleService.updateStatus(this.saleId as string, 'DISPATCHED').subscribe({
                 next: () => {
+                    this.dispatching = false;
                     this.cdr.detectChanges();
                     Swal.fire('Exito', 'Orden despachada', 'success').then(() => {
                         this.router.navigate(['/sales/view', this.saleId]);
                     });
                 },
             error: (error) => {
+                this.dispatching = false;
                 this.cdr.detectChanges();
                 Swal.fire('Error', error?.error?.detail || 'No se pudo actualizar estado', 'error');
                 }

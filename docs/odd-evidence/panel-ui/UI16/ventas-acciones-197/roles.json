@@ -1,0 +1,56 @@
+[
+  {
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "pdf": true,
+    "picking": true,
+    "export": true,
+    "deleteCancel": true,
+    "company": true
+  },
+  {
+    "role": "GERENCIA",
+    "verified": true,
+    "pdf": true,
+    "picking": true,
+    "export": true,
+    "deleteCancel": true,
+    "company": true
+  },
+  {
+    "role": "CAJA",
+    "verified": true,
+    "pdf": true,
+    "picking": true,
+    "export": true,
+    "deleteCancel": false,
+    "company": false
+  },
+  {
+    "role": "SUPERVISOR",
+    "verified": true,
+    "pdf": true,
+    "picking": true,
+    "export": true,
+    "deleteCancel": true,
+    "company": false
+  },
+  {
+    "role": "LOGISTICA",
+    "verified": true,
+    "pdf": true,
+    "picking": true,
+    "export": true,
+    "deleteCancel": true,
+    "company": false
+  },
+  {
+    "role": "REPORTES",
+    "verified": true,
+    "pdf": true,
+    "picking": true,
+    "export": true,
+    "deleteCancel": false,
+    "company": false
+  }
+]

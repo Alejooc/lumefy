@@ -1,9 +1,11 @@
+import { PanelTableDirective } from '../../../theme/shared/components/panel-table.directive';
+import { PanelHeaderComponent } from '../../../theme/shared/components/panel-header.component';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
-import Swal from 'sweetalert2';
+import Swal from 'src/app/theme/shared/services/panel-alert';
 
 import { AdminService, SaaSBillingPortfolioItem, SaaSBillingRecord, SaaSBillingRecordPayload, SaaSBillingState } from '../admin.service';
 import { Plan, PlanService } from '../plan.service';
@@ -18,7 +20,7 @@ interface BillingForm extends SaaSBillingRecordPayload {
 @Component({
   selector: 'app-admin-billing',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, SharedModule, RequestFeedbackComponent],
+  imports: [PanelTableDirective, PanelHeaderComponent, CommonModule, FormsModule, RouterModule, SharedModule, RequestFeedbackComponent],
   templateUrl: './admin-billing.component.html',
   styleUrls: ['./admin-billing.component.scss']
 })
@@ -38,6 +40,7 @@ export class AdminBillingComponent implements OnInit {
   saving = false;
   showManualForm = false;
   errorMessage = '';
+  formError = '';
   form: BillingForm = this.emptyForm();
   historyCompany: SaaSBillingPortfolioItem | null = null;
   historyRecords: SaaSBillingRecord[] = [];
@@ -58,7 +61,7 @@ export class AdminBillingComponent implements OnInit {
 
   loadPlans(): void {
     this.plansLoadFailed = false;
-    this.planService.getAllPlans().subscribe({
+    this.planService.getAllPlans(true).subscribe({
       next: (plans) => {
         this.plans = plans.filter((plan) => plan.is_active);
         if (!this.form.plan_code && this.plans.length) {
@@ -78,7 +81,7 @@ export class AdminBillingComponent implements OnInit {
     this.loading = true;
     this.portfolioLoadFailed = false;
     this.errorMessage = '';
-    this.adminService.getBillingPortfolio().subscribe({
+    this.adminService.getBillingPortfolio(true).subscribe({
       next: (portfolio) => {
         this.portfolio = portfolio;
         this.applyPortfolioFilter();
@@ -114,6 +117,7 @@ export class AdminBillingComponent implements OnInit {
   }
 
   selectCompany(company: SaaSBillingPortfolioItem): void {
+    this.formError = '';
     this.showManualForm = true;
     const plan = this.plans.find((item) => item.code === company.plan) || this.plans[0];
     this.form.company_id = company.company_id;
@@ -142,7 +146,7 @@ export class AdminBillingComponent implements OnInit {
     this.historyLoading = true;
     this.historyError = '';
     this.historyRecords = [];
-    this.adminService.getCompanyBillingRecords(company.company_id).subscribe({
+    this.adminService.getCompanyBillingRecords(company.company_id, true).subscribe({
       next: (records) => {
         if (requestId !== this.historyRequestId) return;
         this.historyRecords = records;
@@ -171,18 +175,20 @@ export class AdminBillingComponent implements OnInit {
   }
 
   saveRecord(): void {
+    if (this.saving) return;
+    this.formError = '';
     if (!this.form.company_id || !this.form.plan_code || !this.form.period_start || !this.form.period_end) {
-      this.errorMessage = 'Completa empresa, plan, periodo e importe.';
+      this.formError = 'Completa empresa, plan, periodo e importe.';
       return;
     }
     if (!Number.isFinite(this.form.amount) || this.form.amount <= 0) {
-      this.errorMessage = 'El importe debe ser mayor que cero.';
+      this.formError = 'El importe debe ser mayor que cero.';
       return;
     }
     const start = new Date(this.form.period_start);
     const end = new Date(this.form.period_end);
-    if (end <= start) {
-      this.errorMessage = 'El fin del periodo debe ser posterior al inicio.';
+    if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) || end <= start) {
+      this.formError = 'El fin del periodo debe ser posterior al inicio.';
       return;
     }
     this.saving = true;
@@ -199,23 +205,26 @@ export class AdminBillingComponent implements OnInit {
       proof_url: this.form.proof_url?.trim() || null,
       notes: this.form.notes?.trim() || null
     };
-    const fingerprint = JSON.stringify({ ...payload, idempotency_key: undefined });
+    const fingerprint = JSON.stringify({ company_id: this.form.company_id, ...payload, idempotency_key: undefined });
     if (this.lastAttemptFingerprint && this.lastAttemptFingerprint !== fingerprint) {
       payload.idempotency_key = globalThis.crypto.randomUUID();
       this.form.idempotency_key = payload.idempotency_key;
     }
     this.lastAttemptFingerprint = fingerprint;
-    this.adminService.createBillingRecord(this.form.company_id, payload).subscribe({
+    this.adminService.createBillingRecord(this.form.company_id, payload, true).subscribe({
       next: () => {
         this.saving = false;
         this.form = this.emptyForm();
         this.lastAttemptFingerprint = '';
+        this.showManualForm = false;
+        this.portfolioSearch = '';
+        this.stateFilter = 'PENDING';
         this.loadPortfolio();
         Swal.fire('Registrado', 'El cobro quedó pendiente de verificación.', 'success');
       },
       error: (err) => {
         this.saving = false;
-        this.showError(err);
+        this.formError = err?.error?.detail || 'No se pudo registrar el cobro. Puedes reintentar.';
       }
     });
   }
@@ -241,7 +250,7 @@ export class AdminBillingComponent implements OnInit {
       this.adminService.verifyBillingRecord(record.id, {
         status: 'PAID',
         reference: result.value?.trim() || record.reference || null
-      }).subscribe({
+      }, true).subscribe({
         next: () => {
           this.saving = false;
           this.loadPortfolio();
@@ -273,7 +282,7 @@ export class AdminBillingComponent implements OnInit {
       this.adminService.verifyBillingRecord(record.id, {
         status: 'REJECTED',
         rejection_reason: result.value.trim()
-      }).subscribe({
+      }, true).subscribe({
         next: () => {
           this.saving = false;
           this.loadPortfolio();

@@ -1,0 +1,50 @@
+{
+  "verified": true,
+  "results": [
+    {
+      "role": "ADMINISTRADOR",
+      "manage": true,
+      "search": true,
+      "pagination": true,
+      "exportFiltered": true,
+      "movementNavigation": true
+    },
+    {
+      "role": "GERENCIA",
+      "manage": true,
+      "search": true,
+      "pagination": true,
+      "exportFiltered": true,
+      "movementNavigation": true
+    },
+    {
+      "role": "LOGISTICA",
+      "manage": false,
+      "search": true,
+      "pagination": true,
+      "exportFiltered": true,
+      "movementNavigation": false
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "manage": true,
+      "search": true,
+      "pagination": true,
+      "exportFiltered": true,
+      "movementNavigation": true
+    },
+    {
+      "role": "REPORTES",
+      "manage": false,
+      "search": true,
+      "pagination": true,
+      "exportFiltered": true,
+      "movementNavigation": false
+    }
+  ],
+  "widths": [
+    360,
+    768,
+    1440
+  ]
+}

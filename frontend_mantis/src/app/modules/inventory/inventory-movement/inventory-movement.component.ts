@@ -1,4 +1,6 @@
-import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { PanelHeaderComponent } from '../../../theme/shared/components/panel-header.component';
+import { ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -28,7 +30,7 @@ interface InventoryMovementFormValue {
     templateUrl: './inventory-movement.component.html',
     styleUrls: ['./inventory-movement.component.scss'],
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, SharedModule]
+    imports: [PanelHeaderComponent, CommonModule, ReactiveFormsModule, SharedModule]
 })
 export class InventoryMovementComponent implements OnInit {
     private fb = inject(FormBuilder);
@@ -37,6 +39,7 @@ export class InventoryMovementComponent implements OnInit {
     private swal = inject(SweetAlertService);
     private router = inject(Router);
     private cdr = inject(ChangeDetectorRef);
+    private destroyRef = inject(DestroyRef);
 
     movementForm: FormGroup;
     products: Product[] = [];
@@ -59,7 +62,7 @@ export class InventoryMovementComponent implements OnInit {
             variant_id: [null],
             branch_id: ['', Validators.required],
             type: ['IN', Validators.required],
-            quantity: [1, [Validators.required, Validators.min(0.001)]],
+            quantity: [1, Validators.required],
             reason: [''],
             reference_id: [''],
             destination_branch_id: [null]
@@ -75,6 +78,10 @@ export class InventoryMovementComponent implements OnInit {
             }
             destinationControl?.updateValueAndValidity();
         });
+        this.movementForm.get('branch_id')?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe((value: string) => this.updateFilteredBranches(value));
+        this.movementForm.get('product_id')?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(() => this.movementForm.patchValue({ variant_id: null }, { emitEvent: false }));
     }
 
     ngOnInit(): void {
@@ -82,7 +89,7 @@ export class InventoryMovementComponent implements OnInit {
         this.loadBranches();
 
         this.productSearchInput$
-            .pipe(debounceTime(400), distinctUntilChanged())
+            .pipe(debounceTime(400), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
             .subscribe((term) => this.loadProducts(term));
     }
 
@@ -98,6 +105,11 @@ export class InventoryMovementComponent implements OnInit {
         return this.products.find((product) => product.id === productId);
     }
 
+    get quantityValid(): boolean {
+        const value = Number(this.movementForm.get('quantity')?.value);
+        return Number.isFinite(value) && (this.movementForm.get('type')?.value === 'ADJ' ? value !== 0 : value > 0);
+    }
+
     loadProducts(search = this.currentProductSearch) {
         this.currentProductSearch = search;
         const requestId = ++this.productRequestId;
@@ -108,10 +120,11 @@ export class InventoryMovementComponent implements OnInit {
             params = params.set('search', search);
         }
 
-        this.api.get<Product[]>('/products', params).subscribe({
+        this.api.get<Product[]>('/products', params, true).subscribe({
             next: (data) => {
                 if (requestId !== this.productRequestId) return;
-                this.products = data;
+                const selected = this.selectedProduct;
+                this.products = selected && !data.some(product => product.id === selected.id) ? [selected, ...data] : data;
                 this.productsLoaded = true;
                 const currentProductId = this.movementForm.get('product_id')?.value as string;
                 if (currentProductId && !this.products.some((product) => product.id === currentProductId)) {
@@ -132,7 +145,7 @@ export class InventoryMovementComponent implements OnInit {
     loadBranches() {
         this.branchesLoading = true;
         this.branchLoadError = '';
-        this.api.get<Branch[]>('/branches').subscribe({
+        this.api.get<Branch[]>('/branches', undefined, true).subscribe({
             next: (data) => {
                 this.branches = data;
                 this.branchesLoaded = true;
@@ -155,12 +168,6 @@ export class InventoryMovementComponent implements OnInit {
             }
         });
 
-        this.movementForm.get('branch_id')?.valueChanges.subscribe((value: string) => {
-            this.updateFilteredBranches(value);
-        });
-        this.movementForm.get('product_id')?.valueChanges.subscribe(() => {
-            this.movementForm.patchValue({ variant_id: null }, { emitEvent: false });
-        });
     }
 
     updateFilteredBranches(sourceId: string) {
@@ -172,6 +179,7 @@ export class InventoryMovementComponent implements OnInit {
     }
 
     onSubmit() {
+        if (this.isSubmitting || !this.quantityValid) return;
         if (!this.productsLoaded || !this.branchesLoaded || this.productLoadError || this.branchLoadError) return;
         if (this.selectedProduct?.variants?.length && !this.movementForm.get('variant_id')?.value) {
             this.swal.error('Variante requerida', 'Selecciona el color, talla o medida que vas a mover.');
@@ -184,6 +192,7 @@ export class InventoryMovementComponent implements OnInit {
         this.inventoryService.createMovement(payload).subscribe({
             next: (result) => {
                 this.isSubmitting = false;
+                this.movementForm.markAsPristine();
                 const typeLabels: Record<InventoryMovement['type'], string> = {
                     IN: 'Entrada',
                     OUT: 'Salida',
@@ -216,4 +225,6 @@ export class InventoryMovementComponent implements OnInit {
     cancel() {
         this.router.navigate(['/inventory']);
     }
+
+    hasUnsavedChanges(): boolean { return this.movementForm.dirty; }
 }

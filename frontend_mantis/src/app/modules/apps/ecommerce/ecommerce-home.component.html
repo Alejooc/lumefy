@@ -1,7 +1,7 @@
+<app-panel-header class="d-print-none" heading="Contenido del inicio"></app-panel-header>
 <div class="ecommerce-section">
   <div class="section-header d-flex justify-content-between align-items-start flex-wrap gap-3">
     <div>
-      <h4 class="mb-1">Contenido del inicio</h4>
       <p class="text-muted mb-0">Edita únicamente lo que aparece en la página principal del storefront.</p>
     </div>
     @if (storefronts.length > 0) {
@@ -45,8 +45,8 @@
             <span>{{ (form.promo_banners || []).length }} banners</span>
           </div>
           <div class="home-editor-intro__actions">
-            <button class="btn btn-outline-secondary" type="button" (click)="loadStorefronts()" [disabled]="loading">Actualizar</button>
-            <button class="btn btn-primary" type="button" (click)="openEditor()">Editar inicio</button>
+            <button class="btn" appPanelAction="secondary" type="button" (click)="loadStorefronts()" [disabled]="loading">Actualizar</button>
+            <button class="btn" appPanelAction="primary" type="button" (click)="openEditor()">Editar inicio</button>
           </div>
         </div>
 
@@ -60,7 +60,7 @@
                   <h5 class="mb-1">{{ storefront.name }}</h5>
                   <small class="text-muted">Cada área corresponde a un bloque específico de la página principal.</small>
                 </div>
-                <button class="btn btn-outline-secondary btn-sm" type="button" (click)="closeEditor()" [disabled]="saving">Cerrar</button>
+                <button class="btn" appPanelAction="secondary" type="button" (click)="closeEditor()" [disabled]="saving">Cerrar</button>
               </div>
 
               <div class="home-editor-modal__body">
@@ -109,7 +109,7 @@
                             <h6 class="mb-1">Slides principales</h6>
                             <small class="text-muted">Si no agregas slides, el storefront usa productos publicados como fallback.</small>
                           </div>
-                          <button class="btn btn-outline-primary btn-sm" type="button" (click)="addHeroSlide()">Agregar slide</button>
+                          <button class="btn" appPanelAction="secondary" type="button" (click)="addHeroSlide()">Agregar slide</button>
                         </div>
 
                         @if ((form.hero_slides || []).length === 0) {
@@ -186,7 +186,7 @@
                             <h6 class="mb-1">Promociones laterales del hero</h6>
                             <small class="text-muted">Controla las tarjetas que acompañan al slide principal.</small>
                           </div>
-                          <button class="btn btn-outline-primary btn-sm" type="button" (click)="addHeroPromo()">Agregar promoción</button>
+                          <button class="btn" appPanelAction="secondary" type="button" (click)="addHeroPromo()">Agregar promoción</button>
                         </div>
                         @if ((form.hero_promos || []).length === 0) {
                           <div class="empty-state border rounded p-3 text-muted">
@@ -305,7 +305,7 @@
                             <h6 class="mb-1">Tarjetas de categorías</h6>
                             <small class="text-muted">Si no agregas tarjetas, el storefront usa las colecciones publicadas como fallback.</small>
                           </div>
-                          <button class="btn btn-outline-primary btn-sm" type="button" (click)="addCategoryCard()">Agregar categoría</button>
+                          <button class="btn" appPanelAction="secondary" type="button" (click)="addCategoryCard()">Agregar categoría</button>
                         </div>
                         @if ((form.category_cards || []).length === 0) {
                           <div class="empty-state border rounded p-3 text-muted">
@@ -371,7 +371,7 @@
                             <h6 class="mb-1">Banners del inicio</h6>
                             <small class="text-muted">Cuando existe al menos uno, reemplaza los promo banners globales únicamente en el inicio.</small>
                           </div>
-                          <button class="btn btn-outline-primary btn-sm" type="button" (click)="addPromoBanner()">Agregar banner</button>
+                          <button class="btn" appPanelAction="secondary" type="button" (click)="addPromoBanner()">Agregar banner</button>
                         </div>
                         @if ((form.promo_banners || []).length === 0) {
                           <div class="empty-state border rounded p-3 text-muted mb-3">
@@ -490,7 +490,7 @@
                             <h6 class="mb-1">Beneficios destacados</h6>
                             <small class="text-muted">Aparecen debajo del hero principal.</small>
                           </div>
-                          <button class="btn btn-outline-primary btn-sm" type="button" (click)="addFeature()">Agregar beneficio</button>
+                          <button class="btn" appPanelAction="secondary" type="button" (click)="addFeature()">Agregar beneficio</button>
                         </div>
                         @if ((form.features || []).length === 0) {
                           <div class="empty-state border rounded p-3 text-muted mb-3">
@@ -532,7 +532,7 @@
                               <input id="home-testimonials-enabled" class="form-check-input" type="checkbox" [(ngModel)]="form.testimonials!.enabled" />
                               <label class="form-check-label" for="home-testimonials-enabled">Mostrar bloque</label>
                             </div>
-                            <button class="btn btn-outline-primary btn-sm" type="button" (click)="addTestimonial()">Agregar reseña</button>
+                            <button class="btn" appPanelAction="secondary" type="button" (click)="addTestimonial()">Agregar reseña</button>
                           </div>
                         </div>
                         <div class="row g-3 mb-3">
@@ -618,8 +618,8 @@
               </div>
 
               <div class="home-editor-modal__footer">
-                <button class="btn btn-outline-secondary" type="button" (click)="closeEditor()" [disabled]="saving">Cancelar</button>
-                <button class="btn btn-primary" type="button" (click)="save()" [disabled]="saving">
+                <button class="btn" appPanelAction="secondary" type="button" (click)="closeEditor()" [disabled]="saving">Cancelar</button>
+                <button class="btn" appPanelAction="primary" type="button" (click)="save()" [disabled]="saving">
                   {{ saving ? 'Guardando...' : 'Guardar cambios' }}
                 </button>
               </div>

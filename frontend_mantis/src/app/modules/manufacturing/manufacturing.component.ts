@@ -1,3 +1,6 @@
+import { PanelTableDirective } from '../../theme/shared/components/panel-table.directive';
+import { PanelActionDirective } from '../../theme/shared/components/panel-action.directive';
+import { PanelHeaderComponent } from '../../theme/shared/components/panel-header.component';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -16,7 +19,7 @@ import { InventoryItem } from '../inventory/inventory.service';
 type ManufacturingAvailability = { key: string; productId: string; variantId: string | null; name: string;
   sku: string; required: number; available: number; missing: number; };
 
-@Component({ selector: 'app-manufacturing', standalone: true, imports: [CommonModule, FormsModule, CardComponent, RequestFeedbackComponent], templateUrl: './manufacturing.component.html', styleUrls: ['./manufacturing.component.scss'] })
+@Component({ selector: 'app-manufacturing', standalone: true, imports: [PanelTableDirective, PanelActionDirective, PanelHeaderComponent, CommonModule, FormsModule, CardComponent, RequestFeedbackComponent], templateUrl: './manufacturing.component.html', styleUrls: ['./manufacturing.component.scss'] })
 export class ManufacturingComponent implements OnInit {
   private api = inject(ApiService);
   warehouses: InventoryWarehouse[] = [];
@@ -29,6 +32,12 @@ export class ManufacturingComponent implements OnInit {
   loaded = { products: false, branches: false, boms: false, orders: false };
   savingBom = false;
   savingOrder = false;
+  orderSearch = '';
+  private appliedOrderSearch = '';
+  orderPage = 0;
+  readonly orderPageSize = 25;
+  hasNextOrders = false;
+  private orderRequest = 0;
   pendingOrderActions = new Set<string>();
   availabilityRows: ManufacturingAvailability[] = [];
   availabilityLoading = false;
@@ -53,7 +62,23 @@ export class ManufacturingComponent implements OnInit {
   loadProducts(): void { this.loading.products = true; delete this.loadErrors.products; this.productsApi.getProducts().subscribe({ next: data => { this.products = data; this.loaded.products = true; this.loading.products = false; }, error: () => this.failLoad('products', 'No se pudieron cargar los productos.') }); }
   loadBranches(): void { this.loading.branches = true; delete this.loadErrors.branches; this.branchesApi.getBranches().subscribe({ next: data => { this.branches = data; this.loaded.branches = true; this.loading.branches = false; }, error: () => this.failLoad('branches', 'No se pudieron cargar las sucursales.') }); }
   loadBoms(): void { this.loading.boms = true; delete this.loadErrors.boms; this.manufacturing.listBoms().subscribe({ next: data => { this.boms = data; this.loaded.boms = true; this.loading.boms = false; }, error: () => this.failLoad('boms', 'No se pudieron cargar las listas de materiales.') }); }
-  loadOrders(): void { this.loading.orders = true; delete this.loadErrors.orders; this.manufacturing.listOrders().subscribe({ next: data => { this.orders = data; this.loaded.orders = true; this.loading.orders = false; }, error: () => this.failLoad('orders', 'No se pudieron cargar las órdenes de fabricación.') }); }
+  loadOrders(): void {
+    const request = ++this.orderRequest;
+    this.loading.orders = true; delete this.loadErrors.orders;
+    this.manufacturing.listOrders(this.appliedOrderSearch, this.orderPage * this.orderPageSize, this.orderPageSize + 1).subscribe({
+      next: data => {
+        if (request !== this.orderRequest) return;
+        this.orders = data.slice(0, this.orderPageSize); this.hasNextOrders = data.length > this.orderPageSize;
+        this.loaded.orders = true; this.loading.orders = false;
+      },
+      error: () => { if (request === this.orderRequest) this.failLoad('orders', 'No se pudieron cargar las órdenes de fabricación.'); }
+    });
+  }
+  searchOrders(): void { this.appliedOrderSearch = this.orderSearch.trim(); this.orderPage = 0; this.loadOrders(); }
+  changeOrderPage(delta: number): void {
+    if (this.loading.orders || this.orderPage + delta < 0 || (delta > 0 && !this.hasNextOrders)) return;
+    this.orderPage += delta; this.loadOrders();
+  }
   private failLoad(resource: 'products' | 'branches' | 'boms' | 'orders', message: string): void {
     this.loading[resource] = false;
     this.loaded[resource] = false;
@@ -84,7 +109,7 @@ export class ManufacturingComponent implements OnInit {
     this.savingOrder = true;
     this.manufacturing.createOrder({ ...this.order, warehouse_id: this.order.warehouse_id || null })
       .pipe(finalize(() => this.savingOrder = false))
-      .subscribe({ next: order => { this.orders.unshift(order); this.swal.success('Orden de fabricación creada'); },
+      .subscribe({ next: () => { this.orderPage = 0; this.orderSearch = ''; this.appliedOrderSearch = ''; this.loadOrders(); this.swal.success('Orden de fabricación creada'); },
         error: error => this.swal.error('Error', error?.error?.detail || 'No se pudo crear la orden.') });
   }
   isPending(orderId: string): boolean { return this.pendingOrderActions.has(orderId); }

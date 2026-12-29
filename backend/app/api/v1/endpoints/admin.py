@@ -2,7 +2,7 @@ from typing import Any, List
 from datetime import datetime, timedelta, timezone
 import hashlib
 import json
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
@@ -560,14 +560,19 @@ async def verify_billing_record(
 @router.get("/companies", response_model=List[schemas.Company])
 async def read_companies(
     db: AsyncSession = Depends(get_db),
-    skip: int = 0,
-    limit: int = 100,
-    current_user: User = Depends(PermissionChecker("manage_saas")), # Need to ensure this permission exists or use is_superuser check
+    skip: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1, le=1000),
+    search: str | None = Query(None, max_length=200),
+    current_user: User = Depends(PermissionChecker("manage_saas")),
 ) -> Any:
     """
     Retrieve all companies (Super Admin only).
     """
-    query = select(Company).offset(skip).limit(limit)
+    query = select(Company)
+    if search and search.strip():
+        term = search.strip()
+        query = query.where(or_(*(column.icontains(term, autoescape=True) for column in (Company.name, Company.tax_id, Company.email))))
+    query = query.order_by(Company.name, Company.id).offset(skip).limit(limit)
     result = await db.execute(query)
     return result.scalars().all()
 
@@ -663,6 +668,18 @@ async def create_company(
         branch_name="Sede Principal",
         message=f"Empresa '{company.name}' creada exitosamente con sucursal, rol y usuario administrador."
     )
+
+@router.get("/companies/{id}", response_model=schemas.Company)
+async def read_company(
+    id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(PermissionChecker("manage_saas")),
+) -> Any:
+    company = await db.get(Company, id)
+    if not company:
+        raise HTTPException(status_code=404, detail="Empresa no encontrada")
+    return company
+
 
 @router.put("/companies/{id}", response_model=schemas.Company)
 async def update_company(

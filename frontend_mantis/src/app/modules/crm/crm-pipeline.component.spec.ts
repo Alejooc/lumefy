@@ -9,7 +9,8 @@ describe('CrmPipelineComponent', () => {
   it('uses the company currency and ignores an obsolete load after retry', () => {
     const previous = new Subject<Opportunity[]>();
     const latest = [{ id: 'new', name: 'Nuevo' } as Opportunity];
-    const service = { list: vi.fn().mockReturnValueOnce(previous).mockReturnValueOnce(of(latest)) };
+    let retry = false;
+    const service = { list: vi.fn(stage => retry ? of(stage === 'NEW' ? latest : []) : previous) };
     TestBed.configureTestingModule({ providers: [
       { provide: OpportunityService, useValue: service },
       { provide: AuthService, useValue: { currentCompanyValue: { currency: 'COP' } } },
@@ -18,16 +19,19 @@ describe('CrmPipelineComponent', () => {
     const component = TestBed.runInInjectionContext(() => new CrmPipelineComponent());
     expect(component.currencyCode).toBe('COP');
     component.load();
+    retry = true;
     component.load();
     previous.next([]);
+    previous.complete();
     expect(component.opportunities).toEqual(latest);
     component.ngOnDestroy();
   });
 
   it('shows a recoverable load error and clears it when retry succeeds', () => {
-    const service = { list: vi.fn()
-      .mockReturnValueOnce(throwError(() => new Error('offline')))
-      .mockReturnValueOnce(of([{ id: 'recovered', name: 'Recuperada' } as Opportunity])) };
+    let retry = false;
+    const service = { list: vi.fn(stage => retry
+      ? of(stage === 'NEW' ? [{ id: 'recovered', name: 'Recuperada' } as Opportunity] : [])
+      : throwError(() => new Error('offline'))) };
     TestBed.configureTestingModule({ providers: [
       { provide: OpportunityService, useValue: service },
       { provide: AuthService, useValue: { currentCompanyValue: { currency: 'COP' } } },
@@ -39,6 +43,7 @@ describe('CrmPipelineComponent', () => {
     expect(component.loadError).toBe('No se pudo cargar el pipeline comercial.');
     expect(component.loading).toBe(false);
 
+    retry = true;
     component.load();
     expect(component.loadError).toBe('');
     expect(component.opportunities[0].id).toBe('recovered');

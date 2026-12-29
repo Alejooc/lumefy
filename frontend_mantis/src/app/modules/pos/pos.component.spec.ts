@@ -99,11 +99,14 @@ describe('PosComponent mixed checkout', () => {
       sku: 'SKU-1', price: 25, stock: 5, variants: [] }] as never;
     component.searchQuery = 'pos-abc123';
     component.filterProducts();
+    expect(component.cart).toHaveLength(0);
+    component.scanProductCode({ preventDefault: vi.fn(), target: { value: 'pos-abc123' } } as unknown as KeyboardEvent);
     expect(component.cart).toHaveLength(1);
     expect(component.cart[0].quantity).toBe(1);
     expect(component.searchQuery).toBe('');
     component.searchQuery = 'POS-ABC123';
     component.filterProducts();
+    component.scanProductCode({ preventDefault: vi.fn(), target: { value: 'POS-ABC123' } } as unknown as KeyboardEvent);
     expect(component.cart).toHaveLength(1);
     expect(component.cart[0].quantity).toBe(2);
   });
@@ -208,8 +211,10 @@ describe('PosComponent mixed checkout', () => {
     component.products = [product];
     component.searchQuery = 'cam-s';
     component.filterProducts();
+    component.scanProductCode({ preventDefault: vi.fn(), target: { value: 'cam-s' } } as unknown as KeyboardEvent);
     component.searchQuery = 'cam-l';
     component.filterProducts();
+    component.scanProductCode({ preventDefault: vi.fn(), target: { value: 'cam-l' } } as unknown as KeyboardEvent);
     expect(component.cart).toHaveLength(2);
     expect(component.cart.map(item => [item.variant_id, item.price, item._tempProduct?.name])).toEqual([
       ['small', 110, 'Camisa · Talla S'], ['large', 120, 'Camisa · Talla L']

@@ -1,10 +1,10 @@
+<app-panel-header class="d-print-none" heading="Tu tienda online"></app-panel-header>
 <div class="ecommerce-section ecommerce-overview-page" [attr.aria-busy]="loading">
   <div class="overview-hero card">
     <div class="card-body">
       <div class="overview-hero__top">
         <div class="overview-hero__copy">
           <span class="overview-hero__eyebrow"><i class="ti ti-building-store"></i> Comercio electrónico</span>
-          <h4 class="mb-1">Tu tienda online</h4>
           <p class="mb-0">Revisa el estado de tu tienda, identifica lo que falta y accede rápidamente a cada configuración.</p>
         </div>
         <div class="overview-hero__actions">
@@ -44,7 +44,7 @@
             <strong>Crea tu primera tienda para comenzar.</strong>
             <span class="d-block">Luego podrás configurar marca, catálogo, pagos y contenido.</span>
           </div>
-          <a class="btn btn-primary btn-sm" routerLink="/apps/ecommerce/store">Crear tienda</a>
+          <a class="btn" appPanelAction="primary" routerLink="/apps/ecommerce/store">Crear tienda</a>
         </div>
       }
     </div>
@@ -57,14 +57,14 @@
           <h5 id="ecommerce-exceptions-title" class="mb-1">Excepciones de operación</h5>
           <p class="text-muted mb-0">Pedidos que requieren revisión y sincronizaciones fallidas.</p>
         </div>
-        <a class="btn btn-outline-primary btn-sm" routerLink="/integrations">Ver integraciones</a>
+        <a class="btn" appPanelAction="secondary" routerLink="/integrations">Ver integraciones</a>
       </div>
       @if (exceptionsLoading) {
         <p class="text-muted mb-0">Consultando excepciones…</p>
       } @else if (exceptionLoadError) {
         <div class="alert alert-warning d-flex justify-content-between align-items-center gap-3 flex-wrap mb-0" role="alert">
           <span>{{ exceptionLoadError }}</span>
-          <button class="btn btn-sm btn-outline-primary" type="button" (click)="retryOperationExceptions()">Reintentar</button>
+          <button class="btn" appPanelAction="secondary" type="button" (click)="retryOperationExceptions()">Reintentar</button>
         </div>
       } @else if (operationExceptions.storefront_exceptions.length + operationExceptions.integration_failures.length === 0) {
         <div class="alert alert-success mb-0">No hay excepciones pendientes registradas.</div>
@@ -84,7 +84,7 @@
                     </div>
                   }
                   @if (canResolveStorefrontExceptions && exception.manual_resolution_required && exception.audit_event_id) {
-                    <button type="button" class="btn btn-sm btn-outline-primary mt-2" (click)="resolveLatePaymentAlert(exception)">Registrar revisión y cerrar alerta</button>
+                    <button type="button" class="btn mt-2" appPanelAction="secondary" (click)="resolveLatePaymentAlert(exception)">Registrar revisión y cerrar alerta</button>
                   }
                 </div>
                 @if (exception.amount !== null && exception.amount !== undefined) {
@@ -105,7 +105,7 @@
                     </div>
                   }
                   @if (canResolveStorefrontExceptions && exception.manual_resolution_required && exception.audit_event_id) {
-                    <button type="button" class="btn btn-sm btn-outline-primary mt-2" (click)="resolveLatePaymentAlert(exception)">Registrar revisión y cerrar alerta</button>
+                    <button type="button" class="btn mt-2" appPanelAction="secondary" (click)="resolveLatePaymentAlert(exception)">Registrar revisión y cerrar alerta</button>
                   }
                   <div class="small text-muted mt-1">Necesitas permiso de ventas para abrir este pedido.</div>
                 </div>
@@ -135,7 +135,7 @@
           @for (error of metricErrors; track error.key) {
             <li class="d-flex align-items-center justify-content-between gap-3 flex-wrap">
               <span>{{ error.label }}: {{ error.message }}</span>
-              <button class="btn btn-sm btn-outline-primary" type="button" (click)="retryMetric(error.key)" [disabled]="loading">Reintentar</button>
+              <button class="btn" appPanelAction="secondary" type="button" (click)="retryMetric(error.key)" [disabled]="loading">Reintentar</button>
             </li>
           }
         </ul>

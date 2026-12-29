@@ -1,3 +1,5 @@
+import { PanelActionDirective } from '../../../theme/shared/components/panel-action.directive';
+import { PanelHeaderComponent } from '../../../theme/shared/components/panel-header.component';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -18,7 +20,7 @@ type GatewayExtraField = {
 @Component({
   selector: 'app-ecommerce-payments',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [PanelActionDirective, PanelHeaderComponent, CommonModule, FormsModule],
   templateUrl: './ecommerce-payments.component.html',
   styleUrls: ['./ecommerce-shared.component.scss', './ecommerce-payments.component.scss']
 })
@@ -187,6 +189,9 @@ export class EcommercePaymentsComponent implements OnInit {
     'checkout_accent'
   ];
   form: Partial<StorePaymentGateway> = this.createForm();
+  private editorSnapshot = '';
+  private gatewayRequest = 0;
+  editorError = '';
   editingId = '';
   showEditor = false;
 
@@ -224,6 +229,7 @@ export class EcommercePaymentsComponent implements OnInit {
   }
 
   loadGateways(): void {
+    const request = ++this.gatewayRequest;
     if (!this.selectedStorefrontId) {
       this.paymentGateways = [];
       this.loading = false;
@@ -233,19 +239,25 @@ export class EcommercePaymentsComponent implements OnInit {
     this.loadError = '';
     this.storefrontService.getPaymentGateways(this.selectedStorefrontId).subscribe({
       next: (gateways) => {
+        if (request !== this.gatewayRequest) return;
         this.paymentGateways = gateways;
         this.loading = false;
       },
       error: (err) => {
+        if (request !== this.gatewayRequest) return;
         this.loading = false;
         this.loadError = err?.error?.detail || 'No se pudieron cargar las pasarelas.';
-        this.swal.error('Error', err?.error?.detail || 'No se pudieron cargar las pasarelas.');
       }
     });
   }
 
   save(): void {
-    if (!this.selectedStorefrontId) return;
+    if (!this.selectedStorefrontId || this.saving) return;
+    if (!this.form.display_name?.trim() || !Number.isInteger(Number(this.form.sort_order)) || Number(this.form.sort_order) < 0) {
+      this.editorError = 'Indica un nombre y un orden válido para la pasarela.';
+      return;
+    }
+    this.editorError = '';
     this.saving = true;
     const payload = {
       ...this.form,
@@ -268,7 +280,7 @@ export class EcommercePaymentsComponent implements OnInit {
       },
       error: (err) => {
         this.saving = false;
-        this.swal.error('Error', err?.error?.detail || 'No se pudo guardar la pasarela.');
+        this.editorError = err?.error?.detail || 'No se pudo guardar la pasarela. Intenta de nuevo.';
       }
     });
   }
@@ -280,15 +292,26 @@ export class EcommercePaymentsComponent implements OnInit {
       extra_config: { ...(item.extra_config || {}) }
     };
     this.showEditor = true;
+    this.editorSnapshot = JSON.stringify(this.form);
+    this.editorError = '';
   }
 
   createGateway(provider?: string): void {
     this.form = this.createForm(provider || 'manual_transfer');
     this.editingId = '';
     this.showEditor = true;
+    this.editorSnapshot = JSON.stringify(this.form);
+    this.editorError = '';
   }
 
   closeEditor(): void {
+    if (this.saving) return;
+    if (JSON.stringify(this.form) !== this.editorSnapshot) {
+      this.swal.confirm('¿Cerrar la pasarela?', 'Se perderán los cambios sin guardar.').then(result => {
+        if (result.isConfirmed) this.resetEditor();
+      });
+      return;
+    }
     this.resetEditor();
   }
 
@@ -439,6 +462,7 @@ export class EcommercePaymentsComponent implements OnInit {
     this.form = this.createForm();
     this.editingId = '';
     this.showEditor = false;
+    this.editorError = '';
   }
 
   private createForm(provider = 'manual_transfer'): Partial<StorePaymentGateway> {

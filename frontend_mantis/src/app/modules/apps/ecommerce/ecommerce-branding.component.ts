@@ -1,3 +1,5 @@
+import { PanelActionDirective } from '../../../theme/shared/components/panel-action.directive';
+import { PanelHeaderComponent } from '../../../theme/shared/components/panel-header.component';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -23,7 +25,7 @@ import { SweetAlertService } from 'src/app/theme/shared/services/sweet-alert.ser
 @Component({
   selector: 'app-ecommerce-branding',
   standalone: true,
-  imports: [CommonModule, FormsModule, AccessibleDialogDirective],
+  imports: [PanelActionDirective, PanelHeaderComponent, CommonModule, FormsModule, AccessibleDialogDirective],
   templateUrl: './ecommerce-branding.component.html',
   styleUrls: ['./ecommerce-shared.component.scss']
 })
@@ -38,6 +40,7 @@ export class EcommerceBrandingComponent implements OnInit {
   saving = false;
   uploadingLogo = false;
   editing = false;
+  private editorSnapshot = '';
   storefronts: Storefront[] = [];
   selectedStorefrontId = '';
   storefront: Storefront | null = null;
@@ -75,14 +78,18 @@ export class EcommerceBrandingComponent implements OnInit {
   }
 
   openEditor(): void {
+    this.editorSnapshot = JSON.stringify([this.brandingForm, this.headerForm, this.footerForm]);
     this.editing = true;
   }
 
-  closeEditor(): void {
-    if (!this.saving) {
-      this.applySelectedStorefront();
-      this.editing = false;
+  async closeEditor(): Promise<void> {
+    if (this.saving || this.uploadingLogo) return;
+    if (JSON.stringify([this.brandingForm, this.headerForm, this.footerForm]) !== this.editorSnapshot) {
+      const result = await this.swal.confirm('Descartar cambios', 'Los cambios de identidad pendientes se perderán.');
+      if (!result.isConfirmed) return;
     }
+    this.applySelectedStorefront();
+    this.editing = false;
   }
 
   onLogoFileSelected(event: Event): void {
@@ -188,7 +195,7 @@ export class EcommerceBrandingComponent implements OnInit {
   }
 
   save(): void {
-    if (!this.storefront) {
+    if (!this.storefront || this.saving || this.uploadingLogo) {
       return;
     }
 

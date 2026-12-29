@@ -1,0 +1,34 @@
+[
+  {
+    "path": "/commerce/checkout",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "invalidBlocked": true,
+    "reset": true,
+    "retry": true
+  },
+  {
+    "path": "/commerce/checkout",
+    "role": "GERENCIA",
+    "verified": true,
+    "invalidBlocked": true,
+    "reset": true,
+    "retry": true
+  },
+  {
+    "path": "/apps/ecommerce/checkout",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "invalidBlocked": true,
+    "reset": true,
+    "retry": true
+  },
+  {
+    "path": "/apps/ecommerce/checkout",
+    "role": "GERENCIA",
+    "verified": true,
+    "invalidBlocked": true,
+    "reset": true,
+    "retry": true
+  }
+]

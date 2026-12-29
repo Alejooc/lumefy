@@ -1,0 +1,972 @@
+{
+  "scope": "Declaraciones de rutas Angular del panel, incluidas rutas secundarias. Las rutas públicas y los contenedores se clasifican por archivo.",
+  "declarations": 119,
+  "sharedHeader": 109,
+  "exceptions": {
+    "theme/layouts/landing-layout/landing-layout.ts": "Contenedor de páginas públicas.",
+    "theme/layouts/guest-layout/guest-layout.component.ts": "Contenedor de autenticación.",
+    "demo/pages/authentication/auth-login/auth-login.component.ts": "Acceso público sin sesión de panel.",
+    "demo/pages/authentication/auth-forgot-password/auth-forgot-password.component.ts": "Recuperación pública de acceso.",
+    "demo/pages/authentication/auth-reset-password/auth-reset-password.component.ts": "Restablecimiento público de acceso.",
+    "demo/pages/authentication/auth-register/auth-register.component.ts": "Registro público.",
+    "theme/layouts/admin-layout/admin-layout.component.ts": "Contenedor del panel y navegación.",
+    "core/access-denied.component.ts": "Pantalla autónoma de denegación de acceso.",
+    "demo/pages/not-found/not-found.component.ts": "Pantalla autónoma de ruta inexistente.",
+    "modules/apps/ecommerce/ecommerce-shell.component.ts": "Contenedor de navegación con cabeceras en sus rutas hijas."
+  },
+  "unclassified": [],
+  "routes": [
+    {
+      "route": "",
+      "declaration": "app-routing.module.ts",
+      "component": "LandingLayout",
+      "source": "theme/layouts/landing-layout/landing-layout.ts",
+      "sharedHeader": false,
+      "headings": 0
+    },
+    {
+      "route": "",
+      "declaration": "app-routing.module.ts",
+      "component": "GuestLayoutComponent",
+      "source": "theme/layouts/guest-layout/guest-layout.component.ts",
+      "sharedHeader": false,
+      "headings": 0
+    },
+    {
+      "route": "login",
+      "declaration": "app-routing.module.ts",
+      "component": "AuthLoginComponent",
+      "source": "demo/pages/authentication/auth-login/auth-login.component.ts",
+      "sharedHeader": false,
+      "headings": 0
+    },
+    {
+      "route": "forgot-password",
+      "declaration": "app-routing.module.ts",
+      "component": "AuthForgotPasswordComponent",
+      "source": "demo/pages/authentication/auth-forgot-password/auth-forgot-password.component.ts",
+      "sharedHeader": false,
+      "headings": 0
+    },
+    {
+      "route": "reset-password",
+      "declaration": "app-routing.module.ts",
+      "component": "AuthResetPasswordComponent",
+      "source": "demo/pages/authentication/auth-reset-password/auth-reset-password.component.ts",
+      "sharedHeader": false,
+      "headings": 0
+    },
+    {
+      "route": "register",
+      "declaration": "app-routing.module.ts",
+      "component": "AuthRegisterComponent",
+      "source": "demo/pages/authentication/auth-register/auth-register.component.ts",
+      "sharedHeader": false,
+      "headings": 0
+    },
+    {
+      "route": "apps/store",
+      "declaration": "app-routing.module.ts",
+      "component": "AppStoreComponent",
+      "source": "modules/apps/app-store.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "apps/installed/:slug",
+      "declaration": "app-routing.module.ts",
+      "component": "AppInstalledDetailComponent",
+      "source": "modules/apps/app-installed-detail.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "pos",
+      "declaration": "app-routing.module.ts",
+      "component": "PosComponent",
+      "source": "modules/pos/pos.component.ts",
+      "sharedHeader": true,
+      "headings": 1
+    },
+    {
+      "route": "",
+      "declaration": "app-routing.module.ts",
+      "component": "AdminLayout",
+      "source": "theme/layouts/admin-layout/admin-layout.component.ts",
+      "sharedHeader": false,
+      "headings": 0
+    },
+    {
+      "route": "dashboard/default",
+      "declaration": "app-routing.module.ts",
+      "component": "DefaultComponent",
+      "source": "demo/dashboard/default/default.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "crm",
+      "declaration": "app-routing.module.ts",
+      "component": "CrmPipelineComponent",
+      "source": "modules/crm/crm-pipeline.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "manufacturing",
+      "declaration": "app-routing.module.ts",
+      "component": "ManufacturingComponent",
+      "source": "modules/manufacturing/manufacturing.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "invoices",
+      "declaration": "app-routing.module.ts",
+      "component": "InvoiceListComponent",
+      "source": "modules/invoices/invoice-list.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "audit",
+      "declaration": "app-routing.module.ts",
+      "component": "AuditListComponent",
+      "source": "modules/audit/audit-list/audit-list.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "brands",
+      "declaration": "app-routing.module.ts",
+      "component": "BrandListComponent",
+      "source": "modules/brands/brand-list.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "units-of-measure",
+      "declaration": "app-routing.module.ts",
+      "component": "UomListComponent",
+      "source": "modules/units-of-measure/uom-list.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "company/profile",
+      "declaration": "app-routing.module.ts",
+      "component": "CompanyProfileComponent",
+      "source": "modules/company/company-profile.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "settings/health",
+      "declaration": "app-routing.module.ts",
+      "component": "SystemHealthComponent",
+      "source": "modules/settings/system-health.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "settings/database",
+      "declaration": "app-routing.module.ts",
+      "component": "DatabaseStatsComponent",
+      "source": "modules/settings/database-stats/database-stats.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "integrations",
+      "declaration": "app-routing.module.ts",
+      "component": "IntegrationListComponent",
+      "source": "modules/integrations/integration-list.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "access-denied",
+      "declaration": "app-routing.module.ts",
+      "component": "AccessDeniedComponent",
+      "source": "core/access-denied.component.ts",
+      "sharedHeader": false,
+      "headings": 0
+    },
+    {
+      "route": "apps/installed/:slug/connections",
+      "declaration": "app-routing.module.ts",
+      "component": "IntegrationListComponent",
+      "source": "modules/integrations/integration-list.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "apps/developers",
+      "declaration": "app-routing.module.ts",
+      "component": "DeveloperPortalComponent",
+      "source": "modules/apps/developer-portal.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "apps/admin",
+      "declaration": "app-routing.module.ts",
+      "component": "AppAdminCatalogComponent",
+      "source": "modules/apps/app-admin-catalog.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "**",
+      "declaration": "app-routing.module.ts",
+      "component": "NotFoundComponent",
+      "source": "demo/pages/not-found/not-found.component.ts",
+      "sharedHeader": false,
+      "headings": 1
+    },
+    {
+      "route": "dashboard",
+      "declaration": "modules/admin/admin.module.ts",
+      "component": "AdminDashboardComponent",
+      "source": "modules/admin/dashboard/admin-dashboard.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "companies",
+      "declaration": "modules/admin/admin.module.ts",
+      "component": "CompanyListComponent",
+      "source": "modules/admin/company-list/company-list.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "companies/new",
+      "declaration": "modules/admin/admin.module.ts",
+      "component": "CompanyFormComponent",
+      "source": "modules/admin/company-form/company-form.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "companies/edit/:id",
+      "declaration": "modules/admin/admin.module.ts",
+      "component": "CompanyFormComponent",
+      "source": "modules/admin/company-form/company-form.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "plans",
+      "declaration": "modules/admin/admin.module.ts",
+      "component": "PlanListComponent",
+      "source": "modules/admin/plan-list/plan-list.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "plans/new",
+      "declaration": "modules/admin/admin.module.ts",
+      "component": "PlanFormComponent",
+      "source": "modules/admin/plan-form/plan-form.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "plans/edit/:id",
+      "declaration": "modules/admin/admin.module.ts",
+      "component": "PlanFormComponent",
+      "source": "modules/admin/plan-form/plan-form.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "users",
+      "declaration": "modules/admin/admin.module.ts",
+      "component": "AdminUserListComponent",
+      "source": "modules/admin/user-list/admin-user-list.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "billing",
+      "declaration": "modules/admin/admin.module.ts",
+      "component": "AdminBillingComponent",
+      "source": "modules/admin/billing/admin-billing.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "settings",
+      "declaration": "modules/admin/admin.module.ts",
+      "component": "AdminSettingsComponent",
+      "source": "modules/admin/settings/admin-settings.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "",
+      "declaration": "modules/admin/landing-cms/landing-cms-routing-module.ts",
+      "component": "LandingCmsComponent",
+      "source": "modules/admin/landing-cms/landing-cms/landing-cms.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "templates",
+      "declaration": "modules/admin/notifications/notifications-routing.module.ts",
+      "component": "NotificationTemplatesComponent",
+      "source": "modules/admin/notifications/templates/notification-templates.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "send",
+      "declaration": "modules/admin/notifications/notifications-routing.module.ts",
+      "component": "SendNotificationComponent",
+      "source": "modules/admin/notifications/send/send-notification.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "",
+      "declaration": "modules/apps/ecommerce.routes.ts",
+      "component": "EcommerceShellComponent",
+      "source": "modules/apps/ecommerce/ecommerce-shell.component.ts",
+      "sharedHeader": false,
+      "headings": 0
+    },
+    {
+      "route": "",
+      "declaration": "modules/apps/ecommerce.routes.ts",
+      "component": "EcommerceOverviewComponent",
+      "source": "modules/apps/ecommerce/ecommerce-overview.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "settings",
+      "declaration": "modules/apps/ecommerce.routes.ts",
+      "component": "EcommerceSettingsComponent",
+      "source": "modules/apps/ecommerce/ecommerce-settings.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "store",
+      "declaration": "modules/apps/ecommerce.routes.ts",
+      "component": "EcommerceSettingsComponent",
+      "source": "modules/apps/ecommerce/ecommerce-settings.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "branding",
+      "declaration": "modules/apps/ecommerce.routes.ts",
+      "component": "EcommerceBrandingComponent",
+      "source": "modules/apps/ecommerce/ecommerce-branding.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "home",
+      "declaration": "modules/apps/ecommerce.routes.ts",
+      "component": "EcommerceHomeComponent",
+      "source": "modules/apps/ecommerce/ecommerce-home.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "design/product",
+      "declaration": "modules/apps/ecommerce.routes.ts",
+      "component": "EcommerceProductTemplateEditorComponent",
+      "source": "modules/apps/ecommerce/ecommerce-product-template-editor.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "design/collection",
+      "declaration": "modules/apps/ecommerce.routes.ts",
+      "component": "EcommerceCollectionTemplateEditorComponent",
+      "source": "modules/apps/ecommerce/ecommerce-collection-template-editor.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "design/search",
+      "declaration": "modules/apps/ecommerce.routes.ts",
+      "component": "EcommerceCollectionTemplateEditorComponent",
+      "source": "modules/apps/ecommerce/ecommerce-collection-template-editor.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "design/cart",
+      "declaration": "modules/apps/ecommerce.routes.ts",
+      "component": "EcommerceCartTemplateEditorComponent",
+      "source": "modules/apps/ecommerce/ecommerce-cart-template-editor.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "design/pages",
+      "declaration": "modules/apps/ecommerce.routes.ts",
+      "component": "EcommercePagesTemplateEditorComponent",
+      "source": "modules/apps/ecommerce/ecommerce-pages-template-editor.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "design",
+      "declaration": "modules/apps/ecommerce.routes.ts",
+      "component": "EcommerceVisualEditorComponent",
+      "source": "modules/apps/ecommerce/ecommerce-visual-editor.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "home-legacy",
+      "declaration": "modules/apps/ecommerce.routes.ts",
+      "component": "EcommerceHomeComponent",
+      "source": "modules/apps/ecommerce/ecommerce-home.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "checkout",
+      "declaration": "modules/apps/ecommerce.routes.ts",
+      "component": "EcommerceCheckoutComponent",
+      "source": "modules/apps/ecommerce/ecommerce-checkout.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "logistics",
+      "declaration": "modules/apps/ecommerce.routes.ts",
+      "component": "EcommerceLogisticsComponent",
+      "source": "modules/apps/ecommerce/ecommerce-logistics.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "seo",
+      "declaration": "modules/apps/ecommerce.routes.ts",
+      "component": "EcommerceSeoComponent",
+      "source": "modules/apps/ecommerce/ecommerce-seo.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "products",
+      "declaration": "modules/apps/ecommerce.routes.ts",
+      "component": "EcommerceProductsComponent",
+      "source": "modules/apps/ecommerce/ecommerce-products.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "collections",
+      "declaration": "modules/apps/ecommerce.routes.ts",
+      "component": "EcommerceCollectionsComponent",
+      "source": "modules/apps/ecommerce/ecommerce-collections.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "navigation",
+      "declaration": "modules/apps/ecommerce.routes.ts",
+      "component": "EcommerceNavigationComponent",
+      "source": "modules/apps/ecommerce/ecommerce-navigation.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "payments",
+      "declaration": "modules/apps/ecommerce.routes.ts",
+      "component": "EcommercePaymentsComponent",
+      "source": "modules/apps/ecommerce/ecommerce-payments.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "coupons",
+      "declaration": "modules/apps/ecommerce.routes.ts",
+      "component": "EcommerceCouponsComponent",
+      "source": "modules/apps/ecommerce/ecommerce-coupons.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "promotions",
+      "declaration": "modules/apps/ecommerce.routes.ts",
+      "component": "EcommercePromotionsComponent",
+      "source": "modules/apps/ecommerce/ecommerce-promotions.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "",
+      "declaration": "modules/billing/billing-routing.module.ts",
+      "component": "BillingListComponent",
+      "source": "modules/billing/billing-list/billing-list.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "",
+      "declaration": "modules/branches/branches-routing.module.ts",
+      "component": "BranchListComponent",
+      "source": "modules/branches/branch-list/branch-list.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "create",
+      "declaration": "modules/branches/branches-routing.module.ts",
+      "component": "BranchFormComponent",
+      "source": "modules/branches/branch-form/branch-form.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "edit/:id",
+      "declaration": "modules/branches/branches-routing.module.ts",
+      "component": "BranchFormComponent",
+      "source": "modules/branches/branch-form/branch-form.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "",
+      "declaration": "modules/categories/categories-routing.module.ts",
+      "component": "CategoryListComponent",
+      "source": "modules/categories/category-list/category-list.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "create",
+      "declaration": "modules/categories/categories-routing.module.ts",
+      "component": "CategoryFormComponent",
+      "source": "modules/categories/category-form/category-form.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "edit/:id",
+      "declaration": "modules/categories/categories-routing.module.ts",
+      "component": "CategoryFormComponent",
+      "source": "modules/categories/category-form/category-form.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "",
+      "declaration": "modules/clients/clients-routing-module.ts",
+      "component": "ClientListComponent",
+      "source": "modules/clients/client-list/client-list.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "new",
+      "declaration": "modules/clients/clients-routing-module.ts",
+      "component": "ClientFormComponent",
+      "source": "modules/clients/client-form/client-form.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "edit/:id",
+      "declaration": "modules/clients/clients-routing-module.ts",
+      "component": "ClientFormComponent",
+      "source": "modules/clients/client-form/client-form.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "view/:id",
+      "declaration": "modules/clients/clients-routing-module.ts",
+      "component": "ClientViewComponent",
+      "source": "modules/clients/client-view/client-view.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "",
+      "declaration": "modules/inventory/inventory-routing.module.ts",
+      "component": "InventoryListComponent",
+      "source": "modules/inventory/inventory-list/inventory-list.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "lots",
+      "declaration": "modules/inventory/inventory-routing.module.ts",
+      "component": "InventoryLotsComponent",
+      "source": "modules/inventory/inventory-lots/inventory-lots.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "warehouses",
+      "declaration": "modules/inventory/inventory-routing.module.ts",
+      "component": "InventoryWarehousesComponent",
+      "source": "modules/inventory/inventory-warehouses/inventory-warehouses.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "movement",
+      "declaration": "modules/inventory/inventory-routing.module.ts",
+      "component": "InventoryMovementComponent",
+      "source": "modules/inventory/inventory-movement/inventory-movement.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "transfers",
+      "declaration": "modules/inventory/inventory-routing.module.ts",
+      "component": "InventoryTransfersComponent",
+      "source": "modules/inventory/inventory-transfers/inventory-transfers.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "history/:productId",
+      "declaration": "modules/inventory/inventory-routing.module.ts",
+      "component": "InventoryHistoryComponent",
+      "source": "modules/inventory/inventory-history/inventory-history.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "picking",
+      "declaration": "modules/inventory/inventory-routing.module.ts",
+      "component": "PickingListComponent",
+      "source": "modules/inventory/picking-list/picking-list.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "picking/print/:id",
+      "declaration": "modules/inventory/inventory-routing.module.ts",
+      "component": "PickingPrintComponent",
+      "source": "modules/inventory/picking-print/picking-print.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "stock-take",
+      "declaration": "modules/inventory/inventory-routing.module.ts",
+      "component": "StockTakeListComponent",
+      "source": "modules/inventory/stock-take-list/stock-take-list.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "stock-take/:id",
+      "declaration": "modules/inventory/inventory-routing.module.ts",
+      "component": "StockTakeFormComponent",
+      "source": "modules/inventory/stock-take-form/stock-take-form.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "logistics-board",
+      "declaration": "modules/inventory/inventory-routing.module.ts",
+      "component": "LogisticsBoardComponent",
+      "source": "modules/inventory/logistics-board/logistics-board.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "board",
+      "declaration": "modules/logistics/logistics-routing.module.ts",
+      "component": "LogisticsBoardComponent",
+      "source": "modules/inventory/logistics-board/logistics-board.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "picking",
+      "declaration": "modules/logistics/logistics-routing.module.ts",
+      "component": "PickingListComponent",
+      "source": "modules/inventory/picking-list/picking-list.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "picking/print/:id",
+      "declaration": "modules/logistics/logistics-routing.module.ts",
+      "component": "PickingPrintComponent",
+      "source": "modules/inventory/picking-print/picking-print.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "picking/:id",
+      "declaration": "modules/logistics/logistics-routing.module.ts",
+      "component": "PickingComponent",
+      "source": "modules/logistics/picking/picking.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "packing/:id",
+      "declaration": "modules/logistics/logistics-routing.module.ts",
+      "component": "PackingComponent",
+      "source": "modules/logistics/packing/packing.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "package-types",
+      "declaration": "modules/logistics/logistics-routing.module.ts",
+      "component": "PackageTypesComponent",
+      "source": "modules/logistics/package-types/package-types.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "",
+      "declaration": "modules/products/products-routing.module.ts",
+      "component": "ProductListComponent",
+      "source": "modules/products/product-list/product-list.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "create",
+      "declaration": "modules/products/products-routing.module.ts",
+      "component": "ProductFormComponent",
+      "source": "modules/products/product-form/product-form.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "edit/:id",
+      "declaration": "modules/products/products-routing.module.ts",
+      "component": "ProductFormComponent",
+      "source": "modules/products/product-form/product-form.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "import",
+      "declaration": "modules/products/products-routing.module.ts",
+      "component": "ProductImportComponent",
+      "source": "modules/products/product-import/product-import.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "view",
+      "declaration": "modules/profile/profile-routing.module.ts",
+      "component": "ProfileViewComponent",
+      "source": "modules/profile/profile-view/profile-view.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "edit",
+      "declaration": "modules/profile/profile-routing.module.ts",
+      "component": "ProfileEditComponent",
+      "source": "modules/profile/profile-edit/profile-edit.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "suppliers",
+      "declaration": "modules/purchasing/purchasing-routing.module.ts",
+      "component": "SupplierListComponent",
+      "source": "modules/purchasing/supplier-list/supplier-list.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "suppliers/add",
+      "declaration": "modules/purchasing/purchasing-routing.module.ts",
+      "component": "SupplierFormComponent",
+      "source": "modules/purchasing/supplier-form/supplier-form.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "suppliers/edit/:id",
+      "declaration": "modules/purchasing/purchasing-routing.module.ts",
+      "component": "SupplierFormComponent",
+      "source": "modules/purchasing/supplier-form/supplier-form.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "suppliers/view/:id",
+      "declaration": "modules/purchasing/purchasing-routing.module.ts",
+      "component": "SupplierViewComponent",
+      "source": "modules/purchasing/supplier-view/supplier-view.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "requests",
+      "declaration": "modules/purchasing/purchasing-routing.module.ts",
+      "component": "PurchaseRequestsComponent",
+      "source": "modules/purchasing/purchase-requests/purchase-requests.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "orders",
+      "declaration": "modules/purchasing/purchasing-routing.module.ts",
+      "component": "PurchaseListComponent",
+      "source": "modules/purchasing/purchase-list/purchase-list.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "orders/add",
+      "declaration": "modules/purchasing/purchasing-routing.module.ts",
+      "component": "PurchaseFormComponent",
+      "source": "modules/purchasing/purchase-form/purchase-form.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "orders/view/:id",
+      "declaration": "modules/purchasing/purchasing-routing.module.ts",
+      "component": "PurchaseViewComponent",
+      "source": "modules/purchasing/purchase-view/purchase-view.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "pricelists",
+      "declaration": "modules/purchasing/purchasing-routing.module.ts",
+      "component": "PriceListListComponent",
+      "source": "modules/purchasing/pricelist-list/pricelist-list.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "pricelists/add",
+      "declaration": "modules/purchasing/purchasing-routing.module.ts",
+      "component": "PriceListFormComponent",
+      "source": "modules/purchasing/pricelist-form/pricelist-form.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "pricelists/edit/:id",
+      "declaration": "modules/purchasing/purchasing-routing.module.ts",
+      "component": "PriceListFormComponent",
+      "source": "modules/purchasing/pricelist-form/pricelist-form.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "",
+      "declaration": "modules/reports/reports-routing.module.ts",
+      "component": "ReportsComponent",
+      "source": "modules/reports/reports.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "",
+      "declaration": "modules/returns/returns.routes.ts",
+      "component": "ReturnListComponent",
+      "source": "modules/returns/return-list/return-list.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "new",
+      "declaration": "modules/returns/returns.routes.ts",
+      "component": "ReturnFormComponent",
+      "source": "modules/returns/return-form/return-form.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "view/:id",
+      "declaration": "modules/returns/returns.routes.ts",
+      "component": "ReturnViewComponent",
+      "source": "modules/returns/return-view/return-view.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "",
+      "declaration": "modules/sales/sales-routing.module.ts",
+      "component": "SalesListComponent",
+      "source": "modules/sales/sales-list/sales-list.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "quote",
+      "declaration": "modules/sales/sales-routing.module.ts",
+      "component": "SalesFormComponent",
+      "source": "modules/sales/sales-form/sales-form.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "order",
+      "declaration": "modules/sales/sales-routing.module.ts",
+      "component": "SalesFormComponent",
+      "source": "modules/sales/sales-form/sales-form.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "edit/:id",
+      "declaration": "modules/sales/sales-routing.module.ts",
+      "component": "SalesFormComponent",
+      "source": "modules/sales/sales-form/sales-form.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "view/:id",
+      "declaration": "modules/sales/sales-routing.module.ts",
+      "component": "SalesViewComponent",
+      "source": "modules/sales/sales-view/sales-view.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "",
+      "declaration": "modules/users/users-routing-module.ts",
+      "component": "UserListComponent",
+      "source": "modules/users/user-list/user-list.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "roles",
+      "declaration": "modules/users/users-routing-module.ts",
+      "component": "RoleManagementComponent",
+      "source": "modules/users/role-management/role-management.component.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "new",
+      "declaration": "modules/users/users-routing-module.ts",
+      "component": "UserFormComponent",
+      "source": "modules/users/user-form/user-form.ts",
+      "sharedHeader": true,
+      "headings": 0
+    },
+    {
+      "route": "edit/:id",
+      "declaration": "modules/users/users-routing-module.ts",
+      "component": "UserFormComponent",
+      "source": "modules/users/user-form/user-form.ts",
+      "sharedHeader": true,
+      "headings": 0
+    }
+  ]
+}

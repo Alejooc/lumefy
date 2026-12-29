@@ -1,63 +1,54 @@
-<div class="row">
-    <div class="col-sm-12">
-        <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h5>Proveedores</h5>
-                @if (canManageInventory) { <a [routerLink]="['/purchasing/suppliers/add']" class="btn btn-primary btn-sm">
-                    <i class="ti ti-plus"></i> Nuevo proveedor
-                </a> }
-            </div>
-            <div class="card-body">
-                @if (isLoading) { <div class="text-center p-3" role="status">Cargando proveedores…</div> }
-                @if (loadError) {
-                    <div class="alert alert-danger" role="alert">{{ loadError }} <button type="button" class="btn btn-sm btn-outline-danger ms-2" (click)="loadSuppliers()" [disabled]="isLoading">Reintentar</button></div>
-                }
-                <div class="table-responsive">
-                    <table class="table table-hover supplier-table">
-                        <thead>
-                            <tr>
-                                <th>Nombre</th>
-                                <th>Email</th>
-                                <th>Teléfono</th>
-                                <th>Dirección</th>
-                                <th class="text-end">Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @for (supplier of suppliers; track supplier.id) {
-                            <tr>
-                                <td data-label="Nombre">{{ supplier.name }}</td>
-                                <td data-label="Email">{{ supplier.email || '—' }}</td>
-                                <td data-label="Teléfono">{{ supplier.phone || '—' }}</td>
-                                <td data-label="Dirección">{{ supplier.address || '—' }}</td>
-                                <td class="text-end supplier-actions" data-label="Acciones">
-                                    <!-- View link -->
-                                    <a [routerLink]="['/purchasing/suppliers/view', supplier.id]"
-                                        class="btn btn-icon btn-outline-info btn-sm me-2" title="Ver perfil" [attr.aria-label]="'Ver proveedor ' + supplier.name">
-                                        <i class="ti ti-eye"></i>
-                                    </a>
-                                    <!-- Edit link -->
-                                    @if (canManageInventory) { <a [routerLink]="['/purchasing/suppliers/edit', supplier.id]"
-                                        class="btn btn-icon btn-outline-warning btn-sm me-2" [attr.aria-label]="'Editar proveedor ' + supplier.name">
-                                        <i class="ti ti-edit"></i>
-                                    </a> }
-                                    <!-- Delete button -->
-                                    @if (canManageInventory) { <button (click)="deleteSupplier(supplier.id)"
-                                        class="btn btn-icon btn-outline-danger btn-sm" [attr.aria-label]="'Eliminar proveedor ' + supplier.name">
-                                        <i class="ti ti-trash"></i>
-                                    </button> }
-                                </td>
-                            </tr>
-                            }
-                            @if (suppliers.length === 0 && !isLoading && !loadError) {
-                            <tr>
-                                <td colspan="5" class="text-center">No se encontraron proveedores.</td>
-                            </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
+<app-panel-header heading="Proveedores">
+  @if (canManageInventory) {
+    <a routerLink="/purchasing/suppliers/add" appPanelAction="primary"><i class="ti ti-plus" aria-hidden="true"></i> Nuevo proveedor</a>
+  }
+</app-panel-header>
+<div class="card"><div class="card-body">
+  <div appPanelToolbar>
+    <div class="panel-search">
+      <label class="form-label" for="supplier-search">Buscar proveedor</label>
+      <div class="input-group">
+        <input id="supplier-search" type="search" class="form-control" placeholder="Nombre, correo o identificación"
+          [(ngModel)]="search" (keyup.enter)="loadSuppliers()">
+        <button appPanelAction="secondary" (click)="loadSuppliers()" [disabled]="isLoading">Buscar</button>
+        @if (search) { <button appPanelAction="secondary" (click)="clearSearch()">Limpiar</button> }
+      </div>
     </div>
-</div>
+  </div>
+  @if (isLoading) { <p role="status">Cargando proveedores…</p> }
+  @if (loadError) {
+    <div class="alert alert-danger" role="alert">{{ loadError }}
+      <button appPanelAction="secondary" (click)="loadSuppliers(false)">Reintentar</button>
+    </div>
+  }
+  @if (!isLoading && !loadError && suppliers.length) {
+    <div class="table-responsive">
+      <table appPanelTable="Proveedores" class="table table-hover panel-stacked-table">
+        <thead><tr><th>Nombre</th><th>Correo electrónico</th><th>Teléfono</th><th>Dirección</th><th>Acciones</th></tr></thead>
+        <tbody>
+          @for (supplier of suppliers; track supplier.id) {
+            <tr>
+              <td data-label="Nombre">{{ supplier.name }}</td>
+              <td data-label="Correo electrónico">{{ supplier.email || '—' }}</td>
+              <td data-label="Teléfono">{{ supplier.phone || '—' }}</td>
+              <td data-label="Dirección">{{ supplier.address || '—' }}</td>
+              <td data-label="Acciones"><div class="panel-actions">
+                <a appPanelAction="secondary" [routerLink]="['/purchasing/suppliers/view', supplier.id]" [attr.aria-label]="'Ver proveedor ' + supplier.name">Ver</a>
+                @if (canManageInventory) {
+                  <a appPanelAction="secondary" [routerLink]="['/purchasing/suppliers/edit', supplier.id]" [attr.aria-label]="'Editar proveedor ' + supplier.name">Editar</a>
+                  <button appPanelAction="danger" (click)="deleteSupplier(supplier)" [attr.aria-label]="'Eliminar proveedor ' + supplier.name">Eliminar</button>
+                }
+              </div></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else if (!isLoading && !loadError) {
+    <p class="text-muted" role="status">{{ search ? 'Sin coincidencias para la búsqueda.' : 'No hay proveedores registrados en esta página.' }}</p>
+  }
+  @if (!isLoading && !loadError) {
+    <app-panel-pagination [page]="page" [count]="suppliers.length" [hasNext]="hasNext"
+      [noun]="suppliers.length === 1 ? 'proveedor' : 'proveedores'" (previous)="previous()" (nextPage)="next()" />
+  }
+</div></div>

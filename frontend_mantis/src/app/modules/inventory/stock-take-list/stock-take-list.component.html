@@ -1,3 +1,4 @@
+<app-panel-header class="d-print-none" heading="Conteos de inventario"></app-panel-header>
 <div class="row">
   <div class="col-12">
     <app-card cardTitle="Toma de Inventario">
@@ -23,7 +24,7 @@
           </select>
         </div>
         <div class="col-md-4 d-flex align-items-end">
-          <button class="btn btn-primary" (click)="createNew()" [disabled]="!selectedBranch || !selectedWarehouse || warehousesError">
+          <button class="btn" appPanelAction="primary" (click)="createNew()" [disabled]="creating || !selectedBranch || !selectedWarehouse || warehousesError">
             <i class="ti ti-clipboard me-1"></i> Nueva Toma
           </button>
         </div>
@@ -36,22 +37,52 @@
       @if (branchesError) {
         <div class="alert alert-warning d-flex justify-content-between align-items-center" role="alert">
           <span>No pudimos cargar las sucursales. Reintente para poder iniciar una toma.</span>
-          <button type="button" class="btn btn-sm btn-outline-primary" (click)="loadBranches()">Reintentar</button>
+          <button type="button" class="btn" appPanelAction="secondary" (click)="loadBranches()">Reintentar</button>
         </div>
       }
 
       @if (warehousesError) {
         <div class="alert alert-warning" role="alert">
           No pudimos cargar las bodegas.
-          <button type="button" class="btn btn-sm btn-outline-primary" (click)="loadWarehouses()">Reintentar</button>
+          <button type="button" class="btn" appPanelAction="secondary" (click)="loadWarehouses()">Reintentar</button>
         </div>
       }
       <!-- Table -->
+      <form class="row g-2 align-items-end mb-3" (ngSubmit)="searchTakes()">
+        <div class="col-12 col-md-5">
+          <label class="form-label" for="stock-take-search">Buscar conteos</label>
+          <input id="stock-take-search" name="search" class="form-control" [(ngModel)]="search" maxlength="120" placeholder="Sucursal, bodega o identificador">
+        </div>
+        <div class="col-12 col-md-3">
+          <label class="form-label" for="stock-take-status">Estado</label>
+          <select id="stock-take-status" name="status" class="form-select" [(ngModel)]="status" (ngModelChange)="searchTakes()">
+            <option value="">Todos</option>
+            @for (value of ['IN_PROGRESS','COMPLETED','CANCELLED']; track value) { <option [value]="value">{{ getStatusLabel(value) }}</option> }
+          </select>
+        </div>
+        <div class="col-12 col-md-auto d-flex gap-2">
+          <button type="submit" appPanelAction="primary" [disabled]="isLoading">Buscar</button>
+          <button type="button" appPanelAction="secondary" (click)="search = ''; status = ''; searchTakes()">Limpiar</button>
+        </div>
+      </form>
       @if (!isLoading) {
         <app-request-feedback [error]="loadError ? 'No pudimos cargar las tomas de inventario.' : ''"
           (retry)="loadStockTakes()" />
-        <div class="table-responsive">
-          <table class="table table-hover">
+        <div class="d-lg-none">
+          @for (take of stockTakes; track take.id) {
+            <article class="border rounded p-3 mb-2">
+              <div class="d-flex justify-content-between gap-2">
+                <strong>{{ take.branch?.name || 'Sin sucursal' }}</strong>
+                <span class="badge" [ngClass]="getStatusClass(take.status)">{{ getStatusLabel(take.status) }}</span>
+              </div>
+              <div>{{ take.warehouse?.name || 'Sin bodega registrada' }}</div>
+              <small class="text-muted">{{ take.created_at | date:'short' }} · {{ take.item_count || 0 }} productos</small>
+              <div class="mt-2"><button type="button" appPanelAction="secondary" (click)="viewDetail(take.id)">Ver conteo</button></div>
+            </article>
+          }
+        </div>
+        <div class="table-responsive d-none d-lg-block" tabindex="0" role="region" aria-label="Tabla de conteos de inventario">
+          <table appPanelTable class="table table-hover">
             <thead>
               <tr>
                 <th>Fecha</th>
@@ -75,7 +106,7 @@
                     </span>
                   </td>
                   <td>
-                    <button class="btn btn-sm btn-outline-primary"
+                    <button class="btn" appPanelAction="secondary"
                       (click)="viewDetail(take.id); $event.stopPropagation()">
                       <i class="ti ti-eye"></i> Ver
                     </button>
@@ -85,13 +116,17 @@
               @if (!loadError && stockTakes.length === 0) {
                 <tr>
                   <td colspan="6" class="text-center text-muted py-4">
-                    No hay tomas de inventario. Cree una nueva para comenzar.
+                    No hay conteos para estos filtros.
                   </td>
                 </tr>
               }
             </tbody>
           </table>
         </div>
+        @if (!loadError) {
+          <app-panel-pagination [page]="page" [count]="stockTakes.length" noun="conteos" singularNoun="conteo" [hasNext]="hasNext"
+            (previous)="changePage(page - 1)" (nextPage)="changePage(page + 1)"></app-panel-pagination>
+        }
       }
 
       @if (isLoading) {

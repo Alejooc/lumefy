@@ -1,6 +1,7 @@
+<app-panel-header class="d-print-none" heading="Producción"></app-panel-header>
 <div class="row g-3">
   <div class="col-12">
-    <app-card cardTitle="Producción">
+    <app-card [showHeader]="false">
       <div class="row g-3">
         <div class="col-lg-6">
           <h6>Lista de materiales</h6>
@@ -43,8 +44,8 @@
                 </select>
               }
             }
-            <button class="btn btn-outline-secondary btn-sm me-2" (click)="addLine()">+ Componente</button>
-            <button class="btn btn-primary btn-sm" (click)="createBom()" [disabled]="!validBom || savingBom">
+            <button class="btn me-2" appPanelAction="secondary" (click)="addLine()">+ Componente</button>
+            <button class="btn" appPanelAction="primary" (click)="createBom()" [disabled]="!validBom || savingBom">
               @if (savingBom) { <span class="spinner-border spinner-border-sm me-1" role="status"></span> }
               Guardar lista
             </button>
@@ -89,7 +90,7 @@
                     </article>
                   }
                 </div>
-                <div class="table-responsive d-none d-md-block"><table class="table table-sm mb-2">
+                <div class="table-responsive d-none d-md-block"><table appPanelTable class="table table-sm mb-2">
                   <thead><tr><th>Componente / SKU</th><th>Necesario</th><th>Disponible</th><th>Faltante</th></tr></thead>
                   <tbody>@for (item of availabilityRows; track item.key) {
                     <tr [class.table-danger]="item.missing > 0"><td>{{ item.name }} · {{ item.sku }}</td><td>{{ item.required | number:'1.0-3' }} u.</td><td>{{ item.available | number:'1.0-3' }} u.</td><td>{{ item.missing | number:'1.0-3' }} u.</td></tr>
@@ -98,7 +99,7 @@
                 @if (hasAvailabilityShortage) { <div class="alert alert-warning py-2 mb-0" role="status">Hay insumos faltantes. La orden puede guardarse como borrador, pero no se podrá reservar hasta reponer stock.</div> }
               </div>
             }
-            <button class="btn btn-primary" (click)="createOrder()" [disabled]="boms.length === 0 || branches.length === 0 || warehousesLoading || warehousesError || needsWarehouseSelection || savingOrder || !validOrderQuantity">
+            <button class="btn" appPanelAction="primary" (click)="createOrder()" [disabled]="boms.length === 0 || branches.length === 0 || warehousesLoading || warehousesError || needsWarehouseSelection || savingOrder || !validOrderQuantity">
               @if (savingOrder) { <span class="spinner-border spinner-border-sm me-1" role="status"></span> }
               Crear orden
             </button>
@@ -106,16 +107,26 @@
         </div>
       </div>
       <hr>
-      <div class="d-flex align-items-center justify-content-between"><h6>Órdenes de fabricación</h6>@if (loadErrors.orders) { <button class="btn btn-outline-secondary btn-sm" (click)="loadOrders()">Reintentar</button> }</div>
+      <div class="d-flex align-items-center justify-content-between"><h6>Órdenes de fabricación</h6>@if (loadErrors.orders) { <button class="btn" appPanelAction="secondary" (click)="loadOrders()">Reintentar</button> }</div>
+      <form class="row g-2 align-items-end mb-3" (ngSubmit)="searchOrders()">
+        <div class="col-12 col-md"><label for="manufacturing-search" class="form-label">Buscar orden</label>
+          <input id="manufacturing-search" class="form-control" name="search" [(ngModel)]="orderSearch" placeholder="Producto, SKU, sucursal o estado"></div>
+        <div class="col-auto"><button class="btn btn-outline-primary" type="submit">Buscar</button></div>
+      </form>
       @if (loading.orders) { <p class="text-muted">Cargando órdenes…</p> }
       @if (loadErrors.orders) { <app-request-feedback [error]="loadErrors.orders || ''" (retry)="loadOrders()"></app-request-feedback> }
       @if (loaded.orders && !loading.orders && !loadErrors.orders) {
         @if (orders.length === 0) { <div class="text-center text-muted py-3">No hay órdenes de fabricación todavía.</div> }
         @else {
-          <div class="table-responsive"><table class="table manufacturing-orders-table"><thead><tr><th>Producto</th><th>Sucursal</th><th>Cantidad</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
-            @for (o of orders; track o.id) { <tr><td data-label="Producto">{{ orderProductName(o) }}</td><td data-label="Sucursal y bodega">{{ branchName(o.branch_id) }} · {{ warehouseName(o.warehouse_id) }}</td><td data-label="Cantidad">{{ o.quantity }}</td><td data-label="Estado"><span class="badge" [ngClass]="{ 'bg-secondary': o.status === 'DRAFT', 'bg-primary': o.status === 'CONFIRMED', 'bg-success': o.status === 'DONE', 'bg-danger': o.status === 'CANCELLED' }">{{ statusLabel(o.status) }}</span></td><td class="manufacturing-actions" data-label="Acciones">@if (o.status === 'DRAFT') { <button class="btn btn-outline-primary btn-sm" (click)="confirm(o)" [disabled]="isPending(o.id)" [attr.aria-label]="'Confirmar ' + orderProductName(o)">Confirmar</button><button class="btn btn-outline-danger btn-sm" (click)="cancel(o)" [disabled]="isPending(o.id)" [attr.aria-label]="'Cancelar ' + orderProductName(o)">Cancelar</button> } @if (o.status === 'CONFIRMED') { <button class="btn btn-success btn-sm" (click)="complete(o)" [disabled]="isPending(o.id)" [attr.aria-label]="'Completar ' + orderProductName(o)">Completar</button><button class="btn btn-outline-danger btn-sm" (click)="cancel(o)" [disabled]="isPending(o.id)" [attr.aria-label]="'Cancelar ' + orderProductName(o)">Cancelar</button> }</td></tr> }
+          <div class="table-responsive" tabindex="0" role="region" aria-label="Tabla de producción"><table appPanelTable class="table manufacturing-orders-table"><thead><tr><th>Producto</th><th>Sucursal</th><th>Cantidad</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+            @for (o of orders; track o.id) { <tr><td data-label="Producto">{{ orderProductName(o) }}</td><td data-label="Sucursal y bodega">{{ branchName(o.branch_id) }} · {{ warehouseName(o.warehouse_id) }}</td><td data-label="Cantidad">{{ o.quantity }}</td><td data-label="Estado"><span class="badge" [ngClass]="{ 'bg-secondary': o.status === 'DRAFT', 'bg-primary': o.status === 'CONFIRMED', 'bg-success': o.status === 'DONE', 'bg-danger': o.status === 'CANCELLED' }">{{ statusLabel(o.status) }}</span></td><td class="manufacturing-actions" data-label="Acciones">@if (o.status === 'DRAFT') { <button class="btn" appPanelAction="secondary" (click)="confirm(o)" [disabled]="isPending(o.id)" [attr.aria-label]="'Confirmar ' + orderProductName(o)">Confirmar</button><button class="btn btn-outline-danger btn-sm" (click)="cancel(o)" [disabled]="isPending(o.id)" [attr.aria-label]="'Cancelar ' + orderProductName(o)">Cancelar</button> } @if (o.status === 'CONFIRMED') { <button class="btn btn-success btn-sm" (click)="complete(o)" [disabled]="isPending(o.id)" [attr.aria-label]="'Completar ' + orderProductName(o)">Completar</button><button class="btn btn-outline-danger btn-sm" (click)="cancel(o)" [disabled]="isPending(o.id)" [attr.aria-label]="'Cancelar ' + orderProductName(o)">Cancelar</button> }</td></tr> }
           </tbody></table></div>
         }
+        <nav aria-label="Paginación de órdenes" class="d-flex justify-content-between align-items-center gap-2 mt-3">
+          <button type="button" class="btn btn-outline-secondary" (click)="changeOrderPage(-1)" [disabled]="loading.orders || orderPage === 0">Anterior</button>
+          <span>Página {{ orderPage + 1 }}</span>
+          <button type="button" class="btn btn-outline-secondary" (click)="changeOrderPage(1)" [disabled]="loading.orders || !hasNextOrders">Siguiente</button>
+        </nav>
       }
     </app-card>
   </div>

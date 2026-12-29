@@ -1,18 +1,16 @@
+<app-panel-header class="d-print-none" heading="Empresas" description="Administra las empresas y sus suscripciones.">
+  <a appPanelAction="primary" routerLink="/admin/companies/new"><i class="ti ti-plus" aria-hidden="true"></i> Nueva empresa</a>
+</app-panel-header>
 <div class="row">
   <div class="col-sm-12">
     <div class="card">
-      <div class="card-header d-flex justify-content-between align-items-center">
-        <button class="btn btn-primary" [routerLink]="['/admin/companies/new']">
-          <i class="ti ti-plus"></i> Nueva empresa
-        </button>
-      </div>
       <div class="card-body">
         @if (loadError) {
           <div class="alert alert-danger" role="alert">{{ loadError }} <button type="button" class="btn btn-sm btn-outline-danger ms-2" (click)="loadCompanies()" [disabled]="loading">Reintentar</button></div>
         }
         <div class="mb-3">
           <label class="form-label" for="company-search">Buscar empresa</label>
-          <input id="company-search" class="form-control" type="search" [(ngModel)]="searchTerm"
+          <input id="company-search" class="form-control" type="search" [ngModel]="searchTerm" (ngModelChange)="searchChanged($event)"
             placeholder="Nombre, NIT o correo" autocomplete="off">
         </div>
         @if (loading) {
@@ -20,16 +18,16 @@
         } @else if (!loadError && visibleCompanies.length === 0) {
           <div class="company-empty-state" role="status">
             <i class="ti ti-building-store" aria-hidden="true"></i>
-            <strong>{{ companies.length ? 'No encontramos coincidencias' : 'Aún no hay empresas' }}</strong>
-            <span>{{ companies.length ? 'Prueba con otro nombre, NIT o correo.' : 'Registra la primera empresa para administrar sus planes y cobros.' }}</span>
-            @if (companies.length) {
-              <button type="button" class="btn btn-outline-primary btn-sm" (click)="searchTerm = ''">Limpiar búsqueda</button>
-            } @else {
-              <a class="btn btn-primary btn-sm" [routerLink]="['/admin/companies/new']">Crear primera empresa</a>
+            <strong>{{ searchTerm ? 'No encontramos coincidencias' : 'Aún no hay empresas' }}</strong>
+            <span>{{ searchTerm ? 'Prueba con otro nombre, NIT o correo.' : 'Registra la primera empresa para administrar sus planes y cobros.' }}</span>
+            @if (searchTerm) {
+              <button type="button" appPanelAction="secondary" (click)="searchChanged('')">Limpiar búsqueda</button>
             }
           </div>
         }
+        @if (!loading && !loadError) {
         <p class="company-result-count" aria-live="polite">{{ visibleCompanies.length }} {{ visibleCompanies.length === 1 ? 'empresa' : 'empresas' }}</p>
+        }
         @if (!loading && visibleCompanies.length > 0) {
         <div class="company-cards" aria-label="Empresas de la plataforma">
           @for (company of visibleCompanies; track company.id) {
@@ -56,15 +54,15 @@
                 <div class="company-contact"><dt>Contacto</dt><dd>{{ company.email || 'Sin correo de contacto' }}</dd></div>
               </dl>
               <div class="company-actions" [attr.aria-label]="'Acciones para ' + company.name">
-                <button class="btn btn-primary btn-sm" [routerLink]="['/admin/companies/edit', company.id]"><i class="ti ti-edit"></i>Editar</button>
-                <button class="btn btn-outline-primary btn-sm" (click)="impersonate(company)"><i class="ti ti-login"></i>Entrar como</button>
-                <button class="btn btn-outline-secondary btn-sm" (click)="extendSubscription(company)"><i class="ti ti-calendar"></i>Renovar</button>
+                <a appPanelAction="primary" [routerLink]="['/admin/companies/edit', company.id]"><i class="ti ti-edit" aria-hidden="true"></i>Editar</a>
+                <button type="button" appPanelAction="secondary" [panelActionBusy]="impersonatingId === company.id" [panelActionDisabled]="!!impersonatingId" (click)="impersonate(company)"><i class="ti ti-login" aria-hidden="true"></i>{{ impersonatingId === company.id ? 'Entrando…' : 'Entrar como' }}</button>
+                <button type="button" appPanelAction="secondary" (click)="extendSubscription(company)"><i class="ti ti-calendar" aria-hidden="true"></i>Renovar</button>
               </div>
             </article>
           }
         </div>
         <div class="table-responsive company-desktop-table">
-          <table class="table table-striped">
+          <table appPanelTable class="table table-striped">
             <thead>
               <tr>
                 <th>Nombre</th>
@@ -105,26 +103,21 @@
                     <td>{{ company.valid_until ? (company.valid_until | date:'dd/MM/yyyy':'UTC') : 'Indefinido' }}</td>
                     <td>{{ company.email || 'Sin correo de contacto' }}</td>
                     <td>
-                      <button class="btn btn-icon btn-outline-primary me-2"
-                        [routerLink]="['/admin/companies/edit', company.id]" title="Editar empresa"
-                        [attr.aria-label]="'Editar ' + company.name">
-                        <i class="ti ti-edit"></i>
-                      </button>
-                      <button class="btn btn-icon btn-outline-warning me-2" (click)="impersonate(company)"
-                        title="Iniciar sesión delegada" [attr.aria-label]="'Iniciar sesión delegada en ' + company.name">
-                        <i class="ti ti-login"></i>
-                      </button>
-                      <button class="btn btn-icon btn-outline-success"
-                        (click)="extendSubscription(company)" title="Registrar renovación"
-                        [attr.aria-label]="'Registrar renovación de ' + company.name">
-                        <i class="ti ti-calendar"></i>
-                      </button>
+                      <div class="panel-actions">
+                        <a appPanelAction="primary" [routerLink]="['/admin/companies/edit', company.id]" [attr.aria-label]="'Editar ' + company.name">Editar</a>
+                        <button type="button" appPanelAction="secondary" [panelActionBusy]="impersonatingId === company.id" [panelActionDisabled]="!!impersonatingId"
+                          (click)="impersonate(company)" [attr.aria-label]="'Iniciar sesión delegada en ' + company.name">{{ impersonatingId === company.id ? 'Entrando…' : 'Entrar como' }}</button>
+                        <button type="button" appPanelAction="secondary" (click)="extendSubscription(company)"
+                          [attr.aria-label]="'Registrar renovación de ' + company.name">Renovar</button>
+                      </div>
                     </td>
                   </tr>
                 }
               </tbody>
             </table>
           </div>
+          <app-panel-pagination [page]="pageIndex" [count]="companies.length" [hasNext]="hasNextPage" [busy]="loading"
+            noun="empresas" singularNoun="empresa" (previous)="previousPage()" (nextPage)="nextPage()" />
         }
         </div>
       </div>

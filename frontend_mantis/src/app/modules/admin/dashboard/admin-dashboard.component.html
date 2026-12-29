@@ -1,3 +1,4 @@
+<app-panel-header class="d-print-none" heading="Administración de Lumefy"></app-panel-header>
 @if (loading) {
   <div class="card">
     <div class="card-body text-center py-5">
@@ -13,7 +14,6 @@
   <div class="dashboard-intro d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
     <div>
       <p class="mb-1 text-primary text-uppercase f-w-600 small">Administración global</p>
-      <h2 class="mb-1">Administración de Lumefy</h2>
       <p class="mb-2 text-muted">Empresas, suscripciones y cobros de toda la plataforma.</p>
       <div class="dashboard-scope" aria-label="Alcance de los indicadores">
         <span>Todas las empresas</span>
@@ -117,9 +117,9 @@
       <app-card cardTitle="Administración de la plataforma">
         <p class="text-muted mb-3">Gestiona empresas, planes y el catálogo global desde estas herramientas.</p>
         <div class="d-flex flex-wrap gap-2">
-          <a routerLink="/admin/companies" class="btn btn-primary">Empresas</a>
-          <a routerLink="/admin/plans" class="btn btn-outline-primary">Planes</a>
-          <a routerLink="/apps/admin" class="btn btn-outline-secondary">Catalogo global</a>
+          <a routerLink="/admin/companies" class="btn" appPanelAction="primary">Empresas</a>
+          <a routerLink="/admin/plans" class="btn" appPanelAction="secondary">Planes</a>
+          <a routerLink="/apps/admin" class="btn" appPanelAction="secondary">Catalogo global</a>
         </div>
       </app-card>
     </div>

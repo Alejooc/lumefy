@@ -115,6 +115,12 @@
   overflow: hidden;
   transition: grid-template-columns 180ms ease;
 }
+.visual-editor-shell--sidebar-collapsed .visual-editor-workspace {
+  grid-template-columns: minmax(0, 1fr);
+}
+.visual-editor-shell--sidebar-collapsed .visual-editor-canvas-panel {
+  grid-column: 1;
+}
 .visual-editor-panel { min-width: 0; min-height: 0; background: var(--editor-paper); }
 .visual-editor-structure-panel { display: flex; grid-column: 1; grid-row: 1; flex-direction: column; overflow: hidden; border-right: 1px solid var(--editor-line-strong); transition: opacity 120ms ease; }
 .visual-editor-inspector-panel { display: flex; grid-column: 1; grid-row: 1; flex-direction: column; overflow: hidden; border-right: 1px solid var(--editor-line-strong); border-left: 0; transition: opacity 120ms ease; }
@@ -269,3 +275,25 @@
   .visual-editor-action { min-height: 44px; }
   .visual-editor-action--save { width: 44px; }
 }
+
+@media (max-width: 600px) {
+  :host, .visual-editor-shell { width: 100%; max-width: 100%; min-width: 0; height: auto; min-height: 0; }
+  .visual-editor-shell { overflow: visible; }
+  .visual-editor-topbar { display: flex; flex-wrap: wrap; gap: 8px; height: auto; padding: 8px; }
+  .visual-editor-topbar > *, .visual-editor-workspace > * { min-width: 0; max-width: 100%; }
+  .visual-editor-topbar__modes, .visual-editor-viewport-switcher { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .visual-editor-topbar__context {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .visual-editor-topbar__context app-ecommerce-editor-page-picker { max-width: 100%; }
+  .visual-editor-topbar__actions { flex: 1 1 100%; justify-content: space-between; flex-wrap: wrap; }
+  .visual-editor-workspace { grid-template-columns: minmax(0, 1fr); height: max(380px, calc(100dvh - 260px)); }
+  .visual-editor-panel, .visual-editor-canvas-panel { grid-column: 1; grid-row: 1; width: 100%; }
+  .visual-editor-empty { min-height: 280px; padding: 1.5rem; }
+}
+.visual-editor-shell:has(.visual-editor-empty) { height: auto; }

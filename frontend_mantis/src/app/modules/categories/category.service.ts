@@ -1,7 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { environment } from 'src/environments/environment';
+import { ApiService } from '../../core/services/api.service';
 
 export interface Category {
     id: string;
@@ -16,27 +15,25 @@ export interface Category {
     providedIn: 'root'
 })
 export class CategoryService {
-    private http = inject(HttpClient);
+    private api = inject(ApiService);
 
-    private apiUrl = `${environment.apiUrl}/categories`;
-
-    getCategories(): Observable<Category[]> {
-        return this.http.get<Category[]>(this.apiUrl);
+    getCategories(search = '', skip = 0, limit = 100): Observable<Category[]> {
+        return this.api.get<Category[]>('/categories', { search, skip, limit }, true);
     }
 
     getCategory(id: string): Observable<Category> {
-        return this.http.get<Category>(`${this.apiUrl}/${id}`);
+        return this.api.get<Category>('/categories/' + id, {}, true);
     }
 
     createCategory(category: Partial<Category>): Observable<Category> {
-        return this.http.post<Category>(this.apiUrl, category);
+        return this.api.post<Category>('/categories', category, undefined, true);
     }
 
     updateCategory(id: string, category: Partial<Category>): Observable<Category> {
-        return this.http.put<Category>(`${this.apiUrl}/${id}`, category);
+        return this.api.put<Category>('/categories/' + id, category, true);
     }
 
     deleteCategory(id: string): Observable<Category> {
-        return this.http.delete<Category>(`${this.apiUrl}/${id}`);
+        return this.api.delete<Category>('/categories/' + id, true);
     }
 }

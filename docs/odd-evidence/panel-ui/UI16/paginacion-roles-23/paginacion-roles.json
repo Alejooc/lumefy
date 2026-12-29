@@ -1,0 +1,44 @@
+[
+  {
+    "path": "/sales",
+    "role": "ADMINISTRADOR",
+    "next": true,
+    "previous": true
+  },
+  {
+    "path": "/sales",
+    "role": "GERENCIA",
+    "next": true,
+    "previous": true
+  },
+  {
+    "path": "/sales",
+    "role": "CAJA",
+    "next": true,
+    "previous": true
+  },
+  {
+    "path": "/sales",
+    "role": "SUPERVISOR",
+    "next": true,
+    "previous": true
+  },
+  {
+    "path": "/sales",
+    "role": "LOGISTICA",
+    "next": true,
+    "previous": true
+  },
+  {
+    "path": "/sales",
+    "role": "REPORTES",
+    "next": true,
+    "previous": true
+  },
+  {
+    "path": "/admin/companies",
+    "role": "PLATAFORMA",
+    "next": true,
+    "previous": true
+  }
+]

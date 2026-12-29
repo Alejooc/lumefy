@@ -1,0 +1,26 @@
+{
+  "verified": true,
+  "results": [
+    {
+      "role": "ADMINISTRADOR",
+      "upload": true,
+      "error": true,
+      "retry": true,
+      "duplicateBlocked": true
+    },
+    {
+      "role": "GERENCIA",
+      "upload": true,
+      "error": true,
+      "retry": true,
+      "duplicateBlocked": true
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "upload": true,
+      "error": true,
+      "retry": true,
+      "duplicateBlocked": true
+    }
+  ]
+}

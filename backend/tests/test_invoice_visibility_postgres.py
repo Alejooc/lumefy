@@ -70,6 +70,10 @@ async def _exercise(url):
             await denied(list_invoices(db=db, type=None, status="invalid", current_user=sales), 400)
             rows = await list_invoices(db=db, type="sale", status="draft", current_user=sales)
             assert [row.id for row in rows] == [ids[company, InvoiceType.SALE]]
+            rows = await list_invoices(db=db, type=None, status=None, search="saLe", current_user=sales)
+            assert [row.id for row in rows] == [ids[company, InvoiceType.SALE]]
+            assert not await list_invoices(db=db, type=None, status=None, search="%", current_user=sales)
+            assert not await list_invoices(db=db, type=None, status=None, search="purchase", current_user=sales)
             await denied(get_invoice(ids[other, InvoiceType.SALE], db, sales), 404)
             await denied(get_invoice(ids[company, InvoiceType.PURCHASE], db, sales), 403)
     finally:

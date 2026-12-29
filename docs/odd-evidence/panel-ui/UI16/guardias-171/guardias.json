@@ -1,0 +1,134 @@
+[
+  {
+    "path": "/management/branches/create",
+    "role": "GERENCIA",
+    "verified": true,
+    "stay": true,
+    "discard": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/management/branches/edit/:id",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "stay": true,
+    "discard": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/management/branches/edit/:id",
+    "role": "GERENCIA",
+    "verified": true,
+    "stay": true,
+    "discard": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/branches/create",
+    "role": "GERENCIA",
+    "verified": true,
+    "stay": true,
+    "discard": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/branches/edit/:id",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "stay": true,
+    "discard": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/branches/edit/:id",
+    "role": "GERENCIA",
+    "verified": true,
+    "stay": true,
+    "discard": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/categories/create",
+    "role": "GERENCIA",
+    "verified": true,
+    "stay": true,
+    "discard": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/categories/create",
+    "role": "INVENTARIO_COMPRAS",
+    "verified": true,
+    "stay": true,
+    "discard": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/categories/edit/:id",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "stay": true,
+    "discard": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/categories/edit/:id",
+    "role": "GERENCIA",
+    "verified": true,
+    "stay": true,
+    "discard": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  },
+  {
+    "path": "/categories/edit/:id",
+    "role": "INVENTARIO_COMPRAS",
+    "verified": true,
+    "stay": true,
+    "discard": true,
+    "widths": [
+      360,
+      768,
+      1440
+    ]
+  }
+]

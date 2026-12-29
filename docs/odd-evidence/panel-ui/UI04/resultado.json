@@ -1,0 +1,458 @@
+[
+  {
+    "path": "/inventory",
+    "width": 360,
+    "title": "Inventario",
+    "overflow": false
+  },
+  {
+    "path": "/inventory",
+    "width": 768,
+    "title": "Inventario",
+    "overflow": false
+  },
+  {
+    "path": "/inventory",
+    "width": 1440,
+    "title": "Inventario",
+    "overflow": false
+  },
+  {
+    "path": "/inventory",
+    "width": 720,
+    "title": "Inventario",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/history/product-qa",
+    "width": 360,
+    "title": "Historial de inventario",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/history/product-qa",
+    "width": 768,
+    "title": "Historial de inventario",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/history/product-qa",
+    "width": 1440,
+    "title": "Historial de inventario",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/history/product-qa",
+    "width": 720,
+    "title": "Historial de inventario",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/lots",
+    "width": 360,
+    "title": "Lotes y números de serie",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/lots",
+    "width": 768,
+    "title": "Lotes y números de serie",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/lots",
+    "width": 1440,
+    "title": "Lotes y números de serie",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/lots",
+    "width": 720,
+    "title": "Lotes y números de serie",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/movement",
+    "width": 360,
+    "title": "Movimiento de inventario",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/movement",
+    "width": 768,
+    "title": "Movimiento de inventario",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/movement",
+    "width": 1440,
+    "title": "Movimiento de inventario",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/movement",
+    "width": 720,
+    "title": "Movimiento de inventario",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/transfers",
+    "width": 360,
+    "title": "Traslados",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/transfers",
+    "width": 768,
+    "title": "Traslados",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/transfers",
+    "width": 1440,
+    "title": "Traslados",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/transfers",
+    "width": 720,
+    "title": "Traslados",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/warehouses",
+    "width": 360,
+    "title": "Bodegas y ubicaciones",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/warehouses",
+    "width": 768,
+    "title": "Bodegas y ubicaciones",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/warehouses",
+    "width": 1440,
+    "title": "Bodegas y ubicaciones",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/warehouses",
+    "width": 720,
+    "title": "Bodegas y ubicaciones",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/logistics-board",
+    "width": 360,
+    "title": "Tablero de logística",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/logistics-board",
+    "width": 768,
+    "title": "Tablero de logística",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/logistics-board",
+    "width": 1440,
+    "title": "Tablero de logística",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/logistics-board",
+    "width": 720,
+    "title": "Tablero de logística",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/picking",
+    "width": 360,
+    "title": "Preparación de pedidos",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/picking",
+    "width": 768,
+    "title": "Preparación de pedidos",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/picking",
+    "width": 1440,
+    "title": "Preparación de pedidos",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/picking",
+    "width": 720,
+    "title": "Preparación de pedidos",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/picking/print/venta-qa",
+    "width": 360,
+    "title": "Lista de preparación",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/picking/print/venta-qa",
+    "width": 768,
+    "title": "Lista de preparación",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/picking/print/venta-qa",
+    "width": 1440,
+    "title": "Lista de preparación",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/picking/print/venta-qa",
+    "width": 720,
+    "title": "Lista de preparación",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/stock-take",
+    "width": 360,
+    "title": "Conteos de inventario",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/stock-take",
+    "width": 768,
+    "title": "Conteos de inventario",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/stock-take",
+    "width": 1440,
+    "title": "Conteos de inventario",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/stock-take",
+    "width": 720,
+    "title": "Conteos de inventario",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/stock-take/take-qa",
+    "width": 360,
+    "title": "Conteo de inventario",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/stock-take/take-qa",
+    "width": 768,
+    "title": "Conteo de inventario",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/stock-take/take-qa",
+    "width": 1440,
+    "title": "Conteo de inventario",
+    "overflow": false
+  },
+  {
+    "path": "/inventory/stock-take/take-qa",
+    "width": 720,
+    "title": "Conteo de inventario",
+    "overflow": false
+  },
+  {
+    "path": "/manufacturing",
+    "width": 360,
+    "title": "Producción",
+    "overflow": false
+  },
+  {
+    "path": "/manufacturing",
+    "width": 768,
+    "title": "Producción",
+    "overflow": false
+  },
+  {
+    "path": "/manufacturing",
+    "width": 1440,
+    "title": "Producción",
+    "overflow": false
+  },
+  {
+    "path": "/manufacturing",
+    "width": 720,
+    "title": "Producción",
+    "overflow": false
+  },
+  {
+    "path": "/pos",
+    "width": 360,
+    "title": "Punto de venta",
+    "overflow": false
+  },
+  {
+    "path": "/pos",
+    "width": 768,
+    "title": "Punto de venta",
+    "overflow": false
+  },
+  {
+    "path": "/pos",
+    "width": 1440,
+    "title": "Punto de venta",
+    "overflow": false
+  },
+  {
+    "path": "/pos",
+    "width": 720,
+    "title": "Punto de venta",
+    "overflow": false
+  },
+  {
+    "path": "/logistics/package-types",
+    "width": 360,
+    "title": "Tipos de paquete",
+    "overflow": false
+  },
+  {
+    "path": "/logistics/package-types",
+    "width": 768,
+    "title": "Tipos de paquete",
+    "overflow": false
+  },
+  {
+    "path": "/logistics/package-types",
+    "width": 1440,
+    "title": "Tipos de paquete",
+    "overflow": false
+  },
+  {
+    "path": "/logistics/package-types",
+    "width": 720,
+    "title": "Tipos de paquete",
+    "overflow": false
+  },
+  {
+    "path": "/logistics/packing/venta-qa",
+    "width": 360,
+    "title": "Empaque del pedido",
+    "overflow": false
+  },
+  {
+    "path": "/logistics/packing/venta-qa",
+    "width": 768,
+    "title": "Empaque del pedido",
+    "overflow": false
+  },
+  {
+    "path": "/logistics/packing/venta-qa",
+    "width": 1440,
+    "title": "Empaque del pedido",
+    "overflow": false
+  },
+  {
+    "path": "/logistics/packing/venta-qa",
+    "width": 720,
+    "title": "Empaque del pedido",
+    "overflow": false
+  },
+  {
+    "path": "/logistics/picking/venta-qa",
+    "width": 360,
+    "title": "Preparación del pedido",
+    "overflow": false
+  },
+  {
+    "path": "/logistics/picking/venta-qa",
+    "width": 768,
+    "title": "Preparación del pedido",
+    "overflow": false
+  },
+  {
+    "path": "/logistics/picking/venta-qa",
+    "width": 1440,
+    "title": "Preparación del pedido",
+    "overflow": false
+  },
+  {
+    "path": "/logistics/picking/venta-qa",
+    "width": 720,
+    "title": "Preparación del pedido",
+    "overflow": false
+  },
+  {
+    "path": "/logistics/board",
+    "width": 360,
+    "title": "Tablero de logística",
+    "overflow": false
+  },
+  {
+    "path": "/logistics/board",
+    "width": 768,
+    "title": "Tablero de logística",
+    "overflow": false
+  },
+  {
+    "path": "/logistics/board",
+    "width": 1440,
+    "title": "Tablero de logística",
+    "overflow": false
+  },
+  {
+    "path": "/logistics/board",
+    "width": 720,
+    "title": "Tablero de logística",
+    "overflow": false
+  },
+  {
+    "path": "/logistics/picking",
+    "width": 360,
+    "title": "Preparación de pedidos",
+    "overflow": false
+  },
+  {
+    "path": "/logistics/picking",
+    "width": 768,
+    "title": "Preparación de pedidos",
+    "overflow": false
+  },
+  {
+    "path": "/logistics/picking",
+    "width": 1440,
+    "title": "Preparación de pedidos",
+    "overflow": false
+  },
+  {
+    "path": "/logistics/picking",
+    "width": 720,
+    "title": "Preparación de pedidos",
+    "overflow": false
+  },
+  {
+    "path": "/logistics/picking/print/venta-qa",
+    "width": 360,
+    "title": "Lista de preparación",
+    "overflow": false
+  },
+  {
+    "path": "/logistics/picking/print/venta-qa",
+    "width": 768,
+    "title": "Lista de preparación",
+    "overflow": false
+  },
+  {
+    "path": "/logistics/picking/print/venta-qa",
+    "width": 1440,
+    "title": "Lista de preparación",
+    "overflow": false
+  },
+  {
+    "path": "/logistics/picking/print/venta-qa",
+    "width": 720,
+    "title": "Lista de preparación",
+    "overflow": false
+  }
+]

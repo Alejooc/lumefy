@@ -1,3 +1,4 @@
+import { PanelTableDirective } from '../../theme/shared/components/panel-table.directive';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Routes } from '@angular/router';
@@ -13,6 +14,7 @@ import { AdminSettingsComponent } from './settings/admin-settings.component';
 import { AdminUserListComponent } from './user-list/admin-user-list.component';
 import { AdminBillingComponent } from './billing/admin-billing.component';
 import { SharedModule } from '../../theme/shared/shared.module';
+import { panelUnsavedGuard } from '../../theme/shared/components/panel-unsaved.guard';
 
 const routes: Routes = [
     {
@@ -20,11 +22,11 @@ const routes: Routes = [
         children: [
             { path: 'dashboard', component: AdminDashboardComponent },
             { path: 'companies', component: CompanyListComponent },
-            { path: 'companies/new', component: CompanyFormComponent },
-            { path: 'companies/edit/:id', component: CompanyFormComponent },
+            { path: 'companies/new', component: CompanyFormComponent, canDeactivate: [panelUnsavedGuard] },
+            { path: 'companies/edit/:id', component: CompanyFormComponent, canDeactivate: [panelUnsavedGuard] },
             { path: 'plans', component: PlanListComponent },
-            { path: 'plans/new', component: PlanFormComponent },
-            { path: 'plans/edit/:id', component: PlanFormComponent },
+            { path: 'plans/new', component: PlanFormComponent, canDeactivate: [panelUnsavedGuard] },
+            { path: 'plans/edit/:id', component: PlanFormComponent, canDeactivate: [panelUnsavedGuard] },
             { path: 'users', component: AdminUserListComponent },
             { path: 'billing', component: AdminBillingComponent },
             { path: 'notifications', loadChildren: () => import('./notifications/notifications-routing.module').then(m => m.NotificationsRoutingModule) },
@@ -37,7 +39,7 @@ const routes: Routes = [
 
 @NgModule({
     declarations: [CompanyListComponent, CompanyFormComponent],
-    imports: [
+    imports: [PanelTableDirective,
         CommonModule,
         SharedModule,
         FormsModule,

@@ -9,6 +9,22 @@ import { SendNotificationComponent } from './send-notification.component';
 const initialHistory = [];
 
 describe('SendNotificationComponent', () => {
+  it('focuses and describes invalid fields without sending', async () => {
+    const admin = { getUsers: vi.fn().mockReturnValue(of([])),
+      getManualNotificationHistory: vi.fn().mockReturnValue(of([])), sendManualNotification: vi.fn() };
+    await TestBed.configureTestingModule({ imports: [SendNotificationComponent],
+      providers: [{ provide: AdminService, useValue: admin }] }).compileComponents();
+    const fixture = TestBed.createComponent(SendNotificationComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.nativeElement.querySelector('button[type="submit"]').click();
+    fixture.detectChanges();
+    const title = fixture.nativeElement.querySelector('#notification-title');
+    expect(document.activeElement).toBe(title);
+    expect(title.getAttribute('aria-describedby')).toBe('notification-title-error');
+    expect(admin.sendManualNotification).not.toHaveBeenCalled();
+  });
+
   it('shows a retry for failed recipients and keeps platform sending available', async () => {
     const admin = {
       getUsers: vi.fn().mockReturnValueOnce(throwError(() => new Error('offline'))).mockReturnValueOnce(of([

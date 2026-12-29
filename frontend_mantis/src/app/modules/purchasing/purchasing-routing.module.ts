@@ -11,6 +11,7 @@ import { PriceListFormComponent } from './pricelist-form/pricelist-form.componen
 import { SupplierViewComponent } from './supplier-view/supplier-view.component';
 import { PurchaseRequestsComponent } from './purchase-requests/purchase-requests.component';
 import { PermissionGuard } from 'src/app/core/permission.guard';
+import { panelUnsavedGuard } from '../../theme/shared/components/panel-unsaved.guard';
 
 const routes: Routes = [
     {
@@ -25,12 +26,14 @@ const routes: Routes = [
             {
                 path: 'suppliers/add',
                 canActivate: [PermissionGuard],
+                canDeactivate: [panelUnsavedGuard],
                 data: { requiredPermission: 'manage_inventory' },
                 component: SupplierFormComponent
             },
             {
                 path: 'suppliers/edit/:id',
                 canActivate: [PermissionGuard],
+                canDeactivate: [panelUnsavedGuard],
                 data: { requiredPermission: 'manage_inventory' },
                 component: SupplierFormComponent
             },
@@ -55,6 +58,7 @@ const routes: Routes = [
             {
                 path: 'orders/add',
                 canActivate: [PermissionGuard],
+                  canDeactivate: [(component: PurchaseFormComponent) => component.canDeactivate()],
                 data: { requiredPermission: 'manage_inventory' },
                 component: PurchaseFormComponent
             },
@@ -74,12 +78,14 @@ const routes: Routes = [
                 path: 'pricelists/add',
                 canActivate: [PermissionGuard],
                 data: { requiredPermission: 'manage_inventory' },
+                canDeactivate: [panelUnsavedGuard],
                 component: PriceListFormComponent
             },
             {
                 path: 'pricelists/edit/:id',
                 canActivate: [PermissionGuard],
                 data: { requiredPermission: 'manage_inventory' },
+                canDeactivate: [panelUnsavedGuard],
                 component: PriceListFormComponent
             }
         ]

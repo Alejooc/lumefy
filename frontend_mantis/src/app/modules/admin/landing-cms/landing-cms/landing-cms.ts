@@ -1,13 +1,16 @@
+import { PanelTableDirective } from '../../../../theme/shared/components/panel-table.directive';
+import { PanelActionDirective } from '../../../../theme/shared/components/panel-action.directive';
+import { PanelHeaderComponent } from '../../../../theme/shared/components/panel-header.component';
 import { Component, OnInit, inject } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import { LandingService, LandingConfig } from 'src/app/core/services/landing.service';
-import Swal from 'sweetalert2';
+import Swal from 'src/app/theme/shared/services/panel-alert';
 
 @Component({
   selector: 'app-landing-cms',
   standalone: true,
-  imports: [FormsModule],
+  imports: [PanelTableDirective, PanelActionDirective, PanelHeaderComponent, FormsModule],
   templateUrl: './landing-cms.html',
   styleUrl: './landing-cms.scss',
 })
@@ -18,6 +21,22 @@ export class LandingCmsComponent implements OnInit {
   isLoading = true;
   loadError = '';
   activeTab = 'hero';
+  readonly tabs = [
+    { id: 'hero', label: 'Portada' }, { id: 'features', label: 'Características' },
+    { id: 'clients', label: 'Clientes' }, { id: 'settings', label: 'Configuración' }
+  ];
+
+  handleTabKey(event: KeyboardEvent, index: number): void {
+    let next: number;
+    if (event.key === 'ArrowRight') next = (index + 1) % this.tabs.length;
+    else if (event.key === 'ArrowLeft') next = (index + this.tabs.length - 1) % this.tabs.length;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = this.tabs.length - 1;
+    else return;
+    event.preventDefault();
+    this.activeTab = this.tabs[next].id;
+    (event.currentTarget as HTMLElement).parentElement?.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
+  }
 
   // Helper arrays for dynamic fields
 

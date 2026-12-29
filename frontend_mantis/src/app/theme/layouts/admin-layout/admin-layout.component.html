@@ -12,14 +12,14 @@
       <div class="coded-inner-content">
         <app-breadcrumb />
         <div class="main-body">
-          <div class="page-wrapper">
+          <div class="page-wrapper" tabindex="-1">
             <router-outlet />
           </div>
         </div>
       </div>
     </div>
   </div>
-  <div class="pc-menu-overlay" (click)="closeMenu()" (keydown)="handleKeyDown($event)" tabindex="0"></div>
+  <div class="pc-menu-overlay" (click)="closeMenu()" aria-hidden="true"></div>
 </div>
 <footer class="pc-footer">
   <div class="footer-wrapper container-fluid">

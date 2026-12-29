@@ -1,10 +1,10 @@
 @for (breadcrumb of navigationList; track breadcrumb; let last = $last) {
   @if (last && breadcrumb.breadcrumbs !== false) {
-    <div class="page-header">
+    <div class="page-header panel-breadcrumb">
       <div class="page-block">
         <div class="row align-items-center">
           <div class="col-md-12">
-            <ul class="breadcrumb">
+            <ul class="breadcrumb" aria-label="Ruta de navegación">
               <li class="breadcrumb-item">
                 @if (type === 'theme2') {
                   <a [routerLink]="[homeUrl]" title="Inicio" class="home"><i class="ti ti-home"></i></a>

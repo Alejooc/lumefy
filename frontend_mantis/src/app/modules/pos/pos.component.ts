@@ -1,8 +1,9 @@
+import { PanelHeaderComponent } from '../../theme/shared/components/panel-header.component';
 import { ChangeDetectorRef, Component, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import Swal from 'sweetalert2';
+import Swal from 'src/app/theme/shared/services/panel-alert';
 
 import { AuthService, User } from '../../core/services/auth.service';
 import { BranchService, Branch } from '../../core/services/branch.service';
@@ -41,7 +42,7 @@ interface SessionsOperationalSummary {
 @Component({
     selector: 'app-pos',
     standalone: true,
-    imports: [CommonModule, FormsModule, ReceiptTicketComponent, RouterModule, RequestFeedbackComponent],
+    imports: [PanelHeaderComponent, CommonModule, FormsModule, ReceiptTicketComponent, RouterModule, RequestFeedbackComponent],
     templateUrl: './pos.component.html',
     styleUrls: ['./pos.component.scss']
 })
@@ -49,6 +50,7 @@ export class PosComponent implements OnInit {
     products: POSProduct[] = [];
     filteredProducts: POSProduct[] = [];
     searchQuery = '';
+    scanMessage = '';
 
     cart: POSCartItem[] = [];
     selectedClientId = '';
@@ -296,6 +298,7 @@ export class PosComponent implements OnInit {
     }
 
     filterProducts() {
+        this.scanMessage = '';
         const query = this.searchQuery.toLowerCase();
         this.filteredProducts = this.products.filter((p) => {
             const matchesSearch = !query || p.name.toLowerCase().includes(query) || (p.barcode && p.barcode.toLowerCase().includes(query)) || (p.sku && p.sku.toLowerCase().includes(query)) || p.variants?.some(variant => variant.name.toLowerCase().includes(query) || variant.sku?.toLowerCase().includes(query));
@@ -303,15 +306,6 @@ export class PosComponent implements OnInit {
             return matchesSearch && matchesCategory;
         });
 
-        const exactVariant = query ? this.products.flatMap(product => (product.variants || []).map(variant => ({ product, variant })))
-            .find(({ variant }) => variant.sku?.toLowerCase() === query) : undefined;
-        const exactProduct = query ? this.products.find(product => (product.barcode?.toLowerCase() === query || product.sku?.toLowerCase() === query) && !product.variants?.length) : undefined;
-        if (exactVariant || exactProduct) {
-            if (exactVariant) this.addVariantToCart(exactVariant.product, exactVariant.variant);
-            else this.addToCart(exactProduct!);
-            this.searchQuery = '';
-            this.filterProducts();
-        }
     }
 
     scanProductCode(event: Event) {
@@ -324,7 +318,10 @@ export class PosComponent implements OnInit {
             (product.barcode?.toLowerCase() === code || product.sku?.toLowerCase() === code));
         if (variantMatch) this.addVariantToCart(variantMatch.product, variantMatch.variant);
         else if (productMatch) this.addToCart(productMatch);
-        else return;
+        else {
+            this.scanMessage = 'No se encontró un producto con ese código. Revisa el código o elige un resultado.';
+            return;
+        }
         this.searchQuery = '';
         this.filterProducts();
     }
@@ -809,7 +806,12 @@ export class PosComponent implements OnInit {
 
     closeSessionsManager() {
         this.showSessionsModal = false;
-        requestAnimationFrame(() => this.sessionsModalTrigger?.focus());
+        setTimeout(() => requestAnimationFrame(() => {
+            const trigger = this.sessionsModalTrigger?.isConnected
+                ? this.sessionsModalTrigger
+                : document.querySelector<HTMLElement>('[aria-label="Gestionar cajas POS"]');
+            trigger?.focus();
+        }), 0);
     }
 
     onSessionsModalKeydown(event: KeyboardEvent): void {

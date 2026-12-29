@@ -1,0 +1,13 @@
+{
+  "verified": true,
+  "pagination": true,
+  "searchRetry": true,
+  "receiptValidation": true,
+  "partialReceipt": true,
+  "reads": 4,
+  "widths": [
+    360,
+    768,
+    1440
+  ]
+}

@@ -108,8 +108,14 @@ async def read_purchases(
     ).options(
         selectinload(PurchaseOrder.supplier),
         selectinload(PurchaseOrder.branch)
-    ).order_by(PurchaseOrder.created_at.desc()).offset(skip).limit(limit)
+    ).order_by(PurchaseOrder.created_at.desc(), PurchaseOrder.id.desc()).offset(skip).limit(limit)
 
+    query = apply_purchase_filters(query, status, search, supplier_id)
+    result = await db.execute(query)
+    return result.scalars().all()
+
+
+def apply_purchase_filters(query, status: Optional[str], search: Optional[str], supplier_id: Optional[UUID] = None):
     if supplier_id is not None:
         query = query.where(PurchaseOrder.supplier_id == supplier_id)
 
@@ -121,23 +127,24 @@ async def read_purchases(
 
     search_term = (search or "").strip()
     if search_term:
-        pattern = f"%{search_term}%"
         query = query.where(or_(
-            cast(PurchaseOrder.id, String).ilike(f"{search_term}%"),
-            cast(PurchaseOrder.created_at, String).ilike(pattern),
-            func.to_char(PurchaseOrder.created_at, "DD/MM/YYYY").ilike(pattern),
-            PurchaseOrder.reference_number.ilike(pattern),
-            PurchaseOrder.supplier.has(Supplier.name.ilike(pattern)),
-            PurchaseOrder.branch.has(Branch.name.ilike(pattern)),
+            cast(PurchaseOrder.id, String).istartswith(search_term, autoescape=True),
+            cast(PurchaseOrder.created_at, String).icontains(search_term, autoescape=True),
+            func.to_char(PurchaseOrder.created_at, "DD/MM/YYYY").icontains(search_term, autoescape=True),
+            PurchaseOrder.reference_number.icontains(search_term, autoescape=True),
+            PurchaseOrder.supplier.has(Supplier.name.icontains(search_term, autoescape=True)),
+            PurchaseOrder.branch.has(Branch.name.icontains(search_term, autoescape=True)),
         ))
     
-    result = await db.execute(query)
-    return result.scalars().all()
+    return query
 
 @router.get("/export")
 async def export_purchases(
     db: AsyncSession = Depends(get_db),
     format: str = "excel",
+    status: Optional[str] = None,
+    search: Optional[str] = Query(default=None, max_length=120),
+    supplier_id: Optional[UUID] = None,
     current_user: User = Depends(PermissionChecker("view_inventory")),
 ) -> Any:
     """Export purchases to Excel or CSV."""
@@ -150,6 +157,7 @@ async def export_purchases(
         PurchaseOrder.company_id == current_user.company_id
     ).order_by(PurchaseOrder.created_at.desc())
 
+    query = apply_purchase_filters(query, status, search, supplier_id)
     result = await db.execute(query)
     purchases = result.scalars().all()
 
@@ -165,12 +173,12 @@ async def export_purchases(
     rows = []
     for p in purchases:
         rows.append({
-            "order_number": getattr(p, "order_number", "") or str(p.id)[:8],
+            "order_number": p.reference_number or str(p.id)[:8],
             "created_at": p.created_at.strftime("%Y-%m-%d %H:%M") if p.created_at else "",
             "supplier_name": p.supplier.name if p.supplier else "",
             "branch_name": p.branch.name if p.branch else "",
-            "status": p.status or "",
-            "total": float(p.total) if p.total else 0,
+            "status": p.status.value if p.status else "",
+            "total": float(p.total_amount or 0),
         })
 
     if format == "csv":

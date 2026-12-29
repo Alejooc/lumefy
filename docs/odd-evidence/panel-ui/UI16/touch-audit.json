@@ -1,0 +1,7 @@
+{
+  "routesChecked": 46,
+  "flaggedRoutes": 46,
+  "missing": [],
+  "findings": [],
+  "scope": "Controles HTML visibles a 360 px, considerando etiquetas asociadas. Se excluyen entradas internas de ng-select y controles ocultos. Los controles personalizados requieren revisión visual."
+}

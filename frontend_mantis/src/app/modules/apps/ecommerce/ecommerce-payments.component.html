@@ -1,3 +1,4 @@
+<app-panel-header class="d-print-none" heading="Pagos"></app-panel-header>
 <div class="ecommerce-section">
   @if (accessDenied || loadError) {
     <div class="card section-card">
@@ -5,6 +6,7 @@
         <div class="empty-state border rounded p-4 text-center text-muted">
           <p class="mb-1">{{ accessDenied ? 'Sin acceso al modulo' : 'No se pudo cargar Pagos' }}</p>
           <small>{{ loadError }}</small>
+          @if (!accessDenied) { <button class="btn mt-2" appPanelAction="secondary" (click)="loadData()">Reintentar</button> }
         </div>
       </div>
     </div>
@@ -29,7 +31,6 @@
   } @else {
   <div class="section-header d-flex justify-content-between align-items-start flex-wrap gap-3">
     <div>
-      <h4 class="mb-1">Pagos</h4>
       <p class="text-muted mb-0">Activa pasarelas por tienda, define prioridad y centraliza credenciales sin mezclar todo en un solo formulario.</p>
     </div>
     @if (storefronts.length > 0) {
@@ -95,7 +96,7 @@
 
   @if (showEditor) {
     <div class="modal-backdrop-soft" (click)="closeEditor()"></div>
-    <div class="collection-modal">
+    <div class="collection-modal" role="dialog" aria-modal="true" aria-label="Configuración de pasarela">
       <div class="card navigation-modal-card">
         <div class="card-body">
           <div class="settings-block__header">
@@ -103,14 +104,14 @@
               <h5 class="mb-1">{{ editingId ? 'Editar pasarela' : 'Nueva pasarela' }}</h5>
               <small class="text-muted">{{ providerDescription(form.provider) }}</small>
             </div>
-            <button class="btn btn-outline-secondary btn-sm" (click)="closeEditor()">Cerrar</button>
+            <button class="btn" appPanelAction="secondary" (click)="closeEditor()">Cerrar</button>
           </div>
 
           <div class="modal-scroll-body">
             <div class="row g-3">
               <div class="col-md-6">
                 <label class="form-label">Proveedor</label>
-                <select aria-label="Proveedor" class="form-select" [(ngModel)]="form.provider" (change)="applyProviderPreset()">
+                <select aria-label="Proveedor" class="form-select" [(ngModel)]="form.provider" (change)="applyProviderPreset()" [disabled]="!!editingId">
                   @for (provider of gatewayProviders; track provider) {
                     <option [value]="provider">{{ providerLabel(provider) }}</option>
                   }
@@ -243,7 +244,7 @@
                         </div>
                         <div class="input-group input-group-sm mt-2">
                           <input class="form-control" [value]="wompiWebhookUrl" readonly aria-label="URL del webhook de Wompi" />
-                          <button type="button" class="btn btn-outline-primary" (click)="copyWompiWebhook()">
+                          <button type="button" class="btn" appPanelAction="secondary" (click)="copyWompiWebhook()">
                             <i class="ti" [class.ti-copy]="!copiedWompiWebhook" [class.ti-check]="copiedWompiWebhook"></i>
                             {{ copiedWompiWebhook ? 'Copiada' : 'Copiar' }}
                           </button>
@@ -257,21 +258,22 @@
               <div class="col-12">
                 <div class="settings-switch-grid">
                   <div class="form-check form-switch">
-                    <input class="form-check-input" type="checkbox" [(ngModel)]="form.is_enabled" />
-                    <label class="form-check-label">Mostrar pasarela en checkout</label>
+                    <input id="ecommerce-form-is_enabled" class="form-check-input" type="checkbox" [(ngModel)]="form.is_enabled" />
+                <label class="form-check-label" for="ecommerce-form-is_enabled">Mostrar pasarela en checkout</label>
                   </div>
                   <div class="form-check form-switch">
-                    <input class="form-check-input" type="checkbox" [(ngModel)]="form.is_sandbox" />
-                    <label class="form-check-label">Usar modo sandbox</label>
+                    <input id="ecommerce-form-is_sandbox" class="form-check-input" type="checkbox" [(ngModel)]="form.is_sandbox" />
+                <label class="form-check-label" for="ecommerce-form-is_sandbox">Usar modo sandbox</label>
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
+          @if (editorError) { <div class="alert alert-danger mt-3" role="alert">{{ editorError }}</div> }
           <div class="d-flex gap-2 mt-3">
-            <button class="btn btn-outline-secondary" (click)="closeEditor()">Cancelar</button>
-            <button class="btn btn-primary ms-auto" (click)="save()" [disabled]="saving || !selectedStorefrontId">
+            <button class="btn" appPanelAction="secondary" (click)="closeEditor()">Cancelar</button>
+            <button class="btn ms-auto" appPanelAction="primary" (click)="save()" [disabled]="saving || !selectedStorefrontId">
               {{ editingId ? 'Guardar cambios' : 'Crear pasarela' }}
             </button>
           </div>

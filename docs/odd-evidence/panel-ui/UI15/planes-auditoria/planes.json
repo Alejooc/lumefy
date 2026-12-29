@@ -1,0 +1,11 @@
+{
+  "verified": true,
+  "path": "/admin/plans",
+  "role": "PLATAFORMA",
+  "search": true,
+  "emptySearch": true,
+  "clear": true,
+  "editNavigation": true,
+  "cancelReturn": true,
+  "noListDialog": true
+}

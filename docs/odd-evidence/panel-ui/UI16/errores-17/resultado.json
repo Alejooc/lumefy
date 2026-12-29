@@ -1,0 +1,13 @@
+{
+  "verified": true,
+  "cases": [
+    "/categories/create",
+    "/users/roles",
+    "/admin/notifications/send"
+  ],
+  "widths": [
+    360,
+    768,
+    1440
+  ]
+}

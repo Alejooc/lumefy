@@ -7,10 +7,13 @@ from app.services.email import EmailService
 
 class EmailServiceTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self) -> None:
+        self.original_delivery = settings.MAIL_DELIVERY_ENABLED
+        settings.MAIL_DELIVERY_ENABLED = True
         self.original_environment = settings.ENVIRONMENT
         self.original_use_credentials = settings.USE_CREDENTIALS
 
     def tearDown(self) -> None:
+        settings.MAIL_DELIVERY_ENABLED = self.original_delivery
         settings.ENVIRONMENT = self.original_environment
         settings.USE_CREDENTIALS = self.original_use_credentials
 

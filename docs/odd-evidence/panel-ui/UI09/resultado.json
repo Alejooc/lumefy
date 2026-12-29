@@ -1,0 +1,9 @@
+{
+  "sales": "acción principal, exportación y rol restringido",
+  "companies": "vacío, 30 registros, búsqueda, error y reintento",
+  "sizes": [
+    360,
+    768,
+    1440
+  ]
+}

@@ -1,3 +1,4 @@
+import { PanelHeaderComponent } from '../../../theme/shared/components/panel-header.component';
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -67,7 +68,7 @@ const CART_COMPONENTS: CartComponentDefinition[] = [
 @Component({
   selector: 'app-ecommerce-cart-template-editor',
   standalone: true,
-  imports: [CommonModule, FormsModule, DragDropModule, RouterLink, EcommerceEditorPagePickerComponent],
+  imports: [PanelHeaderComponent, CommonModule, FormsModule, DragDropModule, RouterLink, EcommerceEditorPagePickerComponent],
   templateUrl: './ecommerce-cart-template-editor.component.html',
   styleUrls: ['./ecommerce-cart-template-editor.component.scss'],
 })
@@ -84,6 +85,8 @@ export class EcommerceCartTemplateEditorComponent implements OnInit, OnDestroy {
   saving = false;
   publishing = false;
   dirty = false;
+  get isSaving(): boolean { return this.saving || this.publishing; }
+  hasUnsavedChanges(): boolean { return this.dirty; }
   sidebarOpen = true;
   sidebarMode: CartSidebarMode = 'sections';
   selectionMode = true;
@@ -284,8 +287,14 @@ export class EcommerceCartTemplateEditorComponent implements OnInit, OnDestroy {
     });
   }
 
-  publish(): void {
-    if (!this.storefront || !this.theme || this.publishing) return;
+  private confirmingPublish = false;
+
+  async publish(): Promise<void> {
+    if (!this.storefront || !this.theme || this.publishing || this.saving || this.confirmingPublish) return;
+    this.confirmingPublish = true;
+    const result = await this.swal.confirm('Publicar diseño', 'Los cambios quedarán visibles para los clientes de esta tienda.');
+    this.confirmingPublish = false;
+    if (!result.isConfirmed || !this.storefront || !this.theme || this.saving || this.publishing) return;
     const publishNow = (): void => {
       if (!this.storefront || !this.theme) return;
       this.publishing = true;

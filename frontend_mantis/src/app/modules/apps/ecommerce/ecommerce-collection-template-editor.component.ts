@@ -1,3 +1,4 @@
+import { PanelHeaderComponent } from '../../../theme/shared/components/panel-header.component';
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -67,7 +68,7 @@ const SEARCH_COMPONENTS: CollectionComponentDefinition[] = [
 @Component({
   selector: 'app-ecommerce-collection-template-editor',
   standalone: true,
-  imports: [CommonModule, FormsModule, DragDropModule, RouterLink, EcommerceEditorPagePickerComponent],
+  imports: [PanelHeaderComponent, CommonModule, FormsModule, DragDropModule, RouterLink, EcommerceEditorPagePickerComponent],
   templateUrl: './ecommerce-collection-template-editor.component.html',
   styleUrls: ['./ecommerce-collection-template-editor.component.scss'],
 })
@@ -85,6 +86,8 @@ export class EcommerceCollectionTemplateEditorComponent implements OnInit, OnDes
   saving = false;
   publishing = false;
   dirty = false;
+  get isSaving(): boolean { return this.saving || this.publishing; }
+  hasUnsavedChanges(): boolean { return this.dirty; }
   sidebarOpen = true;
   sidebarMode: CollectionSidebarMode = 'sections';
   selectionMode = true;
@@ -95,6 +98,13 @@ export class EcommerceCollectionTemplateEditorComponent implements OnInit, OnDes
   selectedStorefrontId = '';
   collections: StoreCollection[] = [];
   selectedCollectionId = '';
+  collectionSearch = '';
+
+  get filteredCollections(): StoreCollection[] {
+    const query = this.collectionSearch.trim().toLocaleLowerCase();
+    return query ? this.collections.filter(collection => collection.id === this.selectedCollectionId ||
+      `${collection.name} ${collection.slug}`.toLocaleLowerCase().includes(query)) : this.collections;
+  }
   theme: StorefrontThemeDocument | null = null;
   document: CollectionTemplateDocument = this.createDocument();
   components: CollectionComponentDefinition[] = COLLECTION_COMPONENTS;
@@ -325,8 +335,14 @@ export class EcommerceCollectionTemplateEditorComponent implements OnInit, OnDes
     });
   }
 
-  publish(): void {
-    if (!this.storefront || !this.theme || this.publishing) return;
+  private confirmingPublish = false;
+
+  async publish(): Promise<void> {
+    if (!this.storefront || !this.theme || this.publishing || this.saving || this.confirmingPublish) return;
+    this.confirmingPublish = true;
+    const result = await this.swal.confirm('Publicar diseño', 'Los cambios quedarán visibles para los clientes de esta tienda.');
+    this.confirmingPublish = false;
+    if (!result.isConfirmed || !this.storefront || !this.theme || this.saving || this.publishing) return;
     const publishNow = (): void => {
       if (!this.storefront || !this.theme) return;
       this.publishing = true;
@@ -374,6 +390,11 @@ export class EcommerceCollectionTemplateEditorComponent implements OnInit, OnDes
     this.applySelectedStorefront();
   }
 
+  retryLoad(): void {
+    this.errorMessage = '';
+    this.applySelectedStorefront();
+  }
+
   private applySelectedStorefront(): void {
     this.storefront = this.storefronts.find((item) => item.id === this.selectedStorefrontId) || null;
     this.lastAppliedStorefrontId = this.selectedStorefrontId;
@@ -381,6 +402,7 @@ export class EcommerceCollectionTemplateEditorComponent implements OnInit, OnDes
     this.theme = null;
     this.collections = [];
     this.selectedCollectionId = '';
+    this.collectionSearch = '';
     this.selectedSectionId = '';
     this.previewUrl = '';
     this.safePreviewUrl = null;

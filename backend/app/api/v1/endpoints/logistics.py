@@ -1,15 +1,16 @@
 from typing import Any, List
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import func, select
+from sqlalchemy import String, func, or_, select
 from sqlalchemy.orm import selectinload
 
 from app.core.database import get_db
 from app.models.logistics import PackageType, SalePackage, SalePackageItem
 from app.models.fulfillment_task import FulfillmentTask
 from app.models.warehouse import Warehouse
+from app.models.client import Client
 from app.models.inventory import Inventory
 from app.models.inventory_movement import InventoryMovement, MovementType
 from app.models.sale import Sale, SaleItem, SaleStatus
@@ -27,13 +28,17 @@ router = APIRouter()
 @router.get("/package-types", response_model=List[schemas.PackageType])
 async def read_package_types(
     db: AsyncSession = Depends(get_db),
-    skip: int = 0,
-    limit: int = 100,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1, le=500),
+    search: str | None = Query(None, max_length=120),
     current_user: User = Depends(PermissionChecker("view_sales")),
 ) -> Any:
     query = select(PackageType).where(
         PackageType.company_id == current_user.company_id
-    ).offset(skip).limit(limit)
+    )
+    if search and search.strip():
+        query = query.where(PackageType.name.icontains(search.strip(), autoescape=True))
+    query = query.order_by(PackageType.name, PackageType.id).offset(skip).limit(limit)
     result = await db.execute(query)
     return result.scalars().all()
 
@@ -109,6 +114,10 @@ def _fulfillment_task_payload(task: FulfillmentTask) -> dict:
 async def read_fulfillment_tasks(
     warehouse_id: uuid.UUID | None = None,
     status: str | None = None,
+    search: str | None = Query(None, max_length=120),
+    active: bool = False,
+    skip: int = Query(0, ge=0),
+    limit: int | None = Query(None, ge=1, le=500),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(PermissionChecker("view_sales")),
 ) -> Any:
@@ -121,7 +130,19 @@ async def read_fulfillment_tasks(
         query = query.where(FulfillmentTask.warehouse_id == warehouse_id)
     if status:
         query = query.where(FulfillmentTask.status == status.upper())
-    result = await db.execute(query.order_by(FulfillmentTask.created_at.asc()))
+    if active:
+        query = query.where(FulfillmentTask.status.in_(["OPEN", "IN_PROGRESS"]))
+    if search and search.strip():
+        term = search.strip()
+        query = query.outerjoin(Warehouse, FulfillmentTask.warehouse_id == Warehouse.id).where(or_(
+            Sale.id.cast(String).icontains(term, autoescape=True),
+            Sale.client.has(Client.name.icontains(term, autoescape=True)),
+            Warehouse.name.icontains(term, autoescape=True),
+        ))
+    query = query.order_by(FulfillmentTask.created_at.asc(), FulfillmentTask.id.asc()).offset(skip)
+    if limit is not None:
+        query = query.limit(limit)
+    result = await db.execute(query)
     return [_fulfillment_task_payload(task) for task in result.scalars().all()]
 
 
@@ -364,6 +385,10 @@ async def get_logistics_metrics(
 @router.get("/board")
 async def get_logistics_board(
     db: AsyncSession = Depends(get_db),
+    search: str | None = Query(None, max_length=120),
+    stage: str | None = None,
+    skip: int = Query(0, ge=0),
+    limit: int | None = Query(None, ge=1, le=500),
     current_user: User = Depends(PermissionChecker("view_sales")),
 ) -> Any:
     """
@@ -379,8 +404,12 @@ async def get_logistics_board(
         SaleStatus.DISPATCHED,
     ]
 
+    if stage and stage not in [s.value for s in stages]:
+        raise HTTPException(status_code=400, detail="Etapa logística inválida")
     board = {}
-    for stage in stages:
+    for current_stage in stages:
+        if stage and current_stage.value != stage:
+            continue
         query = select(Sale).options(
             selectinload(Sale.client),
             selectinload(Sale.branch),
@@ -390,13 +419,21 @@ async def get_logistics_board(
             selectinload(Sale.items).selectinload(SaleItem.variant),
         ).where(
             Sale.company_id == current_user.company_id,
-            Sale.status == stage,
-        ).order_by(Sale.created_at.asc())
+            Sale.status == current_stage,
+        )
+        if search and search.strip():
+            term = search.strip()
+            query = query.where(or_(Sale.id.cast(String).icontains(term, autoescape=True),
+                Sale.client.has(Client.name.icontains(term, autoescape=True)),
+                Sale.warehouse.has(Warehouse.name.icontains(term, autoescape=True))))
+        query = query.order_by(Sale.created_at.asc(), Sale.id.asc()).offset(skip)
+        if limit is not None:
+            query = query.limit(limit)
 
         result = await db.execute(query)
         sales = result.scalars().all()
 
-        board[stage.value] = [
+        board[current_stage.value] = [
             {
                 "id": str(s.id),
                 "short_id": str(s.id)[:8],
@@ -447,7 +484,7 @@ async def move_sale_stage(
         ).where(
             Sale.id == sale_id,
             Sale.company_id == current_user.company_id
-        )
+        ).with_for_update()
     )
     sale = result.scalars().first()
     if not sale:
@@ -543,6 +580,7 @@ async def move_sale_stage(
     if target_status == SaleStatus.PICKING:
         task = await db.scalar(select(FulfillmentTask).where(
             FulfillmentTask.sale_id == sale.id,
+            FulfillmentTask.company_id == current_user.company_id,
             FulfillmentTask.task_type == "PICKING",
         ))
         if task:
@@ -550,6 +588,7 @@ async def move_sale_stage(
     elif target_status == SaleStatus.PACKING:
         task = await db.scalar(select(FulfillmentTask).where(
             FulfillmentTask.sale_id == sale.id,
+            FulfillmentTask.company_id == current_user.company_id,
             FulfillmentTask.task_type == "PICKING",
         ))
         if task:

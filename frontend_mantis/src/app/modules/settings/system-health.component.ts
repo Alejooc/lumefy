@@ -1,5 +1,7 @@
+import { PanelActionDirective } from '../../theme/shared/components/panel-action.directive';
+import { PanelHeaderComponent } from '../../theme/shared/components/panel-header.component';
 import { CommonModule } from '@angular/common';
-import Swal from 'sweetalert2';
+import Swal from 'src/app/theme/shared/services/panel-alert';
 import { Component, OnDestroy, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -26,7 +28,7 @@ export type ChartOptions = {
 @Component({
   selector: 'app-system-health',
   standalone: true,
-  imports: [CommonModule, NgApexchartsModule, FormsModule],
+  imports: [PanelActionDirective, PanelHeaderComponent, CommonModule, NgApexchartsModule, FormsModule],
   templateUrl: './system-health.component.html',
   styleUrl: './system-health.component.scss'
 })
@@ -44,6 +46,10 @@ export class SystemHealthComponent implements OnInit, OnDestroy {
 
   // Broadcast
   broadcastMessage: BroadcastConfig = { message: '', type: 'info', is_active: false };
+  broadcastLoaded = false;
+  broadcastLoading = false;
+  broadcastSaving = false;
+  broadcastError = '';
 
   // Chart Options
   cpuChartOptions: Partial<ChartOptions>;
@@ -79,24 +85,42 @@ export class SystemHealthComponent implements OnInit, OnDestroy {
   }
 
   loadBroadcast() {
-    this.adminService.getBroadcast().subscribe(res => {
-      this.broadcastMessage = res;
-      this.cdr.detectChanges(); // Detect changes
+    this.broadcastLoading = true;
+    this.broadcastError = '';
+    this.adminService.getBroadcast().subscribe({
+      next: res => {
+        this.broadcastMessage = res;
+        this.broadcastLoaded = true;
+        this.broadcastLoading = false;
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.broadcastLoading = false;
+        this.broadcastError = 'No se pudo cargar el anuncio global.';
+        this.cdr.detectChanges();
+      }
     });
   }
 
   saveBroadcast() {
-    this.loading = true;
-    this.adminService.setBroadcast(this.broadcastMessage).subscribe({
+    if (!this.broadcastLoaded || this.broadcastSaving) return;
+    if (this.broadcastMessage.is_active && !this.broadcastMessage.message.trim()) {
+      this.broadcastError = 'Escribe un mensaje para activar el anuncio.';
+      document.getElementById('broadcast-message')?.focus();
+      return;
+    }
+    this.broadcastError = '';
+    this.broadcastSaving = true;
+    this.adminService.setBroadcast({ ...this.broadcastMessage, message: this.broadcastMessage.message.trim() }).subscribe({
       next: () => {
-        this.loading = false;
+        this.broadcastSaving = false;
         Swal.fire('Guardado', 'Anuncio global actualizado.', 'success');
-        this.cdr.detectChanges(); // Detect changes
+        this.cdr.detectChanges();
       },
       error: () => {
-        this.loading = false;
-        Swal.fire('Error', 'No se pudo guardar.', 'error');
-        this.cdr.detectChanges(); // Detect changes
+        this.broadcastSaving = false;
+        this.broadcastError = 'No se pudo guardar el anuncio. Reintenta sin perder los cambios.';
+        this.cdr.detectChanges();
       }
     });
   }
@@ -163,8 +187,9 @@ export class SystemHealthComponent implements OnInit, OnDestroy {
     }
 
     this.loading = true;
-    this.adminService.getSystemHealth().subscribe({
+    this.adminService.getSystemHealth(true).subscribe({
       next: (data) => {
+        this.errorMessage = '';
         this.healthData = data;
         this.updateCharts(data);
         this.loading = false;

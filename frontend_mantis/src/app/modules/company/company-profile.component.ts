@@ -1,3 +1,6 @@
+import { PanelFormDirective } from '../../theme/shared/components/panel-form.directive';
+import { PanelActionDirective } from '../../theme/shared/components/panel-action.directive';
+import { PanelHeaderComponent } from '../../theme/shared/components/panel-header.component';
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -23,7 +26,7 @@ type CompanyProfile = {
 @Component({
   selector: 'app-company-profile',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule],
+  imports: [PanelFormDirective, PanelActionDirective, PanelHeaderComponent, CommonModule, ReactiveFormsModule, RouterModule],
   templateUrl: './company-profile.component.html',
   styleUrl: './company-profile.component.scss'
 })

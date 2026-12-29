@@ -1,0 +1,47 @@
+{
+  "verified": true,
+  "results": [
+    {
+      "role": "ADMINISTRADOR",
+      "allowed": true,
+      "search": true,
+      "pagination": true,
+      "create": true,
+      "status": true,
+      "quote": true,
+      "accept": true
+    },
+    {
+      "role": "GERENCIA",
+      "allowed": true,
+      "search": true,
+      "pagination": true,
+      "create": true,
+      "status": true,
+      "quote": true,
+      "accept": true
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "allowed": true,
+      "search": true,
+      "pagination": true,
+      "create": true,
+      "status": true,
+      "quote": true,
+      "accept": true
+    },
+    {
+      "role": "LOGISTICA",
+      "allowed": false
+    },
+    {
+      "role": "REPORTES",
+      "allowed": false
+    },
+    {
+      "role": "SIN_PERMISOS",
+      "allowed": false
+    }
+  ]
+}

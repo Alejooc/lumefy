@@ -1,14 +1,16 @@
+import { PanelTableDirective } from '../../../theme/shared/components/panel-table.directive';
+import { PanelHeaderComponent } from '../../../theme/shared/components/panel-header.component';
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { PlanService, Plan } from '../plan.service';
 import { SharedModule } from '../../../theme/shared/shared.module';
-import Swal from 'sweetalert2';
+import Swal from 'src/app/theme/shared/services/panel-alert';
 
 @Component({
     selector: 'app-plan-list',
     standalone: true,
-    imports: [CommonModule, RouterModule, SharedModule],
+    imports: [PanelTableDirective, PanelHeaderComponent, CommonModule, RouterModule, SharedModule],
     templateUrl: './plan-list.component.html',
     styleUrls: ['./plan-list.component.scss']
 })
@@ -17,6 +19,12 @@ export class PlanListComponent implements OnInit {
     loading = false;
     loadError = '';
     hasLoaded = false;
+    searchTerm = '';
+
+    get filteredPlans(): Plan[] {
+        const query = this.searchTerm.trim().toLocaleLowerCase('es');
+        return query ? this.plans.filter(plan => `${plan.name} ${plan.code}`.toLocaleLowerCase('es').includes(query)) : this.plans;
+    }
 
     private planService = inject(PlanService);
     private cdr = inject(ChangeDetectorRef);

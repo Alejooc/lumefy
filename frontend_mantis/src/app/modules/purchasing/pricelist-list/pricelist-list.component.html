@@ -1,18 +1,32 @@
+<app-panel-header heading="Listas de precios"></app-panel-header>
 <div class="row">
   <div class="col-sm-12">
     <div class="card">
       <div class="card-header d-flex justify-content-between align-items-center">
-        <h5>Listas de Precios</h5>
-        <a [routerLink]="['/purchasing/pricelists/add']" class="btn btn-primary btn-sm">
+        <h5 class="mb-0">Configuración de listas</h5>
+        <a [routerLink]="['/purchasing/pricelists/add']" class="btn" appPanelAction="primary">
           <i class="ti ti-plus"></i> Nueva Lista de Precios
         </a>
       </div>
       <div class="card-body">
+        <form class="row g-2 mb-3 align-items-end" (ngSubmit)="filter()">
+          <div class="col-12 col-md">
+            <label for="price-list-search" class="form-label">Buscar lista</label>
+            <input id="price-list-search" class="form-control" name="search" [(ngModel)]="search" placeholder="Nombre de la lista">
+          </div>
+          <div class="col-12 col-md-3">
+            <label for="price-list-type" class="form-label">Tipo</label>
+            <select id="price-list-type" class="form-select" name="type" [(ngModel)]="type" (change)="filter()">
+              <option value="">Todos</option><option value="SALE">Venta</option><option value="PURCHASE">Compra</option>
+            </select>
+          </div>
+          <div class="col-12 col-md-auto"><button type="submit" class="btn btn-outline-primary w-100">Buscar</button></div>
+        </form>
         @if (loadError) {
           <div class="alert alert-danger" role="alert">{{ loadError }} <button type="button" class="btn btn-sm btn-outline-danger ms-2" (click)="loadPriceLists()" [disabled]="loading">Reintentar</button></div>
         }
-        <div class="table-responsive">
-          <table class="table table-hover">
+        <div class="table-responsive d-none d-md-block">
+          <table appPanelTable class="table table-hover">
             <thead>
               <tr>
                 <th>Nombre</th>
@@ -53,7 +67,7 @@
                   </td>
                   <td>
                     <a [routerLink]="['/purchasing/pricelists/edit', pl.id]"
-                      class="btn btn-icon btn-outline-primary btn-sm">
+                      [attr.aria-label]="'Editar ' + pl.name" class="btn btn-icon btn-outline-primary btn-sm">
                       <i class="ti ti-edit"></i>
                     </a>
                   </td>
@@ -72,6 +86,24 @@
             </tbody>
           </table>
         </div>
+        <div class="d-md-none">
+          @for (pl of priceLists; track pl.id) {
+            <article class="border rounded p-3 mb-2">
+              <div class="d-flex justify-content-between align-items-start gap-2">
+                <strong>{{ pl.name }}</strong><span class="badge" [ngClass]="pl.active ? 'bg-primary' : 'bg-secondary'">{{ pl.active ? 'Activo' : 'Inactivo' }}</span>
+              </div>
+              <p class="text-muted small mb-2">{{ pl.type === 'SALE' ? 'Venta' : 'Compra' }} · {{ pl.currency }} · {{ pl.pricing_mode === 'FIXED' ? 'Precio manual' : 'Precio calculado' }}</p>
+              <a class="btn btn-sm btn-outline-primary" [routerLink]="['/purchasing/pricelists/edit', pl.id]">Editar lista</a>
+            </article>
+          } @empty {
+            @if (!loading && !loadError) { <p role="status" class="text-muted">No se encontraron listas de precios.</p> }
+          }
+        </div>
+        <nav aria-label="Paginación de listas" class="d-flex align-items-center justify-content-between gap-2 mt-3">
+          <button type="button" class="btn btn-outline-secondary" (click)="changePage(-1)" [disabled]="loading || page === 0">Anterior</button>
+          <span>Página {{ page + 1 }}</span>
+          <button type="button" class="btn btn-outline-secondary" (click)="changePage(1)" [disabled]="loading || !hasNext">Siguiente</button>
+        </nav>
       </div>
     </div>
   </div>

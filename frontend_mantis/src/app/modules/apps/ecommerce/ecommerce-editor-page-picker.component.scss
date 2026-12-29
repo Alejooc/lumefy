@@ -60,3 +60,10 @@
   .editor-page-picker__menu { left: auto; right: -74px; width: min(320px, calc(100vw - 20px)); transform: none; }
   @keyframes editor-page-picker-in { from { opacity: 0; transform: translateY(-5px) scale(0.985); } to { opacity: 1; transform: none; } }
 }
+
+@media (max-width: 600px) {
+  .editor-page-picker__trigger { width: auto; min-width: 0; max-width: 100%; grid-template-columns: 26px minmax(0, 1fr) 14px; gap: 5px; }
+  .editor-page-picker__current-copy { display: grid; }
+  .editor-page-picker__chevron { display: block; }
+  .editor-page-picker__menu { position: fixed; top: 112px; right: 12px; left: 12px; width: auto; max-height: calc(100dvh - 124px); overflow-y: auto; }
+}

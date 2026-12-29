@@ -1,9 +1,8 @@
+<app-panel-header class="d-print-none" heading="Mi plan y cobros"></app-panel-header>
 <div class="row">
   <div class="col-md-12">
     <div class="card">
-      <div class="card-header">
-        <h5>Facturación y Suscripción</h5>
-      </div>
+
       <div class="card-body">
 
         @if (loading) {
@@ -69,8 +68,16 @@
             <button type="button" class="btn btn-outline-warning btn-sm" (click)="loadBillingHistory()">Reintentar</button>
           </div>
         } @else if (records.length) {
-        <div class="table-responsive">
-          <table class="table table-hover">
+        <div class="mb-3">
+          <label class="form-label" for="billing-search">Buscar cobros</label>
+          <input id="billing-search" type="search" class="form-control" placeholder="Plan, estado o referencia"
+            [value]="billingSearch" (input)="filterBilling($event)" />
+        </div>
+        @if (!filteredRecords.length) {
+          <p role="status" class="text-muted">No hay cobros que coincidan con la búsqueda.</p>
+        }
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Tabla de mi plan y cobros">
+          <table appPanelTable class="table table-hover panel-stacked-table">
             <thead>
               <tr>
                 <th>Periodo</th>
@@ -81,17 +88,17 @@
               </tr>
             </thead>
             <tbody>
-              @for (record of records; track record.id) {
+              @for (record of visibleRecords; track record.id) {
               <tr>
-                <td>
+                <td data-label="Periodo">
                   {{ record.period_start | date:'shortDate' }}
                   <span class="text-muted">—</span>
                   {{ record.period_end | date:'shortDate' }}
                 </td>
-                <td>{{ record.plan_code }}</td>
-                <td>{{ record.amount | currency:record.currency:'code' }}</td>
-                <td><span class="badge" [class]="billingStatusClass(record.status)">{{ billingStatusLabel(record.status) }}</span></td>
-                <td>
+                <td data-label="Plan">{{ record.plan_code }}</td>
+                <td data-label="Monto">{{ record.amount | currency:record.currency:'code' }}</td>
+                <td data-label="Estado"><span class="badge" [class]="billingStatusClass(record.status)">{{ billingStatusLabel(record.status) }}</span></td>
+                <td data-label="Referencia / comprobante">
                   @if (record.reference) { <span class="d-block">{{ record.reference }}</span> }
                   @if (record.proof_url) {
                     <a [href]="record.proof_url" target="_blank" rel="noopener noreferrer">Ver comprobante</a>
@@ -104,6 +111,13 @@
             </tbody>
           </table>
         </div>
+        @if (billingPages > 1) {
+          <nav class="d-flex align-items-center justify-content-between gap-2" aria-label="Páginas de cobros">
+            <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="billingPage === 0" (click)="changeBillingPage(-1)">Anterior</button>
+            <span>Página {{ billingPage + 1 }} de {{ billingPages }}</span>
+            <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="billingPage + 1 >= billingPages" (click)="changeBillingPage(1)">Siguiente</button>
+          </nav>
+        }
         } @else {
           <div class="alert alert-light border text-muted">
             Aún no hay cobros registrados. Cuando el equipo de Lumefy registre una renovación, aquí verás el periodo, importe, estado y comprobante.

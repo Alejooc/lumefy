@@ -140,3 +140,11 @@
 @media (max-width: 760px) {
   .app-config-topbar { grid-template-columns: 1fr auto; min-height: 64px; padding: 0 18px; }.config-brand { order: -1; }.config-back-button { order: 2; }.config-back-button span, .config-app-context { display: none; }.config-page-heading { align-items: flex-start; flex-direction: column; padding: 37px 0 24px; }.config-page-heading h1 { font-size: 41px; }.config-refresh-button { align-self: flex-start; }.config-app-header { align-items: flex-start; padding: 16px; }.config-app-icon { width: 54px; height: 54px; flex-basis: 54px; font-size: 24px; }.config-app-title h2 { font-size: 18px; }.tracking-config-banner { align-items: flex-start; flex-wrap: wrap; }.tracking-config-state { width: 100%; margin-left: 58px; }.config-form-actions { align-items: flex-start; flex-direction: column; }.config-save-button { width: 100%; }.config-fields, .config-raw-tools { padding-inline: 17px; }.config-card-heading { padding-inline: 17px; }.config-info-list, .config-scope-block { padding-inline: 17px; }.tracking-summary { padding-inline: 15px; }
 }
+.app-config-shell > app-panel-header { margin: 1.5rem clamp(1rem, 4vw, 4rem) 0; }
+
+@media (max-width: 767.98px) {
+  .config-back-button, .config-refresh-button, .config-raw-toggle, .config-icon-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

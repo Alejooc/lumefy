@@ -1,3 +1,4 @@
+<app-panel-header heading="Detalle de compra"></app-panel-header>
 @if (loadError && !purchase) {
   <app-request-feedback [error]="loadError" (retry)="loadPurchase(currentPurchaseId)"></app-request-feedback>
 }
@@ -35,7 +36,7 @@
               Hay una devolución pendiente de confirmar. Recupera el intento antes de registrar otra.
               <button type="button" class="btn btn-sm btn-outline-dark ms-2" [disabled]="loading"
                 (click)="retryReturn(purchase.id)">Recuperar devolución</button>
-              <button type="button" class="btn btn-sm btn-link" [disabled]="loading"
+              <button type="button" class="btn" appPanelAction="quiet" [disabled]="loading"
                 (click)="discardReturnAttempt(purchase.id)">Descartar tras revisar</button>
             </div>
           }
@@ -44,7 +45,7 @@
               Hay una recepción pendiente de confirmar. Recupera el envío anterior antes de registrar otro.
               <button type="button" class="btn btn-sm btn-outline-dark ms-2" [disabled]="loading"
                 (click)="retryReceipt(purchase.id)">Recuperar recepción</button>
-              <button type="button" class="btn btn-sm btn-link ms-2" [disabled]="loading"
+              <button type="button" class="btn ms-2" appPanelAction="quiet" [disabled]="loading"
                 (click)="discardReceiptAttempt(purchase.id)">Descartar tras revisar</button>
             </div>
           }
@@ -148,7 +149,7 @@
               </div>
             }
             <div class="table-responsive d-none d-md-block mb-4">
-              <table class="table table-bordered">
+              <table appPanelTable class="table table-bordered">
                 <thead>
                   <tr>
                     <th>Producto</th>
@@ -242,15 +243,15 @@
                   </table>
                 </div>
                 <div class="d-flex flex-wrap justify-content-end gap-2">
-                  <button class="btn btn-secondary" [routerLink]="['/purchasing/orders']">Volver</button>
+                  <button class="btn" appPanelAction="secondary" [routerLink]="['/purchasing/orders']">Volver</button>
                   @if (canManageInventory && purchase.status === 'DRAFT') {
                     <button class="btn btn-warning" (click)="updateStatus('VALIDATION')" [disabled]="loading">Enviar
                     a Validación</button>
-                    <button class="btn btn-danger" (click)="updateStatus('CANCELLED')"
+                    <button class="btn" appPanelAction="danger" (click)="updateStatus('CANCELLED')"
                     [disabled]="loading">Cancelar</button>
                   }
                   @if (canManageInventory && purchase.status === 'VALIDATION') {
-                    <button class="btn btn-primary" (click)="updateStatus('CONFIRMED')" [disabled]="loading">Aprobar
+                    <button class="btn" appPanelAction="primary" (click)="updateStatus('CONFIRMED')" [disabled]="loading">Aprobar
                     y Confirmar</button>
                     <button class="btn btn-outline-danger" (click)="updateStatus('CANCELLED')"
                     [disabled]="loading">Rechazar / Cancelar</button>
@@ -263,7 +264,7 @@
                       </button>
                     }
                     @if (receiveMode) {
-                      <button class="btn btn-outline-secondary" (click)="toggleReceiveMode()">Cancelar
+                      <button class="btn" appPanelAction="secondary" (click)="toggleReceiveMode()">Cancelar
                       Recepción</button>
                       <button class="btn btn-success" (click)="confirmReceive()" [disabled]="loading">
                         <i class="ti ti-check me-1"></i>Confirmar Recepción
@@ -282,7 +283,7 @@
                       </button>
                     }
                     @if (purchase.status === 'RECEIVED') {
-                      <button class="btn btn-outline-primary" (click)="createSupplierInvoice()" [disabled]="loading">
+                      <button class="btn" appPanelAction="secondary" (click)="createSupplierInvoice()" [disabled]="loading">
                         <i class="ti ti-file-invoice me-1"></i>Crear factura de proveedor
                       </button>
                     }
@@ -293,8 +294,8 @@
                       <textarea id="supplier-return-reason" class="form-control" rows="2" maxlength="500"
                         [(ngModel)]="returnReason" placeholder="Describe el motivo"></textarea>
                     </div>
-                    <button class="btn btn-outline-secondary" (click)="returnMode = false" [disabled]="loading">Cancelar</button>
-                    <button class="btn btn-danger" (click)="confirmReturn()" [disabled]="loading">Registrar devolución</button>
+                    <button class="btn" appPanelAction="secondary" (click)="returnMode = false" [disabled]="loading">Cancelar</button>
+                    <button class="btn" appPanelAction="danger" (click)="confirmReturn()" [disabled]="loading">Registrar devolución</button>
                   }
                 </div>
               </div>

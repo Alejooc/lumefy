@@ -37,6 +37,38 @@ describe('ProductFormComponent recovery', () => {
     }).compileComponents();
   });
 
+  it('protects a new variant from being lost when leaving a pristine product', async () => {
+    const fixture = TestBed.createComponent(ProductFormComponent);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    expect(component.form.pristine).toBe(true);
+    component.addVariant();
+    expect(component.form.dirty).toBe(true);
+    expect(await component.canDeactivate()).toBe(false);
+    component.removeVariant(0);
+    expect(component.form.dirty).toBe(true);
+  });
+
+  it('requires confirmation before deleting a saved variant and retains it on failure', async () => {
+    const fixture = TestBed.createComponent(ProductFormComponent);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    component.productId = 'product-qa';
+    component.addVariant();
+    component.variants.at(0).patchValue({ id: 'variant-qa', name: 'Talla S' });
+    await component.removeVariant(0);
+    expect(api.delete).not.toHaveBeenCalled();
+    alert.mockResolvedValueOnce({ isConfirmed: true } as never);
+    api.delete.mockReturnValueOnce(throwError(() => new Error('fallo')));
+    await component.removeVariant(0);
+    expect(component.variants.length).toBe(1);
+    expect(component.removingVariant).toBe(false);
+    alert.mockResolvedValueOnce({ isConfirmed: true } as never);
+    await component.removeVariant(0);
+    expect(api.delete).toHaveBeenCalledWith('/products/product-qa/variants/variant-qa');
+    expect(component.variants.length).toBe(0);
+  });
+
   it('retains successful variant IDs, shows the partial error, and retries only the failed create', () => {
     const fixture = TestBed.createComponent(ProductFormComponent);
     fixture.detectChanges();

@@ -1,0 +1,6088 @@
+[
+  {
+    "path": "/apps/store",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 15,
+      "focused": 15,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/store",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 15,
+      "focused": 15,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/installed/:slug",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 5,
+      "focused": 5,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/installed/:slug",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 5,
+      "focused": 5,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/pos",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 7,
+      "focused": 6,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/pos",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 7,
+      "focused": 6,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/pos",
+    "role": "CAJA",
+    "loaded": true,
+    "dom": {
+      "controls": 5,
+      "focused": 4,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/pos",
+    "role": "SUPERVISOR",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 5,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/pos",
+    "role": "LOGISTICA",
+    "loaded": true,
+    "dom": {
+      "controls": 7,
+      "focused": 6,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/dashboard/default",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/dashboard/default",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/dashboard/default",
+    "role": "CAJA",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/dashboard/default",
+    "role": "SUPERVISOR",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/dashboard/default",
+    "role": "LOGISTICA",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/dashboard/default",
+    "role": "INVENTARIO_COMPRAS",
+    "loaded": true,
+    "dom": {
+      "controls": 7,
+      "focused": 7,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/dashboard/default",
+    "role": "REPORTES",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/management/branches",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/management/branches",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/management/branches/create",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 7,
+      "focused": 7,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/management/branches/create",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 7,
+      "focused": 7,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/management/branches/edit/:id",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 7,
+      "focused": 7,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/management/branches/edit/:id",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 7,
+      "focused": 7,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/branches",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/branches",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/branches/create",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 7,
+      "focused": 7,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/branches/create",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 7,
+      "focused": 7,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/branches/edit/:id",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 7,
+      "focused": 7,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/branches/edit/:id",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 7,
+      "focused": 7,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/products",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 7,
+      "focused": 6,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/products",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 7,
+      "focused": 6,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/products",
+    "role": "CAJA",
+    "loaded": true,
+    "dom": {
+      "controls": 5,
+      "focused": 4,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/products",
+    "role": "SUPERVISOR",
+    "loaded": true,
+    "dom": {
+      "controls": 5,
+      "focused": 4,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/products",
+    "role": "INVENTARIO_COMPRAS",
+    "loaded": true,
+    "dom": {
+      "controls": 7,
+      "focused": 6,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/products/create",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 28,
+      "focused": 26,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 3
+    }
+  },
+  {
+    "path": "/products/create",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 28,
+      "focused": 26,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 3
+    }
+  },
+  {
+    "path": "/products/create",
+    "role": "INVENTARIO_COMPRAS",
+    "loaded": true,
+    "dom": {
+      "controls": 28,
+      "focused": 26,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 3
+    }
+  },
+  {
+    "path": "/products/edit/:id",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 29,
+      "focused": 26,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 4
+    }
+  },
+  {
+    "path": "/products/edit/:id",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 29,
+      "focused": 26,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 4
+    }
+  },
+  {
+    "path": "/products/edit/:id",
+    "role": "INVENTARIO_COMPRAS",
+    "loaded": true,
+    "dom": {
+      "controls": 29,
+      "focused": 26,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 4
+    }
+  },
+  {
+    "path": "/products/import",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 3,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/products/import",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 3,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/products/import",
+    "role": "INVENTARIO_COMPRAS",
+    "loaded": true,
+    "dom": {
+      "controls": 3,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/categories",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/categories",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/categories",
+    "role": "CAJA",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/categories",
+    "role": "SUPERVISOR",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/categories",
+    "role": "INVENTARIO_COMPRAS",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/categories/create",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 4,
+      "focused": 4,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/categories/create",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 4,
+      "focused": 4,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/categories/create",
+    "role": "INVENTARIO_COMPRAS",
+    "loaded": true,
+    "dom": {
+      "controls": 4,
+      "focused": 4,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/categories/edit/:id",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 4,
+      "focused": 4,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/categories/edit/:id",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 4,
+      "focused": 4,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/categories/edit/:id",
+    "role": "INVENTARIO_COMPRAS",
+    "loaded": true,
+    "dom": {
+      "controls": 4,
+      "focused": 4,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 6,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 6,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory",
+    "role": "LOGISTICA",
+    "loaded": true,
+    "dom": {
+      "controls": 5,
+      "focused": 5,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory",
+    "role": "INVENTARIO_COMPRAS",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 6,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory",
+    "role": "REPORTES",
+    "loaded": true,
+    "dom": {
+      "controls": 5,
+      "focused": 5,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/lots",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 3,
+      "focused": 3,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/lots",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 3,
+      "focused": 3,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/lots",
+    "role": "LOGISTICA",
+    "loaded": true,
+    "dom": {
+      "controls": 3,
+      "focused": 3,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/lots",
+    "role": "INVENTARIO_COMPRAS",
+    "loaded": true,
+    "dom": {
+      "controls": 3,
+      "focused": 3,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/lots",
+    "role": "REPORTES",
+    "loaded": true,
+    "dom": {
+      "controls": 3,
+      "focused": 3,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/warehouses",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/warehouses",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/warehouses",
+    "role": "LOGISTICA",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/warehouses",
+    "role": "INVENTARIO_COMPRAS",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/warehouses",
+    "role": "REPORTES",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/movement",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 8,
+      "focused": 7,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/movement",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 8,
+      "focused": 7,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/movement",
+    "role": "INVENTARIO_COMPRAS",
+    "loaded": true,
+    "dom": {
+      "controls": 8,
+      "focused": 7,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/transfers",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 9,
+      "focused": 7,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/transfers",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 9,
+      "focused": 7,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/transfers",
+    "role": "LOGISTICA",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/transfers",
+    "role": "INVENTARIO_COMPRAS",
+    "loaded": true,
+    "dom": {
+      "controls": 9,
+      "focused": 7,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/transfers",
+    "role": "REPORTES",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/history/:productId",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/history/:productId",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/history/:productId",
+    "role": "LOGISTICA",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/history/:productId",
+    "role": "INVENTARIO_COMPRAS",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/history/:productId",
+    "role": "REPORTES",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/picking",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/picking",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/picking",
+    "role": "LOGISTICA",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/picking/print/:id",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/picking/print/:id",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/picking/print/:id",
+    "role": "LOGISTICA",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/stock-take",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 3,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/stock-take",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 3,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/stock-take",
+    "role": "LOGISTICA",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/stock-take",
+    "role": "INVENTARIO_COMPRAS",
+    "loaded": true,
+    "dom": {
+      "controls": 3,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/stock-take",
+    "role": "REPORTES",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/stock-take/:id",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/stock-take/:id",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/stock-take/:id",
+    "role": "LOGISTICA",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/stock-take/:id",
+    "role": "INVENTARIO_COMPRAS",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/stock-take/:id",
+    "role": "REPORTES",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/logistics-board",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/logistics-board",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/logistics-board",
+    "role": "LOGISTICA",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/logistics-board",
+    "role": "INVENTARIO_COMPRAS",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/inventory/logistics-board",
+    "role": "REPORTES",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/reports",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/reports",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/reports",
+    "role": "SUPERVISOR",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/reports",
+    "role": "REPORTES",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/clients",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 6,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/clients",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 6,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/clients",
+    "role": "CAJA",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 6,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/clients",
+    "role": "SUPERVISOR",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 6,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/clients/new",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 12,
+      "focused": 10,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/clients/new",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 12,
+      "focused": 10,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/clients/new",
+    "role": "CAJA",
+    "loaded": true,
+    "dom": {
+      "controls": 11,
+      "focused": 9,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/clients/new",
+    "role": "SUPERVISOR",
+    "loaded": true,
+    "dom": {
+      "controls": 11,
+      "focused": 9,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/clients/edit/:id",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 12,
+      "focused": 11,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/clients/edit/:id",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 12,
+      "focused": 11,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/clients/edit/:id",
+    "role": "CAJA",
+    "loaded": true,
+    "dom": {
+      "controls": 11,
+      "focused": 10,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/clients/edit/:id",
+    "role": "SUPERVISOR",
+    "loaded": true,
+    "dom": {
+      "controls": 11,
+      "focused": 10,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/clients/view/:id",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/clients/view/:id",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/clients/view/:id",
+    "role": "CAJA",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/clients/view/:id",
+    "role": "SUPERVISOR",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/crm",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 5,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/crm",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 5,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/crm",
+    "role": "CAJA",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 5,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/crm",
+    "role": "SUPERVISOR",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 5,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/manufacturing",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 12,
+      "focused": 5,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/manufacturing",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 12,
+      "focused": 5,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/manufacturing",
+    "role": "INVENTARIO_COMPRAS",
+    "loaded": true,
+    "dom": {
+      "controls": 12,
+      "focused": 5,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/users",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/users",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/users/roles",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 22,
+      "focused": 22,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/users/roles",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 22,
+      "focused": 22,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/users/new",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 7,
+      "focused": 6,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/users/new",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 7,
+      "focused": 6,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/users/edit/:id",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 7,
+      "focused": 6,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/users/edit/:id",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 7,
+      "focused": 6,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/suppliers",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 4,
+      "focused": 4,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [
+        "Nuevo proveedor"
+      ],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/suppliers",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 4,
+      "focused": 4,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [
+        "Nuevo proveedor"
+      ],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/suppliers",
+    "role": "CAJA",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/suppliers",
+    "role": "SUPERVISOR",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/suppliers",
+    "role": "INVENTARIO_COMPRAS",
+    "loaded": true,
+    "dom": {
+      "controls": 4,
+      "focused": 4,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [
+        "Nuevo proveedor"
+      ],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/suppliers/add",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 8,
+      "focused": 8,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/suppliers/add",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 8,
+      "focused": 8,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/suppliers/add",
+    "role": "INVENTARIO_COMPRAS",
+    "loaded": true,
+    "dom": {
+      "controls": 8,
+      "focused": 8,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/suppliers/edit/:id",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 8,
+      "focused": 8,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/suppliers/edit/:id",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 8,
+      "focused": 8,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/suppliers/edit/:id",
+    "role": "INVENTARIO_COMPRAS",
+    "loaded": true,
+    "dom": {
+      "controls": 8,
+      "focused": 8,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/suppliers/view/:id",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 5,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 5
+    }
+  },
+  {
+    "path": "/purchasing/suppliers/view/:id",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 5,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 5
+    }
+  },
+  {
+    "path": "/purchasing/suppliers/view/:id",
+    "role": "CAJA",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/suppliers/view/:id",
+    "role": "SUPERVISOR",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/suppliers/view/:id",
+    "role": "INVENTARIO_COMPRAS",
+    "loaded": true,
+    "dom": {
+      "controls": 4,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 4
+    }
+  },
+  {
+    "path": "/purchasing/requests",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/requests",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/requests",
+    "role": "INVENTARIO_COMPRAS",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/orders",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 3,
+      "focused": 3,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/orders",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 3,
+      "focused": 3,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/orders",
+    "role": "LOGISTICA",
+    "loaded": true,
+    "dom": {
+      "controls": 3,
+      "focused": 3,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/orders",
+    "role": "INVENTARIO_COMPRAS",
+    "loaded": true,
+    "dom": {
+      "controls": 3,
+      "focused": 3,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/orders",
+    "role": "REPORTES",
+    "loaded": true,
+    "dom": {
+      "controls": 3,
+      "focused": 3,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/orders/add",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 5,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/orders/add",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 5,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/orders/add",
+    "role": "INVENTARIO_COMPRAS",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 5,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/orders/view/:id",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 3,
+      "focused": 3,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/orders/view/:id",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 3,
+      "focused": 3,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/orders/view/:id",
+    "role": "LOGISTICA",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/orders/view/:id",
+    "role": "INVENTARIO_COMPRAS",
+    "loaded": true,
+    "dom": {
+      "controls": 3,
+      "focused": 3,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/orders/view/:id",
+    "role": "REPORTES",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/pricelists",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/pricelists",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/pricelists",
+    "role": "INVENTARIO_COMPRAS",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/pricelists/add",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 15,
+      "focused": 15,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/pricelists/add",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 15,
+      "focused": 15,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/pricelists/add",
+    "role": "INVENTARIO_COMPRAS",
+    "loaded": true,
+    "dom": {
+      "controls": 15,
+      "focused": 15,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/pricelists/edit/:id",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 19,
+      "focused": 19,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/pricelists/edit/:id",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 19,
+      "focused": 19,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/purchasing/pricelists/edit/:id",
+    "role": "INVENTARIO_COMPRAS",
+    "loaded": true,
+    "dom": {
+      "controls": 19,
+      "focused": 19,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/sales",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 8,
+      "focused": 6,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [
+        "Nueva venta"
+      ],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/sales",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 8,
+      "focused": 6,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [
+        "Nueva venta"
+      ],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/sales",
+    "role": "CAJA",
+    "loaded": true,
+    "dom": {
+      "controls": 8,
+      "focused": 6,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [
+        "Nueva venta"
+      ],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/sales",
+    "role": "SUPERVISOR",
+    "loaded": true,
+    "dom": {
+      "controls": 8,
+      "focused": 6,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [
+        "Nueva venta"
+      ],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/sales",
+    "role": "LOGISTICA",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 4,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/sales",
+    "role": "REPORTES",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 4,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/sales/quote",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 15,
+      "focused": 14,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/sales/quote",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 15,
+      "focused": 14,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/sales/quote",
+    "role": "CAJA",
+    "loaded": true,
+    "dom": {
+      "controls": 15,
+      "focused": 14,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/sales/quote",
+    "role": "SUPERVISOR",
+    "loaded": true,
+    "dom": {
+      "controls": 15,
+      "focused": 14,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/sales/order",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 14,
+      "focused": 13,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/sales/order",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 14,
+      "focused": 13,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/sales/order",
+    "role": "CAJA",
+    "loaded": true,
+    "dom": {
+      "controls": 14,
+      "focused": 13,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/sales/order",
+    "role": "SUPERVISOR",
+    "loaded": true,
+    "dom": {
+      "controls": 14,
+      "focused": 13,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/sales/edit/:id",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 12,
+      "focused": 11,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/sales/edit/:id",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 12,
+      "focused": 11,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/sales/edit/:id",
+    "role": "SUPERVISOR",
+    "loaded": true,
+    "dom": {
+      "controls": 12,
+      "focused": 11,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/sales/edit/:id",
+    "role": "LOGISTICA",
+    "loaded": true,
+    "dom": {
+      "controls": 10,
+      "focused": 9,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/sales/view/:id",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 4,
+      "focused": 4,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/sales/view/:id",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 4,
+      "focused": 4,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/sales/view/:id",
+    "role": "CAJA",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/sales/view/:id",
+    "role": "SUPERVISOR",
+    "loaded": true,
+    "dom": {
+      "controls": 4,
+      "focused": 4,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/sales/view/:id",
+    "role": "LOGISTICA",
+    "loaded": true,
+    "dom": {
+      "controls": 4,
+      "focused": 4,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/sales/view/:id",
+    "role": "REPORTES",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/returns",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/returns",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/returns",
+    "role": "CAJA",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/returns",
+    "role": "SUPERVISOR",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/returns",
+    "role": "LOGISTICA",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/returns",
+    "role": "REPORTES",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/returns/new",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 4,
+      "focused": 4,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/returns/new",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 4,
+      "focused": 4,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/returns/new",
+    "role": "SUPERVISOR",
+    "loaded": true,
+    "dom": {
+      "controls": 4,
+      "focused": 4,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/returns/new",
+    "role": "LOGISTICA",
+    "loaded": true,
+    "dom": {
+      "controls": 4,
+      "focused": 4,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/returns/view/:id",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 3,
+      "focused": 3,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/returns/view/:id",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 3,
+      "focused": 3,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/returns/view/:id",
+    "role": "CAJA",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/returns/view/:id",
+    "role": "SUPERVISOR",
+    "loaded": true,
+    "dom": {
+      "controls": 3,
+      "focused": 3,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/returns/view/:id",
+    "role": "LOGISTICA",
+    "loaded": true,
+    "dom": {
+      "controls": 3,
+      "focused": 3,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/returns/view/:id",
+    "role": "REPORTES",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/invoices",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 9,
+      "focused": 8,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/invoices",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 9,
+      "focused": 8,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/invoices",
+    "role": "SUPERVISOR",
+    "loaded": true,
+    "dom": {
+      "controls": 8,
+      "focused": 7,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/invoices",
+    "role": "LOGISTICA",
+    "loaded": true,
+    "dom": {
+      "controls": 8,
+      "focused": 7,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/invoices",
+    "role": "INVENTARIO_COMPRAS",
+    "loaded": true,
+    "dom": {
+      "controls": 7,
+      "focused": 6,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/logistics/board",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/logistics/board",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/logistics/board",
+    "role": "CAJA",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/logistics/board",
+    "role": "SUPERVISOR",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/logistics/board",
+    "role": "LOGISTICA",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/logistics/board",
+    "role": "REPORTES",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/logistics/picking",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/logistics/picking",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/logistics/picking",
+    "role": "SUPERVISOR",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/logistics/picking",
+    "role": "LOGISTICA",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/logistics/picking/print/:id",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/logistics/picking/print/:id",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/logistics/picking/print/:id",
+    "role": "SUPERVISOR",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/logistics/picking/print/:id",
+    "role": "LOGISTICA",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/logistics/picking/:id",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/logistics/picking/:id",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/logistics/picking/:id",
+    "role": "SUPERVISOR",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/logistics/picking/:id",
+    "role": "LOGISTICA",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/logistics/packing/:id",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/logistics/packing/:id",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/logistics/packing/:id",
+    "role": "SUPERVISOR",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/logistics/packing/:id",
+    "role": "LOGISTICA",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/logistics/package-types",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/logistics/package-types",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/logistics/package-types",
+    "role": "SUPERVISOR",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/logistics/package-types",
+    "role": "LOGISTICA",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/audit",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 6,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/audit",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 6,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/audit",
+    "role": "SUPERVISOR",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 6,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/audit",
+    "role": "REPORTES",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 6,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/admin/dashboard",
+    "role": "PLATAFORMA",
+    "loaded": true,
+    "dom": {
+      "controls": 8,
+      "focused": 8,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/admin/companies",
+    "role": "PLATAFORMA",
+    "loaded": true,
+    "dom": {
+      "controls": 7,
+      "focused": 5,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [
+        "Nueva empresa"
+      ],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/admin/companies/new",
+    "role": "PLATAFORMA",
+    "loaded": true,
+    "dom": {
+      "controls": 13,
+      "focused": 13,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/admin/companies/edit/:id",
+    "role": "PLATAFORMA",
+    "loaded": true,
+    "dom": {
+      "controls": 10,
+      "focused": 10,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/admin/plans",
+    "role": "PLATAFORMA",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/admin/plans/new",
+    "role": "PLATAFORMA",
+    "loaded": true,
+    "dom": {
+      "controls": 18,
+      "focused": 18,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/admin/plans/edit/:id",
+    "role": "PLATAFORMA",
+    "loaded": true,
+    "dom": {
+      "controls": 18,
+      "focused": 18,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/admin/users",
+    "role": "PLATAFORMA",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/admin/billing",
+    "role": "PLATAFORMA",
+    "loaded": true,
+    "dom": {
+      "controls": 3,
+      "focused": 3,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/admin/notifications/templates",
+    "role": "PLATAFORMA",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/admin/notifications/send",
+    "role": "PLATAFORMA",
+    "loaded": true,
+    "dom": {
+      "controls": 8,
+      "focused": 6,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/admin/landing-cms",
+    "role": "PLATAFORMA",
+    "loaded": true,
+    "dom": {
+      "controls": 10,
+      "focused": 10,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/admin/settings",
+    "role": "PLATAFORMA",
+    "loaded": true,
+    "dom": {
+      "controls": 8,
+      "focused": 8,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/brands",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 3,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/brands",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 3,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/brands",
+    "role": "CAJA",
+    "loaded": true,
+    "dom": {
+      "controls": 3,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/brands",
+    "role": "SUPERVISOR",
+    "loaded": true,
+    "dom": {
+      "controls": 3,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/brands",
+    "role": "INVENTARIO_COMPRAS",
+    "loaded": true,
+    "dom": {
+      "controls": 3,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/units-of-measure",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 3,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/units-of-measure",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 3,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/units-of-measure",
+    "role": "CAJA",
+    "loaded": true,
+    "dom": {
+      "controls": 3,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/units-of-measure",
+    "role": "SUPERVISOR",
+    "loaded": true,
+    "dom": {
+      "controls": 3,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/units-of-measure",
+    "role": "INVENTARIO_COMPRAS",
+    "loaded": true,
+    "dom": {
+      "controls": 3,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/company/profile",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 11,
+      "focused": 11,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/company/profile",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 11,
+      "focused": 11,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/settings/health",
+    "role": "PLATAFORMA",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 4,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/settings/database",
+    "role": "PLATAFORMA",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/profile/view",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/profile/view",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/profile/view",
+    "role": "CAJA",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/profile/view",
+    "role": "SUPERVISOR",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/profile/view",
+    "role": "LOGISTICA",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/profile/view",
+    "role": "INVENTARIO_COMPRAS",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/profile/view",
+    "role": "REPORTES",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/profile/view",
+    "role": "SIN_PERMISOS",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/profile/edit",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 5,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/profile/edit",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 5,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/profile/edit",
+    "role": "CAJA",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 5,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/profile/edit",
+    "role": "SUPERVISOR",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 5,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/profile/edit",
+    "role": "LOGISTICA",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 5,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/profile/edit",
+    "role": "INVENTARIO_COMPRAS",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 5,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/profile/edit",
+    "role": "REPORTES",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 5,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/profile/edit",
+    "role": "SIN_PERMISOS",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 5,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/billing",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/billing",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/integrations",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 14,
+      "focused": 14,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [
+        "Nueva conexión"
+      ],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/integrations",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 14,
+      "focused": 14,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [
+        "Nueva conexión"
+      ],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/access-denied",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/access-denied",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/access-denied",
+    "role": "CAJA",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/access-denied",
+    "role": "SUPERVISOR",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/access-denied",
+    "role": "LOGISTICA",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/access-denied",
+    "role": "INVENTARIO_COMPRAS",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/access-denied",
+    "role": "REPORTES",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/access-denied",
+    "role": "SIN_PERMISOS",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/installed/:slug/connections",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 15,
+      "focused": 15,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [
+        "Nueva conexión"
+      ],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/installed/:slug/connections",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 15,
+      "focused": 15,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [
+        "Nueva conexión"
+      ],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/developers",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/developers",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/developers",
+    "role": "CAJA",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/developers",
+    "role": "SUPERVISOR",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/developers",
+    "role": "LOGISTICA",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/developers",
+    "role": "INVENTARIO_COMPRAS",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/developers",
+    "role": "REPORTES",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/developers",
+    "role": "SIN_PERMISOS",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/admin",
+    "role": "PLATAFORMA",
+    "loaded": true,
+    "dom": {
+      "controls": 4,
+      "focused": 4,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [
+        "Revisar versiones"
+      ],
+      "forms": 1,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/settings",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 12,
+      "focused": 11,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/settings",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 12,
+      "focused": 10,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/store",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 12,
+      "focused": 11,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/store",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 12,
+      "focused": 12,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/branding",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/branding",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/home",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/home",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/design/product",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/design/product",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/design/collection",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 11,
+      "focused": 9,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/design/collection",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 11,
+      "focused": 9,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/design/search",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 11,
+      "focused": 9,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/design/search",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 11,
+      "focused": 9,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/design/cart",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/design/cart",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 25,
+      "focused": 23,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/design/pages",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/design/pages",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/design",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 45,
+      "focused": 42,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/design",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 45,
+      "focused": 42,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/home-legacy",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/home-legacy",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/checkout",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 27,
+      "focused": 27,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/checkout",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 27,
+      "focused": 27,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/logistics",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 6,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/logistics",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 6,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/seo",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/seo",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/products",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/products",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/collections",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/collections",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/navigation",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 6,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/navigation",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 6,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/payments",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 8,
+      "focused": 8,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/payments",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 8,
+      "focused": 8,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/coupons",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 8,
+      "focused": 8,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/coupons",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 8,
+      "focused": 8,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/promotions",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 28,
+      "focused": 25,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/commerce/promotions",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 28,
+      "focused": 25,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/settings",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 12,
+      "focused": 11,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/settings",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 12,
+      "focused": 12,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/store",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 12,
+      "focused": 11,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/store",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 12,
+      "focused": 11,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/branding",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/branding",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/home",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/home",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/design/product",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/design/product",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 27,
+      "focused": 25,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/design/collection",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 11,
+      "focused": 9,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/design/collection",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 19,
+      "focused": 16,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/design/search",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 11,
+      "focused": 9,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/design/search",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 11,
+      "focused": 9,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/design/cart",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/design/cart",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/design/pages",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/design/pages",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/design",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 45,
+      "focused": 42,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/design",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 45,
+      "focused": 42,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/home-legacy",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/home-legacy",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/checkout",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 27,
+      "focused": 27,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/checkout",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 27,
+      "focused": 27,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/logistics",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 6,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/logistics",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 6,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 1,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/seo",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/seo",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 1,
+      "focused": 1,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/products",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/products",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 0,
+      "focused": 0,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/collections",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/collections",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 2,
+      "focused": 2,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/navigation",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 6,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/navigation",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 6,
+      "focused": 6,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/payments",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 8,
+      "focused": 8,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/payments",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 8,
+      "focused": 8,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/coupons",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 8,
+      "focused": 8,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/coupons",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 8,
+      "focused": 8,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/promotions",
+    "role": "ADMINISTRADOR",
+    "loaded": true,
+    "dom": {
+      "controls": 28,
+      "focused": 25,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/ecommerce/promotions",
+    "role": "GERENCIA",
+    "loaded": true,
+    "dom": {
+      "controls": 28,
+      "focused": 25,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 1,
+      "tables": 0,
+      "tabs": 0
+    }
+  },
+  {
+    "path": "/apps/developers?section=review",
+    "role": "PLATAFORMA",
+    "loaded": true,
+    "dom": {
+      "controls": 8,
+      "focused": 8,
+      "focusFailures": [],
+      "unnamed": [],
+      "primary": [],
+      "forms": 0,
+      "tables": 0,
+      "tabs": 0
+    }
+  }
+]

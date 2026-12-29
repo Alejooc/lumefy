@@ -73,6 +73,30 @@ describe('ClientViewComponent statement safety', () => {
 });
 
 describe('Client payment recovery', () => {
+  it('keeps a rejected payment editable and sends corrected data with a new key', async () => {
+    const service = { registerPayment: vi.fn().mockReturnValue(throwError(() => ({ status: 400, error: { detail: 'Saldo rechazado' } }))) };
+    await TestBed.configureTestingModule({ providers: [
+      { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'client-1' } } } },
+      { provide: Router, useValue: { navigate: vi.fn() } },
+      { provide: ClientService, useValue: service },
+      { provide: AuthService, useValue: { currentUserValue: { id: 'user', company_id: 'company', role: { permissions: { manage_clients: true } } } } },
+      { provide: SweetAlertService, useValue: { error: vi.fn(), success: vi.fn() } },
+      { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } }
+    ] }).compileComponents();
+    const component = TestBed.runInInjectionContext(() => new ClientViewComponent());
+    component.clientId = 'client-rejection-test';
+    component.showPaymentModal = true;
+    component.paymentForm.setValue({ amount: 42, description: 'Abono', reference_id: 'R1' });
+    component.submitPayment();
+    expect(component.showPaymentModal).toBe(true);
+    expect(component.paymentError).toBe('Saldo rechazado');
+    expect(component.hasPendingPayment).toBe(false);
+    component.paymentForm.patchValue({ amount: 20 });
+    component.submitPayment();
+    expect(service.registerPayment.mock.calls[1][1].amount).toBe(20);
+    expect(service.registerPayment.mock.calls[1][2]).not.toBe(service.registerPayment.mock.calls[0][2]);
+  });
+
   it('blocks account changes for a view-only client role', async () => {
     const service = { registerPayment: vi.fn(), createActivity: vi.fn() };
     await TestBed.configureTestingModule({ providers: [

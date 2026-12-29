@@ -2,8 +2,8 @@ from datetime import datetime
 from typing import List
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -195,13 +195,25 @@ def _promotion_query(company_id: UUID):
 @router.get("/", response_model=List[schemas.PromotionOut])
 async def list_promotions(
     storefront_id: UUID | None = None,
+    search: str | None = None,
+    enabled: bool | None = None,
+    skip: int = Query(0, ge=0),
+    limit: int | None = Query(None, ge=1, le=101),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(StorefrontPermissionChecker("view_storefront")),
 ):
     query = _promotion_query(current_user.company_id)
     if storefront_id:
         query = query.where(StorefrontPromotion.storefront_id == storefront_id)
-    result = await db.execute(query.order_by(StorefrontPromotion.priority.desc(), StorefrontPromotion.created_at.desc()))
+    if search and search.strip():
+        query = query.where(or_(StorefrontPromotion.name.icontains(search.strip(), autoescape=True),
+                                StorefrontPromotion.code.icontains(search.strip(), autoescape=True)))
+    if enabled is not None:
+        query = query.where(StorefrontPromotion.is_enabled.is_(enabled))
+    query = query.order_by(StorefrontPromotion.priority.desc(), StorefrontPromotion.created_at.desc(), StorefrontPromotion.id.desc()).offset(skip)
+    if limit is not None:
+        query = query.limit(limit)
+    result = await db.execute(query)
     return [_serialize(promotion) for promotion in result.scalars().all()]
 
 

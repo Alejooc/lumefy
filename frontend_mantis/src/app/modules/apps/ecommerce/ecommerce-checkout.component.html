@@ -1,3 +1,4 @@
+<app-panel-header class="d-print-none" heading="Finalización de compra"></app-panel-header>
 <div class="ecommerce-section">
   <div class="section-header d-flex justify-content-between align-items-start flex-wrap gap-3">
     <div>
@@ -11,6 +12,12 @@
 
   <div class="card section-card checkout-card">
     <div class="card-body">
+      @if (loadError) {
+        <div class="alert alert-danger" role="alert">
+          {{ loadError }}
+          <button type="button" class="btn" appPanelAction="secondary" (click)="loadStorefronts()">Reintentar</button>
+        </div>
+      }
       @if (!storefront) {
         <div class="empty-state border rounded p-4 text-center text-muted">
           <p class="mb-1">Selecciona una tienda</p>
@@ -39,20 +46,20 @@
           <div class="col-md-6">
             <div class="settings-switch-grid checkout-switches">
               <div class="form-check form-switch">
-                <input aria-label="Permitir compra como invitado" class="form-check-input" type="checkbox" [(ngModel)]="form.allow_guest_checkout" />
-                <label class="form-check-label">Permitir compra como invitado</label>
+                <input id="ecommerce-form-allow_guest_checkout" aria-label="Permitir compra como invitado" class="form-check-input" type="checkbox" [(ngModel)]="form.allow_guest_checkout" />
+                <label class="form-check-label" for="ecommerce-form-allow_guest_checkout">Permitir compra como invitado</label>
               </div>
               <div class="form-check form-switch">
-                <input aria-label="Permitir notas en pedido" class="form-check-input" type="checkbox" [(ngModel)]="form.enable_order_notes" />
-                <label class="form-check-label">Permitir notas en pedido</label>
+                <input id="ecommerce-form-enable_order_notes" aria-label="Permitir notas en pedido" class="form-check-input" type="checkbox" [(ngModel)]="form.enable_order_notes" />
+                <label class="form-check-label" for="ecommerce-form-enable_order_notes">Permitir notas en pedido</label>
               </div>
               <div class="form-check form-switch">
-                <input aria-label="Solicitar teléfono" class="form-check-input" type="checkbox" [(ngModel)]="form.require_phone" />
-                <label class="form-check-label">Solicitar teléfono</label>
+                <input id="ecommerce-form-require_phone" aria-label="Solicitar teléfono" class="form-check-input" type="checkbox" [(ngModel)]="form.require_phone" />
+                <label class="form-check-label" for="ecommerce-form-require_phone">Solicitar teléfono</label>
               </div>
               <div class="form-check form-switch">
-                <input aria-label="Mostrar estimado de entrega" class="form-check-input" type="checkbox" [(ngModel)]="form.show_delivery_estimate" />
-                <label class="form-check-label">Mostrar estimado de entrega</label>
+                <input id="ecommerce-form-show_delivery_estimate" aria-label="Mostrar estimado de entrega" class="form-check-input" type="checkbox" [(ngModel)]="form.show_delivery_estimate" />
+                <label class="form-check-label" for="ecommerce-form-show_delivery_estimate">Mostrar estimado de entrega</label>
               </div>
             </div>
           </div>
@@ -80,12 +87,12 @@
           <div class="col-md-8">
             <div class="settings-switch-grid checkout-switches">
               <div class="form-check form-switch">
-                <input aria-label="El precio ya incluye impuesto" class="form-check-input" type="checkbox" [(ngModel)]="form.tax_included" />
-                <label class="form-check-label">El precio ya incluye impuesto</label>
+                <input id="ecommerce-form-tax_included" aria-label="El precio ya incluye impuesto" class="form-check-input" type="checkbox" [(ngModel)]="form.tax_included" />
+                <label class="form-check-label" for="ecommerce-form-tax_included">El precio ya incluye impuesto</label>
               </div>
               <div class="form-check form-switch">
-                <input aria-label="Aplicar impuesto al envío" class="form-check-input" type="checkbox" [(ngModel)]="form.tax_shipping" />
-                <label class="form-check-label">Aplicar impuesto al envío</label>
+                <input id="ecommerce-form-tax_shipping" aria-label="Aplicar impuesto al envío" class="form-check-input" type="checkbox" [(ngModel)]="form.tax_shipping" />
+                <label class="form-check-label" for="ecommerce-form-tax_shipping">Aplicar impuesto al envío</label>
               </div>
             </div>
           </div>
@@ -163,18 +170,20 @@
 
           <div class="checkout-appearance-options mt-3">
             <div class="form-check form-switch">
-              <input aria-label="Mostrar el logo de la tienda" class="form-check-input" type="checkbox" [(ngModel)]="form.appearance.show_logo" />
-              <label class="form-check-label">Mostrar el logo de la tienda</label>
+              <input id="ecommerce-form-appearance-show_logo" aria-label="Mostrar el logo de la tienda" class="form-check-input" type="checkbox" [(ngModel)]="form.appearance.show_logo" />
+                <label class="form-check-label" for="ecommerce-form-appearance-show_logo">Mostrar el logo de la tienda</label>
             </div>
             <div class="form-check form-switch">
-              <input aria-label="Mostrar el nombre de la tienda" class="form-check-input" type="checkbox" [(ngModel)]="form.appearance.show_brand_name" />
-              <label class="form-check-label">Mostrar el nombre de la tienda</label>
+              <input id="ecommerce-form-appearance-show_brand_name" aria-label="Mostrar el nombre de la tienda" class="form-check-input" type="checkbox" [(ngModel)]="form.appearance.show_brand_name" />
+                <label class="form-check-label" for="ecommerce-form-appearance-show_brand_name">Mostrar el nombre de la tienda</label>
             </div>
           </div>
         </div>
 
         <div class="d-flex justify-content-end mt-3">
-          <button class="btn btn-primary" (click)="save()" [disabled]="saving">Guardar checkout</button>
+          @if (validationError) { <p class="text-danger" role="alert">{{ validationError }}</p> }
+          <button class="btn" appPanelAction="secondary" type="button" (click)="resetChanges()" [disabled]="saving">Restaurar valores guardados</button>
+          <button class="btn" appPanelAction="primary" type="button" (click)="save()" [disabled]="saving || !!validationError">Guardar checkout</button>
         </div>
       }
     </div>

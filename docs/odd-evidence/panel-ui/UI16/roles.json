@@ -1,0 +1,4799 @@
+[
+  {
+    "path": "/apps/store",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/apps/store",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/store",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/apps/store",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/store",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/installed/:slug",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/apps/installed/native-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/installed/:slug",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/apps/installed/native-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/installed/:slug",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/pos",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/pos",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/pos",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/pos",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/pos",
+    "role": "CAJA",
+    "allowed": true,
+    "actual": "/pos",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/pos",
+    "role": "SUPERVISOR",
+    "allowed": true,
+    "actual": "/pos",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/pos",
+    "role": "LOGISTICA",
+    "allowed": true,
+    "actual": "/pos",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/pos",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/dashboard/default",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/dashboard/default",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/dashboard/default",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/dashboard/default",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/dashboard/default",
+    "role": "CAJA",
+    "allowed": true,
+    "actual": "/dashboard/default",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/dashboard/default",
+    "role": "SUPERVISOR",
+    "allowed": true,
+    "actual": "/dashboard/default",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/dashboard/default",
+    "role": "LOGISTICA",
+    "allowed": true,
+    "actual": "/dashboard/default",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/dashboard/default",
+    "role": "INVENTARIO_COMPRAS",
+    "allowed": true,
+    "actual": "/dashboard/default",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/dashboard/default",
+    "role": "REPORTES",
+    "allowed": true,
+    "actual": "/dashboard/default",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/dashboard/default",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/management/branches",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/management/branches",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/management/branches",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/management/branches",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/management/branches",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/management/branches/create",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/management/branches/create",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/management/branches/create",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/management/branches/create",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/management/branches/create",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/management/branches/edit/:id",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/management/branches/edit/qa-id",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/management/branches/edit/:id",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/management/branches/edit/qa-id",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/management/branches/edit/:id",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/branches",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/branches",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/branches",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/branches",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/branches",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/branches/create",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/branches/create",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/branches/create",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/branches/create",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/branches/create",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/branches/edit/:id",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/branches/edit/qa-id",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/branches/edit/:id",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/branches/edit/qa-id",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/branches/edit/:id",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/products",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/products",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/products",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/products",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/products",
+    "role": "CAJA",
+    "allowed": true,
+    "actual": "/products",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/products",
+    "role": "SUPERVISOR",
+    "allowed": true,
+    "actual": "/products",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/products",
+    "role": "INVENTARIO_COMPRAS",
+    "allowed": true,
+    "actual": "/products",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/products",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/products/create",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/products/create",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/products/create",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/products/create",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/products/create",
+    "role": "INVENTARIO_COMPRAS",
+    "allowed": true,
+    "actual": "/products/create",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/products/create",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/products/edit/:id",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/products/edit/product-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/products/edit/:id",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/products/edit/product-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/products/edit/:id",
+    "role": "INVENTARIO_COMPRAS",
+    "allowed": true,
+    "actual": "/products/edit/product-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/products/edit/:id",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/products/import",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/products/import",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/products/import",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/products/import",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/products/import",
+    "role": "INVENTARIO_COMPRAS",
+    "allowed": true,
+    "actual": "/products/import",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/products/import",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/categories",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/categories",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/categories",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/categories",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/categories",
+    "role": "CAJA",
+    "allowed": true,
+    "actual": "/categories",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/categories",
+    "role": "SUPERVISOR",
+    "allowed": true,
+    "actual": "/categories",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/categories",
+    "role": "INVENTARIO_COMPRAS",
+    "allowed": true,
+    "actual": "/categories",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/categories",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/categories/create",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/categories/create",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/categories/create",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/categories/create",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/categories/create",
+    "role": "INVENTARIO_COMPRAS",
+    "allowed": true,
+    "actual": "/categories/create",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/categories/create",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/categories/edit/:id",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/categories/edit/qa-id",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/categories/edit/:id",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/categories/edit/qa-id",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/categories/edit/:id",
+    "role": "INVENTARIO_COMPRAS",
+    "allowed": true,
+    "actual": "/categories/edit/qa-id",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/categories/edit/:id",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/inventory",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/inventory",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory",
+    "role": "LOGISTICA",
+    "allowed": true,
+    "actual": "/inventory",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory",
+    "role": "INVENTARIO_COMPRAS",
+    "allowed": true,
+    "actual": "/inventory",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory",
+    "role": "REPORTES",
+    "allowed": true,
+    "actual": "/inventory",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/lots",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/inventory/lots",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/lots",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/inventory/lots",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/lots",
+    "role": "LOGISTICA",
+    "allowed": true,
+    "actual": "/inventory/lots",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/lots",
+    "role": "INVENTARIO_COMPRAS",
+    "allowed": true,
+    "actual": "/inventory/lots",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/lots",
+    "role": "REPORTES",
+    "allowed": true,
+    "actual": "/inventory/lots",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/lots",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/warehouses",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/inventory/warehouses",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/warehouses",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/inventory/warehouses",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/warehouses",
+    "role": "LOGISTICA",
+    "allowed": true,
+    "actual": "/inventory/warehouses",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/warehouses",
+    "role": "INVENTARIO_COMPRAS",
+    "allowed": true,
+    "actual": "/inventory/warehouses",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/warehouses",
+    "role": "REPORTES",
+    "allowed": true,
+    "actual": "/inventory/warehouses",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/warehouses",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/movement",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/inventory/movement",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/movement",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/inventory/movement",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/movement",
+    "role": "INVENTARIO_COMPRAS",
+    "allowed": true,
+    "actual": "/inventory/movement",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/movement",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/transfers",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/inventory/transfers",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/transfers",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/inventory/transfers",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/transfers",
+    "role": "LOGISTICA",
+    "allowed": true,
+    "actual": "/inventory/transfers",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/transfers",
+    "role": "INVENTARIO_COMPRAS",
+    "allowed": true,
+    "actual": "/inventory/transfers",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/transfers",
+    "role": "REPORTES",
+    "allowed": true,
+    "actual": "/inventory/transfers",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/transfers",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/history/:productId",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/inventory/history/qa-id",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/history/:productId",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/inventory/history/qa-id",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/history/:productId",
+    "role": "LOGISTICA",
+    "allowed": true,
+    "actual": "/inventory/history/qa-id",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/history/:productId",
+    "role": "INVENTARIO_COMPRAS",
+    "allowed": true,
+    "actual": "/inventory/history/qa-id",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/history/:productId",
+    "role": "REPORTES",
+    "allowed": true,
+    "actual": "/inventory/history/qa-id",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/history/:productId",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/picking",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/inventory/picking",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/picking",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/inventory/picking",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/picking",
+    "role": "LOGISTICA",
+    "allowed": true,
+    "actual": "/inventory/picking",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/picking",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/picking/print/:id",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/inventory/picking/print/qa-id",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/picking/print/:id",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/inventory/picking/print/qa-id",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/picking/print/:id",
+    "role": "LOGISTICA",
+    "allowed": true,
+    "actual": "/inventory/picking/print/qa-id",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/picking/print/:id",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/stock-take",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/inventory/stock-take",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/stock-take",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/inventory/stock-take",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/stock-take",
+    "role": "LOGISTICA",
+    "allowed": true,
+    "actual": "/inventory/stock-take",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/stock-take",
+    "role": "INVENTARIO_COMPRAS",
+    "allowed": true,
+    "actual": "/inventory/stock-take",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/stock-take",
+    "role": "REPORTES",
+    "allowed": true,
+    "actual": "/inventory/stock-take",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/stock-take",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/stock-take/:id",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/inventory/stock-take/qa-id",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/stock-take/:id",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/inventory/stock-take/qa-id",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/stock-take/:id",
+    "role": "LOGISTICA",
+    "allowed": true,
+    "actual": "/inventory/stock-take/qa-id",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/stock-take/:id",
+    "role": "INVENTARIO_COMPRAS",
+    "allowed": true,
+    "actual": "/inventory/stock-take/qa-id",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/stock-take/:id",
+    "role": "REPORTES",
+    "allowed": true,
+    "actual": "/inventory/stock-take/qa-id",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/stock-take/:id",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/logistics-board",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/inventory/logistics-board",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/logistics-board",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/inventory/logistics-board",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/logistics-board",
+    "role": "LOGISTICA",
+    "allowed": true,
+    "actual": "/inventory/logistics-board",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/logistics-board",
+    "role": "INVENTARIO_COMPRAS",
+    "allowed": true,
+    "actual": "/inventory/logistics-board",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/logistics-board",
+    "role": "REPORTES",
+    "allowed": true,
+    "actual": "/inventory/logistics-board",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/inventory/logistics-board",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/reports",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/reports",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/reports",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/reports",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/reports",
+    "role": "SUPERVISOR",
+    "allowed": true,
+    "actual": "/reports",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/reports",
+    "role": "REPORTES",
+    "allowed": true,
+    "actual": "/reports",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/reports",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/clients",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/clients",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/clients",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/clients",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/clients",
+    "role": "CAJA",
+    "allowed": true,
+    "actual": "/clients",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/clients",
+    "role": "SUPERVISOR",
+    "allowed": true,
+    "actual": "/clients",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/clients",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/clients/new",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/clients/new",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/clients/new",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/clients/new",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/clients/new",
+    "role": "CAJA",
+    "allowed": true,
+    "actual": "/clients/new",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/clients/new",
+    "role": "SUPERVISOR",
+    "allowed": true,
+    "actual": "/clients/new",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/clients/new",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/clients/edit/:id",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/clients/edit/client-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/clients/edit/:id",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/clients/edit/client-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/clients/edit/:id",
+    "role": "CAJA",
+    "allowed": true,
+    "actual": "/clients/edit/client-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/clients/edit/:id",
+    "role": "SUPERVISOR",
+    "allowed": true,
+    "actual": "/clients/edit/client-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/clients/edit/:id",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/clients/view/:id",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/clients/view/client-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/clients/view/:id",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/clients/view/client-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/clients/view/:id",
+    "role": "CAJA",
+    "allowed": true,
+    "actual": "/clients/view/client-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/clients/view/:id",
+    "role": "SUPERVISOR",
+    "allowed": true,
+    "actual": "/clients/view/client-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/clients/view/:id",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/crm",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/crm",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/crm",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/crm",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/crm",
+    "role": "CAJA",
+    "allowed": true,
+    "actual": "/crm",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/crm",
+    "role": "SUPERVISOR",
+    "allowed": true,
+    "actual": "/crm",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/crm",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/manufacturing",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/manufacturing",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/manufacturing",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/manufacturing",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/manufacturing",
+    "role": "INVENTARIO_COMPRAS",
+    "allowed": true,
+    "actual": "/manufacturing",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/manufacturing",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/users",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/users",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/users",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/users",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/users",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/users/roles",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/users/roles",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/users/roles",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/users/roles",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/users/roles",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/users/new",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/users/new",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/users/new",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/users/new",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/users/new",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/users/edit/:id",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/users/edit/qa-id",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/users/edit/:id",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/users/edit/qa-id",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/users/edit/:id",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/suppliers",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/purchasing/suppliers",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/suppliers",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/purchasing/suppliers",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/suppliers",
+    "role": "CAJA",
+    "allowed": true,
+    "actual": "/purchasing/suppliers",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/suppliers",
+    "role": "SUPERVISOR",
+    "allowed": true,
+    "actual": "/purchasing/suppliers",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/suppliers",
+    "role": "INVENTARIO_COMPRAS",
+    "allowed": true,
+    "actual": "/purchasing/suppliers",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/suppliers",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/suppliers/add",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/purchasing/suppliers/add",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/suppliers/add",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/purchasing/suppliers/add",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/suppliers/add",
+    "role": "INVENTARIO_COMPRAS",
+    "allowed": true,
+    "actual": "/purchasing/suppliers/add",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/suppliers/add",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/suppliers/edit/:id",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/purchasing/suppliers/edit/supplier-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/suppliers/edit/:id",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/purchasing/suppliers/edit/supplier-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/suppliers/edit/:id",
+    "role": "INVENTARIO_COMPRAS",
+    "allowed": true,
+    "actual": "/purchasing/suppliers/edit/supplier-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/suppliers/edit/:id",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/suppliers/view/:id",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/purchasing/suppliers/view/supplier-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/suppliers/view/:id",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/purchasing/suppliers/view/supplier-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/suppliers/view/:id",
+    "role": "CAJA",
+    "allowed": true,
+    "actual": "/purchasing/suppliers/view/supplier-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/suppliers/view/:id",
+    "role": "SUPERVISOR",
+    "allowed": true,
+    "actual": "/purchasing/suppliers/view/supplier-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/suppliers/view/:id",
+    "role": "INVENTARIO_COMPRAS",
+    "allowed": true,
+    "actual": "/purchasing/suppliers/view/supplier-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/suppliers/view/:id",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/requests",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/purchasing/requests",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/requests",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/purchasing/requests",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/requests",
+    "role": "INVENTARIO_COMPRAS",
+    "allowed": true,
+    "actual": "/purchasing/requests",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/requests",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/orders",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/purchasing/orders",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/orders",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/purchasing/orders",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/orders",
+    "role": "LOGISTICA",
+    "allowed": true,
+    "actual": "/purchasing/orders",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/orders",
+    "role": "INVENTARIO_COMPRAS",
+    "allowed": true,
+    "actual": "/purchasing/orders",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/orders",
+    "role": "REPORTES",
+    "allowed": true,
+    "actual": "/purchasing/orders",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/orders",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/orders/add",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/purchasing/orders/add",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/orders/add",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/purchasing/orders/add",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/orders/add",
+    "role": "INVENTARIO_COMPRAS",
+    "allowed": true,
+    "actual": "/purchasing/orders/add",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/orders/add",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/orders/view/:id",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/purchasing/orders/view/purchase-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/orders/view/:id",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/purchasing/orders/view/purchase-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/orders/view/:id",
+    "role": "LOGISTICA",
+    "allowed": true,
+    "actual": "/purchasing/orders/view/purchase-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/orders/view/:id",
+    "role": "INVENTARIO_COMPRAS",
+    "allowed": true,
+    "actual": "/purchasing/orders/view/purchase-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/orders/view/:id",
+    "role": "REPORTES",
+    "allowed": true,
+    "actual": "/purchasing/orders/view/purchase-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/orders/view/:id",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/pricelists",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/purchasing/pricelists",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/pricelists",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/purchasing/pricelists",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/pricelists",
+    "role": "INVENTARIO_COMPRAS",
+    "allowed": true,
+    "actual": "/purchasing/pricelists",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/pricelists",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/pricelists/add",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/purchasing/pricelists/add",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/pricelists/add",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/purchasing/pricelists/add",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/pricelists/add",
+    "role": "INVENTARIO_COMPRAS",
+    "allowed": true,
+    "actual": "/purchasing/pricelists/add",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/pricelists/add",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/pricelists/edit/:id",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/purchasing/pricelists/edit/qa-id",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/pricelists/edit/:id",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/purchasing/pricelists/edit/qa-id",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/pricelists/edit/:id",
+    "role": "INVENTARIO_COMPRAS",
+    "allowed": true,
+    "actual": "/purchasing/pricelists/edit/qa-id",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/purchasing/pricelists/edit/:id",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/sales",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/sales",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/sales",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/sales",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/sales",
+    "role": "CAJA",
+    "allowed": true,
+    "actual": "/sales",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/sales",
+    "role": "SUPERVISOR",
+    "allowed": true,
+    "actual": "/sales",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/sales",
+    "role": "LOGISTICA",
+    "allowed": true,
+    "actual": "/sales",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/sales",
+    "role": "REPORTES",
+    "allowed": true,
+    "actual": "/sales",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/sales",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/sales/quote",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/sales/quote",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/sales/quote",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/sales/quote",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/sales/quote",
+    "role": "CAJA",
+    "allowed": true,
+    "actual": "/sales/quote",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/sales/quote",
+    "role": "SUPERVISOR",
+    "allowed": true,
+    "actual": "/sales/quote",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/sales/quote",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/sales/order",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/sales/order",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/sales/order",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/sales/order",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/sales/order",
+    "role": "CAJA",
+    "allowed": true,
+    "actual": "/sales/order",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/sales/order",
+    "role": "SUPERVISOR",
+    "allowed": true,
+    "actual": "/sales/order",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/sales/order",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/sales/edit/:id",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/sales/edit/venta-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/sales/edit/:id",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/sales/edit/venta-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/sales/edit/:id",
+    "role": "SUPERVISOR",
+    "allowed": true,
+    "actual": "/sales/edit/venta-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/sales/edit/:id",
+    "role": "LOGISTICA",
+    "allowed": true,
+    "actual": "/sales/edit/venta-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/sales/edit/:id",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/sales/view/:id",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/sales/view/venta-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/sales/view/:id",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/sales/view/venta-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/sales/view/:id",
+    "role": "CAJA",
+    "allowed": true,
+    "actual": "/sales/view/venta-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/sales/view/:id",
+    "role": "SUPERVISOR",
+    "allowed": true,
+    "actual": "/sales/view/venta-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/sales/view/:id",
+    "role": "LOGISTICA",
+    "allowed": true,
+    "actual": "/sales/view/venta-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/sales/view/:id",
+    "role": "REPORTES",
+    "allowed": true,
+    "actual": "/sales/view/venta-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/sales/view/:id",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/returns",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/returns",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/returns",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/returns",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/returns",
+    "role": "CAJA",
+    "allowed": true,
+    "actual": "/returns",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/returns",
+    "role": "SUPERVISOR",
+    "allowed": true,
+    "actual": "/returns",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/returns",
+    "role": "LOGISTICA",
+    "allowed": true,
+    "actual": "/returns",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/returns",
+    "role": "REPORTES",
+    "allowed": true,
+    "actual": "/returns",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/returns",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/returns/new",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/returns/new",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/returns/new",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/returns/new",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/returns/new",
+    "role": "SUPERVISOR",
+    "allowed": true,
+    "actual": "/returns/new",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/returns/new",
+    "role": "LOGISTICA",
+    "allowed": true,
+    "actual": "/returns/new",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/returns/new",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/returns/view/:id",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/returns/view/return-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/returns/view/:id",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/returns/view/return-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/returns/view/:id",
+    "role": "CAJA",
+    "allowed": true,
+    "actual": "/returns/view/return-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/returns/view/:id",
+    "role": "SUPERVISOR",
+    "allowed": true,
+    "actual": "/returns/view/return-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/returns/view/:id",
+    "role": "LOGISTICA",
+    "allowed": true,
+    "actual": "/returns/view/return-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/returns/view/:id",
+    "role": "REPORTES",
+    "allowed": true,
+    "actual": "/returns/view/return-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/returns/view/:id",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/invoices",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/invoices",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/invoices",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/invoices",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/invoices",
+    "role": "SUPERVISOR",
+    "allowed": true,
+    "actual": "/invoices",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/invoices",
+    "role": "LOGISTICA",
+    "allowed": true,
+    "actual": "/invoices",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/invoices",
+    "role": "INVENTARIO_COMPRAS",
+    "allowed": true,
+    "actual": "/invoices",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/invoices",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/board",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/logistics/board",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/board",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/logistics/board",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/board",
+    "role": "CAJA",
+    "allowed": true,
+    "actual": "/logistics/board",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/board",
+    "role": "SUPERVISOR",
+    "allowed": true,
+    "actual": "/logistics/board",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/board",
+    "role": "LOGISTICA",
+    "allowed": true,
+    "actual": "/logistics/board",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/board",
+    "role": "REPORTES",
+    "allowed": true,
+    "actual": "/logistics/board",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/board",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/picking",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/logistics/picking",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/picking",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/logistics/picking",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/picking",
+    "role": "SUPERVISOR",
+    "allowed": true,
+    "actual": "/logistics/picking",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/picking",
+    "role": "LOGISTICA",
+    "allowed": true,
+    "actual": "/logistics/picking",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/picking",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/picking/print/:id",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/logistics/picking/print/qa-id",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/picking/print/:id",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/logistics/picking/print/qa-id",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/picking/print/:id",
+    "role": "SUPERVISOR",
+    "allowed": true,
+    "actual": "/logistics/picking/print/qa-id",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/picking/print/:id",
+    "role": "LOGISTICA",
+    "allowed": true,
+    "actual": "/logistics/picking/print/qa-id",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/picking/print/:id",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/picking/:id",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/logistics/picking/qa-id",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/picking/:id",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/logistics/picking/qa-id",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/picking/:id",
+    "role": "SUPERVISOR",
+    "allowed": true,
+    "actual": "/logistics/picking/qa-id",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/picking/:id",
+    "role": "LOGISTICA",
+    "allowed": true,
+    "actual": "/logistics/picking/qa-id",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/picking/:id",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/packing/:id",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/logistics/packing/qa-id",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/packing/:id",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/logistics/packing/qa-id",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/packing/:id",
+    "role": "SUPERVISOR",
+    "allowed": true,
+    "actual": "/logistics/packing/qa-id",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/packing/:id",
+    "role": "LOGISTICA",
+    "allowed": true,
+    "actual": "/logistics/packing/qa-id",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/packing/:id",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/package-types",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/logistics/package-types",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/package-types",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/logistics/package-types",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/package-types",
+    "role": "SUPERVISOR",
+    "allowed": true,
+    "actual": "/logistics/package-types",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/package-types",
+    "role": "LOGISTICA",
+    "allowed": true,
+    "actual": "/logistics/package-types",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/logistics/package-types",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/audit",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/audit",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/audit",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/audit",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/audit",
+    "role": "SUPERVISOR",
+    "allowed": true,
+    "actual": "/audit",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/audit",
+    "role": "REPORTES",
+    "allowed": true,
+    "actual": "/audit",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/audit",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/dashboard",
+    "role": "PLATAFORMA",
+    "allowed": true,
+    "actual": "/admin/dashboard",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/dashboard",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/companies",
+    "role": "PLATAFORMA",
+    "allowed": true,
+    "actual": "/admin/companies",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/companies",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/companies/new",
+    "role": "PLATAFORMA",
+    "allowed": true,
+    "actual": "/admin/companies/new",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/companies/new",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/companies/edit/:id",
+    "role": "PLATAFORMA",
+    "allowed": true,
+    "actual": "/admin/companies/edit/company-qa-0",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/companies/edit/:id",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/plans",
+    "role": "PLATAFORMA",
+    "allowed": true,
+    "actual": "/admin/plans",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/plans",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/plans/new",
+    "role": "PLATAFORMA",
+    "allowed": true,
+    "actual": "/admin/plans/new",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/plans/new",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/plans/edit/:id",
+    "role": "PLATAFORMA",
+    "allowed": true,
+    "actual": "/admin/plans/edit/plan-qa",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/plans/edit/:id",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/users",
+    "role": "PLATAFORMA",
+    "allowed": true,
+    "actual": "/admin/users",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/users",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/billing",
+    "role": "PLATAFORMA",
+    "allowed": true,
+    "actual": "/admin/billing",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/billing",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/notifications/templates",
+    "role": "PLATAFORMA",
+    "allowed": true,
+    "actual": "/admin/notifications/templates",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/notifications/templates",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/notifications/send",
+    "role": "PLATAFORMA",
+    "allowed": true,
+    "actual": "/admin/notifications/send",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/notifications/send",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/landing-cms",
+    "role": "PLATAFORMA",
+    "allowed": true,
+    "actual": "/admin/landing-cms",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/landing-cms",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/settings",
+    "role": "PLATAFORMA",
+    "allowed": true,
+    "actual": "/admin/settings",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/admin/settings",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/brands",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/brands",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/brands",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/brands",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/brands",
+    "role": "CAJA",
+    "allowed": true,
+    "actual": "/brands",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/brands",
+    "role": "SUPERVISOR",
+    "allowed": true,
+    "actual": "/brands",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/brands",
+    "role": "INVENTARIO_COMPRAS",
+    "allowed": true,
+    "actual": "/brands",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/brands",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/units-of-measure",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/units-of-measure",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/units-of-measure",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/units-of-measure",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/units-of-measure",
+    "role": "CAJA",
+    "allowed": true,
+    "actual": "/units-of-measure",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/units-of-measure",
+    "role": "SUPERVISOR",
+    "allowed": true,
+    "actual": "/units-of-measure",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/units-of-measure",
+    "role": "INVENTARIO_COMPRAS",
+    "allowed": true,
+    "actual": "/units-of-measure",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/units-of-measure",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/company/profile",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/company/profile",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/company/profile",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/company/profile",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/company/profile",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/settings/health",
+    "role": "PLATAFORMA",
+    "allowed": true,
+    "actual": "/settings/health",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/settings/health",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/settings/database",
+    "role": "PLATAFORMA",
+    "allowed": true,
+    "actual": "/settings/database",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/settings/database",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/profile/view",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/profile/view",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/profile/view",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/profile/view",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/profile/view",
+    "role": "CAJA",
+    "allowed": true,
+    "actual": "/profile/view",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/profile/view",
+    "role": "SUPERVISOR",
+    "allowed": true,
+    "actual": "/profile/view",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/profile/view",
+    "role": "LOGISTICA",
+    "allowed": true,
+    "actual": "/profile/view",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/profile/view",
+    "role": "INVENTARIO_COMPRAS",
+    "allowed": true,
+    "actual": "/profile/view",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/profile/view",
+    "role": "REPORTES",
+    "allowed": true,
+    "actual": "/profile/view",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/profile/view",
+    "role": "SIN_PERMISOS",
+    "allowed": true,
+    "actual": "/profile/view",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/profile/edit",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/profile/edit",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/profile/edit",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/profile/edit",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/profile/edit",
+    "role": "CAJA",
+    "allowed": true,
+    "actual": "/profile/edit",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/profile/edit",
+    "role": "SUPERVISOR",
+    "allowed": true,
+    "actual": "/profile/edit",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/profile/edit",
+    "role": "LOGISTICA",
+    "allowed": true,
+    "actual": "/profile/edit",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/profile/edit",
+    "role": "INVENTARIO_COMPRAS",
+    "allowed": true,
+    "actual": "/profile/edit",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/profile/edit",
+    "role": "REPORTES",
+    "allowed": true,
+    "actual": "/profile/edit",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/profile/edit",
+    "role": "SIN_PERMISOS",
+    "allowed": true,
+    "actual": "/profile/edit",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/billing",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/billing",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/billing",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/billing",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/billing",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/integrations",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/integrations",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/integrations",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/integrations",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/integrations",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/access-denied",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/access-denied",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/access-denied",
+    "role": "CAJA",
+    "allowed": true,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/access-denied",
+    "role": "SUPERVISOR",
+    "allowed": true,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/access-denied",
+    "role": "LOGISTICA",
+    "allowed": true,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/access-denied",
+    "role": "INVENTARIO_COMPRAS",
+    "allowed": true,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/access-denied",
+    "role": "REPORTES",
+    "allowed": true,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/access-denied",
+    "role": "SIN_PERMISOS",
+    "allowed": true,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/installed/:slug/connections",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/apps/installed/native-qa/connections",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/installed/:slug/connections",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/apps/installed/native-qa/connections",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/installed/:slug/connections",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/developers",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/apps/developers",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/developers",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/apps/developers",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/developers",
+    "role": "CAJA",
+    "allowed": true,
+    "actual": "/apps/developers",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/developers",
+    "role": "SUPERVISOR",
+    "allowed": true,
+    "actual": "/apps/developers",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/developers",
+    "role": "LOGISTICA",
+    "allowed": true,
+    "actual": "/apps/developers",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/developers",
+    "role": "INVENTARIO_COMPRAS",
+    "allowed": true,
+    "actual": "/apps/developers",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/developers",
+    "role": "REPORTES",
+    "allowed": true,
+    "actual": "/apps/developers",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/developers",
+    "role": "SIN_PERMISOS",
+    "allowed": true,
+    "actual": "/apps/developers",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/admin",
+    "role": "PLATAFORMA",
+    "allowed": true,
+    "actual": "/apps/admin",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/admin",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/commerce",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/commerce",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/settings",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/commerce/settings",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/settings",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/commerce/settings",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/settings",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/store",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/commerce/store",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/store",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/commerce/store",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/store",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/branding",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/commerce/branding",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/branding",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/commerce/branding",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/branding",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/home",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/commerce/home",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/home",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/commerce/home",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/home",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/design/product",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/commerce/design/product",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/design/product",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/commerce/design/product",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/design/product",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/design/collection",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/commerce/design/collection",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/design/collection",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/commerce/design/collection",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/design/collection",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/design/search",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/commerce/design/search",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/design/search",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/commerce/design/search",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/design/search",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/design/cart",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/commerce/design/cart",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/design/cart",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/commerce/design/cart",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/design/cart",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/design/pages",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/commerce/design/pages",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/design/pages",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/commerce/design/pages",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/design/pages",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/design",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/commerce/design",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/design",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/commerce/design",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/design",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/home-legacy",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/commerce/home-legacy",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/home-legacy",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/commerce/home-legacy",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/home-legacy",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/checkout",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/commerce/checkout",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/checkout",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/commerce/checkout",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/checkout",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/logistics",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/commerce/logistics",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/logistics",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/commerce/logistics",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/logistics",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/seo",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/commerce/seo",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/seo",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/commerce/seo",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/seo",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/products",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/commerce/products",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/products",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/commerce/products",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/products",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/collections",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/commerce/collections",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/collections",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/commerce/collections",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/collections",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/navigation",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/commerce/navigation",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/navigation",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/commerce/navigation",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/navigation",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/payments",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/commerce/payments",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/payments",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/commerce/payments",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/payments",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/coupons",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/commerce/coupons",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/coupons",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/commerce/coupons",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/coupons",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/promotions",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/commerce/promotions",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/promotions",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/commerce/promotions",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/commerce/promotions",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/apps/ecommerce",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/apps/ecommerce",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/settings",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/apps/ecommerce/settings",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/settings",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/apps/ecommerce/settings",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/settings",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/store",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/apps/ecommerce/store",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/store",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/apps/ecommerce/store",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/store",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/branding",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/apps/ecommerce/branding",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/branding",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/apps/ecommerce/branding",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/branding",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/home",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/apps/ecommerce/home",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/home",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/apps/ecommerce/home",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/home",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/design/product",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/apps/ecommerce/design/product",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/design/product",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/apps/ecommerce/design/product",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/design/product",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/design/collection",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/apps/ecommerce/design/collection",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/design/collection",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/apps/ecommerce/design/collection",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/design/collection",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/design/search",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/apps/ecommerce/design/search",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/design/search",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/apps/ecommerce/design/search",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/design/search",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/design/cart",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/apps/ecommerce/design/cart",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/design/cart",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/apps/ecommerce/design/cart",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/design/cart",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/design/pages",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/apps/ecommerce/design/pages",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/design/pages",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/apps/ecommerce/design/pages",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/design/pages",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/design",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/apps/ecommerce/design",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/design",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/apps/ecommerce/design",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/design",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/home-legacy",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/apps/ecommerce/home-legacy",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/home-legacy",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/apps/ecommerce/home-legacy",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/home-legacy",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/checkout",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/apps/ecommerce/checkout",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/checkout",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/apps/ecommerce/checkout",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/checkout",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/logistics",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/apps/ecommerce/logistics",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/logistics",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/apps/ecommerce/logistics",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/logistics",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/seo",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/apps/ecommerce/seo",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/seo",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/apps/ecommerce/seo",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/seo",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/products",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/apps/ecommerce/products",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/products",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/apps/ecommerce/products",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/products",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/collections",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/apps/ecommerce/collections",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/collections",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/apps/ecommerce/collections",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/collections",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/navigation",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/apps/ecommerce/navigation",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/navigation",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/apps/ecommerce/navigation",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/navigation",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/payments",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/apps/ecommerce/payments",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/payments",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/apps/ecommerce/payments",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/payments",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/coupons",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/apps/ecommerce/coupons",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/coupons",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/apps/ecommerce/coupons",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/coupons",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/promotions",
+    "role": "ADMINISTRADOR",
+    "allowed": true,
+    "actual": "/apps/ecommerce/promotions",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/promotions",
+    "role": "GERENCIA",
+    "allowed": true,
+    "actual": "/apps/ecommerce/promotions",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  },
+  {
+    "path": "/apps/ecommerce/promotions",
+    "role": "SIN_PERMISOS",
+    "allowed": false,
+    "actual": "/access-denied",
+    "loaded": true,
+    "matches": true,
+    "exceptions": []
+  }
+]

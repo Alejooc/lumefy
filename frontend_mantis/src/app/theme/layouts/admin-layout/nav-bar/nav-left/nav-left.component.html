@@ -12,24 +12,17 @@
   </li>
   <li class="pc-h-item pc-sidebar-popup">
     <button type="button" class="pc-head-link ms-0 border-0 bg-transparent" id="mobile-collapse1"
-      aria-label="Abrir menú" (click)="navCollapsedMob()">
+      [attr.aria-label]="mobileOpen() ? 'Cerrar menú' : 'Abrir menú'" [attr.aria-expanded]="mobileOpen()" (click)="navCollapsedMob()">
       <i antIcon type="menu-fold" theme="outline"></i>
     </button>
   </li>
-  <li class="dropdown pc-h-item d-inline-flex d-md-none" ngbDropdown>
-    <a class="pc-head-link dropdown-toggle arrow-none m-0" aria-label="Buscar" ngbDropdownToggle>
-      <i class="ti ti-search"></i>
-    </a>
-    <div class="dropdown-menu dropdowm-menu-end pc-h-dropdown drp-search" ngbDropdownMenu>
-      <form class="px-3">
-        <div class="form-group mb-0 d-flex align-items-center">
-          <i class="search f-12" antIcon type="search" theme="outline"></i>
-          <input type="search" aria-label="Buscar en el panel" class="form-control border-0 shadow-none" placeholder="Ctrl + K" />
-        </div>
-      </form>
-    </div>
+  <li class="pc-h-item d-inline-flex d-md-none">
+    <button type="button" class="pc-head-link border-0 bg-transparent" aria-label="Buscar en el panel"
+      [attr.aria-expanded]="mobileSearchOpen" (click)="mobileSearchOpen = !mobileSearchOpen; showResults = false">
+      <i class="ti ti-search" aria-hidden="true"></i>
+    </button>
   </li>
-  <li class="pc-h-item d-none d-md-inline-flex position-relative">
+  <li class="pc-h-item panel-header-search position-relative" [class.mobile-search-open]="mobileSearchOpen">
     <div class="header-search">
       <i class="search f-12" antIcon type="search" theme="outline"></i>
       <input type="text" aria-label="Buscar en el panel" class="form-control" placeholder="Ctrl + K" [(ngModel)]="searchTerm"

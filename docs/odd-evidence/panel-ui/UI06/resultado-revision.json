@@ -1,0 +1,542 @@
+[
+  {
+    "path": "/apps/store",
+    "width": 360,
+    "title": "Tienda de aplicaciones",
+    "headingWidth": 309,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/store",
+    "width": 768,
+    "title": "Tienda de aplicaciones",
+    "headingWidth": 685.25,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/store",
+    "width": 1440,
+    "title": "Tienda de aplicaciones",
+    "headingWidth": 1230.40625,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/store",
+    "width": 720,
+    "title": "Tienda de aplicaciones",
+    "headingWidth": 669,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/installed/native-qa",
+    "width": 360,
+    "title": "Configuración de aplicación",
+    "headingWidth": 313,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/installed/native-qa",
+    "width": 768,
+    "title": "Configuración de aplicación",
+    "headingWidth": 691.5625,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/installed/native-qa",
+    "width": 1440,
+    "title": "Configuración de aplicación",
+    "headingWidth": 1309.8125,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/installed/native-qa",
+    "width": 720,
+    "title": "Configuración de aplicación",
+    "headingWidth": 647.40625,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/ecommerce/design/cart",
+    "width": 360,
+    "title": "Editor del carrito",
+    "headingWidth": 281,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/ecommerce/design/cart",
+    "width": 768,
+    "title": "Editor del carrito",
+    "headingWidth": 657,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/ecommerce/design/cart",
+    "width": 1440,
+    "title": "Editor del carrito",
+    "headingWidth": 1069,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/ecommerce/design/cart",
+    "width": 720,
+    "title": "Editor del carrito",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/ecommerce/design/collection",
+    "width": 360,
+    "title": "Editor de colección",
+    "headingWidth": 281,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/ecommerce/design/collection",
+    "width": 768,
+    "title": "Editor de colección",
+    "headingWidth": 657,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/ecommerce/design/collection",
+    "width": 1440,
+    "title": "Editor de colección",
+    "headingWidth": 1069,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/ecommerce/design/collection",
+    "width": 720,
+    "title": "Editor de colección",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/ecommerce/design/search",
+    "width": 360,
+    "title": "Editor de colección",
+    "headingWidth": 281,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/ecommerce/design/search",
+    "width": 768,
+    "title": "Editor de colección",
+    "headingWidth": 657,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/ecommerce/design/search",
+    "width": 1440,
+    "title": "Editor de colección",
+    "headingWidth": 1069,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/ecommerce/design/search",
+    "width": 720,
+    "title": "Editor de colección",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/ecommerce/design/pages",
+    "width": 360,
+    "title": "Editor de páginas",
+    "headingWidth": 281,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/ecommerce/design/pages",
+    "width": 768,
+    "title": "Editor de páginas",
+    "headingWidth": 657,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/ecommerce/design/pages",
+    "width": 1440,
+    "title": "Editor de páginas",
+    "headingWidth": 1069,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/ecommerce/design/pages",
+    "width": 720,
+    "title": "Editor de páginas",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/ecommerce/design/product",
+    "width": 360,
+    "title": "Editor de producto",
+    "headingWidth": 296,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/ecommerce/design/product",
+    "width": 768,
+    "title": "Editor de producto",
+    "headingWidth": 657,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/ecommerce/design/product",
+    "width": 1440,
+    "title": "Editor de producto",
+    "headingWidth": 1069,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/ecommerce/design/product",
+    "width": 720,
+    "title": "Editor de producto",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/ecommerce/design",
+    "width": 360,
+    "title": "Editor visual",
+    "headingWidth": 296,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/ecommerce/design",
+    "width": 768,
+    "title": "Editor visual",
+    "headingWidth": 657,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/ecommerce/design",
+    "width": 1440,
+    "title": "Editor visual",
+    "headingWidth": 1069,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/apps/ecommerce/design",
+    "width": 720,
+    "title": "Editor visual",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/inventory/logistics-board",
+    "width": 360,
+    "title": "Tablero de logística",
+    "headingWidth": 281,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/inventory/logistics-board",
+    "width": 768,
+    "title": "Tablero de logística",
+    "headingWidth": 657,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/inventory/logistics-board",
+    "width": 1440,
+    "title": "Tablero de logística",
+    "headingWidth": 1084,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/inventory/logistics-board",
+    "width": 720,
+    "title": "Tablero de logística",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/logistics/board",
+    "width": 360,
+    "title": "Tablero de logística",
+    "headingWidth": 281,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/logistics/board",
+    "width": 768,
+    "title": "Tablero de logística",
+    "headingWidth": 657,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/logistics/board",
+    "width": 1440,
+    "title": "Tablero de logística",
+    "headingWidth": 1084,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/logistics/board",
+    "width": 720,
+    "title": "Tablero de logística",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/returns/view/return-qa",
+    "width": 360,
+    "title": "Detalle de devolución",
+    "headingWidth": 281,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/returns/view/return-qa",
+    "width": 768,
+    "title": "Detalle de devolución",
+    "headingWidth": 657,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/returns/view/return-qa",
+    "width": 1440,
+    "title": "Detalle de devolución",
+    "headingWidth": 1084,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/returns/view/return-qa",
+    "width": 720,
+    "title": "Detalle de devolución",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/clients/view/client-qa",
+    "width": 360,
+    "title": "Detalle de cliente",
+    "headingWidth": 281,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/clients/view/client-qa",
+    "width": 768,
+    "title": "Detalle de cliente",
+    "headingWidth": 672,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/clients/view/client-qa",
+    "width": 1440,
+    "title": "Detalle de cliente",
+    "headingWidth": 1084,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/clients/view/client-qa",
+    "width": 720,
+    "title": "Detalle de cliente",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/companies/edit/company-qa",
+    "width": 360,
+    "title": "Formulario de empresa",
+    "headingWidth": 281,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/companies/edit/company-qa",
+    "width": 768,
+    "title": "Formulario de empresa",
+    "headingWidth": 672,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/companies/edit/company-qa",
+    "width": 1440,
+    "title": "Formulario de empresa",
+    "headingWidth": 1084,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/companies/edit/company-qa",
+    "width": 720,
+    "title": "Formulario de empresa",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/plans/edit/plan-qa",
+    "width": 360,
+    "title": "Formulario de plan",
+    "headingWidth": 281,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/plans/edit/plan-qa",
+    "width": 768,
+    "title": "Formulario de plan",
+    "headingWidth": 657,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/plans/edit/plan-qa",
+    "width": 1440,
+    "title": "Formulario de plan",
+    "headingWidth": 1069,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/plans/edit/plan-qa",
+    "width": 720,
+    "title": "Formulario de plan",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/dashboard",
+    "width": 360,
+    "title": "Administración de Lumefy",
+    "headingWidth": 281,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/dashboard",
+    "width": 768,
+    "title": "Administración de Lumefy",
+    "headingWidth": 657,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/dashboard",
+    "width": 1440,
+    "title": "Administración de Lumefy",
+    "headingWidth": 1069,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  },
+  {
+    "path": "/admin/dashboard",
+    "width": 720,
+    "title": "Administración de Lumefy",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false,
+    "outside": []
+  }
+]

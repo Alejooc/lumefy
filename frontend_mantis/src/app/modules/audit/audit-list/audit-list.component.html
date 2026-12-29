@@ -1,3 +1,4 @@
+<app-panel-header class="d-print-none" heading="Auditoría"></app-panel-header>
 <div class="row">
   <div class="col-sm-12">
     <div class="card">
@@ -11,6 +12,11 @@
       <!-- Filter Bar -->
       <div class="card-body border-bottom py-2">
         <div class="row align-items-end g-2">
+          <div class="col-12 col-md-4">
+            <label for="audit-search" class="form-label small mb-1">Buscar registro</label>
+            <input id="audit-search" class="form-control form-control-sm" type="search" maxlength="120"
+              [(ngModel)]="search" (keydown.enter)="applyFilters()">
+          </div>
           <div class="col-auto">
             <label class="form-label small mb-1">Acción</label>
             <select aria-label="Acción" class="form-select form-select-sm" [(ngModel)]="filterAction" style="width: 150px;">
@@ -37,7 +43,7 @@
                 <option [value]="u.id">{{ u.full_name }}</option>
               }
             </select>
-            @if (usersLoadError) { <div class="small text-danger mt-1">{{ usersLoadError }} <button class="btn btn-link btn-sm p-0" (click)="loadUsers()">Reintentar</button></div> }
+            @if (usersLoadError) { <div class="small text-danger mt-1">{{ usersLoadError }} <button class="btn p-0" appPanelAction="quiet" (click)="loadUsers()">Reintentar</button></div> }
           </div>
           <div class="col-auto">
             <label class="form-label small mb-1">Desde</label>
@@ -50,11 +56,11 @@
                 style="width: 150px;">
               </div>
               <div class="col-auto">
-                <button class="btn btn-primary btn-sm me-1" (click)="applyFilters()">
+                <button class="btn me-1" appPanelAction="primary" (click)="applyFilters()">
                   <i class="ti ti-filter"></i> Filtrar
                 </button>
                 @if (hasActiveFilters) {
-                  <button class="btn btn-outline-secondary btn-sm" (click)="clearFilters()"
+                  <button class="btn" appPanelAction="secondary" (click)="clearFilters()"
                     >
                     <i class="ti ti-x"></i> Limpiar
                   </button>
@@ -72,12 +78,24 @@
             }
 
             @if (logsLoadError) {
-              <div class="alert alert-danger" role="alert">{{ logsLoadError }} <button class="btn btn-link p-0" (click)="loadLogs()">Reintentar</button></div>
+              <div class="alert alert-danger" role="alert">{{ logsLoadError }} <button class="btn p-0" appPanelAction="quiet" (click)="loadLogs()">Reintentar</button></div>
             }
 
             @if (!isLoading && !logsLoadError && hasLoadedLogs) {
-              <div class="table-responsive">
-                <table class="table table-hover">
+              <div class="d-lg-none">
+                @for (log of logs; track log.id) {
+                  <article class="border rounded p-3 mb-2">
+                    <div class="d-flex flex-wrap justify-content-between gap-2">
+                      <strong>{{ log.entity_type }}</strong><span class="badge" [ngClass]="getBadgeClass(log.action)">{{ log.action }}</span>
+                    </div>
+                    <div class="small text-muted">{{ log.created_at | date:'dd/MM/yyyy HH:mm' }} · {{ log.user?.full_name || log.user_id }}</div>
+                    <div class="text-break"><code>{{ log.entity_id }}</code></div>
+                    <details><summary>Detalles</summary><pre class="text-wrap text-break small">{{ log.details | json }}</pre></details>
+                  </article>
+                } @empty { <p class="text-muted">No se encontraron registros de auditoría.</p> }
+              </div>
+              <div class="table-responsive d-none d-lg-block" tabindex="0" role="region" aria-label="Tabla de auditoría">
+                <table appPanelTable class="table table-hover">
                   <thead>
                     <tr>
                       <th>Fecha</th>
@@ -106,7 +124,7 @@
                         <td><span class="badge" [ngClass]="getBadgeClass(log.action)">{{ log.action }}</span>
                       </td>
                       <td>{{ log.entity_type }}</td>
-                      <td><code>{{ log.entity_id | slice:0:8 }}</code></td>
+                      <td><code class="text-break">{{ log.entity_id }}</code></td>
                       <td>
                         <pre
                         style="max-height: 80px; overflow: auto; font-size: 0.75rem; margin: 0;">{{ log.details | json }}</pre>
@@ -123,6 +141,8 @@
                 </tbody>
               </table>
             </div>
+            <app-panel-pagination [page]="page" [count]="logs.length" [hasNext]="hasNext" [busy]="isLoading"
+              noun="registros" singularNoun="registro" (previous)="changePage(page-1)" (nextPage)="changePage(page+1)" />
           }
         </div>
       </div>

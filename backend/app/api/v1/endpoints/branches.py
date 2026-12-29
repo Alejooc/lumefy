@@ -1,7 +1,8 @@
 from typing import Any, List
+from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from app.api import deps
 from app.core.database import get_db
 from app.models.branch import Branch
@@ -18,6 +19,7 @@ async def read_branches(
     db: AsyncSession = Depends(get_db),
     skip: int = 0,
     limit: int = 100,
+    search: str = "",
     current_user: User = Depends(deps.get_current_user),
 ) -> Any:
     """
@@ -29,9 +31,24 @@ async def read_branches(
          # Actually, better to stick to current_user.company_id for now.
          pass
     
-    query = select(Branch).where(Branch.company_id == current_user.company_id).offset(skip).limit(limit)
+    query = select(Branch).where(Branch.company_id == current_user.company_id)
+    if search.strip():
+        term = "%" + search.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+        query = query.where(or_(Branch.name.ilike(term, escape="\\"), Branch.address.ilike(term, escape="\\"), Branch.phone.ilike(term, escape="\\")))
+    query = query.order_by(Branch.name, Branch.id).offset(skip).limit(limit)
     result = await db.execute(query)
     return result.scalars().all()
+
+@router.get("/{id}", response_model=schemas.Branch)
+async def read_branch(
+    id: UUID,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(deps.get_current_user),
+) -> Any:
+    branch = await db.scalar(select(Branch).where(Branch.id == id, Branch.company_id == current_user.company_id))
+    if not branch:
+        raise HTTPException(status_code=404, detail="Branch not found")
+    return branch
 
 @router.post("/", response_model=schemas.Branch)
 async def create_branch(

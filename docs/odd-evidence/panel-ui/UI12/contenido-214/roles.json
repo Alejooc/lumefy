@@ -1,0 +1,86 @@
+[
+  {
+    "path": "/commerce/seo",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "discard": true,
+    "retry": true
+  },
+  {
+    "path": "/commerce/seo",
+    "role": "GERENCIA",
+    "verified": true,
+    "discard": true,
+    "retry": true
+  },
+  {
+    "path": "/apps/ecommerce/seo",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "discard": true,
+    "retry": true
+  },
+  {
+    "path": "/apps/ecommerce/seo",
+    "role": "GERENCIA",
+    "verified": true,
+    "discard": true,
+    "retry": true
+  },
+  {
+    "path": "/commerce/home",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "discard": true,
+    "retry": true
+  },
+  {
+    "path": "/commerce/home",
+    "role": "GERENCIA",
+    "verified": true,
+    "discard": true,
+    "retry": true
+  },
+  {
+    "path": "/apps/ecommerce/home",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "discard": true,
+    "retry": true
+  },
+  {
+    "path": "/apps/ecommerce/home",
+    "role": "GERENCIA",
+    "verified": true,
+    "discard": true,
+    "retry": true
+  },
+  {
+    "path": "/commerce/home-legacy",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "discard": true,
+    "retry": true
+  },
+  {
+    "path": "/commerce/home-legacy",
+    "role": "GERENCIA",
+    "verified": true,
+    "discard": true,
+    "retry": true
+  },
+  {
+    "path": "/apps/ecommerce/home-legacy",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "discard": true,
+    "retry": true
+  },
+  {
+    "path": "/apps/ecommerce/home-legacy",
+    "role": "GERENCIA",
+    "verified": true,
+    "discard": true,
+    "retry": true
+  }
+]

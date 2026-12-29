@@ -56,6 +56,7 @@ export interface ClientSaleItem {
     id: string;
     created_at: string;
     branch_id: string;
+    branch?: { name: string } | null;
     items?: unknown[];
     status: string;
     total: number;
@@ -73,16 +74,12 @@ export class ClientService {
     private api = inject(ApiService);
 
 
-    getClients(params: ClientListParams = {}): Observable<Client[]> {
-        let query = '';
-        if (params) {
-            query = '?' + new URLSearchParams(params as Record<string, string>).toString();
-        }
-        return this.api.get<Client[]>('/clients' + query);
+    getClients(params: ClientListParams = {}, suppressGlobalError = false): Observable<Client[]> {
+        return this.api.get<Client[]>('/clients', { ...params }, suppressGlobalError);
     }
 
-    getClient(id: string): Observable<Client> {
-        return this.api.get<Client>(`/clients/${id}`);
+    getClient(id: string, suppressError = false): Observable<Client> {
+        return this.api.get<Client>(`/clients/${id}`, undefined, suppressError);
     }
 
     createClient(client: Partial<Client>): Observable<Client> {
@@ -103,7 +100,7 @@ export class ClientService {
     }
 
     registerPayment(id: string, payment: ClientPaymentPayload, key?: string): Observable<ClientStatement> {
-        return this.api.post<ClientStatement>(`/clients/${id}/payments`, payment, key);
+        return this.api.post<ClientStatement>(`/clients/${id}/payments`, payment, key, true);
     }
 
     // Activities
@@ -112,7 +109,7 @@ export class ClientService {
     }
 
     createActivity(id: string, activity: ClientActivity): Observable<ClientActivity> {
-        return this.api.post<ClientActivity>(`/clients/${id}/activities`, activity);
+        return this.api.post<ClientActivity>(`/clients/${id}/activities`, activity, undefined, true);
     }
 
     // Timeline & Stats

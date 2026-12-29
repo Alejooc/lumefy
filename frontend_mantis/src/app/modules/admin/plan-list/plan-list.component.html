@@ -1,18 +1,29 @@
+<app-panel-header class="d-print-none" heading="Planes"></app-panel-header>
 <div class="row">
   <div class="col-sm-12">
     <div class="card">
       <div class="card-header d-flex justify-content-between align-items-center">
         <h5>Gestión de Planes de Suscripción</h5>
-        <button [routerLink]="['/admin/plans/new']" class="btn btn-primary btn-sm">
+        <button [routerLink]="['/admin/plans/new']" class="btn" appPanelAction="primary">
           <i class="ti ti-plus"></i> Nuevo Plan
         </button>
       </div>
       <div class="card-body table-border-style">
         @if (loading) { <div class="text-center py-3" role="status"><div class="spinner-border spinner-border-sm"></div> Cargando planes…</div> }
-        @if (loadError) { <div class="alert alert-danger" role="alert">{{ loadError }} <button class="btn btn-link p-0" (click)="loadPlans()">Reintentar</button></div> }
+        @if (loadError) { <div class="alert alert-danger" role="alert">{{ loadError }} <button class="btn p-0" appPanelAction="quiet" (click)="loadPlans()">Reintentar</button></div> }
         @if (hasLoaded && !loadError) {
-        <div class="table-responsive">
-          <table class="table table-hover plan-table">
+        <div class="d-flex flex-wrap align-items-end gap-2 mb-3" role="search">
+          <div class="flex-grow-1">
+            <label class="form-label" for="plan-search">Buscar planes</label>
+            <input id="plan-search" type="search" class="form-control" placeholder="Nombre o código"
+              [value]="searchTerm" (input)="searchTerm = $any($event.target).value">
+          </div>
+          @if (searchTerm) {
+            <button type="button" class="btn" appPanelAction="secondary" (click)="searchTerm = ''">Limpiar</button>
+          }
+        </div>
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Tabla de planes">
+          <table appPanelTable class="table table-hover plan-table">
             <thead>
               <tr>
                 <th>Nombre</th>
@@ -23,7 +34,7 @@
               </tr>
             </thead>
             <tbody>
-              @for (plan of plans; track plan) {
+              @for (plan of filteredPlans; track plan.id) {
                 <tr class="plan-row">
                   <td data-label="Nombre">{{ plan.name }}</td>
                   <td data-label="Código"><span class="badge bg-secondary">{{ plan.code }}</span></td>
@@ -45,6 +56,9 @@
                 <tr>
                   <td colspan="5" class="text-center">No hay planes registrados</td>
                 </tr>
+              }
+              @if (plans.length && !filteredPlans.length) {
+                <tr><td colspan="5" class="text-center">No hay planes que coincidan con la búsqueda.</td></tr>
               }
             </tbody>
           </table>

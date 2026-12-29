@@ -1,83 +1,64 @@
-<div class="row">
-  <div class="col-sm-12">
-    <div class="card">
-      <div class="card-header d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2">
-        <h5 class="mb-0 text-break">Preparación del pedido #{{ sale?.id | slice:0:8 }}</h5>
-        <button class="btn btn-primary" (click)="finishPicking()" [disabled]="!canFinishPicking || loading">
-          <i class="ti ti-circle-check"></i> Finalizar preparación
-        </button>
-      </div>
-      <div class="card-body">
-        @if (loading) {
-          <div class="text-center">
-            <div class="spinner-border text-primary" role="status"></div>
-          </div>
-        }
-
-        @if (loadError) { <div class="alert alert-danger" role="alert">{{ loadError }} <button class="btn btn-link p-0" (click)="loadSale()">Reintentar</button></div> }
-
-        @if (!loading && sale) {
-          <section class="alert mb-3" [ngClass]="missingUnits ? 'alert-warning' : 'alert-success'" role="status" aria-live="polite">
-            <div class="d-flex flex-wrap justify-content-between gap-2">
-              <strong>Progreso de preparación</strong>
-              <span>{{ preparedUnits }} de {{ requestedUnits }} unidades preparadas</span>
-            </div>
-            @if (missingUnits) { <p class="mb-0 mt-1">Faltan {{ missingUnits }} unidades. Registra todas las cantidades solicitadas para habilitar el cierre.</p> }
-            @else { <p class="mb-0 mt-1">Todas las unidades están listas para empaque.</p> }
-          </section>
-          <div class="d-sm-none d-grid gap-2">
-            @for (item of sale.items; track item) {
-              <article class="border rounded p-3">
-                <div class="fw-semibold text-break">{{ item.product?.name }}</div>
-                <small class="text-muted">{{ item.product?.sku }}</small>
-                <div class="d-flex justify-content-between mt-2"><span>Solicitado</span><strong>{{ item.quantity }}</strong></div>
-                <label class="form-label mt-2" [for]="'picked-' + item.id">Cantidad preparada</label>
-                <input [id]="'picked-' + item.id" type="number" class="form-control" [ngModel]="item.quantity_picked"
-                  (ngModelChange)="updatePickedQuantity(item, $event)" min="0" [max]="item.quantity">
-                <span class="badge mt-2" [ngClass]="{'bg-success': item.quantity_picked >= item.quantity, 'bg-warning': item.quantity_picked < item.quantity}">
-                  {{ item.quantity_picked >= item.quantity ? 'Completo' : 'Pendiente' }}
-                </span>
-              </article>
-            }
-          </div>
-          <div class="table-responsive">
-            <table class="table table-hover d-none d-sm-table">
-              <thead>
-                <tr>
-                  <th>Producto</th>
-                  <th>Solicitado</th>
-                  <th>Preparado</th>
-                  <th>Estado</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (item of sale.items; track item) {
-                  <tr>
-                    <td>
-                      <strong>{{ item.product?.name }}</strong><br>
-                      <small class="text-muted">{{ item.product?.sku }}</small>
-                    </td>
-                    <td>{{ item.quantity }}</td>
-                    <td style="width: 200px;">
-                      <div class="input-group">
-                        <input type="number" class="form-control" [ngModel]="item.quantity_picked"
-                          (ngModelChange)="updatePickedQuantity(item, $event)" min="0"
-                          [max]="item.quantity">
-                        </div>
-                      </td>
-                      <td>
-                        <span class="badge"
-                          [ngClass]="{'bg-success': item.quantity_picked >= item.quantity, 'bg-warning': item.quantity_picked < item.quantity}">
-                          {{ item.quantity_picked >= item.quantity ? 'Completo' : 'Pendiente' }}
-                        </span>
-                      </td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            </div>
-          }
-        </div>
-      </div>
-    </div>
+<app-panel-header class="d-print-none" heading="Preparación del pedido"></app-panel-header>
+<div class="card">
+  <div class="card-header d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2">
+    <h5 class="mb-0 text-break">Preparación del pedido #{{ sale?.id | slice:0:8 }}</h5>
+    <button class="btn" appPanelAction="primary" (click)="finishPicking()" [disabled]="!canFinishPicking || loading">
+      Finalizar preparación
+    </button>
   </div>
+  <div class="card-body">
+    @if (loading) { <p role="status">Cargando preparación…</p> }
+    @if (loadError) {
+      <div class="alert alert-danger" role="alert">{{ loadError }}
+        <button class="btn" appPanelAction="quiet" (click)="loadSale()">Reintentar</button>
+      </div>
+    }
+    @if (!loading && sale) {
+      <section class="alert mb-3" [ngClass]="missingUnits ? 'alert-warning' : 'alert-success'" role="status" aria-live="polite">
+        <div class="d-flex flex-wrap justify-content-between gap-2">
+          <strong>Progreso de preparación</strong><span>{{ preparedUnits }} de {{ requestedUnits }} unidades preparadas</span>
+        </div>
+        @if (missingUnits) { <p class="mb-0 mt-1">Faltan {{ missingUnits }} unidades por guardar.</p> }
+        @else { <p class="mb-0 mt-1">Todas las unidades están listas para empaque.</p> }
+      </section>
+      <div class="panel-toolbar mb-3"><div class="panel-search">
+        <label for="picking-search" class="form-label">Buscar producto</label>
+        <input id="picking-search" type="search" class="form-control" [(ngModel)]="search" placeholder="Nombre o SKU">
+      </div></div>
+      <div class="table-responsive" tabindex="0" role="region" aria-label="Tabla de preparación del pedido">
+        <table appPanelTable class="table table-hover panel-stacked-table">
+          <thead><tr><th>Producto</th><th>Solicitado</th><th>Preparado</th><th>Estado</th><th>Acción</th></tr></thead>
+          <tbody>
+            @for (item of visibleItems; track item.id) {
+              <tr>
+                <td data-label="Producto"><strong>{{ item.product?.name }}</strong><br><small>{{ item.product?.sku }}</small></td>
+                <td data-label="Solicitado">{{ item.quantity }}</td>
+                <td data-label="Preparado">
+                  <label class="visually-hidden" [for]="'picked-' + item.id">Cantidad preparada de {{ item.product?.name }}</label>
+                  <input [id]="'picked-' + item.id" type="number" class="form-control" [ngModel]="draft(item)"
+                    (ngModelChange)="setDraft(item, $event)" min="0" [max]="item.quantity" [disabled]="saving.has(item.id || '')">
+                  @if (draft(item) === null || draft(item)! < 0 || draft(item)! > item.quantity) {
+                    <small class="text-danger">Ingresa una cantidad entre 0 y {{ item.quantity }}.</small>
+                  }
+                  @if (errors.has(item.id || '')) { <small class="text-danger" role="alert">{{ errors.get(item.id || '') }}</small> }
+                </td>
+                <td data-label="Estado">
+                  <span class="badge" [ngClass]="item.quantity_picked >= item.quantity ? 'bg-success' : 'bg-warning'">
+                    {{ item.quantity_picked >= item.quantity ? 'Completo' : 'Pendiente' }}
+                  </span>
+                  @if (isChanged(item)) { <small class="d-block text-muted">Sin guardar</small> }
+                </td>
+                <td data-label="Acción">
+                  <button type="button" class="btn" appPanelAction="secondary" [disabled]="!canSave(item)" (click)="savePickedQuantity(item)">
+                    {{ saving.has(item.id || '') ? 'Guardando…' : 'Guardar cantidad' }}
+                  </button>
+                </td>
+              </tr>
+            }
+            @if (!visibleItems.length) { <tr><td colspan="5" class="text-muted">Sin productos coincidentes.</td></tr> }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>

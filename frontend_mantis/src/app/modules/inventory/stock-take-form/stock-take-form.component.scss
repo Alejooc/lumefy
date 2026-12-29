@@ -9,7 +9,22 @@ input[type="number"].form-control-sm {
     gap: 0.5rem;
 }
 
-@media (max-width: 575.98px) {
+.take-summary {
+    display: grid;
+    grid-template-columns: 2fr repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 1rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: .5rem;
+
+    dt { color: var(--bs-secondary-color); font-size: .8rem; font-weight: 500; }
+    dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+    small { display: block; color: var(--bs-secondary-color); font-weight: 400; }
+}
+
+@media (max-width: 767.98px) {
+    .take-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
     .stock-take-header {
         align-items: flex-start !important;
         flex-direction: column;
@@ -37,6 +52,9 @@ input[type="number"].form-control-sm {
     }
 
     .stock-take-table tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .25rem .75rem;
         border: 1px solid var(--bs-border-color);
         border-radius: 0.5rem;
         margin-bottom: 0.75rem;
@@ -48,6 +66,9 @@ input[type="number"].form-control-sm {
         padding: 0.4rem 0.25rem;
         text-align: left !important;
     }
+
+    .stock-take-table tbody td:first-child,
+    .stock-take-table tbody td[colspan] { grid-column: 1 / -1; }
 
     .stock-take-table tbody td::before {
         content: attr(data-label);

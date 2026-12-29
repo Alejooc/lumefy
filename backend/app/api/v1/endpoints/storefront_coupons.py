@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import List
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -54,6 +54,10 @@ async def _get_company_storefront(
 @router.get("/", response_model=List[schemas.CouponOut])
 async def list_coupons(
     storefront_id: str | None = None,
+    search: str | None = None,
+    enabled: bool | None = None,
+    skip: int = Query(0, ge=0),
+    limit: int | None = Query(None, ge=1, le=101),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(StorefrontPermissionChecker("view_storefront")),
 ):
@@ -63,7 +67,14 @@ async def list_coupons(
     )
     if storefront_id:
         query = query.where(StorefrontCoupon.storefront_id == storefront_id)
-    return (await db.execute(query.order_by(StorefrontCoupon.created_at.desc()))).scalars().all()
+    if search and search.strip():
+        query = query.where(StorefrontCoupon.code.icontains(search.strip(), autoescape=True))
+    if enabled is not None:
+        query = query.where(StorefrontCoupon.is_enabled.is_(enabled))
+    query = query.order_by(StorefrontCoupon.created_at.desc(), StorefrontCoupon.id.desc()).offset(skip)
+    if limit is not None:
+        query = query.limit(limit)
+    return (await db.execute(query)).scalars().all()
 
 
 @router.post("/", response_model=schemas.CouponOut)

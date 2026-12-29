@@ -1,8 +1,11 @@
-import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { PanelTableDirective } from '../../../theme/shared/components/panel-table.directive';
+import { PanelActionDirective } from '../../../theme/shared/components/panel-action.directive';
+import { PanelHeaderComponent } from '../../../theme/shared/components/panel-header.component';
+import { ChangeDetectorRef, Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { forkJoin } from 'rxjs';
-import Swal from 'sweetalert2';
+import { PanelPaginationComponent } from '../../../theme/shared/components/panel-pagination.component';
+import Swal from 'src/app/theme/shared/services/panel-alert';
 
 import { Branch, BranchService } from '../../../core/services/branch.service';
 import { Product, ProductService } from '../../../core/services/product.service';
@@ -13,15 +16,28 @@ import { PermissionService } from '../../../core/services/permission.service';
 @Component({
   selector: 'app-purchase-requests',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [PanelTableDirective, PanelActionDirective, PanelHeaderComponent, PanelPaginationComponent, CommonModule, FormsModule],
   templateUrl: './purchase-requests.component.html'
 })
-export class PurchaseRequestsComponent implements OnInit {
+export class PurchaseRequestsComponent implements OnInit, OnDestroy {
   requests: PurchaseRequest[] = [];
   branches: Branch[] = [];
   products: Product[] = [];
   suppliers: Supplier[] = [];
   loading = false;
+  query = '';
+  status = '';
+  page = 0;
+  readonly pageSize = 25;
+  hasNext = false;
+  loadError = '';
+  catalogError = '';
+  private requestId = 0;
+  private timer?: ReturnType<typeof setTimeout>;
+  private productRequest = 0;
+  private supplierRequest = 0;
+  private readonly productNames = new Map<string,string>();
+  private readonly supplierNames = new Map<string,string>();
   showForm = false;
   quoteRequestId: string | null = null;
   quoteSupplierId = '';
@@ -38,27 +54,71 @@ export class PurchaseRequestsComponent implements OnInit {
 
   get canManageInventory(): boolean { return this.permissions.hasPermission('manage_inventory'); }
 
-  ngOnInit(): void { this.load(); }
+  ngOnInit(): void { this.load(); this.loadCatalogs(); }
+  ngOnDestroy(): void { clearTimeout(this.timer); this.requestId++; this.productRequest++; this.supplierRequest++; }
+
+  search(value: string): void {
+    this.query = value; this.page = 0; this.requestId++;
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.load(), 300);
+  }
+  changePage(page: number): void {
+    if (this.loading || page < 0 || (page > this.page && !this.hasNext)) return;
+    this.page = page; this.load();
+  }
+  filterStatus(): void { this.page = 0; this.load(); }
 
   load(): void {
+    clearTimeout(this.timer);
+    const request = ++this.requestId;
     this.loading = true;
-    forkJoin({
-      requests: this.procurement.listRequests(),
-      branches: this.branchesService.getBranches(),
-      products: this.productsService.getProducts(),
-      suppliers: this.suppliersService.getSuppliers()
-    }).subscribe({
-      next: ({ requests, branches, products, suppliers }) => {
-        this.requests = requests;
-        this.branches = branches;
-        this.products = products.filter(product => product.purchase_ok !== false);
-        this.suppliers = suppliers;
+    this.loadError = '';
+    this.procurement.listRequests(this.query.trim(), this.status, this.page * this.pageSize, this.pageSize + 1).subscribe({
+      next: requests => {
+        if (request !== this.requestId) return;
+        if (!requests.length && this.page > 0) { this.page--; this.load(); return; }
+        this.hasNext = requests.length > this.pageSize;
+        this.requests = requests.slice(0, this.pageSize);
+        for (const item of requests) {
+          for (const line of item.items) if (line.product) this.productNames.set(line.product_id, line.product.name);
+          for (const quote of item.quotes) if (quote.supplier) this.supplierNames.set(quote.supplier_id, quote.supplier.name);
+        }
         this.loading = false;
         this.cdr.detectChanges();
-      }, error: (error) => this.error(error)
+      }, error: () => {
+        if (request !== this.requestId) return;
+        this.loading = false; this.loadError = 'No se pudieron cargar las solicitudes.'; this.cdr.detectChanges();
+      }
     });
   }
 
+  loadCatalogs(): void {
+    this.catalogError = '';
+    this.branchesService.getBranches().subscribe({ next: branches => { this.branches = branches; }, error: () => { this.catalogError = 'No se pudieron cargar las sucursales.'; } });
+    this.searchProducts(''); this.searchSuppliers('');
+  }
+  searchProducts(term: string): void {
+    const request = ++this.productRequest;
+    this.productsService.getProducts(term, 0, 100, true).subscribe({
+      next: products => {
+        if (request !== this.productRequest) return;
+        const selected = this.products.filter(p => this.form.items.some(i => i.product_id === p.id));
+        this.products = [...selected.filter(p => !products.some(n => n.id === p.id)), ...products.filter(p => p.purchase_ok !== false)];
+        for (const p of this.products) this.productNames.set(p.id, p.name);
+      }, error: () => { if (request === this.productRequest) this.catalogError = 'No se pudo cargar el catálogo.'; }
+    });
+  }
+  searchSuppliers(term: string): void {
+    const request = ++this.supplierRequest;
+    this.suppliersService.getSuppliers(term).subscribe({
+      next: suppliers => {
+        if (request !== this.supplierRequest) return;
+        const selected = this.suppliers.filter(s => s.id === this.quoteSupplierId);
+        this.suppliers = [...selected.filter(s => !suppliers.some(n => n.id === s.id)), ...suppliers];
+        for (const s of this.suppliers) this.supplierNames.set(s.id, s.name);
+      }, error: () => { if (request === this.supplierRequest) this.catalogError = 'No se pudieron cargar los proveedores.'; }
+    });
+  }
   addLine(): void { if (this.canManageInventory) this.form.items.push({ product_id: '', quantity: 1 }); }
   removeLine(index: number): void { if (this.canManageInventory) this.form.items.splice(index, 1); }
 
@@ -82,9 +142,13 @@ export class PurchaseRequestsComponent implements OnInit {
 
   changeStatus(request: PurchaseRequest, status: 'SUBMITTED' | 'APPROVED' | 'CANCELLED'): void {
     if (!this.canManageInventory) return;
-    this.loading = true;
-    this.procurement.updateRequestStatus(request.id, status).subscribe({
-      next: () => { this.load(); }, error: (error) => this.error(error)
+    Swal.fire({ title: '¿Actualizar solicitud?', text: 'Se cambiará el estado de la solicitud.',
+      icon: 'question', showCancelButton: true, confirmButtonText: 'Confirmar', cancelButtonText: 'Cancelar' }).then(result => {
+      if (!result.isConfirmed) return;
+      this.loading = true;
+      this.procurement.updateRequestStatus(request.id, status).subscribe({
+        next: () => { this.load(); }, error: (error) => this.error(error)
+      });
     });
   }
 
@@ -125,8 +189,8 @@ export class PurchaseRequestsComponent implements OnInit {
     });
   }
 
-  productName(productId: string): string { return this.products.find(product => product.id === productId)?.name || productId; }
-  supplierName(supplierId: string): string { return this.suppliers.find(supplier => supplier.id === supplierId)?.name || supplierId; }
+  productName(productId: string): string { return this.productNames.get(productId) || productId; }
+  supplierName(supplierId: string): string { return this.supplierNames.get(supplierId) || supplierId; }
 
   private error(error: unknown): void {
     this.loading = false;

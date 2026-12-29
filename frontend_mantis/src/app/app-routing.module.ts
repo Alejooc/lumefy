@@ -9,6 +9,7 @@ import { LandingLayout } from './theme/layouts/landing-layout/landing-layout';
 import { AuthGuard } from './core/auth.guard';
 import { GuestGuard } from './core/guest.guard';
 import { SuperuserGuard } from './core/superuser.guard';
+import { platformReviewGuard } from './core/platform-review.guard';
 import { TenantGuard } from './core/tenant.guard';
 import { PosAccessGuard } from './core/pos-access.guard';
 import { AppAccessGuard } from './core/app-access.guard';
@@ -53,7 +54,8 @@ const routes: Routes = [
   },
   {
     path: 'apps/store',
-    canActivate: [AuthGuard, TenantGuard],
+    canActivate: [AuthGuard, TenantGuard, PermissionGuard],
+    data: { requiredPermission: 'manage_company' },
     loadComponent: () => import('./modules/apps/app-store.component').then((c) => c.AppStoreComponent)
   },
   {
@@ -235,6 +237,8 @@ const routes: Routes = [
       },
       {
         path: 'apps/developers',
+        canActivate: [platformReviewGuard],
+        runGuardsAndResolvers: 'paramsOrQueryParamsChange',
         loadComponent: () => import('./modules/apps/developer-portal.component').then((c) => c.DeveloperPortalComponent)
       },
       {

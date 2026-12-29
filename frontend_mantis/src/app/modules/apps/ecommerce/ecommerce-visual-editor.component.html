@@ -1,3 +1,4 @@
+<app-panel-header class="d-print-none" heading="Editor visual"></app-panel-header>
 <div
   class="visual-editor-shell"
   [class.visual-editor-shell--sidebar-collapsed]="!sidebarOpen"
@@ -52,7 +53,7 @@
           <span class="visual-editor-live-pill" [class.visual-editor-live-pill--draft]="!storefront.is_enabled"><span></span>{{ storefront.is_enabled ? 'Activa' : 'Borrador' }}</span>
         </div>
 
-        <app-ecommerce-editor-page-picker activePage="home" [hasUnsavedChanges]="dirty" />
+        <app-ecommerce-editor-page-picker activePage="home" />
       </div>
 
       <div class="visual-editor-topbar__actions">
@@ -100,7 +101,7 @@
                 <span class="visual-editor-kicker">Página</span>
                 <h5>Página de inicio</h5>
               </div>
-              <button class="visual-editor-panel-close" type="button" (click)="toggleSidebar()" aria-label="Ocultar panel" title="Ocultar panel"><i class="ti ti-layout-sidebar-left-collapse"></i></button>
+              <button class="visual-editor-panel-close" type="button" (click)="toggleSidebar()" aria-label="Ocultar panel" title="Ocultar panel"><i class="ti ti-arrow-bar-left"></i></button>
             </div>
             <div class="visual-editor-rail-group">
               <div class="visual-editor-rail-group__title"><strong>Encabezado</strong><span>Global</span></div>
@@ -143,7 +144,7 @@
 
         <section class="visual-editor-canvas-panel" aria-label="Vista previa de la tienda">
         @if (!sidebarOpen) {
-          <button class="visual-editor-canvas-sidebar-open" type="button" (click)="showSections()"><i class="ti ti-layout-sidebar-left-expand"></i><span>Mostrar secciones</span></button>
+          <button class="visual-editor-canvas-sidebar-open" type="button" (click)="showSections()"><i class="ti ti-arrow-bar-right"></i><span>Mostrar secciones</span></button>
         }
         <div class="visual-editor-canvas-stage">
           <div

@@ -81,7 +81,7 @@ export class DashboardService {
         }
         const queryString = new URLSearchParams(params).toString();
         const url = queryString ? `${this.apiUrl}?${queryString}` : this.apiUrl;
-        return this.http.get<DashboardStats>(url);
+        return this.http.get<DashboardStats>(url, { headers: { 'X-Suppress-Error': 'true' } });
     }
 
     getHealth(): Observable<DashboardHealth> {

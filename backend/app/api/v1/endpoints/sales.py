@@ -180,13 +180,55 @@ async def _validate_sale_relations(db: AsyncSession, sale_in: schemas.SaleCreate
         if item.variant_id and not any(variant.id == item.variant_id for variant in product.variants):
             raise HTTPException(status_code=400, detail=f"La variante no pertenece a '{product.name}'")
 
+def _apply_sale_filters(query, *, company_id, status=None, client_id=None, branch_id=None,
+                        actionable_only=False, storefront_id=None, online_only=False,
+                        payment_status=None, payment_provider=None, search=None):
+    if status:
+        query = query.where(Sale.status == status)
+    if branch_id:
+        query = query.where(Sale.branch_id == branch_id)
+    if actionable_only:
+        query = query.where(Sale.status.notin_([
+            SaleStatus.DRAFT, SaleStatus.QUOTE, SaleStatus.CANCELLED, SaleStatus.COMPLETED
+        ]))
+    if client_id:
+        query = query.where(Sale.client_id == uuid.UUID(str(client_id)))
+    if online_only:
+        query = query.where(Sale.storefront_order.has())
+    if storefront_id:
+        query = query.where(Sale.storefront_order.has(StorefrontOrder.storefront_id == storefront_id))
+    if payment_status:
+        query = query.where(
+            Sale.storefront_order.has(func.lower(StorefrontOrder.payment_status) == payment_status.strip().lower())
+        )
+    if payment_provider:
+        query = query.where(
+            Sale.storefront_order.has(func.lower(StorefrontOrder.payment_provider) == payment_provider.strip().lower())
+        )
+    search_term = (search or "").strip()
+    if search_term:
+        query = query.where(or_(
+            cast(Sale.id, String).istartswith(search_term, autoescape=True),
+            cast(Sale.created_at, String).icontains(search_term, autoescape=True),
+            func.to_char(Sale.created_at, "DD/MM/YYYY").icontains(search_term, autoescape=True),
+            Sale.branch.has(and_(Branch.company_id == company_id, Branch.name.icontains(search_term, autoescape=True))),
+            Sale.client.has(and_(Client.company_id == company_id, Client.name.icontains(search_term, autoescape=True))),
+            Sale.storefront_order.has(and_(or_(StorefrontOrder.company_id == company_id, StorefrontOrder.company_id.is_(None)), or_(
+                StorefrontOrder.customer_name.icontains(search_term, autoescape=True),
+                StorefrontOrder.customer_email.icontains(search_term, autoescape=True),
+            ))),
+        ))
+    return query
+
+
+
 @router.get("/", response_model=List[schemas.SaleSummary])
 async def read_sales(
     db: AsyncSession = Depends(get_db),
     skip: int = 0,
     limit: int = 100,
     status: str = None,
-    client_id: str = None,
+    client_id: uuid.UUID | None = None,
     branch_id: uuid.UUID | None = None,
     actionable_only: bool = False,
     storefront_id: uuid.UUID | None = None,
@@ -206,44 +248,11 @@ async def read_sales(
         selectinload(Sale.storefront_order).selectinload(StorefrontOrder.storefront),
     ).where(
         Sale.company_id == current_user.company_id
-    ).offset(skip).limit(limit).order_by(Sale.created_at.desc())
+    ).offset(skip).limit(limit).order_by(Sale.created_at.desc(), Sale.id.desc())
          
-    if status:
-        query = query.where(Sale.status == status)
-    if branch_id:
-        query = query.where(Sale.branch_id == branch_id)
-    if actionable_only:
-        query = query.where(Sale.status.notin_([
-            SaleStatus.DRAFT, SaleStatus.QUOTE, SaleStatus.CANCELLED, SaleStatus.COMPLETED
-        ]))
-    if client_id:
-        query = query.where(Sale.client_id == uuid.UUID(client_id))
-    if online_only:
-        query = query.where(Sale.storefront_order.has())
-    if storefront_id:
-        query = query.where(Sale.storefront_order.has(StorefrontOrder.storefront_id == storefront_id))
-    if payment_status:
-        query = query.where(
-            Sale.storefront_order.has(func.lower(StorefrontOrder.payment_status) == payment_status.strip().lower())
-        )
-    if payment_provider:
-        query = query.where(
-            Sale.storefront_order.has(func.lower(StorefrontOrder.payment_provider) == payment_provider.strip().lower())
-        )
-    search_term = (search or "").strip()
-    if search_term:
-        pattern = f"%{search_term}%"
-        query = query.where(or_(
-            cast(Sale.id, String).ilike(f"{search_term}%"),
-            cast(Sale.created_at, String).ilike(pattern),
-            func.to_char(Sale.created_at, "DD/MM/YYYY").ilike(pattern),
-            Sale.branch.has(Branch.name.ilike(pattern)),
-            Sale.client.has(and_(Client.company_id == current_user.company_id, Client.name.ilike(pattern))),
-            Sale.storefront_order.has(or_(
-                StorefrontOrder.customer_name.ilike(pattern),
-                StorefrontOrder.customer_email.ilike(pattern),
-            )),
-        ))
+    query = _apply_sale_filters(query, company_id=current_user.company_id, status=status, client_id=client_id,
+        branch_id=branch_id, actionable_only=actionable_only, storefront_id=storefront_id, online_only=online_only,
+        payment_status=payment_status, payment_provider=payment_provider, search=search)
         
     result = await db.execute(query)
     sales = result.scalars().all()
@@ -260,6 +269,9 @@ async def export_sales(
     online_only: bool = False,
     payment_status: str | None = None,
     payment_provider: str | None = None,
+    branch_id: uuid.UUID | None = None,
+    actionable_only: bool = False,
+    search: str | None = Query(default=None, max_length=120),
     current_user: User = Depends(PermissionChecker("view_sales")),
 ) -> Any:
     """Export sales to Excel or CSV."""
@@ -270,26 +282,15 @@ async def export_sales(
         selectinload(Sale.user),
         selectinload(Sale.branch),
         selectinload(Sale.storefront_order).selectinload(StorefrontOrder.storefront),
-    ).where(Sale.company_id == current_user.company_id).order_by(Sale.created_at.desc())
+    ).where(Sale.company_id == current_user.company_id).order_by(Sale.created_at.desc(), Sale.id.desc())
 
-    if status:
-        query = query.where(Sale.status == status)
     if date_from:
         query = query.where(Sale.created_at >= datetime.fromisoformat(date_from))
     if date_to:
         query = query.where(Sale.created_at <= datetime.fromisoformat(date_to))
-    if online_only:
-        query = query.where(Sale.storefront_order.has())
-    if storefront_id:
-        query = query.where(Sale.storefront_order.has(StorefrontOrder.storefront_id == storefront_id))
-    if payment_status:
-        query = query.where(
-            Sale.storefront_order.has(func.lower(StorefrontOrder.payment_status) == payment_status.strip().lower())
-        )
-    if payment_provider:
-        query = query.where(
-            Sale.storefront_order.has(func.lower(StorefrontOrder.payment_provider) == payment_provider.strip().lower())
-        )
+    query = _apply_sale_filters(query, company_id=current_user.company_id, status=status, branch_id=branch_id,
+        actionable_only=actionable_only, storefront_id=storefront_id, online_only=online_only,
+        payment_status=payment_status, payment_provider=payment_provider, search=search)
 
     result = await db.execute(query)
     sales = result.scalars().all()
@@ -309,13 +310,13 @@ async def export_sales(
     rows = []
     for s in sales:
         rows.append({
-            "order_number": s.order_number or "",
+            "order_number": str(s.id),
             "created_at": s.created_at.strftime("%Y-%m-%d %H:%M") if s.created_at else "",
-            "client_name": s.client.name if s.client else "Consumidor Final",
+            "client_name": s.client.name if s.client else (s.storefront_order.customer_name if s.storefront_order else "Consumidor Final"),
             "branch_name": s.branch.name if s.branch else "",
-            "status": s.status or "",
+            "status": s.status.value if s.status else "",
             "subtotal": float(s.subtotal) if s.subtotal else 0,
-            "tax_amount": float(s.tax_amount) if s.tax_amount else 0,
+            "tax_amount": float(s.tax or 0),
             "total": float(s.total) if s.total else 0,
             "user_name": s.user.full_name if s.user else "",
         })

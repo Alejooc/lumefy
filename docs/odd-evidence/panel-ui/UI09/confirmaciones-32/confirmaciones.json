@@ -1,0 +1,12 @@
+{
+  "widths": [
+    360,
+    768,
+    1440
+  ],
+  "safeFocus": true,
+  "focusTrapped": true,
+  "focusReturned": true,
+  "cancelWrites": 0,
+  "confirmWrites": 1
+}

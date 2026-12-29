@@ -1,0 +1,72 @@
+{
+  "verified": true,
+  "results": [
+    {
+      "role": "ADMINISTRADOR",
+      "types": [
+        "SALE",
+        "PURCHASE"
+      ],
+      "post": true,
+      "cancel": true,
+      "payment": true,
+      "validation": true,
+      "search": true,
+      "pagination": true
+    },
+    {
+      "role": "GERENCIA",
+      "types": [
+        "SALE",
+        "PURCHASE"
+      ],
+      "post": true,
+      "cancel": true,
+      "payment": true,
+      "validation": true,
+      "search": true,
+      "pagination": true
+    },
+    {
+      "role": "SUPERVISOR",
+      "types": [
+        "SALE"
+      ],
+      "post": true,
+      "cancel": true,
+      "payment": true,
+      "validation": true,
+      "search": true,
+      "pagination": true
+    },
+    {
+      "role": "LOGISTICA",
+      "types": [
+        "SALE"
+      ],
+      "post": true,
+      "cancel": true,
+      "payment": true,
+      "validation": true,
+      "search": true,
+      "pagination": true
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "types": [
+        "PURCHASE"
+      ],
+      "post": true,
+      "cancel": true,
+      "payment": true,
+      "validation": true,
+      "search": true,
+      "pagination": true
+    }
+  ],
+  "widths": [
+    360,
+    768,
+    1440
+  ]
+}

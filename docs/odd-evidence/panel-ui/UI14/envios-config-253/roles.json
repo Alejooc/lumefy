@@ -1,0 +1,91 @@
+{
+  "verified": true,
+  "results": [
+    {
+      "path": "/commerce/logistics",
+      "role": "ADMINISTRADOR",
+      "allowed": true,
+      "search": true,
+      "pagination": true,
+      "tabs": true,
+      "create": true
+    },
+    {
+      "path": "/commerce/logistics",
+      "role": "GERENCIA",
+      "allowed": true,
+      "search": true,
+      "pagination": true,
+      "tabs": true,
+      "create": true
+    },
+    {
+      "path": "/commerce/logistics",
+      "role": "CAJA",
+      "allowed": false
+    },
+    {
+      "path": "/commerce/logistics",
+      "role": "SUPERVISOR",
+      "allowed": false
+    },
+    {
+      "path": "/commerce/logistics",
+      "role": "LOGISTICA",
+      "allowed": false
+    },
+    {
+      "path": "/commerce/logistics",
+      "role": "REPORTES",
+      "allowed": false
+    },
+    {
+      "path": "/commerce/logistics",
+      "role": "SIN_PERMISOS",
+      "allowed": false
+    },
+    {
+      "path": "/apps/ecommerce/logistics",
+      "role": "ADMINISTRADOR",
+      "allowed": true,
+      "search": true,
+      "pagination": true,
+      "tabs": true,
+      "create": true
+    },
+    {
+      "path": "/apps/ecommerce/logistics",
+      "role": "GERENCIA",
+      "allowed": true,
+      "search": true,
+      "pagination": true,
+      "tabs": true,
+      "create": true
+    },
+    {
+      "path": "/apps/ecommerce/logistics",
+      "role": "CAJA",
+      "allowed": false
+    },
+    {
+      "path": "/apps/ecommerce/logistics",
+      "role": "SUPERVISOR",
+      "allowed": false
+    },
+    {
+      "path": "/apps/ecommerce/logistics",
+      "role": "LOGISTICA",
+      "allowed": false
+    },
+    {
+      "path": "/apps/ecommerce/logistics",
+      "role": "REPORTES",
+      "allowed": false
+    },
+    {
+      "path": "/apps/ecommerce/logistics",
+      "role": "SIN_PERMISOS",
+      "allowed": false
+    }
+  ]
+}

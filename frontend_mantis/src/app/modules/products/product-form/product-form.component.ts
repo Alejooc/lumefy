@@ -1,3 +1,4 @@
+import { PanelTableDirective } from '../../../theme/shared/components/panel-table.directive';
 import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, FormArray, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -6,9 +7,11 @@ import { ApiService } from '../../../core/services/api.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { productImageUrl } from '../../../core/services/product.service';
 import { SharedModule } from '../../../theme/shared/shared.module';
+import { PanelHeaderComponent } from '../../../theme/shared/components/panel-header.component';
+import { PanelFormActionsDirective } from '../../../theme/shared/components/panel-layout.directives';
 import { RichTextEditorComponent } from '../../../theme/shared/components/rich-text-editor/rich-text-editor.component';
 import { CategoryService, Category } from '../../categories/category.service';
-import Swal from 'sweetalert2';
+import Swal from 'src/app/theme/shared/services/panel-alert';
 
 interface Brand { id: string; name: string; }
 interface UnitOfMeasure { id: string; name: string; abbreviation?: string; }
@@ -55,7 +58,7 @@ interface PricingSources {
 @Component({
     selector: 'app-product-form',
     standalone: true,
-    imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, SharedModule, RichTextEditorComponent],
+    imports: [PanelTableDirective, CommonModule, FormsModule, ReactiveFormsModule, RouterModule, SharedModule, RichTextEditorComponent, PanelHeaderComponent, PanelFormActionsDirective],
     templateUrl: './product-form.component.html',
     styleUrls: ['./product-form.component.scss']
 })
@@ -450,21 +453,41 @@ export class ProductFormComponent implements OnInit, OnDestroy {
             size: [''],
             weight: [null]
         }));
+        this.variants.markAsDirty();
     }
 
-    removeVariant(index: number) {
-        const variant = this.variants.at(index).value;
+    removingVariant = false;
+    async removeVariant(index: number) {
+        if (this.removingVariant || !this.variants.at(index)) return;
+        const control = this.variants.at(index);
+        const variant = control.value;
         if (variant.id && this.productId) {
-            // Delete from server
-            this.api.delete(`/products/${this.productId}/variants/${variant.id}`).subscribe({
+            const productId = this.productId;
+            this.removingVariant = true;
+            const result = await Swal.fire({
+                title: '¿Eliminar variante?',
+                text: `Se eliminará la variante ${variant.name || ''} del producto.`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Eliminar variante',
+                cancelButtonText: 'Cancelar'
+            });
+            if (!result.isConfirmed || this.productId !== productId) { this.removingVariant = false; return; }
+            this.api.delete(`/products/${productId}/variants/${variant.id}`).subscribe({
                 next: () => {
-                    this.variants.removeAt(index);
+                    const currentIndex = this.variants.controls.indexOf(control);
+                    if (currentIndex >= 0) this.variants.removeAt(currentIndex);
+                    this.removingVariant = false;
                     this.cdr.detectChanges();
                 },
-                error: () => Swal.fire('Error', 'No se pudo eliminar la variante', 'error')
+                error: () => {
+                    this.removingVariant = false;
+                    Swal.fire('Error', 'No se pudo eliminar la variante', 'error');
+                }
             });
         } else {
             this.variants.removeAt(index);
+            this.variants.markAsDirty();
         }
     }
 
@@ -472,6 +495,13 @@ export class ProductFormComponent implements OnInit, OnDestroy {
 
     setTab(tab: string) {
         this.activeTab = tab;
+    }
+
+    focusInvalidSection(path: string[]) {
+        const key = path[0];
+        this.activeTab = key === 'variants' ? 'variants' :
+            ['price', 'cost', 'tax_rate', 'track_inventory', 'tracking_type', 'min_stock',
+                'weight', 'volume', 'unit_of_measure_id', 'purchase_uom_id'].includes(key) ? 'inventory' : 'general';
     }
 
     loadPricingSources() {

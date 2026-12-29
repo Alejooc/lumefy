@@ -1,0 +1,42 @@
+[
+  {
+    "path": "/commerce/products",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "search": true,
+    "pagination": true,
+    "crossPageSelection": true,
+    "retry": true,
+    "cancel": true
+  },
+  {
+    "path": "/commerce/products",
+    "role": "GERENCIA",
+    "verified": true,
+    "search": true,
+    "pagination": true,
+    "crossPageSelection": true,
+    "retry": true,
+    "cancel": true
+  },
+  {
+    "path": "/apps/ecommerce/products",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "search": true,
+    "pagination": true,
+    "crossPageSelection": true,
+    "retry": true,
+    "cancel": true
+  },
+  {
+    "path": "/apps/ecommerce/products",
+    "role": "GERENCIA",
+    "verified": true,
+    "search": true,
+    "pagination": true,
+    "crossPageSelection": true,
+    "retry": true,
+    "cancel": true
+  }
+]

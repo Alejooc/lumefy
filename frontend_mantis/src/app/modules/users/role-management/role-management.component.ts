@@ -28,6 +28,17 @@ export class RoleManagementComponent implements OnInit {
   private router = inject(Router);
 
   roles: Role[] = [];
+  roleSearch = '';
+  rolePage = 0;
+  readonly rolePageSize = 10;
+  get filteredRoles(): Role[] {
+    const term = this.roleSearch.trim().toLocaleLowerCase();
+    return this.roles.filter(role => !term || [role.name, role.description || ''].join(' ').toLocaleLowerCase().includes(term));
+  }
+  get visibleRoles(): Role[] { return this.filteredRoles.slice(this.rolePage * this.rolePageSize, (this.rolePage + 1) * this.rolePageSize); }
+  get rolePages(): number { return Math.max(1, Math.ceil(this.filteredRoles.length / this.rolePageSize)); }
+  filterRoles(event: Event): void { this.roleSearch = (event.target as HTMLInputElement).value; this.rolePage = 0; }
+  changeRolePage(delta: number): void { this.rolePage = Math.min(this.rolePages - 1, Math.max(0, this.rolePage + delta)); }
   loading = false;
   loadError = '';
   hasLoaded = false;
@@ -91,6 +102,7 @@ export class RoleManagementComponent implements OnInit {
     this.userService.getRoles().subscribe({
       next: (roles) => {
         this.roles = roles;
+        this.rolePage = Math.min(this.rolePage, this.rolePages - 1);
         this.hasLoaded = true;
         this.loading = false;
       },
@@ -116,6 +128,7 @@ export class RoleManagementComponent implements OnInit {
       description: role.description || ''
     });
     this.clearPermissionChecks();
+    document.getElementById('panel-role-management-name')?.focus();
 
     if (role.permissions?.['all']) {
       this.selectAllPermissions(true);

@@ -1,7 +1,9 @@
+import { PanelActionDirective } from '../../theme/shared/components/panel-action.directive';
+import { PanelHeaderComponent } from '../../theme/shared/components/panel-header.component';
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Subscription } from 'rxjs';
+import { forkJoin, Subscription } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
 
 import { Opportunity, OpportunityService, OpportunityStage } from '../../core/services/opportunity.service';
@@ -11,7 +13,7 @@ import { CardComponent } from '../../theme/shared/components/card/card.component
 @Component({
   selector: 'app-crm-pipeline',
   standalone: true,
-  imports: [CommonModule, FormsModule, CardComponent],
+  imports: [PanelActionDirective, PanelHeaderComponent, CommonModule, FormsModule, CardComponent],
   templateUrl: './crm-pipeline.component.html'
 })
 export class CrmPipelineComponent implements OnInit, OnDestroy {
@@ -28,6 +30,12 @@ export class CrmPipelineComponent implements OnInit, OnDestroy {
   hasLoaded = false;
   creating = false;
   opportunities: Opportunity[] = [];
+  search = '';
+  private appliedSearch = '';
+  readonly pageSize = 25;
+  pages: Record<OpportunityStage, number> = { NEW: 0, QUALIFIED: 0, PROPOSAL: 0, WON: 0, LOST: 0 };
+  hasNext: Partial<Record<OpportunityStage, boolean>> = {};
+  mobileStage: OpportunityStage = 'NEW';
   lead = this.emptyLead();
   readonly stages: Array<{ key: OpportunityStage; label: string }> = [
     { key: 'NEW', label: 'Nuevo' },
@@ -44,20 +52,37 @@ export class CrmPipelineComponent implements OnInit, OnDestroy {
     this.loadRequest?.unsubscribe();
     this.loading = true;
     this.loadError = '';
-    this.loadRequest = this.opportunitiesService.list().subscribe({
-      next: (items) => { this.opportunities = items; this.hasLoaded = true; this.loading = false; },
+    this.loadRequest = forkJoin(this.stages.map(stage =>
+      this.opportunitiesService.list(stage.key, this.appliedSearch, this.pages[stage.key] * this.pageSize, this.pageSize + 1)
+    )).subscribe({
+      next: (groups) => {
+        this.opportunities = groups.flatMap((items, index) => {
+          this.hasNext[this.stages[index].key] = items.length > this.pageSize;
+          return items.slice(0, this.pageSize);
+        });
+        this.hasLoaded = true; this.loading = false;
+      },
       error: () => { this.loading = false; this.loadError = 'No se pudo cargar el pipeline comercial.'; }
     });
+  }
+  searchOpportunities(): void {
+    this.appliedSearch = this.search.trim();
+    for (const stage of this.stages) this.pages[stage.key] = 0;
+    this.load();
+  }
+  changePage(stage: OpportunityStage, delta: number): void {
+    if (this.loading || this.pages[stage] + delta < 0 || (delta > 0 && !this.hasNext[stage])) return;
+    this.pages[stage] += delta; this.load();
   }
 
   create(): void {
     if (!this.lead.name.trim()) return;
     this.creating = true;
     this.opportunitiesService.create({ ...this.lead, name: this.lead.name.trim() }).subscribe({
-      next: (item) => {
-        this.opportunities.unshift(item);
+      next: () => {
         this.lead = this.emptyLead();
         this.creating = false;
+        this.searchOpportunities();
       },
       error: (error) => { this.creating = false; this.swal.error('Error', error?.error?.detail || 'No se pudo crear la oportunidad.'); }
     });
@@ -72,7 +97,7 @@ export class CrmPipelineComponent implements OnInit, OnDestroy {
       payload.lost_reason = reason.trim();
     }
     this.opportunitiesService.update(opportunity.id, payload).subscribe({
-      next: (updated) => Object.assign(opportunity, updated),
+      next: () => { this.pages[stage] = 0; this.load(); },
       error: (error) => this.swal.error('Error', error?.error?.detail || 'No se pudo actualizar la oportunidad.')
     });
   }

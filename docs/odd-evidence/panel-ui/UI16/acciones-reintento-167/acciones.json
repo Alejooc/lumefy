@@ -1,0 +1,50 @@
+[
+  {
+    "path": "/apps/store",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Ir a la tienda de apps",
+      "Desarrolladores",
+      "Explorar apps",
+      "Volver al panel",
+      "Mis apps · 1",
+      "Todas las apps\n1",
+      "Operaciones\n1",
+      "Conoce el proceso",
+      "Explorar",
+      "Instaladas",
+      "Conexiones",
+      "Actualizar catálogo",
+      "Ver detalles",
+      "Volver al panel"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/installed/:slug",
+    "role": "ADMINISTRADOR",
+    "links": [],
+    "other": [
+      "Volver a la tienda de aplicaciones",
+      "Actualizar",
+      "Ver JSON avanzado",
+      "Actualizar facturación",
+      "Actualizar eventos"
+    ],
+    "errors": []
+  },
+  {
+    "path": "/apps/installed/:slug",
+    "role": "GERENCIA",
+    "links": [],
+    "other": [
+      "Volver a la tienda de aplicaciones",
+      "Actualizar",
+      "Ver JSON avanzado",
+      "Actualizar facturación",
+      "Actualizar eventos"
+    ],
+    "errors": []
+  }
+]

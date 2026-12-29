@@ -1,0 +1,88 @@
+{
+  "verified": true,
+  "results": [
+    {
+      "path": "/purchasing/suppliers/view/:id",
+      "role": "ADMINISTRADOR",
+      "allowed": true,
+      "visited": [
+        "statement",
+        "products",
+        "purchases",
+        "connections"
+      ],
+      "verified": true,
+      "readOnly": false,
+      "manage": true,
+      "search": true,
+      "paymentRecovery": true
+    },
+    {
+      "path": "/purchasing/suppliers/view/:id",
+      "role": "GERENCIA",
+      "allowed": true,
+      "visited": [
+        "statement",
+        "products",
+        "purchases",
+        "connections"
+      ],
+      "verified": true,
+      "readOnly": false,
+      "manage": true,
+      "search": true,
+      "paymentRecovery": true
+    },
+    {
+      "path": "/purchasing/suppliers/view/:id",
+      "role": "CAJA",
+      "allowed": true,
+      "visited": [],
+      "verified": true,
+      "readOnly": true,
+      "manage": false,
+      "search": false,
+      "paymentRecovery": false
+    },
+    {
+      "path": "/purchasing/suppliers/view/:id",
+      "role": "SUPERVISOR",
+      "allowed": true,
+      "visited": [],
+      "verified": true,
+      "readOnly": true,
+      "manage": false,
+      "search": false,
+      "paymentRecovery": false
+    },
+    {
+      "role": "LOGISTICA",
+      "allowed": false
+    },
+    {
+      "path": "/purchasing/suppliers/view/:id",
+      "role": "INVENTARIO_COMPRAS",
+      "allowed": true,
+      "visited": [
+        "statement",
+        "products",
+        "purchases"
+      ],
+      "verified": true,
+      "readOnly": false,
+      "manage": true,
+      "search": true,
+      "paymentRecovery": true
+    },
+    {
+      "role": "REPORTES",
+      "allowed": false
+    },
+    {
+      "role": "SIN_PERMISOS",
+      "allowed": false
+    }
+  ],
+  "search": true,
+  "paymentRecovery": true
+}

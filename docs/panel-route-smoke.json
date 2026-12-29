@@ -8,7 +8,7 @@
       ],
       "path": "/dashboard/default",
       "tag": "app-default",
-      "text": 194,
+      "text": 240,
       "overflow": false,
       "apiPaths": [
         "/api/v1/apps/availability",
@@ -52,8 +52,8 @@
           },
           "table": null,
           "title": {
-            "left": 52,
-            "width": 259
+            "left": 32,
+            "width": 296
           }
         },
         "720": {
@@ -81,8 +81,8 @@
           },
           "table": null,
           "title": {
-            "left": 60,
-            "width": 298.84375
+            "left": 32,
+            "width": 656
           }
         },
         "768": {
@@ -110,8 +110,8 @@
           },
           "table": null,
           "title": {
-            "left": 76,
-            "width": 298.84375
+            "left": 48,
+            "width": 672
           }
         },
         "1440": {
@@ -139,8 +139,8 @@
           },
           "table": null,
           "title": {
-            "left": 336,
-            "width": 298.84375
+            "left": 308,
+            "width": 292.5625
           }
         }
       },
@@ -181,7 +181,7 @@
       "role": "platform",
       "path": "/admin/dashboard",
       "tag": "app-admin-dashboard",
-      "text": 812,
+      "text": 877,
       "overflow": false,
       "apiPaths": [
         "/api/v1/admin/billing",
@@ -255,7 +255,7 @@
           "table": null,
           "title": {
             "left": 32,
-            "width": 353.125
+            "width": 641
           }
         },
         "768": {
@@ -284,7 +284,7 @@
           "table": null,
           "title": {
             "left": 48,
-            "width": 353.125
+            "width": 657
           }
         },
         "1440": {
@@ -296,24 +296,24 @@
           "contentMarginLeft": "260px",
           "container": {
             "left": 260,
-            "width": 1180
+            "width": 1165
           },
           "codedContent": {
             "left": 260,
-            "width": 1180
+            "width": 1165
           },
           "page": {
             "left": 308,
-            "width": 1084
+            "width": 1069
           },
           "card": {
             "left": 308,
-            "width": 253
+            "width": 249.25
           },
           "table": null,
           "title": {
             "left": 308,
-            "width": 353.125
+            "width": 334.828125
           }
         }
       },
@@ -354,7 +354,7 @@
       "role": "platform",
       "path": "/admin/companies",
       "tag": "app-company-list",
-      "text": 291,
+      "text": 300,
       "overflow": false,
       "apiPaths": [
         "/api/v1/admin/companies",
@@ -399,7 +399,10 @@
             "left": 0,
             "width": 0
           },
-          "title": null
+          "title": {
+            "left": 32,
+            "width": 281
+          }
         },
         "720": {
           "viewport": 720,
@@ -428,7 +431,10 @@
             "left": 0,
             "width": 0
           },
-          "title": null
+          "title": {
+            "left": 32,
+            "width": 641
+          }
         },
         "768": {
           "viewport": 768,
@@ -457,7 +463,10 @@
             "left": 0,
             "width": 0
           },
-          "title": null
+          "title": {
+            "left": 48,
+            "width": 657
+          }
         },
         "1440": {
           "viewport": 1440,
@@ -486,7 +495,10 @@
             "left": 329,
             "width": 1042
           },
-          "title": null
+          "title": {
+            "left": 308,
+            "width": 128.265625
+          }
         }
       },
       "touchTargets": {
@@ -526,7 +538,7 @@
       "role": "platform",
       "path": "/admin/plans",
       "tag": "app-plan-list",
-      "text": 69,
+      "text": 76,
       "overflow": false,
       "apiPaths": [
         "/api/v1/notifications/unread",
@@ -572,8 +584,8 @@
             "width": 262
           },
           "title": {
-            "left": 49,
-            "width": 170.328125
+            "left": 32,
+            "width": 296
           }
         },
         "720": {
@@ -604,8 +616,8 @@
             "width": 622
           },
           "title": {
-            "left": 49,
-            "width": 244.96875
+            "left": 32,
+            "width": 656
           }
         },
         "768": {
@@ -636,8 +648,8 @@
             "width": 630
           },
           "title": {
-            "left": 69,
-            "width": 244.96875
+            "left": 48,
+            "width": 672
           }
         },
         "1440": {
@@ -668,8 +680,8 @@
             "width": 1042
           },
           "title": {
-            "left": 329,
-            "width": 244.96875
+            "left": 308,
+            "width": 86.078125
           }
         }
       },
@@ -710,7 +722,7 @@
       "role": "platform",
       "path": "/admin/billing",
       "tag": "app-admin-billing",
-      "text": 627,
+      "text": 418,
       "overflow": false,
       "apiPaths": [
         "/api/v1/admin/billing",
@@ -738,24 +750,24 @@
           "contentMarginLeft": "0px",
           "container": {
             "left": 0,
-            "width": 345
+            "width": 360
           },
           "codedContent": {
             "left": 0,
-            "width": 345
+            "width": 360
           },
           "page": {
             "left": 32,
-            "width": 281
+            "width": 296
           },
           "card": {
             "left": 32,
-            "width": 281
+            "width": 296
           },
           "table": null,
           "title": {
             "left": 32,
-            "width": 281
+            "width": 296
           }
         },
         "720": {
@@ -767,24 +779,24 @@
           "contentMarginLeft": "0px",
           "container": {
             "left": 0,
-            "width": 705
+            "width": 720
           },
           "codedContent": {
             "left": 0,
-            "width": 705
+            "width": 720
           },
           "page": {
             "left": 32,
-            "width": 641
+            "width": 656
           },
           "card": {
             "left": 32,
-            "width": 641
+            "width": 656
           },
           "table": null,
           "title": {
             "left": 32,
-            "width": 532.296875
+            "width": 656
           }
         },
         "768": {
@@ -796,24 +808,24 @@
           "contentMarginLeft": "0px",
           "container": {
             "left": 0,
-            "width": 753
+            "width": 768
           },
           "codedContent": {
             "left": 0,
-            "width": 753
+            "width": 768
           },
           "page": {
             "left": 48,
-            "width": 657
+            "width": 672
           },
           "card": {
             "left": 48,
-            "width": 657
+            "width": 672
           },
           "table": null,
           "title": {
             "left": 48,
-            "width": 532.296875
+            "width": 672
           }
         },
         "1440": {
@@ -825,24 +837,24 @@
           "contentMarginLeft": "260px",
           "container": {
             "left": 260,
-            "width": 1165
+            "width": 1180
           },
           "codedContent": {
             "left": 260,
-            "width": 1165
+            "width": 1180
           },
           "page": {
             "left": 308,
-            "width": 1069
+            "width": 1084
           },
           "card": {
             "left": 308,
-            "width": 345.65625
+            "width": 1084
           },
           "table": null,
           "title": {
             "left": 308,
-            "width": 532.296875
+            "width": 294.3125
           }
         }
       },
@@ -883,7 +895,7 @@
       "role": "platform",
       "path": "/admin/settings",
       "tag": "app-admin-settings",
-      "text": 332,
+      "text": 325,
       "overflow": false,
       "apiPaths": [
         "/api/v1/admin/settings",
@@ -926,8 +938,8 @@
           },
           "table": null,
           "title": {
-            "left": 49,
-            "width": 247
+            "left": 32,
+            "width": 281
           }
         },
         "720": {
@@ -955,8 +967,8 @@
           },
           "table": null,
           "title": {
-            "left": 49,
-            "width": 607
+            "left": 32,
+            "width": 641
           }
         },
         "768": {
@@ -968,24 +980,24 @@
           "contentMarginLeft": "0px",
           "container": {
             "left": 0,
-            "width": 753
+            "width": 768
           },
           "codedContent": {
             "left": 0,
-            "width": 753
+            "width": 768
           },
           "page": {
             "left": 48,
-            "width": 657
+            "width": 672
           },
           "card": {
             "left": 48,
-            "width": 657
+            "width": 672
           },
           "table": null,
           "title": {
-            "left": 69,
-            "width": 615
+            "left": 48,
+            "width": 672
           }
         },
         "1440": {
@@ -1013,8 +1025,8 @@
           },
           "table": null,
           "title": {
-            "left": 329,
-            "width": 1042
+            "left": 308,
+            "width": 253.453125
           }
         }
       },
@@ -1055,7 +1067,7 @@
       "role": "platform",
       "path": "/admin/landing-cms",
       "tag": "app-landing-cms",
-      "text": 174,
+      "text": 179,
       "overflow": false,
       "apiPaths": [
         "/api/v1/notifications/unread",
@@ -1098,8 +1110,8 @@
           },
           "table": null,
           "title": {
-            "left": 49,
-            "width": 105.6875
+            "left": 32,
+            "width": 281
           }
         },
         "720": {
@@ -1127,8 +1139,8 @@
           },
           "table": null,
           "title": {
-            "left": 49,
-            "width": 147.796875
+            "left": 32,
+            "width": 641
           }
         },
         "768": {
@@ -1156,8 +1168,8 @@
           },
           "table": null,
           "title": {
-            "left": 69,
-            "width": 147.796875
+            "left": 48,
+            "width": 672
           }
         },
         "1440": {
@@ -1185,8 +1197,8 @@
           },
           "table": null,
           "title": {
-            "left": 329,
-            "width": 147.796875
+            "left": 308,
+            "width": 308.359375
           }
         }
       },
@@ -1227,7 +1239,7 @@
       "role": "platform",
       "path": "/admin/users",
       "tag": "app-admin-user-list",
-      "text": 116,
+      "text": 152,
       "overflow": false,
       "apiPaths": [
         "/api/v1/admin/users",
@@ -1273,8 +1285,8 @@
             "width": 262
           },
           "title": {
-            "left": 49,
-            "width": 199.34375
+            "left": 32,
+            "width": 296
           }
         },
         "720": {
@@ -1305,8 +1317,8 @@
             "width": 622
           },
           "title": {
-            "left": 49,
-            "width": 199.34375
+            "left": 32,
+            "width": 656
           }
         },
         "768": {
@@ -1337,8 +1349,8 @@
             "width": 630
           },
           "title": {
-            "left": 499.65625,
-            "width": 199.34375
+            "left": 48,
+            "width": 672
           }
         },
         "1440": {
@@ -1369,8 +1381,8 @@
             "width": 1042
           },
           "title": {
-            "left": 803.65625,
-            "width": 199.34375
+            "left": 308,
+            "width": 295.8125
           }
         }
       },
@@ -1411,7 +1423,7 @@
       "role": "platform",
       "path": "/settings/health",
       "tag": "app-system-health",
-      "text": 461,
+      "text": 480,
       "overflow": false,
       "apiPaths": [
         "/api/v1/notifications/unread",
@@ -1455,8 +1467,8 @@
           },
           "table": null,
           "title": {
-            "left": 54.59375,
-            "width": 235.796875
+            "left": 32,
+            "width": 281
           }
         },
         "720": {
@@ -1484,8 +1496,8 @@
           },
           "table": null,
           "title": {
-            "left": 234.59375,
-            "width": 235.796875
+            "left": 32,
+            "width": 641
           }
         },
         "768": {
@@ -1514,7 +1526,7 @@
           "table": null,
           "title": {
             "left": 48,
-            "width": 235.796875
+            "width": 657
           }
         },
         "1440": {
@@ -1543,7 +1555,7 @@
           "table": null,
           "title": {
             "left": 308,
-            "width": 235.796875
+            "width": 241.0625
           }
         }
       },
@@ -1584,7 +1596,7 @@
       "role": "platform",
       "path": "/settings/database",
       "tag": "app-database-stats",
-      "text": 66,
+      "text": 96,
       "overflow": false,
       "apiPaths": [
         "/api/v1/notifications/unread",
@@ -1630,8 +1642,8 @@
             "width": 294
           },
           "title": {
-            "left": 49,
-            "width": 166.515625
+            "left": 32,
+            "width": 296
           }
         },
         "720": {
@@ -1662,8 +1674,8 @@
             "width": 654
           },
           "title": {
-            "left": 49,
-            "width": 199.359375
+            "left": 32,
+            "width": 656
           }
         },
         "768": {
@@ -1694,8 +1706,8 @@
             "width": 670
           },
           "title": {
-            "left": 69,
-            "width": 199.359375
+            "left": 48,
+            "width": 672
           }
         },
         "1440": {
@@ -1726,8 +1738,8 @@
             "width": 1082
           },
           "title": {
-            "left": 329,
-            "width": 199.359375
+            "left": 308,
+            "width": 378.09375
           }
         }
       },
@@ -1768,7 +1780,7 @@
       "role": "platform",
       "path": "/admin/notifications/templates",
       "tag": "app-notification-templates",
-      "text": 148,
+      "text": 175,
       "overflow": false,
       "apiPaths": [
         "/api/v1/admin/notifications/templates",
@@ -1811,8 +1823,8 @@
           },
           "table": null,
           "title": {
-            "left": 49,
-            "width": 196.828125
+            "left": 32,
+            "width": 296
           }
         },
         "720": {
@@ -1840,8 +1852,8 @@
           },
           "table": null,
           "title": {
-            "left": 49,
-            "width": 196.828125
+            "left": 32,
+            "width": 656
           }
         },
         "768": {
@@ -1869,8 +1881,8 @@
           },
           "table": null,
           "title": {
-            "left": 69,
-            "width": 196.828125
+            "left": 48,
+            "width": 672
           }
         },
         "1440": {
@@ -1898,8 +1910,8 @@
           },
           "table": null,
           "title": {
-            "left": 329,
-            "width": 196.828125
+            "left": 308,
+            "width": 310.09375
           }
         }
       },
@@ -1940,9 +1952,10 @@
       "role": "platform",
       "path": "/admin/notifications/send",
       "tag": "app-send-notification",
-      "text": 232,
+      "text": 556,
       "overflow": false,
       "apiPaths": [
+        "/api/v1/admin/notifications/history",
         "/api/v1/admin/users",
         "/api/v1/notifications/unread",
         "/api/v1/system/broadcast"
@@ -1983,8 +1996,8 @@
           },
           "table": null,
           "title": {
-            "left": 49,
-            "width": 247
+            "left": 32,
+            "width": 281
           }
         },
         "720": {
@@ -2012,8 +2025,8 @@
           },
           "table": null,
           "title": {
-            "left": 49,
-            "width": 607
+            "left": 32,
+            "width": 641
           }
         },
         "768": {
@@ -2025,24 +2038,24 @@
           "contentMarginLeft": "0px",
           "container": {
             "left": 0,
-            "width": 768
+            "width": 753
           },
           "codedContent": {
             "left": 0,
-            "width": 768
+            "width": 753
           },
           "page": {
             "left": 48,
-            "width": 672
+            "width": 657
           },
           "card": {
             "left": 48,
-            "width": 672
+            "width": 657
           },
           "table": null,
           "title": {
-            "left": 69,
-            "width": 630
+            "left": 48,
+            "width": 657
           }
         },
         "1440": {
@@ -2054,24 +2067,24 @@
           "contentMarginLeft": "260px",
           "container": {
             "left": 260,
-            "width": 1180
+            "width": 1165
           },
           "codedContent": {
             "left": 260,
-            "width": 1180
+            "width": 1165
           },
           "page": {
             "left": 308,
-            "width": 1084
+            "width": 1069
           },
           "card": {
             "left": 308,
-            "width": 1084
+            "width": 1069
           },
           "table": null,
           "title": {
-            "left": 329,
-            "width": 1042
+            "left": 308,
+            "width": 237.203125
           }
         }
       },
@@ -2142,24 +2155,24 @@
           "contentMarginLeft": "0px",
           "container": {
             "left": 0,
-            "width": 345
+            "width": 360
           },
           "codedContent": {
             "left": 0,
-            "width": 345
+            "width": 360
           },
           "page": {
             "left": 32,
-            "width": 281
+            "width": 296
           },
           "card": {
             "left": 32,
-            "width": 281
+            "width": 296
           },
           "table": null,
           "title": {
-            "left": 49,
-            "width": 75.171875
+            "left": 32,
+            "width": 296
           }
         },
         "720": {
@@ -2187,8 +2200,8 @@
           },
           "table": null,
           "title": {
-            "left": 49,
-            "width": 75.171875
+            "left": 32,
+            "width": 656
           }
         },
         "768": {
@@ -2216,8 +2229,8 @@
           },
           "table": null,
           "title": {
-            "left": 69,
-            "width": 75.171875
+            "left": 48,
+            "width": 672
           }
         },
         "1440": {
@@ -2245,8 +2258,8 @@
           },
           "table": null,
           "title": {
-            "left": 329,
-            "width": 75.171875
+            "left": 308,
+            "width": 132.15625
           }
         }
       },
@@ -2289,7 +2302,7 @@
       ],
       "path": "/categories",
       "tag": "app-category-list",
-      "text": 40,
+      "text": 51,
       "overflow": false,
       "apiPaths": [
         "/api/v1/apps/availability",
@@ -2336,8 +2349,8 @@
             "width": 254
           },
           "title": {
-            "left": 49,
-            "width": 78.5625
+            "left": 32,
+            "width": 296
           }
         },
         "720": {
@@ -2368,8 +2381,8 @@
             "width": 614
           },
           "title": {
-            "left": 49,
-            "width": 78.5625
+            "left": 32,
+            "width": 656
           }
         },
         "768": {
@@ -2400,8 +2413,8 @@
             "width": 630
           },
           "title": {
-            "left": 69,
-            "width": 78.5625
+            "left": 48,
+            "width": 672
           }
         },
         "1440": {
@@ -2432,8 +2445,8 @@
             "width": 1042
           },
           "title": {
-            "left": 329,
-            "width": 78.5625
+            "left": 308,
+            "width": 137.71875
           }
         }
       },
@@ -2523,8 +2536,8 @@
             "width": 262
           },
           "title": {
-            "left": 49,
-            "width": 52.40625
+            "left": 32,
+            "width": 296
           }
         },
         "720": {
@@ -2555,8 +2568,8 @@
             "width": 622
           },
           "title": {
-            "left": 49,
-            "width": 52.40625
+            "left": 32,
+            "width": 656
           }
         },
         "768": {
@@ -2587,8 +2600,8 @@
             "width": 630
           },
           "title": {
-            "left": 69,
-            "width": 52.40625
+            "left": 48,
+            "width": 672
           }
         },
         "1440": {
@@ -2619,8 +2632,8 @@
             "width": 1042
           },
           "title": {
-            "left": 329,
-            "width": 52.40625
+            "left": 308,
+            "width": 92.3125
           }
         }
       },
@@ -2710,8 +2723,8 @@
             "width": 262
           },
           "title": {
-            "left": 49,
-            "width": 146.96875
+            "left": 32,
+            "width": 296
           }
         },
         "720": {
@@ -2742,8 +2755,8 @@
             "width": 622
           },
           "title": {
-            "left": 49,
-            "width": 146.96875
+            "left": 32,
+            "width": 656
           }
         },
         "768": {
@@ -2774,8 +2787,8 @@
             "width": 630
           },
           "title": {
-            "left": 69,
-            "width": 146.96875
+            "left": 48,
+            "width": 672
           }
         },
         "1440": {
@@ -2806,8 +2819,8 @@
             "width": 1042
           },
           "title": {
-            "left": 329,
-            "width": 146.96875
+            "left": 308,
+            "width": 259.703125
           }
         }
       },
@@ -2850,7 +2863,7 @@
       ],
       "path": "/inventory",
       "tag": "app-inventory-list",
-      "text": 423,
+      "text": 455,
       "overflow": false,
       "apiPaths": [
         "/api/v1/apps/availability",
@@ -2901,8 +2914,8 @@
             "width": 0
           },
           "title": {
-            "left": 49,
-            "width": 72.640625
+            "left": 32,
+            "width": 281
           }
         },
         "720": {
@@ -2933,8 +2946,8 @@
             "width": 0
           },
           "title": {
-            "left": 49,
-            "width": 72.640625
+            "left": 32,
+            "width": 656
           }
         },
         "768": {
@@ -2965,8 +2978,8 @@
             "width": 0
           },
           "title": {
-            "left": 69,
-            "width": 72.640625
+            "left": 48,
+            "width": 672
           }
         },
         "1440": {
@@ -2997,8 +3010,8 @@
             "width": 1042
           },
           "title": {
-            "left": 329,
-            "width": 72.640625
+            "left": 308,
+            "width": 126.8125
           }
         }
       },
@@ -3041,7 +3054,7 @@
       ],
       "path": "/inventory/lots",
       "tag": "app-inventory-lots",
-      "text": 112,
+      "text": 137,
       "overflow": false,
       "apiPaths": [
         "/api/v1/apps/availability",
@@ -3086,8 +3099,8 @@
           },
           "table": null,
           "title": {
-            "left": 49,
-            "width": 114.078125
+            "left": 32,
+            "width": 296
           }
         },
         "720": {
@@ -3115,8 +3128,8 @@
           },
           "table": null,
           "title": {
-            "left": 49,
-            "width": 114.078125
+            "left": 32,
+            "width": 656
           }
         },
         "768": {
@@ -3144,8 +3157,8 @@
           },
           "table": null,
           "title": {
-            "left": 69,
-            "width": 114.078125
+            "left": 48,
+            "width": 672
           }
         },
         "1440": {
@@ -3173,8 +3186,8 @@
           },
           "table": null,
           "title": {
-            "left": 329,
-            "width": 114.078125
+            "left": 308,
+            "width": 320.890625
           }
         }
       },
@@ -3291,7 +3304,7 @@
           },
           "title": {
             "left": 32,
-            "width": 209.4375
+            "width": 296
           }
         },
         "720": {
@@ -3323,7 +3336,7 @@
           },
           "title": {
             "left": 32,
-            "width": 381.359375
+            "width": 656
           }
         },
         "768": {
@@ -3355,7 +3368,7 @@
           },
           "title": {
             "left": 48,
-            "width": 381.359375
+            "width": 672
           }
         },
         "1440": {
@@ -3387,7 +3400,7 @@
           },
           "title": {
             "left": 308,
-            "width": 381.359375
+            "width": 296.515625
           }
         }
       },
@@ -3430,7 +3443,7 @@
       ],
       "path": "/inventory/transfers",
       "tag": "app-inventory-transfers",
-      "text": 151,
+      "text": 161,
       "overflow": false,
       "apiPaths": [
         "/api/v1/apps/availability",
@@ -3479,8 +3492,8 @@
             "width": 0
           },
           "title": {
-            "left": 49,
-            "width": 262
+            "left": 32,
+            "width": 296
           }
         },
         "720": {
@@ -3511,8 +3524,8 @@
             "width": 0
           },
           "title": {
-            "left": 49,
-            "width": 356.71875
+            "left": 32,
+            "width": 656
           }
         },
         "768": {
@@ -3543,8 +3556,8 @@
             "width": 0
           },
           "title": {
-            "left": 69,
-            "width": 356.71875
+            "left": 48,
+            "width": 672
           }
         },
         "1440": {
@@ -3575,8 +3588,8 @@
             "width": 1042
           },
           "title": {
-            "left": 329,
-            "width": 356.71875
+            "left": 308,
+            "width": 124.4375
           }
         }
       },
@@ -3619,7 +3632,7 @@
       ],
       "path": "/inventory/stock-take",
       "tag": "app-stock-take-list",
-      "text": 171,
+      "text": 193,
       "overflow": false,
       "apiPaths": [
         "/api/v1/apps/availability",
@@ -3667,8 +3680,8 @@
             "width": 254
           },
           "title": {
-            "left": 49,
-            "width": 138.234375
+            "left": 32,
+            "width": 296
           }
         },
         "720": {
@@ -3699,8 +3712,8 @@
             "width": 614
           },
           "title": {
-            "left": 49,
-            "width": 138.234375
+            "left": 32,
+            "width": 656
           }
         },
         "768": {
@@ -3731,8 +3744,8 @@
             "width": 630
           },
           "title": {
-            "left": 69,
-            "width": 138.234375
+            "left": 48,
+            "width": 672
           }
         },
         "1440": {
@@ -3763,8 +3776,8 @@
             "width": 1042
           },
           "title": {
-            "left": 329,
-            "width": 138.234375
+            "left": 308,
+            "width": 279.34375
           }
         }
       },
@@ -3867,8 +3880,8 @@
             "width": 262
           },
           "title": {
-            "left": 49,
-            "width": 92.09375
+            "left": 32,
+            "width": 296
           }
         },
         "720": {
@@ -3899,8 +3912,8 @@
             "width": 622
           },
           "title": {
-            "left": 49,
-            "width": 92.09375
+            "left": 32,
+            "width": 656
           }
         },
         "768": {
@@ -3931,8 +3944,8 @@
             "width": 630
           },
           "title": {
-            "left": 69,
-            "width": 92.09375
+            "left": 48,
+            "width": 672
           }
         },
         "1440": {
@@ -3963,8 +3976,8 @@
             "width": 1042
           },
           "title": {
-            "left": 329,
-            "width": 92.09375
+            "left": 308,
+            "width": 161.953125
           }
         }
       },
@@ -3980,14 +3993,26 @@
           "examples": []
         },
         "768": {
-          "smallCount": 0,
+          "smallCount": 1,
           "counts": {
             "button": 0,
-            "buttonLink": 0,
+            "buttonLink": 1,
             "navigation": 0,
             "textLink": 0
           },
-          "examples": []
+          "examples": [
+            {
+              "category": "buttonLink",
+              "tag": "a",
+              "text": "Nuevo proveedor",
+              "width": 170,
+              "height": 40,
+              "path": "/purchasing/suppliers/add",
+              "minHeight": "40px",
+              "heightStyle": "40px",
+              "classes": "btn btn-primary"
+            }
+          ]
         }
       },
       "mobileOverflow": false,
@@ -4008,7 +4033,7 @@
       ],
       "path": "/purchasing/requests",
       "tag": "app-purchase-requests",
-      "text": 82,
+      "text": 104,
       "overflow": false,
       "apiPaths": [
         "/api/v1/apps/availability",
@@ -4055,8 +4080,8 @@
           },
           "table": null,
           "title": {
-            "left": 49,
-            "width": 162.90625
+            "left": 32,
+            "width": 296
           }
         },
         "720": {
@@ -4084,8 +4109,8 @@
           },
           "table": null,
           "title": {
-            "left": 49,
-            "width": 270.3125
+            "left": 32,
+            "width": 656
           }
         },
         "768": {
@@ -4113,8 +4138,8 @@
           },
           "table": null,
           "title": {
-            "left": 69,
-            "width": 270.3125
+            "left": 48,
+            "width": 672
           }
         },
         "1440": {
@@ -4142,8 +4167,8 @@
           },
           "table": null,
           "title": {
-            "left": 329,
-            "width": 270.3125
+            "left": 308,
+            "width": 284.046875
           }
         }
       },
@@ -4186,7 +4211,7 @@
       ],
       "path": "/purchasing/orders",
       "tag": "app-purchase-list",
-      "text": 397,
+      "text": 415,
       "overflow": false,
       "apiPaths": [
         "/api/v1/apps/availability",
@@ -4241,7 +4266,10 @@
             "left": 0,
             "width": 0
           },
-          "title": null
+          "title": {
+            "left": 32,
+            "width": 296
+          }
         },
         "720": {
           "viewport": 720,
@@ -4270,7 +4298,10 @@
             "left": 0,
             "width": 0
           },
-          "title": null
+          "title": {
+            "left": 32,
+            "width": 656
+          }
         },
         "768": {
           "viewport": 768,
@@ -4299,7 +4330,10 @@
             "left": 0,
             "width": 0
           },
-          "title": null
+          "title": {
+            "left": 48,
+            "width": 672
+          }
         },
         "1440": {
           "viewport": 1440,
@@ -4328,7 +4362,10 @@
             "left": 329,
             "width": 1042
           },
-          "title": null
+          "title": {
+            "left": 308,
+            "width": 251.09375
+          }
         }
       },
       "touchTargets": {
@@ -4371,7 +4408,7 @@
       ],
       "path": "/purchasing/pricelists",
       "tag": "app-pricelist-list",
-      "text": 76,
+      "text": 94,
       "overflow": false,
       "apiPaths": [
         "/api/v1/apps/availability",
@@ -4418,8 +4455,8 @@
             "width": 262
           },
           "title": {
-            "left": 49,
-            "width": 99.421875
+            "left": 32,
+            "width": 296
           }
         },
         "720": {
@@ -4450,8 +4487,8 @@
             "width": 622
           },
           "title": {
-            "left": 49,
-            "width": 125.046875
+            "left": 32,
+            "width": 656
           }
         },
         "768": {
@@ -4482,8 +4519,8 @@
             "width": 630
           },
           "title": {
-            "left": 69,
-            "width": 125.046875
+            "left": 48,
+            "width": 672
           }
         },
         "1440": {
@@ -4514,8 +4551,8 @@
             "width": 1042
           },
           "title": {
-            "left": 329,
-            "width": 125.046875
+            "left": 308,
+            "width": 216.859375
           }
         }
       },
@@ -4558,7 +4595,7 @@
       ],
       "path": "/manufacturing",
       "tag": "app-manufacturing",
-      "text": 374,
+      "text": 576,
       "overflow": false,
       "apiPaths": [
         "/api/v1/apps/availability",
@@ -4606,8 +4643,8 @@
           },
           "table": null,
           "title": {
-            "left": 49,
-            "width": 83.609375
+            "left": 32,
+            "width": 281
           }
         },
         "720": {
@@ -4635,8 +4672,8 @@
           },
           "table": null,
           "title": {
-            "left": 49,
-            "width": 83.609375
+            "left": 32,
+            "width": 641
           }
         },
         "768": {
@@ -4664,8 +4701,8 @@
           },
           "table": null,
           "title": {
-            "left": 69,
-            "width": 83.609375
+            "left": 48,
+            "width": 657
           }
         },
         "1440": {
@@ -4693,8 +4730,8 @@
           },
           "table": null,
           "title": {
-            "left": 329,
-            "width": 83.609375
+            "left": 308,
+            "width": 147.015625
           }
         }
       },
@@ -4740,7 +4777,7 @@
       ],
       "path": "/pos",
       "tag": "app-pos",
-      "text": 150,
+      "text": 166,
       "overflow": false,
       "apiPaths": [
         "/api/v1/branches",
@@ -4759,7 +4796,11 @@
           "backgroundInert": true,
           "wrapsForward": true,
           "wrapsBackward": true,
-          "closed": true
+          "closed": true,
+          "closeState": {
+            "shown": false,
+            "active": "<button _ngcontent-ng-c3073812770=\"\" title=\"Cierre del dia\" aria-label=\"Ver cierre del día\" class=\"btn btn-sm btn-outline-dark\"><i _ngcontent-ng-c3073812770=\"\" class=\"ti ti-chart-bar me-1\"></i>Cierre </button>"
+          }
         },
         "sessionsManager": {
           "labelled": true,
@@ -4801,8 +4842,8 @@
             "width": 0
           },
           "title": {
-            "left": 0,
-            "width": 0
+            "left": 16,
+            "width": 328
           }
         },
         "720": {
@@ -4818,8 +4859,8 @@
           "card": null,
           "table": null,
           "title": {
-            "left": 0,
-            "width": 0
+            "left": 16,
+            "width": 688
           }
         },
         "768": {
@@ -4835,8 +4876,8 @@
           "card": null,
           "table": null,
           "title": {
-            "left": 0,
-            "width": 0
+            "left": 16,
+            "width": 136.359375
           }
         },
         "1440": {
@@ -4852,8 +4893,8 @@
           "card": null,
           "table": null,
           "title": {
-            "left": 1346.9375,
-            "width": 60.0625
+            "left": 16,
+            "width": 136.359375
           }
         }
       },
@@ -4899,7 +4940,7 @@
       ],
       "path": "/sales",
       "tag": "app-sales-list",
-      "text": 515,
+      "text": 180,
       "overflow": false,
       "apiPaths": [
         "/api/v1/apps/availability",
@@ -4939,24 +4980,24 @@
           "contentMarginLeft": "0px",
           "container": {
             "left": 0,
-            "width": 345
+            "width": 360
           },
           "codedContent": {
             "left": 0,
-            "width": 345
+            "width": 360
           },
           "page": {
             "left": 32,
-            "width": 281
+            "width": 296
           },
           "card": {
             "left": 32,
-            "width": 281
+            "width": 296
           },
           "table": null,
           "title": {
-            "left": 49,
-            "width": 93.765625
+            "left": 32,
+            "width": 296
           }
         },
         "720": {
@@ -4984,8 +5025,8 @@
           },
           "table": null,
           "title": {
-            "left": 49,
-            "width": 127.0625
+            "left": 32,
+            "width": 656
           }
         },
         "768": {
@@ -5013,8 +5054,8 @@
           },
           "table": null,
           "title": {
-            "left": 69,
-            "width": 159.671875
+            "left": 48,
+            "width": 672
           }
         },
         "1440": {
@@ -5042,8 +5083,8 @@
           },
           "table": null,
           "title": {
-            "left": 329,
-            "width": 159.671875
+            "left": 308,
+            "width": 335.4375
           }
         }
       },
@@ -5133,8 +5174,8 @@
           },
           "table": null,
           "title": {
-            "left": 49,
-            "width": 98.84375
+            "left": 32,
+            "width": 296
           }
         },
         "720": {
@@ -5162,8 +5203,8 @@
           },
           "table": null,
           "title": {
-            "left": 49,
-            "width": 98.84375
+            "left": 32,
+            "width": 656
           }
         },
         "768": {
@@ -5191,8 +5232,8 @@
           },
           "table": null,
           "title": {
-            "left": 69,
-            "width": 98.84375
+            "left": 48,
+            "width": 672
           }
         },
         "1440": {
@@ -5220,8 +5261,8 @@
           },
           "table": null,
           "title": {
-            "left": 329,
-            "width": 98.84375
+            "left": 308,
+            "width": 173.65625
           }
         }
       },
@@ -5267,12 +5308,13 @@
       ],
       "path": "/invoices",
       "tag": "app-invoice-list",
-      "text": 402,
+      "text": 544,
       "overflow": false,
       "apiPaths": [
         "/api/v1/apps/availability",
         "/api/v1/invoices",
         "/api/v1/notifications/unread",
+        "/api/v1/sales",
         "/api/v1/system/broadcast"
       ],
       "interaction": null,
@@ -5311,8 +5353,8 @@
           },
           "table": null,
           "title": {
-            "left": 49,
-            "width": 247
+            "left": 32,
+            "width": 281
           }
         },
         "720": {
@@ -5340,8 +5382,8 @@
           },
           "table": null,
           "title": {
-            "left": 49,
-            "width": 607
+            "left": 32,
+            "width": 641
           }
         },
         "768": {
@@ -5353,24 +5395,24 @@
           "contentMarginLeft": "0px",
           "container": {
             "left": 0,
-            "width": 768
+            "width": 753
           },
           "codedContent": {
             "left": 0,
-            "width": 768
+            "width": 753
           },
           "page": {
             "left": 48,
-            "width": 672
+            "width": 657
           },
           "card": {
             "left": 48,
-            "width": 672
+            "width": 657
           },
           "table": null,
           "title": {
-            "left": 69,
-            "width": 630
+            "left": 48,
+            "width": 657
           }
         },
         "1440": {
@@ -5398,8 +5440,8 @@
           },
           "table": null,
           "title": {
-            "left": 329,
-            "width": 1042
+            "left": 308,
+            "width": 228.65625
           }
         }
       },
@@ -5445,7 +5487,7 @@
       ],
       "path": "/logistics/board",
       "tag": "app-logistics-board",
-      "text": 158,
+      "text": 170,
       "overflow": false,
       "apiPaths": [
         "/api/v1/apps/availability",
@@ -5488,7 +5530,7 @@
           "table": null,
           "title": {
             "left": 32,
-            "width": 201.375
+            "width": 281
           }
         },
         "720": {
@@ -5514,7 +5556,7 @@
           "table": null,
           "title": {
             "left": 32,
-            "width": 333.28125
+            "width": 641
           }
         },
         "768": {
@@ -5540,7 +5582,7 @@
           "table": null,
           "title": {
             "left": 48,
-            "width": 333.28125
+            "width": 657
           }
         },
         "1440": {
@@ -5566,7 +5608,7 @@
           "table": null,
           "title": {
             "left": 308,
-            "width": 333.28125
+            "width": 246.875
           }
         }
       },
@@ -5612,7 +5654,7 @@
       ],
       "path": "/logistics/picking",
       "tag": "app-picking-list",
-      "text": 74,
+      "text": 64,
       "overflow": false,
       "apiPaths": [
         "/api/v1/apps/availability",
@@ -5659,8 +5701,8 @@
             "width": 262
           },
           "title": {
-            "left": 49,
-            "width": 262
+            "left": 32,
+            "width": 296
           }
         },
         "720": {
@@ -5691,8 +5733,8 @@
             "width": 622
           },
           "title": {
-            "left": 49,
-            "width": 622
+            "left": 32,
+            "width": 656
           }
         },
         "768": {
@@ -5723,8 +5765,8 @@
             "width": 630
           },
           "title": {
-            "left": 69,
-            "width": 630
+            "left": 48,
+            "width": 672
           }
         },
         "1440": {
@@ -5755,8 +5797,8 @@
             "width": 1042
           },
           "title": {
-            "left": 329,
-            "width": 1042
+            "left": 308,
+            "width": 302.03125
           }
         }
       },
@@ -5802,7 +5844,7 @@
       ],
       "path": "/logistics/package-types",
       "tag": "app-package-types",
-      "text": 70,
+      "text": 87,
       "overflow": false,
       "apiPaths": [
         "/api/v1/apps/availability",
@@ -5859,7 +5901,7 @@
           "table": null,
           "title": {
             "left": 32,
-            "width": 160.796875
+            "width": 296
           }
         },
         "720": {
@@ -5888,7 +5930,7 @@
           "table": null,
           "title": {
             "left": 32,
-            "width": 166.125
+            "width": 656
           }
         },
         "768": {
@@ -5917,7 +5959,7 @@
           "table": null,
           "title": {
             "left": 48,
-            "width": 166.125
+            "width": 672
           }
         },
         "1440": {
@@ -5946,7 +5988,7 @@
           "table": null,
           "title": {
             "left": 308,
-            "width": 166.125
+            "width": 218.546875
           }
         }
       },
@@ -5989,7 +6031,7 @@
       ],
       "path": "/reports",
       "tag": "app-reports",
-      "text": 415,
+      "text": 336,
       "overflow": false,
       "apiPaths": [
         "/api/v1/apps/availability",
@@ -6044,8 +6086,8 @@
             "width": 239
           },
           "title": {
-            "left": 49,
-            "width": 162.171875
+            "left": 32,
+            "width": 281
           }
         },
         "720": {
@@ -6076,8 +6118,8 @@
             "width": 599
           },
           "title": {
-            "left": 49,
-            "width": 162.171875
+            "left": 32,
+            "width": 641
           }
         },
         "768": {
@@ -6108,8 +6150,8 @@
             "width": 388
           },
           "title": {
-            "left": 69,
-            "width": 162.171875
+            "left": 48,
+            "width": 657
           }
         },
         "1440": {
@@ -6140,8 +6182,8 @@
             "width": 662.65625
           },
           "title": {
-            "left": 329,
-            "width": 162.171875
+            "left": 308,
+            "width": 112.65625
           }
         }
       },
@@ -6235,8 +6277,8 @@
           },
           "table": null,
           "title": {
-            "left": 52,
-            "width": 241
+            "left": 32,
+            "width": 281
           }
         },
         "720": {
@@ -6264,8 +6306,8 @@
           },
           "table": null,
           "title": {
-            "left": 52.15625,
-            "width": 600.6875
+            "left": 32,
+            "width": 641
           }
         },
         "768": {
@@ -6293,8 +6335,8 @@
           },
           "table": null,
           "title": {
-            "left": 69.5,
-            "width": 230.828125
+            "left": 48,
+            "width": 657
           }
         },
         "1440": {
@@ -6322,8 +6364,8 @@
           },
           "table": null,
           "title": {
-            "left": 340,
-            "width": 594.609375
+            "left": 308,
+            "width": 201.390625
           }
         }
       },
@@ -6473,7 +6515,7 @@
           "table": null,
           "title": {
             "left": 48,
-            "width": 651.375
+            "width": 657
           }
         },
         "1440": {
@@ -6502,7 +6544,7 @@
           "table": null,
           "title": {
             "left": 308,
-            "width": 651.375
+            "width": 99.390625
           }
         }
       },
@@ -6679,7 +6721,7 @@
           "table": null,
           "title": {
             "left": 308,
-            "width": 696.53125
+            "width": 157.265625
           }
         }
       },
@@ -6768,8 +6810,8 @@
           },
           "table": null,
           "title": {
-            "left": 52,
-            "width": 241
+            "left": 32,
+            "width": 281
           }
         },
         "720": {
@@ -6797,8 +6839,8 @@
           },
           "table": null,
           "title": {
-            "left": 53.59375,
-            "width": 612.8125
+            "left": 32,
+            "width": 656
           }
         },
         "768": {
@@ -6826,8 +6868,8 @@
           },
           "table": null,
           "title": {
-            "left": 71.03125,
-            "width": 451.9375
+            "left": 48,
+            "width": 672
           }
         },
         "1440": {
@@ -6855,8 +6897,8 @@
           },
           "table": null,
           "title": {
-            "left": 340,
-            "width": 720
+            "left": 308,
+            "width": 284.890625
           }
         }
       },
@@ -6900,7 +6942,7 @@
       ],
       "path": "/apps/ecommerce/branding",
       "tag": "app-ecommerce-branding",
-      "text": 321,
+      "text": 341,
       "overflow": false,
       "apiPaths": [
         "/api/v1/apps/availability",
@@ -6974,7 +7016,7 @@
           "table": null,
           "title": {
             "left": 32,
-            "width": 650.609375
+            "width": 656
           }
         },
         "768": {
@@ -7003,7 +7045,7 @@
           "table": null,
           "title": {
             "left": 48,
-            "width": 650.609375
+            "width": 672
           }
         },
         "1440": {
@@ -7032,7 +7074,7 @@
           "table": null,
           "title": {
             "left": 308,
-            "width": 650.609375
+            "width": 241.84375
           }
         }
       },
@@ -7076,7 +7118,7 @@
       ],
       "path": "/apps/ecommerce/design",
       "tag": "app-ecommerce-visual-editor",
-      "text": 566,
+      "text": 484,
       "overflow": false,
       "apiPaths": [
         "/api/v1/apps/availability",
@@ -7123,8 +7165,8 @@
           "card": null,
           "table": null,
           "title": {
-            "left": 48,
-            "width": 106.59375
+            "left": 32,
+            "width": 281
           }
         },
         "720": {
@@ -7149,8 +7191,8 @@
           "card": null,
           "table": null,
           "title": {
-            "left": 48,
-            "width": 106.59375
+            "left": 32,
+            "width": 641
           }
         },
         "768": {
@@ -7175,8 +7217,8 @@
           "card": null,
           "table": null,
           "title": {
-            "left": 64,
-            "width": 106.59375
+            "left": 48,
+            "width": 657
           }
         },
         "1440": {
@@ -7201,8 +7243,8 @@
           "card": null,
           "table": null,
           "title": {
-            "left": 324,
-            "width": 106.59375
+            "left": 308,
+            "width": 158.953125
           }
         }
       },
@@ -7246,7 +7288,7 @@
       ],
       "path": "/apps/ecommerce/navigation",
       "tag": "app-ecommerce-navigation",
-      "text": 684,
+      "text": 699,
       "overflow": false,
       "apiPaths": [
         "/api/v1/apps/availability",
@@ -7322,7 +7364,7 @@
           "table": null,
           "title": {
             "left": 32,
-            "width": 615.609375
+            "width": 641
           }
         },
         "768": {
@@ -7351,7 +7393,7 @@
           "table": null,
           "title": {
             "left": 48,
-            "width": 615.609375
+            "width": 657
           }
         },
         "1440": {
@@ -7380,7 +7422,7 @@
           "table": null,
           "title": {
             "left": 308,
-            "width": 615.609375
+            "width": 194
           }
         }
       },
@@ -7498,7 +7540,7 @@
           "table": null,
           "title": {
             "left": 32,
-            "width": 535.390625
+            "width": 656
           }
         },
         "768": {
@@ -7527,7 +7569,7 @@
           "table": null,
           "title": {
             "left": 48,
-            "width": 535.390625
+            "width": 672
           }
         },
         "1440": {
@@ -7556,7 +7598,7 @@
           "table": null,
           "title": {
             "left": 308,
-            "width": 535.390625
+            "width": 57.03125
           }
         }
       },
@@ -7601,7 +7643,7 @@
       ],
       "path": "/apps/ecommerce/checkout",
       "tag": "app-ecommerce-checkout",
-      "text": 1049,
+      "text": 1072,
       "overflow": false,
       "apiPaths": [
         "/api/v1/apps/availability",
@@ -7675,7 +7717,7 @@
           "table": null,
           "title": {
             "left": 32,
-            "width": 370.453125
+            "width": 641
           }
         },
         "768": {
@@ -7704,7 +7746,7 @@
           "table": null,
           "title": {
             "left": 48,
-            "width": 370.453125
+            "width": 657
           }
         },
         "1440": {
@@ -7733,7 +7775,7 @@
           "table": null,
           "title": {
             "left": 308,
-            "width": 370.453125
+            "width": 294.234375
           }
         }
       },
@@ -7911,7 +7953,7 @@
           "table": null,
           "title": {
             "left": 308,
-            "width": 674.6875
+            "width": 80.53125
           }
         }
       },
@@ -7956,7 +7998,7 @@
       ],
       "path": "/apps/ecommerce/coupons",
       "tag": "app-ecommerce-coupons",
-      "text": 316,
+      "text": 324,
       "overflow": false,
       "apiPaths": [
         "/api/v1/apps/availability",
@@ -8031,7 +8073,7 @@
           "table": null,
           "title": {
             "left": 32,
-            "width": 422.5625
+            "width": 641
           }
         },
         "768": {
@@ -8060,7 +8102,7 @@
           "table": null,
           "title": {
             "left": 48,
-            "width": 422.5625
+            "width": 657
           }
         },
         "1440": {
@@ -8089,7 +8131,7 @@
           "table": null,
           "title": {
             "left": 308,
-            "width": 422.5625
+            "width": 114.890625
           }
         }
       },
@@ -8134,7 +8176,7 @@
       ],
       "path": "/apps/ecommerce/promotions",
       "tag": "app-ecommerce-promotions",
-      "text": 2032,
+      "text": 2044,
       "overflow": false,
       "apiPaths": [
         "/api/v1/apps/availability",
@@ -8181,8 +8223,8 @@
           },
           "table": null,
           "title": {
-            "left": 56,
-            "width": 233
+            "left": 32,
+            "width": 281
           }
         },
         "720": {
@@ -8210,8 +8252,8 @@
           },
           "table": null,
           "title": {
-            "left": 56,
-            "width": 573.25
+            "left": 32,
+            "width": 641
           }
         },
         "768": {
@@ -8239,8 +8281,8 @@
           },
           "table": null,
           "title": {
-            "left": 72,
-            "width": 450
+            "left": 48,
+            "width": 657
           }
         },
         "1440": {
@@ -8268,8 +8310,8 @@
           },
           "table": null,
           "title": {
-            "left": 332,
-            "width": 573.25
+            "left": 308,
+            "width": 169.6875
           }
         }
       },
@@ -8445,7 +8487,7 @@
           },
           "title": {
             "left": 32,
-            "width": 449.078125
+            "width": 656
           }
         },
         "768": {
@@ -8477,7 +8519,7 @@
           },
           "title": {
             "left": 48,
-            "width": 449.078125
+            "width": 672
           }
         },
         "1440": {
@@ -8509,7 +8551,7 @@
           },
           "title": {
             "left": 308,
-            "width": 449.078125
+            "width": 230.15625
           }
         }
       },
@@ -8552,7 +8594,7 @@
       ],
       "path": "/apps/store",
       "tag": "app-app-store",
-      "text": 635,
+      "text": 430,
       "overflow": false,
       "apiPaths": [
         "/api/v1/apps/catalog",
@@ -8600,7 +8642,7 @@
           "table": null,
           "title": {
             "left": 18,
-            "width": 610
+            "width": 669
           }
         },
         "768": {
@@ -8611,13 +8653,13 @@
           "codedContent": null,
           "page": {
             "left": 0,
-            "width": 753
+            "width": 768
           },
           "card": null,
           "table": null,
           "title": {
-            "left": 33.875,
-            "width": 299.109375
+            "left": 34.546875,
+            "width": 698.90625
           }
         },
         "1440": {
@@ -8628,13 +8670,13 @@
           "codedContent": null,
           "page": {
             "left": 0,
-            "width": 1425
+            "width": 1440
           },
           "card": null,
           "table": null,
           "title": {
-            "left": 96.625,
-            "width": 549.96875
+            "left": 104.796875,
+            "width": 426.46875
           }
         }
       },
@@ -8650,14 +8692,26 @@
           "examples": []
         },
         "768": {
-          "smallCount": 0,
+          "smallCount": 1,
           "counts": {
-            "button": 0,
+            "button": 1,
             "buttonLink": 0,
             "navigation": 0,
             "textLink": 0
           },
-          "examples": []
+          "examples": [
+            {
+              "category": "button",
+              "tag": "button",
+              "text": "",
+              "width": 111,
+              "height": 31,
+              "path": null,
+              "minHeight": "0px",
+              "heightStyle": "31px",
+              "classes": "btn btn-outline-secondary btn-sm"
+            }
+          ]
         }
       },
       "mobileOverflow": false,
@@ -8675,7 +8729,7 @@
       "role": "platform",
       "path": "/apps/admin",
       "tag": "app-app-admin-catalog",
-      "text": 257,
+      "text": 169,
       "overflow": false,
       "apiPaths": [
         "/api/v1/apps/admin/catalog",
@@ -8702,27 +8756,27 @@
           "contentMarginLeft": "0px",
           "container": {
             "left": 0,
-            "width": 345
+            "width": 360
           },
           "codedContent": {
             "left": 0,
-            "width": 345
+            "width": 360
           },
           "page": {
             "left": 32,
-            "width": 281
+            "width": 296
           },
           "card": {
             "left": 32,
-            "width": 281
+            "width": 296
           },
           "table": {
             "left": 49,
-            "width": 247
+            "width": 262
           },
           "title": {
             "left": 32,
-            "width": 281
+            "width": 296
           }
         },
         "720": {
@@ -8734,27 +8788,27 @@
           "contentMarginLeft": "0px",
           "container": {
             "left": 0,
-            "width": 705
+            "width": 720
           },
           "codedContent": {
             "left": 0,
-            "width": 705
+            "width": 720
           },
           "page": {
             "left": 32,
-            "width": 641
+            "width": 656
           },
           "card": {
             "left": 32,
-            "width": 641
+            "width": 656
           },
           "table": {
             "left": 49,
-            "width": 607
+            "width": 622
           },
           "title": {
             "left": 32,
-            "width": 365.78125
+            "width": 656
           }
         },
         "768": {
@@ -8786,7 +8840,7 @@
           },
           "title": {
             "left": 48,
-            "width": 365.78125
+            "width": 672
           }
         },
         "1440": {
@@ -8818,7 +8872,7 @@
           },
           "title": {
             "left": 308,
-            "width": 365.78125
+            "width": 498.3125
           }
         }
       },
@@ -8834,14 +8888,48 @@
           "examples": []
         },
         "768": {
-          "smallCount": 0,
+          "smallCount": 3,
           "counts": {
-            "button": 0,
-            "buttonLink": 0,
+            "button": 2,
+            "buttonLink": 1,
             "navigation": 0,
             "textLink": 0
           },
-          "examples": []
+          "examples": [
+            {
+              "category": "button",
+              "tag": "button",
+              "text": "Actualizar",
+              "width": 122,
+              "height": 40,
+              "path": null,
+              "minHeight": "40px",
+              "heightStyle": "40px",
+              "classes": "btn btn-outline-secondary"
+            },
+            {
+              "category": "button",
+              "tag": "button",
+              "text": "",
+              "width": 95,
+              "height": 40,
+              "path": null,
+              "minHeight": "40px",
+              "heightStyle": "40px",
+              "classes": "btn btn-primary"
+            },
+            {
+              "category": "buttonLink",
+              "tag": "a",
+              "text": "Revisar versiones",
+              "width": 150,
+              "height": 40,
+              "path": "/apps/developers?section=review",
+              "minHeight": "40px",
+              "heightStyle": "40px",
+              "classes": "btn btn-primary"
+            }
+          ]
         }
       },
       "mobileOverflow": false,
@@ -8861,7 +8949,7 @@
       ],
       "path": "/clients",
       "tag": "app-client-list",
-      "text": 239,
+      "text": 247,
       "overflow": false,
       "apiPaths": [
         "/api/v1/apps/availability",
@@ -8917,8 +9005,8 @@
           },
           "table": null,
           "title": {
-            "left": 49,
-            "width": 120.796875
+            "left": 32,
+            "width": 296
           }
         },
         "720": {
@@ -8946,8 +9034,8 @@
           },
           "table": null,
           "title": {
-            "left": 49,
-            "width": 120.796875
+            "left": 32,
+            "width": 656
           }
         },
         "768": {
@@ -8975,8 +9063,8 @@
           },
           "table": null,
           "title": {
-            "left": 69,
-            "width": 120.796875
+            "left": 48,
+            "width": 672
           }
         },
         "1440": {
@@ -9004,8 +9092,8 @@
           },
           "table": null,
           "title": {
-            "left": 329,
-            "width": 120.796875
+            "left": 308,
+            "width": 103.328125
           }
         }
       },
@@ -9048,7 +9136,7 @@
       ],
       "path": "/crm",
       "tag": "app-crm-pipeline",
-      "text": 266,
+      "text": 280,
       "overflow": false,
       "apiPaths": [
         "/api/v1/apps/availability",
@@ -9092,8 +9180,8 @@
           },
           "table": null,
           "title": {
-            "left": 49,
-            "width": 133.484375
+            "left": 32,
+            "width": 281
           }
         },
         "720": {
@@ -9121,8 +9209,8 @@
           },
           "table": null,
           "title": {
-            "left": 49,
-            "width": 133.484375
+            "left": 32,
+            "width": 656
           }
         },
         "768": {
@@ -9150,8 +9238,8 @@
           },
           "table": null,
           "title": {
-            "left": 69,
-            "width": 133.484375
+            "left": 48,
+            "width": 672
           }
         },
         "1440": {
@@ -9179,8 +9267,8 @@
           },
           "table": null,
           "title": {
-            "left": 329,
-            "width": 133.484375
+            "left": 308,
+            "width": 193.203125
           }
         }
       },
@@ -9224,7 +9312,7 @@
       ],
       "path": "/users",
       "tag": "app-user-list",
-      "text": 83,
+      "text": 92,
       "overflow": false,
       "apiPaths": [
         "/api/v1/apps/installed",
@@ -9271,8 +9359,8 @@
             "width": 254
           },
           "title": {
-            "left": 49,
-            "width": 147.828125
+            "left": 32,
+            "width": 296
           }
         },
         "720": {
@@ -9303,8 +9391,8 @@
             "width": 614
           },
           "title": {
-            "left": 49,
-            "width": 147.828125
+            "left": 32,
+            "width": 656
           }
         },
         "768": {
@@ -9335,8 +9423,8 @@
             "width": 630
           },
           "title": {
-            "left": 69,
-            "width": 147.828125
+            "left": 48,
+            "width": 672
           }
         },
         "1440": {
@@ -9367,8 +9455,8 @@
             "width": 1042
           },
           "title": {
-            "left": 329,
-            "width": 147.828125
+            "left": 308,
+            "width": 114.234375
           }
         }
       },
@@ -9412,7 +9500,7 @@
       ],
       "path": "/users/roles",
       "tag": "app-role-management",
-      "text": 680,
+      "text": 678,
       "overflow": false,
       "apiPaths": [
         "/api/v1/apps/installed",
@@ -9459,8 +9547,8 @@
             "width": 239
           },
           "title": {
-            "left": 49,
-            "width": 148.703125
+            "left": 32,
+            "width": 281
           }
         },
         "720": {
@@ -9491,8 +9579,8 @@
             "width": 599
           },
           "title": {
-            "left": 49,
-            "width": 148.703125
+            "left": 32,
+            "width": 641
           }
         },
         "768": {
@@ -9523,8 +9611,8 @@
             "width": 331.25
           },
           "title": {
-            "left": 69,
-            "width": 148.703125
+            "left": 48,
+            "width": 657
           }
         },
         "1440": {
@@ -9555,8 +9643,8 @@
             "width": 571.578125
           },
           "title": {
-            "left": 329,
-            "width": 148.703125
+            "left": 308,
+            "width": 220.6875
           }
         }
       },
@@ -9599,7 +9687,7 @@
       ],
       "path": "/billing",
       "tag": "app-billing-list",
-      "text": 303,
+      "text": 294,
       "overflow": false,
       "apiPaths": [
         "/api/v1/apps/installed",
@@ -9645,8 +9733,8 @@
           },
           "table": null,
           "title": {
-            "left": 49,
-            "width": 262
+            "left": 32,
+            "width": 296
           }
         },
         "720": {
@@ -9674,8 +9762,8 @@
           },
           "table": null,
           "title": {
-            "left": 49,
-            "width": 622
+            "left": 32,
+            "width": 656
           }
         },
         "768": {
@@ -9703,8 +9791,8 @@
           },
           "table": null,
           "title": {
-            "left": 69,
-            "width": 630
+            "left": 48,
+            "width": 672
           }
         },
         "1440": {
@@ -9732,8 +9820,8 @@
           },
           "table": null,
           "title": {
-            "left": 329,
-            "width": 1042
+            "left": 308,
+            "width": 209.734375
           }
         }
       },
@@ -9776,7 +9864,7 @@
       ],
       "path": "/company/profile",
       "tag": "app-company-profile",
-      "text": 229,
+      "text": 479,
       "overflow": false,
       "apiPaths": [
         "/api/v1/apps/installed",
@@ -9862,24 +9950,24 @@
           "contentMarginLeft": "0px",
           "container": {
             "left": 0,
-            "width": 768
+            "width": 753
           },
           "codedContent": {
             "left": 0,
-            "width": 768
+            "width": 753
           },
           "page": {
             "left": 48,
-            "width": 672
+            "width": 657
           },
           "card": {
             "left": 48,
-            "width": 672
+            "width": 657
           },
           "table": null,
           "title": {
             "left": 48,
-            "width": 168.96875
+            "width": 657
           }
         },
         "1440": {
@@ -9891,24 +9979,24 @@
           "contentMarginLeft": "260px",
           "container": {
             "left": 260,
-            "width": 1180
+            "width": 1165
           },
           "codedContent": {
             "left": 260,
-            "width": 1180
+            "width": 1165
           },
           "page": {
             "left": 308,
-            "width": 1084
+            "width": 1069
           },
           "card": {
             "left": 308,
-            "width": 1084
+            "width": 1069
           },
           "table": null,
           "title": {
             "left": 308,
-            "width": 168.96875
+            "width": 221.5625
           }
         }
       },
@@ -9998,8 +10086,8 @@
             "width": 0
           },
           "title": {
-            "left": 49,
-            "width": 81.125
+            "left": 32,
+            "width": 296
           }
         },
         "720": {
@@ -10030,8 +10118,8 @@
             "width": 0
           },
           "title": {
-            "left": 49,
-            "width": 81.125
+            "left": 32,
+            "width": 656
           }
         },
         "768": {
@@ -10062,8 +10150,8 @@
             "width": 0
           },
           "title": {
-            "left": 69,
-            "width": 81.125
+            "left": 48,
+            "width": 672
           }
         },
         "1440": {
@@ -10094,8 +10182,8 @@
             "width": 1042
           },
           "title": {
-            "left": 329,
-            "width": 81.125
+            "left": 308,
+            "width": 142.421875
           }
         }
       },
@@ -10138,7 +10226,7 @@
       ],
       "path": "/audit",
       "tag": "app-audit-list",
-      "text": 242,
+      "text": 252,
       "overflow": false,
       "apiPaths": [
         "/api/v1/apps/availability",
@@ -10167,27 +10255,27 @@
           "contentMarginLeft": "0px",
           "container": {
             "left": 0,
-            "width": 360
+            "width": 345
           },
           "codedContent": {
             "left": 0,
-            "width": 360
+            "width": 345
           },
           "page": {
             "left": 32,
-            "width": 296
+            "width": 281
           },
           "card": {
             "left": 32,
-            "width": 296
+            "width": 281
           },
           "table": {
             "left": 49,
-            "width": 262
+            "width": 247
           },
           "title": {
-            "left": 49,
-            "width": 153.984375
+            "left": 32,
+            "width": 281
           }
         },
         "720": {
@@ -10218,8 +10306,8 @@
             "width": 622
           },
           "title": {
-            "left": 49,
-            "width": 153.984375
+            "left": 32,
+            "width": 656
           }
         },
         "768": {
@@ -10250,8 +10338,8 @@
             "width": 630
           },
           "title": {
-            "left": 69,
-            "width": 153.984375
+            "left": 48,
+            "width": 672
           }
         },
         "1440": {
@@ -10282,8 +10370,8 @@
             "width": 1042
           },
           "title": {
-            "left": 329,
-            "width": 153.984375
+            "left": 308,
+            "width": 116.59375
           }
         }
       },
@@ -10331,7 +10419,7 @@
       "wrapsBackward": true,
       "closeState": {
         "modalClosed": true,
-        "activeText": "Nuevo Paquete",
+        "activeText": "Crear paquete",
         "activeTag": "BUTTON",
         "triggerFocused": true
       },

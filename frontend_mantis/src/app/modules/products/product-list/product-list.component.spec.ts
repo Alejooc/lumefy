@@ -13,6 +13,38 @@ import { ProductsModule } from '../products.module';
 import { ProductListComponent } from './product-list.component';
 
 describe('ProductListComponent loading states', () => {
+  it('debounces typed searches and invalidates old results and selections immediately', async () => {
+    vi.useFakeTimers();
+    try {
+      const old = new Subject<unknown>();
+      const api = { get: vi.fn().mockReturnValueOnce(old).mockReturnValueOnce(of({
+        items: [], total: 0, page: 1, page_size: 50, total_pages: 0
+      })) };
+      await TestBed.configureTestingModule({ imports: [ProductsModule], providers: [
+        { provide: ApiService, useValue: api },
+        { provide: AuthService, useValue: { currentCompany: of(null) } },
+        { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } },
+        { provide: SweetAlertService, useValue: {} },
+        { provide: ExportService, useValue: {} },
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: { get: () => null } } } },
+        { provide: Router, useValue: { navigate: vi.fn() } }
+      ] }).compileComponents();
+      const component = TestBed.runInInjectionContext(() => new ProductListComponent());
+      component.loadProducts();
+      component.selectedProductIds.add('old');
+      component.searchQuery = 'c';
+      component.onSearchInput();
+      component.searchQuery = 'café';
+      component.onSearchInput();
+      old.next({ items: [{ id: 'old' }], total: 1, page: 1, total_pages: 1 });
+      expect(component.products).toEqual([]);
+      expect(component.selectedProductIds.size).toBe(0);
+      vi.advanceTimersByTime(300);
+      expect(api.get).toHaveBeenCalledTimes(2);
+      expect(api.get).toHaveBeenLastCalledWith('/products/paged', { page: 1, page_size: 50, search: 'café' });
+      component.ngOnDestroy();
+    } finally { vi.useRealTimers(); }
+  });
   it('restores the searched page and archive state from the URL for the product form return path', async () => {
     const route = { snapshot: { queryParamMap: { get: (key: string) => ({ search: 'SKU-último', page: '3', page_size: '25', archived: 'true' } as Record<string, string>)[key] || null } } };
     const router = { navigate: vi.fn() };

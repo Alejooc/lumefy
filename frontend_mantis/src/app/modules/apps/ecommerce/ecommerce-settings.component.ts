@@ -1,6 +1,9 @@
+import { PanelActionDirective } from '../../../theme/shared/components/panel-action.directive';
+import { PanelHeaderComponent } from '../../../theme/shared/components/panel-header.component';
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { AccessibleDialogDirective } from 'src/app/core/directives/accessible-dialog.directive';
 
 import { EcommerceContextService } from 'src/app/core/services/ecommerce-context.service';
 import { PermissionService } from 'src/app/core/services/permission.service';
@@ -28,7 +31,7 @@ interface WarehouseOption {
 @Component({
   selector: 'app-ecommerce-settings',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [PanelActionDirective, PanelHeaderComponent, CommonModule, FormsModule, AccessibleDialogDirective],
   templateUrl: './ecommerce-settings.component.html',
   styleUrls: ['./ecommerce-shared.component.scss', './ecommerce-settings.component.scss']
 })
@@ -42,6 +45,7 @@ export class EcommerceSettingsComponent implements OnInit, OnDestroy {
 
   loading = false;
   saving = false;
+  private domainSnapshot = '';
   storefrontsLoaded = false;
   storefrontLoadError = '';
   priceListsLoaded = false;
@@ -232,7 +236,7 @@ export class EcommerceSettingsComponent implements OnInit, OnDestroy {
   }
 
   saveDomain(): void {
-    if (!this.selectedStorefrontId) return;
+    if (!this.selectedStorefrontId || this.saving || !this.domainForm.domain?.trim()) return;
     this.saving = true;
     const payload = {
       storefront_id: this.selectedStorefrontId,
@@ -248,7 +252,7 @@ export class EcommerceSettingsComponent implements OnInit, OnDestroy {
         this.swal.success('Dominio agregado. Configura y verifica el registro DNS TXT.');
         this.domainForm = this.createDomainForm();
         this.editingDomainId = '';
-        this.showDomainsModal = false;
+        this.domainSnapshot = JSON.stringify(this.domainForm);
         this.loadDomains();
       },
       error: (err) => {
@@ -262,13 +266,33 @@ export class EcommerceSettingsComponent implements OnInit, OnDestroy {
     this.domainForm = { domain: domain.domain, is_primary: domain.is_primary };
     this.editingDomainId = domain.id;
     this.showDomainsModal = true;
+    this.domainSnapshot = JSON.stringify(this.domainForm);
   }
 
   openDomainsModal(): void {
+    this.domainForm = this.createDomainForm();
+    this.editingDomainId = '';
+    this.domainSnapshot = JSON.stringify(this.domainForm);
     this.showDomainsModal = true;
   }
 
-  closeDomainsModal(): void {
+  async cancelDomainEdit(): Promise<void> {
+    if (this.saving) return;
+    if (JSON.stringify(this.domainForm) !== this.domainSnapshot) {
+      const result = await this.swal.confirm('Descartar cambios', 'El dominio pendiente no se guardará.');
+      if (!result.isConfirmed) return;
+    }
+    this.domainForm = this.createDomainForm();
+    this.editingDomainId = '';
+    this.domainSnapshot = JSON.stringify(this.domainForm);
+  }
+
+  async closeDomainsModal(): Promise<void> {
+    if (this.saving) return;
+    if (JSON.stringify(this.domainForm) !== this.domainSnapshot) {
+      const result = await this.swal.confirm('Descartar cambios', 'El dominio pendiente no se guardará.');
+      if (!result.isConfirmed) return;
+    }
     this.showDomainsModal = false;
     this.domainForm = this.createDomainForm();
     this.editingDomainId = '';

@@ -1,6 +1,7 @@
+import { PanelHeaderComponent } from '../../../theme/shared/components/panel-header.component';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import Swal from 'sweetalert2';
+import Swal from 'src/app/theme/shared/services/panel-alert';
 import { SharedModule } from '../../../theme/shared/shared.module';
 import { AdminService, SystemSetting } from '../admin.service';
 
@@ -9,7 +10,7 @@ type SettingsUpdate = Pick<SystemSetting, 'key' | 'value' | 'group' | 'is_public
 @Component({
     selector: 'app-admin-settings',
     standalone: true,
-    imports: [ReactiveFormsModule, SharedModule],
+    imports: [PanelHeaderComponent, ReactiveFormsModule, SharedModule],
     templateUrl: './admin-settings.component.html'
 })
 export class AdminSettingsComponent implements OnInit {

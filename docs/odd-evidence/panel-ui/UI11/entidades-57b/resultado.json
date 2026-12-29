@@ -1,0 +1,15 @@
+{
+  "verified": true,
+  "entityWrites": 6,
+  "widths": [
+    360,
+    768,
+    1440
+  ],
+  "cases": [
+    "alta",
+    "edición",
+    "cancelación",
+    "baja"
+  ]
+}

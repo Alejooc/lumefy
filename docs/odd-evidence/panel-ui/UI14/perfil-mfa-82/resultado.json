@@ -1,0 +1,11 @@
+{
+  "verified": true,
+  "statusRetry": true,
+  "setupCancelled": true,
+  "revocationConfirmed": true,
+  "widths": [
+    360,
+    768,
+    1440
+  ]
+}

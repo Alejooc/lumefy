@@ -1,10 +1,11 @@
+import { PanelHeaderComponent } from '../../../theme/shared/components/panel-header.component';
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute, RouterModule } from '@angular/router';
 import { PlanService } from '../plan.service';
 import { SharedModule } from '../../../theme/shared/shared.module';
-import Swal from 'sweetalert2';
+import Swal from 'src/app/theme/shared/services/panel-alert';
 
 const EDITABLE_PLAN_LIMITS = ['users', 'products', 'branches', 'storefronts', 'apps'] as const;
 
@@ -25,7 +26,7 @@ export function mergePlanLimits(
 @Component({
     selector: 'app-plan-form',
     standalone: true,
-    imports: [ReactiveFormsModule, RouterModule, SharedModule, FormsModule], // SharedModule likely exports CardComponent etc.
+    imports: [PanelHeaderComponent, ReactiveFormsModule, RouterModule, SharedModule, FormsModule], // SharedModule likely exports CardComponent etc.
     templateUrl: './plan-form.component.html'
 })
 export class PlanFormComponent implements OnInit {
@@ -44,6 +45,7 @@ export class PlanFormComponent implements OnInit {
 
     // Dynamic Features List
     featuresList: string[] = [];
+    saveError = '';
     newFeatureText: string = '';
 
     constructor() {
@@ -80,7 +82,7 @@ export class PlanFormComponent implements OnInit {
     loadPlan(id: string) {
         this.loading = true;
         this.loadError = '';
-        this.planService.getAllPlans().subscribe({
+        this.planService.getAllPlans(true).subscribe({
           next: plans => {
             const plan = plans.find(p => p.id === id);
             if (plan) {
@@ -133,11 +135,24 @@ export class PlanFormComponent implements OnInit {
         if (this.newFeatureText.trim()) {
             this.featuresList.push(this.newFeatureText.trim());
             this.newFeatureText = '';
+            this.planForm.markAsDirty();
         }
     }
 
     removeFeature(index: number) {
         this.featuresList.splice(index, 1);
+        this.planForm.markAsDirty();
+    }
+
+    hasUnsavedChanges(): boolean { return this.planForm.dirty; }
+
+    fieldError(name: string): string {
+        const control = this.planForm.get(name);
+        if (!control?.invalid || !control.touched) return '';
+        if (control.hasError('required')) return 'Este campo es obligatorio.';
+        if (control.hasError('min')) return 'El valor es inferior al mínimo permitido.';
+        if (control.hasError('pattern')) return 'Introduce un número entero igual o mayor que cero.';
+        return 'Revisa el valor de este campo.';
     }
 
     // Capture enter key in input to prevent submit and add feature instead
@@ -149,7 +164,8 @@ export class PlanFormComponent implements OnInit {
     }
 
     onSubmit() {
-        if (this.planForm.invalid) return;
+        if (this.planForm.invalid || this.loading || this.loadError) return;
+        this.saveError = '';
 
         this.loading = true;
         const formVal = this.planForm.value;
@@ -176,12 +192,13 @@ export class PlanFormComponent implements OnInit {
         delete payload.limit_apps;
 
         const request$ = this.isEditing && this.planId
-            ? this.planService.updatePlan(this.planId, payload)
-            : this.planService.createPlan(payload);
+            ? this.planService.updatePlan(this.planId, payload, true)
+            : this.planService.createPlan(payload, true);
 
         request$.subscribe({
             next: () => {
                 this.loading = false;
+                this.planForm.markAsPristine();
                 this.cdr.detectChanges();
                 Swal.fire('Guardado', 'Plan guardado exitosamente', 'success').then(() => {
                     const returnTo = this.route.snapshot.queryParamMap.get('returnTo');
@@ -190,8 +207,8 @@ export class PlanFormComponent implements OnInit {
             },
             error: (err) => {
                 this.loading = false;
+                this.saveError = err.error?.detail || 'No se pudo guardar el plan. Tus cambios se conservaron.';
                 this.cdr.detectChanges();
-                Swal.fire('Error', 'No se pudo guardar: ' + (err.error?.detail || err.message), 'error');
             }
         });
     }

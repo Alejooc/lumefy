@@ -1,3 +1,5 @@
+import { PanelTableDirective } from '../../theme/shared/components/panel-table.directive';
+import { PanelPaginationComponent } from '../../theme/shared/components/panel-pagination.component';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
@@ -14,7 +16,7 @@ import { InventoryHistoryComponent } from './inventory-history/inventory-history
     declarations: [
         InventoryListComponent
     ],
-    imports: [
+    imports: [PanelTableDirective, PanelPaginationComponent,
         CommonModule,
         InventoryRoutingModule,
         SharedModule,

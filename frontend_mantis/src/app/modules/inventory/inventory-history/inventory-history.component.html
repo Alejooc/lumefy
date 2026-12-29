@@ -1,69 +1,57 @@
-<div class="row">
-  <div class="col-sm-12">
-    <app-card [cardTitle]="'Historial de Movimientos (Kardex)'">
-      <ng-template #headerOptionsTemplate>
-        <button class="btn btn-secondary" (click)="goBack()">
-          <i class="ti ti-arrow-left"></i> Volver
-        </button>
-      </ng-template>
-
-      @if (loadError) {
-        <div class="alert alert-danger" role="alert">{{ loadError }} <button type="button" class="btn btn-sm btn-outline-danger ms-2" (click)="loadHistory()">Reintentar</button></div>
-      }
-      <div class="table-responsive">
-        <table class="table table-hover">
-          <thead>
-            <tr>
-              <th>Fecha</th>
-              <th>Tipo</th>
-              <th>Cantidad</th>
-              <th>Stock Anterior</th>
-              <th>Stock Nuevo</th>
-              <th>Referencia</th>
-              <th>Motivo</th>
-              <th>Usuario</th>
-            </tr>
-          </thead>
+<app-panel-header class="d-print-none" heading="Historial de inventario"></app-panel-header>
+<section class="card">
+  <header class="card-header d-flex justify-content-between align-items-center gap-2">
+    <h5 class="mb-0">Movimientos del producto</h5>
+    <button type="button" class="text-nowrap flex-shrink-0" appPanelAction="secondary" (click)="goBack()">
+      <i class="ti ti-arrow-left" aria-hidden="true"></i> Volver
+    </button>
+  </header>
+  <div class="card-body">
+    <label class="form-label" for="movementType">Tipo de movimiento</label>
+    <select class="form-select mb-3" id="movementType" [(ngModel)]="type" (ngModelChange)="filterChanged()">
+      <option value="">Todos</option>
+      @for (value of types; track value) { <option [value]="value">{{ labels[value] }}</option> }
+    </select>
+    @if (isLoading) { <div role="status" class="text-muted py-3">Cargando movimientos…</div> }
+    @else if (loadError) {
+      <div class="alert alert-danger" role="alert">{{ loadError }}
+        <button type="button" class="btn btn-sm btn-outline-danger ms-2" (click)="loadHistory()">Reintentar</button>
+      </div>
+    } @else {
+      <div class="d-lg-none">
+        @for (m of movements; track m.id) {
+          <article class="border rounded p-3 mb-2">
+            <div class="d-flex justify-content-between gap-2">
+              <strong>{{ labels[m.type] }}</strong><strong>{{ m.quantity > 0 ? '+' : '' }}{{ m.quantity }}</strong>
+            </div>
+            <small class="text-muted">{{ m.created_at | date:'short' }}</small>
+            <dl class="mt-2 mb-0">
+              <div>Stock anterior {{ m.previous_stock }} · Nuevo {{ m.new_stock }}</div>
+              @if (m.reference_id) { <div class="text-break">Referencia {{ m.reference_id }}</div> }
+              @if (m.reason) { <div class="text-break">Motivo {{ m.reason }}</div> }
+              <div>Usuario {{ m.user?.full_name || 'Sin información' }}</div>
+            </dl>
+          </article>
+        }
+      </div>
+      <div class="table-responsive d-none d-lg-block">
+        <table appPanelTable class="table table-hover align-middle">
+          <thead><tr><th>Fecha</th><th>Tipo</th><th>Cantidad</th><th>Stock anterior</th><th>Stock nuevo</th><th>Referencia</th><th>Motivo</th><th>Usuario</th></tr></thead>
           <tbody>
-            @for (m of movements; track m) {
+            @for (m of movements; track m.id) {
               <tr>
-                <td>{{ m.created_at | date:'medium' }}</td>
-                <td>
-                                <span class="badge" [ngClass]="{
-                                    'bg-success': m.type === 'IN',
-                                    'bg-danger': m.type === 'OUT',
-                                    'bg-warning text-dark': m.type === 'ADJ',
-                                    'bg-info': m.type === 'TRF',
-                                    'bg-primary': m.type === 'RESERVE',
-                                    'bg-secondary': m.type === 'RELEASE'
-                                }">{{ m.type === 'RESERVE' ? 'Reserva' : m.type === 'RELEASE' ? 'Liberación' : m.type }}</span>
-                </td>
-                <td [ngClass]="{'text-success': m.quantity > 0, 'text-danger': m.quantity < 0}">
-                  {{ m.quantity === 0 ? '—' : (m.quantity > 0 ? '+' : '') + m.quantity }}
-                </td>
-                <td>{{ m.previous_stock }}</td>
-                <td><strong>{{ m.new_stock }}</strong></td>
-                <td>{{ m.reference_id || '-' }}</td>
-                <td>{{ m.reason || '-' }}</td>
-                <td>{{ m.user?.full_name || 'Desconocido' }}</td>
-              </tr>
-            }
-            @if (movements.length === 0 && !isLoading && !loadError) {
-              <tr>
-                <td colspan="8" class="text-center">No hay movimientos registrados para este producto.</td>
+                <td>{{ m.created_at | date:'short' }}</td><td>{{ labels[m.type] }}</td>
+                <td [class.text-success]="m.quantity > 0" [class.text-danger]="m.quantity < 0">{{ m.quantity > 0 ? '+' : '' }}{{ m.quantity }}</td>
+                <td>{{ m.previous_stock }}</td><td><strong>{{ m.new_stock }}</strong></td>
+                <td>{{ m.reference_id || '—' }}</td><td>{{ m.reason || '—' }}</td><td>{{ m.user?.full_name || 'Sin información' }}</td>
               </tr>
             }
           </tbody>
         </table>
-
-        @if (isLoading) {
-          <div class="text-center p-4">
-            <div class="spinner-border text-primary" role="status">
-              <span class="visually-hidden">Cargando...</span>
-            </div>
-          </div>
-        }
       </div>
-    </app-card>
+      @if (!movements.length) { <p class="text-muted text-center py-3">No hay movimientos para este filtro.</p> }
+      <app-panel-pagination [page]="page" [count]="movements.length" noun="movimientos" singularNoun="movimiento" [hasNext]="hasNext"
+        (previous)="changePage(page - 1)" (nextPage)="changePage(page + 1)"></app-panel-pagination>
+    }
   </div>
-</div>
+</section>

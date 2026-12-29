@@ -1,20 +1,21 @@
+<app-panel-header class="d-print-none" heading="Formulario de empresa"></app-panel-header>
 <div class="row">
   <div class="col-sm-12">
     <div class="card">
-      <div class="card-header">
-        <h5>{{ isEditMode ? 'Editar Empresa' : 'Nueva Empresa' }}</h5>
-      </div>
+
       <div class="card-body">
         @if (isEditMode && companyLoadError) {
           <div class="alert alert-danger" role="alert">{{ companyLoadError }} El guardado está bloqueado para no reemplazar la empresa con un formulario incompleto. <button type="button" class="btn btn-sm btn-outline-danger ms-2" (click)="retryCompanyLoad()">Reintentar</button></div>
         } @else if (isEditMode && loading && !editRecordLoaded) {
           <div class="alert alert-info" role="status">Cargando datos actuales de la empresa…</div>
         }
-        <form [formGroup]="companyForm" (ngSubmit)="onSubmit()">
+        <form [formGroup]="companyForm" appPanelForm [panelWarnOnLeave]="true" (ngSubmit)="onSubmit()">
+          <section appPanelSection class="panel-form-section" aria-labelledby="company-identity-heading">
+          <h2 id="company-identity-heading">Datos de la empresa</h2>
           <div class="row">
             <div class="col-md-6 mb-3">
-              <label class="form-label">Nombre Empresa</label>
-              <input aria-label="Nombre Empresa" type="text" class="form-control" formControlName="name">
+              <label for="panel-company-form-name" class="form-label">Nombre de la empresa *</label>
+              <input id="panel-company-form-name" type="text" class="form-control" formControlName="name" aria-required="true" [attr.aria-invalid]="companyForm.get('name')?.touched && companyForm.get('name')?.invalid">
               @if (companyForm.get('name')?.touched && companyForm.get('name')?.errors?.['required']) {
                 <div
                   class="text-danger small">
@@ -23,52 +24,56 @@
               }
             </div>
             <div class="col-md-6 mb-3">
-              <label class="form-label">ID Fiscal (RUC/NIT)</label>
-              <input aria-label="ID Fiscal (RUC/NIT)" type="text" class="form-control" formControlName="tax_id">
+              <label for="panel-company-form-tax_id" class="form-label">ID Fiscal (RUC/NIT)</label>
+              <input id="panel-company-form-tax_id" aria-label="ID Fiscal (RUC/NIT)" type="text" class="form-control" formControlName="tax_id">
             </div>
           </div>
 
           <div class="row">
             <div class="col-md-6 mb-3">
-              <label class="form-label">Correo de contacto de la empresa</label>
-              <input aria-label="Correo de contacto de la empresa" type="email" class="form-control" formControlName="email">
+              <label for="panel-company-form-email" class="form-label">Correo de contacto de la empresa</label>
+              <input id="panel-company-form-email" aria-label="Correo de contacto de la empresa" type="email" class="form-control" formControlName="email">
               <small class="text-muted">Se guarda como contacto de la empresa. El acceso inicial se configura por separado.</small>
             </div>
             <div class="col-md-6 mb-3">
-              <label class="form-label">Teléfono</label>
-              <input aria-label="Teléfono" type="text" class="form-control" formControlName="phone">
+              <label for="panel-company-form-phone" class="form-label">Teléfono</label>
+              <input id="panel-company-form-phone" aria-label="Teléfono" type="text" class="form-control" formControlName="phone">
             </div>
           </div>
 
           <div class="row">
             <div class="col-md-12 mb-3">
-              <label class="form-label">Dirección</label>
-              <input aria-label="Dirección" type="text" class="form-control" formControlName="address">
+              <label for="panel-company-form-address" class="form-label">Dirección</label>
+              <input id="panel-company-form-address" aria-label="Dirección" type="text" class="form-control" formControlName="address">
             </div>
           </div>
 
-          <hr>
-            <h5>Suscripción</h5>
+          </section>
+          <section appPanelSection class="panel-form-section" aria-labelledby="company-subscription-heading">
+            <h2 id="company-subscription-heading">Suscripción</h2>
 
             <div class="row">
               <div class="col-md-4 mb-3">
-                <label class="form-label">Plan</label>
-                <select aria-label="Plan" class="form-select" formControlName="plan" [disabled]="plansLoading || plans.length === 0">
+                <label for="panel-company-form-plan" class="form-label">Plan</label>
+                <select id="panel-company-form-plan" aria-label="Plan" class="form-select" formControlName="plan" [disabled]="plansLoading || plans.length === 0">
                   <option value="">{{ plansLoading ? 'Cargando planes…' : 'Selecciona un plan' }}</option>
                   @for (plan of plans; track plan.id) {
                     <option [value]="plan.code">{{ plan.name }} ({{ plan.code }})</option>
                   }
                 </select>
+                @if (companyForm.get('plan')?.touched && companyForm.get('plan')?.invalid) {
+                  <small class="panel-field-error" role="alert">Selecciona un plan.</small>
+                }
                 @if (!plansLoading && plans.length === 0) {
                   <div class="alert alert-warning mt-2 mb-0" role="status">
                     <p class="mb-2">No hay planes activos. El borrador de la empresa se conservará al crear uno; la contraseña del administrador se pedirá de nuevo.</p>
-                    <button type="button" class="btn btn-outline-primary btn-sm" (click)="openPlanCreation()">Crear plan y volver al alta</button>
+                    <button type="button" class="btn" appPanelAction="secondary" (click)="openPlanCreation()">Crear plan y volver al alta</button>
                   </div>
                 }
               </div>
               <div class="col-md-4 mb-3">
-                <label class="form-label">Válido Hasta</label>
-                <input aria-label="Válido Hasta" type="date" class="form-control" formControlName="valid_until">
+                <label for="panel-company-form-valid_until" class="form-label">Válido Hasta</label>
+                <input id="panel-company-form-valid_until" aria-label="Válido Hasta" type="date" class="form-control" formControlName="valid_until">
               </div>
               <div class="col-md-4 mb-3 d-flex align-items-end">
                 <div class="form-check form-switch">
@@ -79,22 +84,25 @@
                 </div>
               </div>
 
+              </section>
               <!-- Admin User Section - Only for creation -->
               @if (!isEditMode) {
-                <div>
-                  <hr>
-                    <h5>👤 Administrador Inicial</h5>
+                <section appPanelSection class="panel-form-section" aria-labelledby="company-admin-heading">
+                    <h2 id="company-admin-heading">Administrador inicial</h2>
                     <p class="text-muted small">Se creará un usuario administrador con acceso total a esta empresa.
                     </p>
                     <div class="row">
                       <div class="col-md-4 mb-3">
-                        <label class="form-label">Nombre</label>
-                        <input aria-label="Nombre" type="text" class="form-control" formControlName="admin_name"
+                        <label for="company-admin-name" class="form-label">Nombre</label>
+                        <input id="company-admin-name" type="text" class="form-control" formControlName="admin_name"
                           placeholder="Nombre del administrador">
+                        @if (companyForm.get('admin_name')?.touched && companyForm.get('admin_name')?.invalid) {
+                          <small class="panel-field-error" role="alert">Escribe el nombre del administrador.</small>
+                        }
                         </div>
                         <div class="col-md-4 mb-3">
-                          <label class="form-label">Correo para iniciar sesión</label>
-                          <input aria-label="Email de Acceso" type="email" class="form-control" formControlName="admin_email"
+                          <label for="panel-company-form-admin_email" class="form-label">Correo para iniciar sesión</label>
+                          <input id="panel-company-form-admin_email" type="email" class="form-control" formControlName="admin_email"
                             placeholder="admin@empresa.com">
                             @if (companyForm.get('admin_email')?.touched && companyForm.get('admin_email')?.errors?.['required']) {
                               <div
@@ -110,8 +118,8 @@
                             }
                           </div>
                           <div class="col-md-4 mb-3">
-                            <label class="form-label">Contraseña</label>
-                            <input aria-label="Contraseña" type="password" class="form-control" formControlName="admin_password"
+                            <label for="panel-company-form-admin_password" class="form-label">Contraseña</label>
+                            <input id="panel-company-form-admin_password" aria-label="Contraseña" type="password" class="form-control" formControlName="admin_password"
                               placeholder="Mínimo 6 caracteres">
                               @if (companyForm.get('admin_password')?.touched && companyForm.get('admin_password')?.errors?.['minlength']) {
                                 <div
@@ -119,16 +127,19 @@
                                   Mínimo 6 caracteres
                                 </div>
                               }
+                            @if (companyForm.get('admin_password')?.touched && companyForm.get('admin_password')?.errors?.['required']) {
+                              <small class="panel-field-error" role="alert">La contraseña es obligatoria.</small>
+                            }
                             </div>
                           </div>
-                        </div>
+                        </section>
                       }
 
-                      <div class="mt-4">
-                        <button type="submit" class="btn btn-primary me-2" [disabled]="loading || companyForm.invalid || (isEditMode && !editRecordLoaded)">
+                      <div class="mt-4" appPanelFormActions>
+                        <button type="submit" class="btn me-2" appPanelAction="primary" [disabled]="loading || (isEditMode && !editRecordLoaded)">
                           {{ isEditMode ? 'Actualizar' : 'Crear' }}
                         </button>
-                        <button type="button" class="btn btn-secondary" (click)="cancelForm()">Cancelar</button>
+                        <button type="button" class="btn" appPanelAction="secondary" (click)="cancelForm()">Cancelar</button>
                       </div>
                     </form>
                   </div>

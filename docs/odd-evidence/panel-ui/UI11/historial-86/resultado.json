@@ -1,0 +1,11 @@
+{
+  "verified": true,
+  "pagination": true,
+  "filter": true,
+  "retry": true,
+  "widths": [
+    360,
+    768,
+    1440
+  ]
+}

@@ -1,20 +1,23 @@
+<app-panel-header [heading]="isEditMode ? 'Editar categoría' : 'Nueva categoría'"></app-panel-header>
 <div class="row">
   <div class="col-sm-12">
-    <app-card [cardTitle]="isEditMode ? 'Editar categoría' : 'Nueva categoría'">
+    <app-card [showHeader]="false">
       @if (loadError) {
         <div class="alert alert-danger" role="alert">{{ loadError }} <button type="button" class="btn btn-sm btn-outline-danger ms-2" (click)="retryLoad()">Reintentar</button></div>
       }
       @if (isLoading) {
         <div class="text-center p-3" role="status">Cargando datos guardados…</div>
       }
-      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <form appPanelForm [formGroup]="form" (ngSubmit)="onSubmit()">
+        @if (saveError) { <div class="alert alert-danger" role="alert">{{ saveError }}</div> }
         <div class="form-group row mb-3">
-          <label class="col-lg-3 col-form-label">Nombre</label>
+          <label for="panel-category-form-name" class="col-lg-3 col-form-label">Nombre</label>
           <div class="col-lg-9">
-            <input type="text" class="form-control" formControlName="name" placeholder="Escribe el nombre de la categoría"
+            <input id="panel-category-form-name" type="text" class="form-control" formControlName="name" placeholder="Escribe el nombre de la categoría"
+              [attr.aria-invalid]="submitted && form.controls['name'].invalid" [attr.aria-describedby]="submitted && form.controls['name'].invalid ? 'category-name-error' : null"
               [ngClass]="{ 'is-invalid': submitted && form.controls['name'].errors }">
               @if (submitted && form.controls['name'].errors) {
-                <div class="invalid-feedback">
+                <div class="invalid-feedback" id="category-name-error" role="alert">
                   @if (form.controls['name'].errors['required']) {
                     <div>El nombre es obligatorio</div>
                   }
@@ -24,18 +27,43 @@
           </div>
 
           <div class="form-group row mb-3">
-            <label class="col-lg-3 col-form-label">Descripción</label>
+            <label for="panel-category-form-description" class="col-lg-3 col-form-label">Descripción</label>
             <div class="col-lg-9">
-              <textarea class="form-control" formControlName="description" rows="3"
+              <textarea id="panel-category-form-description" class="form-control" formControlName="description" rows="3"
               placeholder="Añade una descripción (opcional)"></textarea>
+            </div>
+          </div>
+
+          <div class="form-group row mb-3">
+            <label for="category-parent-search" class="col-lg-3 col-form-label">Categoría superior</label>
+            <div class="col-lg-9">
+              @if (form.controls['parent_id'].value) {
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <span>{{ parentLabel || 'Categoría superior seleccionada' }}</span>
+                  <button type="button" class="btn" appPanelAction="secondary" (click)="selectParent(null)">Quitar</button>
+                </div>
+              } @else { <p class="text-muted mb-2">Sin categoría superior</p> }
+              <input id="category-parent-search" class="form-control" type="search" placeholder="Buscar categoría superior"
+                (focus)="openParentPicker()" (click)="openParentPicker()" [ngModel]="parentSearch" [ngModelOptions]="{standalone: true}" (ngModelChange)="searchParents($event)">
+              @if (parentLoading) { <p role="status">Buscando categorías…</p> }
+              @if (parentError) { <button type="button" class="btn" appPanelAction="secondary" (click)="loadParents()">Reintentar búsqueda</button> }
+              @if (parentPickerOpen && !parentLoading && !parentError) {
+                <div class="list-group mt-2">
+                  @for (parent of parentOptions; track parent.id) {
+                    <button type="button" class="list-group-item list-group-item-action" (click)="selectParent(parent)">{{ parent.name }}</button>
+                  }
+                </div>
+                @if (parentHasNext) { <button type="button" class="btn mt-2" appPanelAction="secondary" (click)="moreParents()">Más categorías</button> }
+                @if (!parentOptions.length) { <p class="text-muted">Sin coincidencias.</p> }
+              }
             </div>
           </div>
 
           <div class="form-group row">
             <label class="col-lg-3 col-form-label"></label>
             <div class="col-lg-9">
-              @if (canManageInventory) { <button type="submit" class="btn btn-primary me-2" [disabled]="isLoading || (isEditMode && (!recordLoaded || !!loadError))">Guardar categoría</button> }
-              <button type="button" class="btn btn-secondary" (click)="onCancel()">Cancelar</button>
+              @if (canManageInventory) { <button type="submit" class="btn me-2" appPanelAction="primary" [panelActionBusy]="saving" [disabled]="isLoading || (isEditMode && (!recordLoaded || !!loadError))">{{ saving ? 'Guardando...' : 'Guardar categoría' }}</button> }
+              <button type="button" class="btn" appPanelAction="secondary" (click)="onCancel()">Cancelar</button>
             </div>
           </div>
         </form>

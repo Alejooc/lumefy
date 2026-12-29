@@ -1,3 +1,5 @@
+import { PanelTableDirective } from '../../../theme/shared/components/panel-table.directive';
+import { PanelHeaderComponent } from '../../../theme/shared/components/panel-header.component';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
@@ -8,13 +10,15 @@ import { RequestFeedbackComponent } from '../../../theme/shared/components/reque
 import { SweetAlertService } from '../../../theme/shared/services/sweet-alert.service';
 import { InventoryService, StockTake, InventoryWarehouse } from '../inventory.service';
 import { PermissionService } from '../../../core/services/permission.service';
+import { PanelPaginationComponent } from '../../../theme/shared/components/panel-pagination.component';
+import { FormsModule } from '@angular/forms';
 
 @Component({
     selector: 'app-stock-take-list',
     templateUrl: './stock-take-list.component.html',
     styleUrls: ['./stock-take-list.component.scss'],
     standalone: true,
-    imports: [CommonModule, SharedModule, RequestFeedbackComponent]
+    imports: [PanelTableDirective, PanelHeaderComponent, CommonModule, SharedModule, RequestFeedbackComponent, PanelPaginationComponent, FormsModule]
 })
 export class StockTakeListComponent implements OnInit {
     private api = inject(ApiService);
@@ -33,30 +37,49 @@ export class StockTakeListComponent implements OnInit {
     isLoading = false;
     loadError = false;
     branchesError = false;
+    search = '';
+    status: StockTake['status'] | '' = '';
+    page = 0;
+    readonly pageSize = 25;
+    hasNext = false;
+    creating = false;
+    private requestId = 0;
 
     get canManageInventory(): boolean { return this.permissions.hasPermission('manage_inventory'); }
 
     ngOnInit(): void {
         this.loadStockTakes();
-        this.loadBranches();
-        if (this.canManageInventory) this.loadWarehouses();
+        if (this.canManageInventory) { this.loadBranches(); this.loadWarehouses(); }
     }
 
     loadStockTakes() {
+        const request = ++this.requestId;
         this.isLoading = true;
         this.loadError = false;
-        this.inventoryService.getStockTakes().subscribe({
+        this.inventoryService.getStockTakes(this.search, this.status || undefined, this.page * this.pageSize, this.pageSize + 1).subscribe({
             next: (data) => {
-                this.stockTakes = data;
+                if (request !== this.requestId) return;
+                if (!data.length && this.page > 0) { this.page--; this.loadStockTakes(); return; }
+                this.hasNext = data.length > this.pageSize;
+                this.stockTakes = data.slice(0, this.pageSize);
                 this.isLoading = false;
                 this.cdr.detectChanges();
             },
             error: () => {
+                if (request !== this.requestId) return;
                 this.isLoading = false;
                 this.loadError = true;
                 this.cdr.detectChanges();
             }
         });
+    }
+
+    searchTakes(): void { this.page = 0; this.loadStockTakes(); }
+
+    changePage(page: number): void {
+        if (this.isLoading || page < 0 || (page > this.page && !this.hasNext)) return;
+        this.page = page;
+        this.loadStockTakes();
     }
 
     loadBranches() {
@@ -108,7 +131,7 @@ export class StockTakeListComponent implements OnInit {
     }
 
     createNew() {
-        if (!this.canManageInventory) return;
+        if (!this.canManageInventory || this.creating) return;
         if (!this.selectedBranch) {
             this.swal.error('Error', 'Seleccione una sucursal');
             return;
@@ -117,12 +140,15 @@ export class StockTakeListComponent implements OnInit {
             this.swal.error('Error', 'Seleccione una bodega de la sucursal');
             return;
         }
+        this.creating = true;
         this.inventoryService.createStockTake({ branch_id: this.selectedBranch, warehouse_id: this.selectedWarehouse }).subscribe({
             next: (result) => {
+                this.creating = false;
                 this.swal.success('Creada', 'Toma de inventario iniciada');
                 this.router.navigate(['/inventory/stock-take', result.id]);
             },
             error: (err: { error?: { detail?: string } }) => {
+                this.creating = false;
                 this.swal.error('Error', err?.error?.detail || 'No se pudo crear la toma');
             }
         });

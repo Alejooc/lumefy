@@ -4,10 +4,10 @@
 @if (sale) {
   <div class="row" [attr.inert]="showDeliveryModal ? '' : null" [attr.aria-hidden]="showDeliveryModal ? 'true' : null">
     <div class="col-sm-12">
+      <app-panel-header [heading]="(sale.status === 'QUOTE' ? 'Cotización #' : 'Orden de venta #') + (sale.id | slice:0:8)"></app-panel-header>
       <div class="card">
         <div class="card-header d-flex flex-column flex-lg-row justify-content-between align-items-stretch align-items-lg-center gap-2">
           <h5>
-            {{ sale.status === 'QUOTE' ? 'Cotización' : 'Orden de Venta' }} #{{ sale.id | slice:0:8 }}
             <span [ngClass]="getStatusClass(sale.status)" class="ms-2">{{ getStatusLabel(sale.status) }}</span>
             @if (sale.payment_status) {
               <span [ngClass]="getPaymentStatusClass(sale.payment_status)" class="ms-2">
@@ -16,10 +16,10 @@
             }
           </h5>
           <div class="sales-view-actions">
-            <button class="btn btn-secondary btn-sm me-2" [routerLink]="['/sales']">Volver</button>
+            <button type="button" class="btn me-2" appPanelAction="secondary" (click)="backToSales()">{{ returnTo.startsWith('/clients/view/') ? 'Volver al cliente' : 'Volver a ventas' }}</button>
             <!-- Actions based on status -->
             @if (canManageSales && ['QUOTE', 'DRAFT'].includes(sale.status)) {
-              <button class="btn btn-outline-primary btn-sm me-2" [routerLink]="['/sales/edit', sale.id]">
+              <button class="btn me-2" appPanelAction="secondary" [routerLink]="['/sales/edit', sale.id]" [queryParams]="{returnTo: returnTo}">
                 Editar {{ sale.status === 'QUOTE' ? 'cotización' : 'borrador' }}
               </button>
             }
@@ -50,13 +50,13 @@
             }
             <!-- Resume Packing -->
             @if (canManageSales && sale.status === 'PACKING') {
-              <button class="btn btn-outline-primary btn-sm me-2"
+              <button class="btn me-2" appPanelAction="secondary"
                 [routerLink]="['/logistics/packing', sale.id]">
                 Ver Empaque
               </button>
             }
             @if (canManageSales && sale.status === 'PACKING') {
-              <button class="btn btn-primary btn-sm me-2"
+              <button class="btn me-2" appPanelAction="primary"
                 (click)="updateStatus('DISPATCHED')">
                 Despachar
               </button>
@@ -68,13 +68,13 @@
               </button>
             }
             @if (canManageSales && sale.status === 'DELIVERED') {
-              <button class="btn btn-primary btn-sm me-2"
+              <button class="btn me-2" appPanelAction="primary"
                 (click)="completeSale()">
                 <i class="ti ti-circle-check me-1"></i>Cerrar Venta
               </button>
             }
             @if (canManageSales && sale.client_id && ['CONFIRMED', 'PICKING', 'PACKING', 'DISPATCHED', 'DELIVERED', 'COMPLETED'].includes(sale.status)) {
-              <button class="btn btn-outline-primary btn-sm me-2" (click)="createInvoice()">
+              <button class="btn me-2" appPanelAction="secondary" (click)="createInvoice()">
                 <i class="ti ti-file-invoice me-1"></i>Crear factura
               </button>
             }
@@ -88,7 +88,7 @@
             }
             @if (canManageSales && sale.status !== 'CANCELLED' && sale.status !== 'COMPLETED' && sale.status !== 'DELIVERED') {
               <button
-                class="btn btn-danger btn-sm" (click)="updateStatus('CANCELLED')">
+                class="btn" appPanelAction="danger" (click)="updateStatus('CANCELLED')">
                 Cancelar
               </button>
             }
@@ -126,7 +126,7 @@
             @if (sale.shipping_quote_required) {
               <span class="badge bg-warning text-dark mb-2">Envío pendiente de cotización</span>
               @if (canManageSales) {
-                <button type="button" class="btn btn-sm btn-outline-primary d-block" (click)="quoteStorefrontShipping()">
+                <button type="button" class="btn d-block" appPanelAction="secondary" (click)="quoteStorefrontShipping()">
                   Cotizar envío y enviar enlace de pago
                 </button>
               }
@@ -245,7 +245,7 @@
           </div>
           <div class="card-body">
             @if (timelineLoading) { <div class="text-muted small" role="status">Cargando historial…</div> }
-            @if (timelineLoadError) { <div class="alert alert-warning mb-0" role="alert">{{ timelineLoadError }} <button class="btn btn-link p-0" (click)="loadTimeline(currentSaleId)">Reintentar</button></div> }
+            @if (timelineLoadError) { <div class="alert alert-warning mb-0" role="alert">{{ timelineLoadError }} <button class="btn p-0" appPanelAction="quiet" (click)="loadTimeline(currentSaleId)">Reintentar</button></div> }
             @if (timelineLoaded && !timelineLoadError && timeline.length === 0) {
               <div class="text-muted small">Aún no hay eventos registrados para esta venta.</div>
             } @else if (timelineLoaded && !timelineLoadError) {
@@ -309,9 +309,9 @@
           <div class="d-flex justify-content-between border-top pt-3"><strong>Total</strong><strong>{{ sale.total | currency }}</strong></div>
         </div>
         <div class="table-responsive d-none d-lg-block">
-          @if (packagesLoadError) { <div class="alert alert-warning" role="alert">{{ packagesLoadError }} Las cantidades empacadas aparecen como no disponibles. <button class="btn btn-link p-0" (click)="loadPackages(currentSaleId)">Reintentar</button></div> }
+          @if (packagesLoadError) { <div class="alert alert-warning" role="alert">{{ packagesLoadError }} Las cantidades empacadas aparecen como no disponibles. <button class="btn p-0" appPanelAction="quiet" (click)="loadPackages(currentSaleId)">Reintentar</button></div> }
           @if (packagesLoading) { <div class="text-muted small py-2" role="status">Cargando cantidades empacadas…</div> }
-          <table class="table table-striped">
+          <table appPanelTable class="table table-striped">
             <thead>
               <tr>
                 <th>Producto</th>
@@ -413,7 +413,7 @@
           </form>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" (click)="closeDeliveryModal()"
+          <button type="button" class="btn" appPanelAction="secondary" (click)="closeDeliveryModal()"
           [disabled]="isSubmittingDelivery">Cancelar</button>
           <button type="button" class="btn btn-success" (click)="confirmDelivery()"
             [disabled]="isSubmittingDelivery">

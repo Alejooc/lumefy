@@ -1,3 +1,4 @@
+<app-panel-header class="d-print-none" heading="Editor de página pública"></app-panel-header>
 @if (loadError && !isLoading) {
   <div class="alert alert-danger" role="alert">
     {{ loadError }}
@@ -10,30 +11,22 @@
     <div class="col-sm-12">
       <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">
-          <h5>Editor de página pública</h5>
-          <button class="btn btn-primary" (click)="saveConfig()" [disabled]="isLoading || !!loadError || !config">
+          <button class="btn" appPanelAction="primary" (click)="saveConfig()" [disabled]="isLoading || !!loadError || !config">
             <i class="ti ti-device-floppy me-2"></i>Guardar Cambios
           </button>
         </div>
         <div class="card-body">
-          <ul class="nav nav-tabs mb-4">
-            <li class="nav-item">
-              <a class="nav-link" [class.active]="activeTab === 'hero'" (click)="activeTab = 'hero'"
-              href="javascript:void(0)">Hero Section</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" [class.active]="activeTab === 'features'" (click)="activeTab = 'features'"
-              href="javascript:void(0)">Características</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" [class.active]="activeTab === 'clients'" (click)="activeTab = 'clients'"
-              href="javascript:void(0)">Clientes</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" [class.active]="activeTab === 'settings'" (click)="activeTab = 'settings'"
-              href="javascript:void(0)">Configuración</a>
-            </li>
+          <ul class="nav nav-tabs mb-4" role="tablist" aria-label="Secciones de la página pública">
+            @for (tab of tabs; track tab.id; let i = $index) {
+              <li class="nav-item" role="presentation">
+                <button type="button" class="nav-link" role="tab" [id]="'landing-tab-' + tab.id"
+                  [class.active]="activeTab === tab.id" [attr.aria-selected]="activeTab === tab.id"
+                  [attr.tabindex]="activeTab === tab.id ? 0 : -1" aria-controls="landing-tab-panel"
+                  (click)="activeTab = tab.id" (keydown)="handleTabKey($event, i)">{{ tab.label }}</button>
+              </li>
+            }
           </ul>
+          <div id="landing-tab-panel" role="tabpanel" [attr.aria-labelledby]="'landing-tab-' + activeTab">
           <!-- HERO TAB -->
           @if (activeTab === 'hero') {
             <div>
@@ -68,12 +61,12 @@
           @if (activeTab === 'features') {
             <div>
               <div class="mb-3">
-                <button class="btn btn-outline-primary btn-sm" (click)="addFeature()">
+                <button class="btn" appPanelAction="secondary" (click)="addFeature()">
                   <i class="ti ti-plus me-1"></i>Agregar Característica
                 </button>
               </div>
-              <div class="table-responsive">
-                <table class="table table-bordered">
+              <div class="table-responsive" tabindex="0" role="region" aria-label="Tabla de editor de página pública">
+                <table appPanelTable class="table table-bordered">
                   <thead>
                     <tr>
                       <th>Icono (Feather)</th>
@@ -85,14 +78,14 @@
                   <tbody>
                     @for (feature of config.features; track feature; let i = $index) {
                       <tr>
-                        <td><input type="text" class="form-control form-control-sm"
+                        <td><input type="text" class="form-control form-control-sm" [attr.aria-label]="'Icono de característica ' + (i + 1)"
                         [(ngModel)]="feature.icon"></td>
-                        <td><input type="text" class="form-control form-control-sm"
+                        <td><input type="text" class="form-control form-control-sm" [attr.aria-label]="'Título de característica ' + (i + 1)"
                         [(ngModel)]="feature.title"></td>
-                        <td><input type="text" class="form-control form-control-sm"
+                        <td><input type="text" class="form-control form-control-sm" [attr.aria-label]="'Descripción de característica ' + (i + 1)"
                         [(ngModel)]="feature.description"></td>
                         <td>
-                          <button class="btn btn-danger btn-sm" (click)="removeFeature(i)"><i
+                          <button type="button" class="btn" appPanelAction="danger" [attr.aria-label]="'Eliminar característica ' + (i + 1)" (click)="removeFeature(i)"><i
                           class="ti ti-trash"></i></button>
                         </td>
                       </tr>
@@ -106,7 +99,7 @@
           @if (activeTab === 'clients') {
             <div>
               <div class="mb-3">
-                <button class="btn btn-outline-primary btn-sm" (click)="addClient()">
+                <button class="btn" appPanelAction="secondary" (click)="addClient()">
                   <i class="ti ti-plus me-1"></i>Agregar Cliente
                 </button>
               </div>
@@ -123,7 +116,7 @@
                         <input aria-label="URL Logo" type="text" class="form-control form-control-sm"
                           [(ngModel)]="client.logo_url">
                         </div>
-                        <button class="btn btn-danger btn-sm w-100" (click)="removeClient(i)">Eliminar</button>
+                        <button class="btn w-100" appPanelAction="danger" (click)="removeClient(i)">Eliminar</button>
                       </div>
                     </div>
                   }
@@ -162,6 +155,7 @@
                 }
               </div>
             </div>
+          </div>
           </div>
         </div>
       }

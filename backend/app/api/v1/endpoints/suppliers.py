@@ -1,6 +1,6 @@
 from typing import Annotated, Any, List
 from uuid import UUID
-from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.core import auth
@@ -147,6 +147,9 @@ async def get_supplier_statement(
     *,
     db: AsyncSession = Depends(get_db),
     supplier_id: UUID,
+    skip: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int | None, Query(ge=1, le=200)] = None,
+    search: Annotated[str | None, Query(max_length=120)] = None,
     current_user: User = Depends(PermissionChecker("manage_inventory")),
 ) -> Any:
     """Get the financial statement and ledger entries for a supplier."""
@@ -164,7 +167,14 @@ async def get_supplier_statement(
         AccountLedger.company_id == current_user.company_id,
         AccountLedger.partner_id == supplier_id,
         AccountLedger.partner_type == PartnerType.SUPPLIER
-    ).order_by(desc(AccountLedger.created_at))
+    )
+    if search and search.strip():
+        term = search.strip()
+        ledger_query = ledger_query.where(or_(AccountLedger.description.icontains(term, autoescape=True),
+                                              AccountLedger.reference_id.icontains(term, autoescape=True)))
+    ledger_query = ledger_query.order_by(desc(AccountLedger.created_at), desc(AccountLedger.id)).offset(skip)
+    if limit is not None:
+        ledger_query = ledger_query.limit(limit)
     ledger_result = await db.execute(ledger_query)
     entries = ledger_result.scalars().all()
 

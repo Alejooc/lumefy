@@ -1,0 +1,141 @@
+{
+  "verified": true,
+  "results": [
+    {
+      "role": "ADMINISTRADOR",
+      "checked": [
+        {
+          "path": "/sales/quote",
+          "allowed": true
+        },
+        {
+          "path": "/sales/order",
+          "allowed": true
+        },
+        {
+          "path": "/sales/edit/venta-qa-00",
+          "allowed": true
+        }
+      ]
+    },
+    {
+      "role": "GERENCIA",
+      "checked": [
+        {
+          "path": "/sales/quote",
+          "allowed": true
+        },
+        {
+          "path": "/sales/order",
+          "allowed": true
+        },
+        {
+          "path": "/sales/edit/venta-qa-00",
+          "allowed": true
+        }
+      ]
+    },
+    {
+      "role": "CAJA",
+      "checked": [
+        {
+          "path": "/sales/quote",
+          "allowed": true
+        },
+        {
+          "path": "/sales/order",
+          "allowed": true
+        },
+        {
+          "path": "/sales/edit/venta-qa-00",
+          "allowed": false
+        }
+      ]
+    },
+    {
+      "role": "SUPERVISOR",
+      "checked": [
+        {
+          "path": "/sales/quote",
+          "allowed": true
+        },
+        {
+          "path": "/sales/order",
+          "allowed": true
+        },
+        {
+          "path": "/sales/edit/venta-qa-00",
+          "allowed": true
+        }
+      ]
+    },
+    {
+      "role": "LOGISTICA",
+      "checked": [
+        {
+          "path": "/sales/quote",
+          "allowed": false
+        },
+        {
+          "path": "/sales/order",
+          "allowed": false
+        },
+        {
+          "path": "/sales/edit/venta-qa-00",
+          "allowed": true
+        }
+      ]
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "checked": [
+        {
+          "path": "/sales/quote",
+          "allowed": false
+        },
+        {
+          "path": "/sales/order",
+          "allowed": false
+        },
+        {
+          "path": "/sales/edit/venta-qa-00",
+          "allowed": false
+        }
+      ]
+    },
+    {
+      "role": "REPORTES",
+      "checked": [
+        {
+          "path": "/sales/quote",
+          "allowed": false
+        },
+        {
+          "path": "/sales/order",
+          "allowed": false
+        },
+        {
+          "path": "/sales/edit/venta-qa-00",
+          "allowed": false
+        }
+      ]
+    },
+    {
+      "role": "SIN_PERMISOS",
+      "checked": [
+        {
+          "path": "/sales/quote",
+          "allowed": false
+        },
+        {
+          "path": "/sales/order",
+          "allowed": false
+        },
+        {
+          "path": "/sales/edit/venta-qa-00",
+          "allowed": false
+        }
+      ]
+    }
+  ]
+}

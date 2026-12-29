@@ -1,7 +1,11 @@
+import { PanelTableDirective } from '../../theme/shared/components/panel-table.directive';
+import { PanelActionDirective } from '../../theme/shared/components/panel-action.directive';
 
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, ElementRef, OnInit, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { PanelHeaderComponent } from '../../theme/shared/components/panel-header.component';
+import { PanelFormActionsDirective, PanelSectionDirective, PanelToolbarDirective } from '../../theme/shared/components/panel-layout.directives';
 import { AdminAppDefinition, AppMarketplaceService } from 'src/app/core/services/app-marketplace.service';
 import { AuthService } from 'src/app/core/services/auth.service';
 import { SweetAlertService } from 'src/app/theme/shared/services/sweet-alert.service';
@@ -9,7 +13,7 @@ import { SweetAlertService } from 'src/app/theme/shared/services/sweet-alert.ser
 @Component({
   selector: 'app-app-admin-catalog',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [PanelTableDirective, PanelActionDirective, ReactiveFormsModule, RouterLink, PanelHeaderComponent, PanelFormActionsDirective, PanelSectionDirective, PanelToolbarDirective],
   templateUrl: './app-admin-catalog.component.html',
   styleUrl: './app-admin-catalog.component.scss'
 })
@@ -19,9 +23,21 @@ export class AppAdminCatalogComponent implements OnInit {
   private auth = inject(AuthService);
   private router = inject(Router);
   private swal = inject(SweetAlertService);
+  private host = inject(ElementRef<HTMLElement>);
 
   loading = false;
+  saving = false;
+  createError = '';
+  createNotice = '';
+  loadError = '';
+  searchTerm = '';
   apps: AdminAppDefinition[] = [];
+  pendingSlugs = new Set<string>();
+
+  get filteredApps(): AdminAppDefinition[] {
+    const query = this.searchTerm.trim().toLocaleLowerCase('es');
+    return query ? this.apps.filter(app => `${app.name} ${app.slug} ${app.version}`.toLocaleLowerCase('es').includes(query)) : this.apps;
+  }
 
   appForm = this.fb.group({
     slug: ['', [Validators.required, Validators.maxLength(80)]],
@@ -46,21 +62,26 @@ export class AppAdminCatalogComponent implements OnInit {
 
   reload(): void {
     this.loading = true;
-    this.appService.adminGetCatalog().subscribe({
+    this.loadError = '';
+    this.appService.adminGetCatalog(true).subscribe({
       next: (data) => {
         this.apps = data;
         this.loading = false;
       },
       error: () => {
         this.loading = false;
-        this.swal.error('Error', 'No se pudo cargar el catalogo global.');
+        this.loadError = 'No se pudo cargar el catálogo global.';
       }
     });
   }
 
   createApp(): void {
+    if (this.saving) return;
+    this.createError = '';
+    this.createNotice = '';
     if (this.appForm.invalid) {
       this.appForm.markAllAsTouched();
+      (this.host.nativeElement.querySelector('.ng-invalid[formcontrolname]') as HTMLElement | null)?.focus();
       return;
     }
 
@@ -72,9 +93,12 @@ export class AppAdminCatalogComponent implements OnInit {
         default_config: JSON.parse(this.appForm.get('default_config')?.value || '{}')
       };
 
+      this.saving = true;
       this.appService.adminCreateApp(payload).subscribe({
         next: () => {
-          this.swal.success('App creada', 'Ya esta disponible para instalar por clientes.');
+          this.saving = false;
+          this.createNotice = 'App creada. Ya puedes gestionar su visibilidad.';
+          this.swal.success('App creada', 'Ya puedes gestionar su visibilidad en el catálogo.');
           this.appForm.patchValue({
             slug: '',
             name: '',
@@ -85,22 +109,31 @@ export class AppAdminCatalogComponent implements OnInit {
           this.reload();
         },
         error: (err) => {
-          this.swal.error('Error', err?.error?.detail || 'No se pudo crear la app.');
+          this.saving = false;
+          this.createError = typeof err?.error?.detail === 'string' ? err.error.detail : 'No se pudo crear la app. Tus datos se conservaron para reintentar.';
         }
       });
     } catch {
-      this.swal.error('JSON invalido', 'Revisa config_schema/default_config.');
+      this.saving = false;
+      this.createError = 'El JSON de configuración no es válido. Revisa el esquema y los valores iniciales.';
     }
   }
 
   toggleListed(app: AdminAppDefinition): void {
+    if (this.pendingSlugs.has(app.slug)) return;
+    this.pendingSlugs.add(app.slug);
     this.appService.adminUpdateApp(app.slug, { is_listed: !app.is_listed }).subscribe({
-      next: () => this.reload(),
-      error: (err) => this.swal.error('Error', err?.error?.detail || 'No se pudo actualizar estado.')
+      next: () => { this.pendingSlugs.delete(app.slug); this.reload(); },
+      error: (err) => {
+        this.pendingSlugs.delete(app.slug);
+        this.swal.error('Error', err?.error?.detail || 'No se pudo actualizar estado.');
+      }
     });
   }
 
   changeLifecycle(app: AdminAppDefinition): void {
+    if (this.pendingSlugs.has(app.slug)) return;
+    this.pendingSlugs.add(app.slug);
     this.appService.adminAppImpact(app.slug).subscribe({
       next: async impact => {
         const action = app.is_active ? 'suspend' : 'reactivate';
@@ -110,12 +143,16 @@ export class AppAdminCatalogComponent implements OnInit {
           input: 'textarea', inputLabel: 'Motivo', showCancelButton: true, confirmButtonText: 'Confirmar', cancelButtonText: 'Cancelar',
           inputValidator: value => value.trim().length >= 3 ? undefined : 'Indica un motivo de al menos 3 caracteres.'
         });
-        if (!result.isConfirmed) return;
+        if (!result.isConfirmed) { this.pendingSlugs.delete(app.slug); return; }
         this.appService.adminAppLifecycle(app.slug, action, String(result.value)).subscribe({
-          next: () => this.reload(), error: err => this.swal.error('Error', err?.error?.detail || 'No se pudo cambiar el estado.')
+          next: () => { this.pendingSlugs.delete(app.slug); this.reload(); },
+          error: err => {
+            this.pendingSlugs.delete(app.slug);
+            this.swal.error('Error', err?.error?.detail || 'No se pudo cambiar el estado.');
+          }
         });
       },
-      error: () => this.swal.error('Error', 'No se pudo consultar el impacto.')
+      error: () => { this.pendingSlugs.delete(app.slug); this.swal.error('Error', 'No se pudo consultar el impacto.'); }
     });
   }
 }

@@ -1,0 +1,513 @@
+[
+  {
+    "path": "/apps/store",
+    "trigger": "Ver detalles",
+    "opened": true,
+    "closed": true,
+    "focusReturned": true
+  },
+  {
+    "path": "/pos",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/management/branches/create",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/management/branches/edit/:id",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/branches/create",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/branches/edit/:id",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/products/create",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/products/edit/:id",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/inventory/warehouses",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/inventory/picking",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/clients/view/:id",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/purchasing/suppliers/add",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/purchasing/suppliers/edit/:id",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/purchasing/suppliers/view/:id",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/purchasing/requests",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/purchasing/orders",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/purchasing/orders/add",
+    "trigger": "Agregar Producto",
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/purchasing/orders/view/:id",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/purchasing/pricelists/add",
+    "trigger": "Agregar proveedor",
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/purchasing/pricelists/edit/:id",
+    "trigger": "Agregar excepción",
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/sales",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/sales/quote",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/sales/order",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/sales/edit/:id",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/sales/view/:id",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/returns",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/returns/new",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/returns/view/:id",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/invoices",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/logistics/picking",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/logistics/picking/:id",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/logistics/packing/:id",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/logistics/package-types",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/admin/companies",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/admin/companies/new",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/admin/companies/edit/:id",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/admin/plans",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/admin/plans/new",
+    "trigger": "Agregar",
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/admin/plans/edit/:id",
+    "trigger": "Agregar",
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/admin/users",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/admin/billing",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/admin/notifications/templates",
+    "trigger": "Crear primera plantilla",
+    "opened": true,
+    "closed": true,
+    "focusReturned": true
+  },
+  {
+    "path": "/admin/notifications/send",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/admin/landing-cms",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/admin/settings",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/brands",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/units-of-measure",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/settings/health",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/profile/view",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/profile/edit",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/commerce/settings",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/commerce/store",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/commerce/branding",
+    "trigger": "Editar identidad",
+    "opened": true,
+    "closed": true,
+    "focusReturned": true
+  },
+  {
+    "path": "/commerce/home",
+    "trigger": "Editar inicio",
+    "opened": true,
+    "closed": true,
+    "focusReturned": true
+  },
+  {
+    "path": "/commerce/design",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/commerce/home-legacy",
+    "trigger": "Editar inicio",
+    "opened": true,
+    "closed": true,
+    "focusReturned": true
+  },
+  {
+    "path": "/commerce/logistics",
+    "trigger": "Nuevo destino",
+    "opened": true,
+    "closed": true,
+    "focusReturned": true
+  },
+  {
+    "path": "/commerce/seo",
+    "trigger": "Editar SEO",
+    "opened": true,
+    "closed": true,
+    "focusReturned": true
+  },
+  {
+    "path": "/commerce/collections",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/commerce/navigation",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/commerce/payments",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/apps/ecommerce/settings",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/apps/ecommerce/store",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/apps/ecommerce/branding",
+    "trigger": "Editar identidad",
+    "opened": true,
+    "closed": true,
+    "focusReturned": true
+  },
+  {
+    "path": "/apps/ecommerce/home",
+    "trigger": "Editar inicio",
+    "opened": true,
+    "closed": true,
+    "focusReturned": true
+  },
+  {
+    "path": "/apps/ecommerce/design",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/apps/ecommerce/home-legacy",
+    "trigger": "Editar inicio",
+    "opened": true,
+    "closed": true,
+    "focusReturned": true
+  },
+  {
+    "path": "/apps/ecommerce/logistics",
+    "trigger": "Nuevo destino",
+    "opened": true,
+    "closed": true,
+    "focusReturned": true
+  },
+  {
+    "path": "/apps/ecommerce/seo",
+    "trigger": "Editar SEO",
+    "opened": true,
+    "closed": true,
+    "focusReturned": true
+  },
+  {
+    "path": "/apps/ecommerce/collections",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/apps/ecommerce/navigation",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/apps/ecommerce/payments",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  },
+  {
+    "path": "/apps/developers?section=review",
+    "trigger": null,
+    "opened": false,
+    "closed": false,
+    "focusReturned": false
+  }
+]

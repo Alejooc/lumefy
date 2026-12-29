@@ -1,10 +1,11 @@
+<app-panel-header class="d-print-none" heading="Conteo de inventario"></app-panel-header>
 @if (!isLoading && stockTake) {
   <div class="row">
     <!-- Header -->
     <div class="col-12 mb-3">
       <div class="d-flex justify-content-between align-items-center stock-take-header">
         <div>
-          <button class="btn btn-link p-0 me-2" (click)="goBack()">
+          <button class="btn p-0 me-2" appPanelAction="quiet" aria-label="Volver a conteos" (click)="goBack()">
             <i class="ti ti-arrow-left"></i>
           </button>
           <h5 class="d-inline">Toma de Inventario</h5>
@@ -22,67 +23,40 @@
             <button class="btn btn-outline-danger me-2" (click)="cancelTake()" [disabled]="isSaving">
               <i class="ti ti-x me-1"></i>Cancelar
             </button>
-            <button class="btn btn-outline-primary me-2" (click)="saveCounts()" [disabled]="isSaving">
+            <button class="btn me-2" appPanelAction="secondary" (click)="saveCounts()" [disabled]="isSaving || invalidCounts">
               <i class="ti ti-device-floppy me-1"></i>Guardar Conteos
             </button>
-            <button class="btn btn-primary" (click)="applyAdjustments()"
-              [disabled]="isSaving || countedItems === 0 || !stockTake.warehouse_id">
+            <button class="btn" appPanelAction="primary" (click)="applyAdjustments()"
+              [disabled]="isSaving || invalidCounts || countedItems === 0 || !stockTake.warehouse_id">
               <i class="ti ti-check me-1"></i>Aplicar Ajustes
             </button>
           </div>
         }
       </div>
     </div>
-    <!-- Summary Cards -->
-    <div class="col-md-3 col-6 mb-3">
-      <div class="card mb-0">
-        <div class="card-body text-center py-3">
-          <h6 class="text-muted mb-1">Sucursal</h6>
-          <h5 class="mb-0">{{stockTake.branch?.name || '-'}}</h5>
-          <div class="text-muted">{{stockTake.warehouse?.name || 'Sin bodega registrada'}}</div>
-        </div>
-      </div>
-    </div>
-    <div class="col-md-3 col-6 mb-3">
-      <div class="card mb-0">
-        <div class="card-body text-center py-3">
-          <h6 class="text-muted mb-1">Total Productos</h6>
-          <h5 class="mb-0">{{totalItems}}</h5>
-        </div>
-      </div>
-    </div>
-    <div class="col-md-3 col-6 mb-3">
-      <div class="card mb-0">
-        <div class="card-body text-center py-3">
-          <h6 class="text-muted mb-1">Contados</h6>
-          <h5 class="mb-0 text-primary">{{countedItems}} / {{totalItems}}</h5>
-        </div>
-      </div>
-    </div>
-    <div class="col-md-3 col-6 mb-3">
-      <div class="card mb-0">
-        <div class="card-body text-center py-3">
-          <h6 class="text-muted mb-1">Con Diferencia</h6>
-          <h5 class="mb-0"
-            [ngClass]="{'text-danger': itemsWithDifference > 0, 'text-success': itemsWithDifference === 0}">
-            {{itemsWithDifference}}
-          </h5>
-        </div>
-      </div>
+    <div class="col-12 mb-3">
+      <dl class="take-summary">
+        <div><dt>Sucursal</dt><dd>{{ stockTake.branch?.name || 'Sin sucursal' }}<small>{{ stockTake.warehouse?.name || 'Sin bodega registrada' }}</small></dd></div>
+        <div><dt>Productos</dt><dd>{{ totalItems }}</dd></div>
+        <div><dt>Contados</dt><dd>{{ countedItems }} / {{ totalItems }}</dd></div>
+        <div><dt>Con diferencia</dt><dd>{{ itemsWithDifference }}</dd></div>
+      </dl>
     </div>
     <!-- Search -->
     <div class="col-12 mb-3">
       <div class="input-group">
         <span class="input-group-text"><i class="ti ti-search"></i></span>
-        <input type="text" class="form-control" placeholder="Buscar producto por nombre o SKU..."
-          [(ngModel)]="searchTerm">
+        <input aria-label="Buscar producto por nombre o SKU" type="search" class="form-control" placeholder="Producto o SKU"
+          [(ngModel)]="searchTerm" (ngModelChange)="page = 0">
         </div>
       </div>
       <!-- Items Table -->
       <div class="col-12">
-        <app-card>
-          <div class="table-responsive">
-            <table class="table table-hover align-middle stock-take-table">
+        <section class="card">
+          <div class="card-body">
+          @if (invalidCounts) { <div class="alert alert-danger" role="alert">Las cantidades contadas deben ser números mayores o iguales a cero.</div> }
+          <div class="table-responsive" tabindex="0" role="region" aria-label="Tabla de conteo de inventario">
+            <table appPanelTable class="table table-hover align-middle stock-take-table">
               <thead>
                 <tr>
                   <th>Producto</th>
@@ -94,7 +68,7 @@
                 </tr>
               </thead>
               <tbody>
-                @for (item of filteredItems; track item) {
+                @for (item of visibleItems; track item.id) {
 <tr [ngClass]="{
                             'table-danger': item.difference < 0 && item.counted_qty !== null,
                             'table-success': item.difference > 0 && item.counted_qty !== null
@@ -107,10 +81,10 @@
                     <td class="text-end" data-label="Stock sistema">{{item.system_qty | number:'1.0-2'}}</td>
                     <td class="text-center" data-label="Cantidad contada">
                       @if (isInProgress && canManageInventory) {
-                        <input type="number"
+                        <input type="number" [attr.aria-label]="'Cantidad contada de ' + (item.product?.name || 'producto')"
                           class="form-control form-control-sm text-center" [(ngModel)]="item.counted_qty"
                           (ngModelChange)="onCountedChange(item)" [placeholder]="'Contar...'" min="0"
-                          step="1">
+                          step="0.001" [disabled]="isSaving">
                       }
                       @if (!isInProgress || !canManageInventory) {
                         <span>
@@ -145,7 +119,10 @@
               </tbody>
             </table>
           </div>
-        </app-card>
+          <app-panel-pagination [page]="page" [count]="filteredItems.length" noun="productos" singularNoun="producto" [hasNext]="hasNext" [busy]="isSaving"
+            (previous)="changePage(page - 1)" (nextPage)="changePage(page + 1)"></app-panel-pagination>
+          </div>
+        </section>
       </div>
     </div>
   }
@@ -160,5 +137,5 @@
 
 @if (loadError) {
   <app-request-feedback [error]="loadError" [canRetry]="!!stockTakeId" (retry)="loadStockTake(stockTakeId)" />
-  <button class="btn btn-link p-0 ms-2" (click)="goBack()">Volver a tomas</button>
+  <button class="btn p-0 ms-2" appPanelAction="quiet" (click)="goBack()">Volver a tomas</button>
 }

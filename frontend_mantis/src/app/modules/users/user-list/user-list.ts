@@ -20,6 +20,13 @@ export class UserListComponent implements OnInit {
   isLoading = false;
   canManageRoles = false;
   canManageUsers = false;
+  search = '';
+  private appliedSearch = '';
+  page = 0;
+  readonly pageSize = 25;
+  hasNext = false;
+  loadError = '';
+  private requestId = 0;
 
   ngOnInit(): void {
     this.canManageUsers = this.permissionService.hasPermission('manage_users');
@@ -28,19 +35,31 @@ export class UserListComponent implements OnInit {
   }
 
   loadUsers() {
+    const request = ++this.requestId;
     this.isLoading = true;
-    this.userService.getUsers().subscribe({
+    this.loadError = '';
+    this.userService.getUsers({ search: this.appliedSearch, skip: String(this.page * this.pageSize), limit: String(this.pageSize + 1) }).subscribe({
       next: (data) => {
-        this.users = Array.isArray(data) ? data : [];
+        if (request !== this.requestId) return;
+        this.hasNext = data.length > this.pageSize;
+        this.users = data.slice(0, this.pageSize);
         this.isLoading = false;
         this.cd.detectChanges(); // Force update
       },
       error: (err) => {
+        if (request !== this.requestId) return;
         console.error('API Error:', err);
         this.isLoading = false;
-        this.swal.error('Error al cargar usuarios');
+        this.loadError = 'No se pudieron cargar los usuarios.';
+        this.cd.markForCheck();
       }
     });
+  }
+
+  searchUsers(): void { this.appliedSearch = this.search.trim(); this.page = 0; this.loadUsers(); }
+  changePage(delta: number): void {
+    if (this.isLoading || this.page + delta < 0 || (delta > 0 && !this.hasNext)) return;
+    this.page += delta; this.loadUsers();
   }
 
   deleteUser(id: string) {

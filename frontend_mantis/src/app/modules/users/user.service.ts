@@ -14,8 +14,8 @@ export class UserService {
         return this.api.get<User[]>('/users', params);
     }
 
-    getUser(id: string): Observable<User> {
-        return this.api.get<User>(`/users/${id}`);
+    getUser(id: string, suppressError = false): Observable<User> {
+        return this.api.get<User>(`/users/${id}`, undefined, suppressError);
     }
 
     createUser(user: Partial<User>): Observable<User> {
@@ -30,8 +30,8 @@ export class UserService {
         return this.api.delete<User>(`/users/${id}`);
     }
 
-    getRoles(): Observable<Role[]> {
-        return this.api.get<Role[]>('/roles');
+    getRoles(suppressError = false): Observable<Role[]> {
+        return this.api.get<Role[]>('/roles', undefined, suppressError);
     }
 
     createRole(role: Partial<Role>): Observable<Role> {

@@ -1,0 +1,39 @@
+{
+  "verified": true,
+  "results": [
+    {
+      "role": "ADMINISTRADOR",
+      "allowed": true,
+      "search": true,
+      "pagination": true,
+      "edit": true,
+      "create": true,
+      "guard": true,
+      "noSearch": true
+    },
+    {
+      "role": "GERENCIA",
+      "allowed": true,
+      "search": true,
+      "pagination": true,
+      "edit": true,
+      "create": true,
+      "guard": true,
+      "noSearch": true
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "allowed": true,
+      "search": true,
+      "pagination": true,
+      "edit": true,
+      "create": true,
+      "guard": true,
+      "noSearch": true
+    },
+    {
+      "role": "SIN_PERMISOS",
+      "allowed": false
+    }
+  ]
+}

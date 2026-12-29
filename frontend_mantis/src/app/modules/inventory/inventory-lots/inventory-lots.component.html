@@ -1,20 +1,59 @@
+<app-panel-header class="d-print-none" heading="Lotes y números de serie"></app-panel-header>
 <div class="card">
-  <div class="card-header d-flex justify-content-between align-items-center">
+  <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
     <h5 class="mb-0">Lotes y seriales</h5>
-    <button class="btn btn-light btn-sm" (click)="loadLots()"><i class="ti ti-refresh"></i> Actualizar</button>
+    <button type="button" class="btn" appPanelAction="secondary" [disabled]="loading" (click)="loadLots()">
+      <i class="ti ti-refresh" aria-hidden="true"></i> Actualizar
+    </button>
   </div>
   <div class="card-body">
-    <div class="row g-2 mb-3">
-      <div class="col-md-4">
-        <select class="form-select" [(ngModel)]="selectedBranchId" (change)="loadLots()"><option value="">Todas las sucursales</option>@for (branch of branches; track branch.id) { <option [value]="branch.id">{{ branch.name }}</option> }</select>
-        @if (branchesLoadError) { <div class="small text-danger mt-1">{{ branchesLoadError }} <button class="btn btn-link btn-sm p-0" (click)="loadBranches()">Reintentar</button></div> }
+    <div class="row g-3 mb-3">
+      <div class="col-12 col-md-4">
+        <label class="form-label" for="lot-branch">Sucursal</label>
+        <select id="lot-branch" class="form-select" [(ngModel)]="selectedBranchId" (change)="loadLots()">
+          <option value="">Todas las sucursales</option>
+          @for (branch of branches; track branch.id) { <option [value]="branch.id">{{ branch.name }}</option> }
+        </select>
+        @if (branchesLoadError) {
+          <div class="small text-danger mt-1" role="alert">{{ branchesLoadError }}
+            <button type="button" class="btn" appPanelAction="quiet" (click)="loadBranches()">Reintentar</button>
+          </div>
+        }
       </div>
-      <div class="col-md-5"><input aria-label="Buscar producto, lote o serial" class="form-control" [(ngModel)]="search" placeholder="Buscar producto, lote o serial"></div>
+      <div class="col-12 col-md-5">
+        <label class="form-label" for="lot-search">Buscar producto, lote o serial</label>
+        <input id="lot-search" type="search" class="form-control" [ngModel]="list.query" (ngModelChange)="list.search($event)">
+      </div>
     </div>
     @if (loading) { <div class="text-center py-4" role="status">Cargando lotes y seriales…</div> }
-    @if (loadError) { <div class="alert alert-danger" role="alert">{{ loadError }} <button class="btn btn-link p-0" (click)="loadLots()">Reintentar</button></div> }
-    @if (!loading && !loadError && hasLoaded && filteredLots.length) {
-      <div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Producto</th><th>Sucursal</th><th>Lote</th><th>Serial</th><th>Cantidad</th><th>Vencimiento</th><th>Costo</th></tr></thead><tbody>@for (lot of filteredLots; track lot.id) { <tr><td>{{ lot.product_name }}</td><td>{{ lot.branch_name }}</td><td>{{ lot.lot_number || '—' }}</td><td>{{ lot.serial_number || '—' }}</td><td>{{ lot.quantity }}</td><td [ngClass]="expiryClass(lot.expiry_date)">{{ lot.expiry_date ? (lot.expiry_date | date:'mediumDate') : '—' }}</td><td>{{ lot.unit_cost | currency }}</td></tr> }</tbody></table></div>
-    } @else if (!loading && !loadError && hasLoaded) { <div class="text-center text-muted py-4">No hay lotes ni seriales para estos filtros.</div> }
+    @if (loadError) {
+      <div class="alert alert-danger" role="alert">{{ loadError }}
+        <button type="button" class="btn" appPanelAction="secondary" (click)="loadLots()">Reintentar</button>
+      </div>
+    }
+    @if (!loading && !loadError && hasLoaded && list.rows.length) {
+      <div class="table-responsive" tabindex="0" role="region" aria-label="Tabla de lotes y números de serie">
+        <table appPanelTable class="table panel-stacked-table table-hover align-middle">
+          <thead><tr><th>Producto</th><th>Sucursal</th><th>Lote</th><th>Serial</th><th>Cantidad</th><th>Vencimiento</th><th>Costo</th></tr></thead>
+          <tbody>
+            @for (lot of list.rows; track lot.id) {
+              <tr>
+                <td data-label="Producto">{{ lot.product_name }}</td><td data-label="Sucursal">{{ lot.branch_name }}</td>
+                <td data-label="Lote">{{ lot.lot_number || '—' }}</td><td data-label="Serial">{{ lot.serial_number || '—' }}</td>
+                <td data-label="Cantidad">{{ lot.quantity }}</td>
+                <td data-label="Vencimiento" [ngClass]="expiryClass(lot.expiry_date)">{{ lot.expiry_date ? (lot.expiry_date | date:'mediumDate') : '—' }}</td>
+                <td data-label="Costo">{{ lot.unit_cost | currency:currencyCode:'code' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (list.hasNext || list.page > 0) {
+        <app-panel-pagination [page]="list.page" [count]="list.rows.length" [hasNext]="list.hasNext"
+          noun="lotes" singularNoun="lote" (previous)="list.previous()" (nextPage)="list.next()" />
+      }
+    } @else if (!loading && !loadError && hasLoaded) {
+      <div class="text-center text-muted py-4" role="status">No hay lotes ni seriales para estos filtros.</div>
+    }
   </div>
 </div>

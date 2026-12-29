@@ -1,7 +1,7 @@
+<app-panel-header class="d-print-none" heading="General"></app-panel-header>
 <div class="ecommerce-section ecommerce-settings-page">
   <div class="section-header d-flex justify-content-between align-items-start flex-wrap gap-3">
     <div>
-      <h4 class="mb-1">General</h4>
       <p class="text-muted mb-0">Concentra los datos base del storefront y deja Branding, Home, SEO y Checkout en modulos separados.</p>
     </div>
     @if (selectedStorefront) {
@@ -205,7 +205,7 @@
       </div>
 
       <div class="d-flex justify-content-end mt-3">
-        <button class="btn btn-primary btn-lg px-4" (click)="saveStorefront()" [disabled]="!canSaveStorefront">
+        <button class="btn px-4" appPanelAction="primary" (click)="saveStorefront()" [disabled]="!canSaveStorefront">
           {{ editingStorefrontId ? 'Guardar configuracion' : 'Crear tienda' }}
         </button>
       </div>
@@ -238,7 +238,7 @@
             <div class="text-muted small mt-3" role="status">Cargando dominios…</div>
           }
 
-          <button class="btn btn-outline-primary w-100 mt-2" (click)="openDomainsModal()" [disabled]="!selectedStorefrontId">
+          <button class="btn w-100 mt-2" appPanelAction="secondary" (click)="openDomainsModal()" [disabled]="!selectedStorefrontId">
             Administrar dominios
           </button>
 
@@ -307,15 +307,15 @@
 
   @if (showDomainsModal) {
     <div class="modal-backdrop-soft" (click)="closeDomainsModal()"></div>
-    <div class="collection-modal">
+    <div class="collection-modal" role="dialog" aria-modal="true" aria-label="Administrar dominios" tabindex="-1" appAccessibleDialog (closeRequested)="closeDomainsModal()">
       <div class="card collection-modal__card domains-modal-card">
         <div class="card-body">
-          <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+          <div class="domains-modal-header d-flex justify-content-between align-items-start gap-3 mb-3">
             <div>
               <h5 class="mb-1">Administrar dominios</h5>
               <small class="text-muted">Agrega un dominio, publica el TXT indicado y verifícalo. Nunca se activa manualmente.</small>
             </div>
-            <button class="btn btn-outline-secondary btn-sm" (click)="closeDomainsModal()">Cerrar</button>
+            <button class="btn" appPanelAction="secondary" (click)="closeDomainsModal()">Cerrar</button>
           </div>
 
           <div class="row g-3">
@@ -333,12 +333,12 @@
                   <input aria-label="Dominio" class="form-control" [(ngModel)]="domainForm.domain" placeholder="tienda.midominio.com" />
                 </div>
                 <div class="form-check setting-check mb-2">
-                  <input class="form-check-input" type="checkbox" [(ngModel)]="domainForm.is_primary" />
-                  <label class="form-check-label">Dominio principal</label>
+                  <input id="ecommerce-domainForm-is_primary" class="form-check-input" type="checkbox" [(ngModel)]="domainForm.is_primary" />
+                <label class="form-check-label" for="ecommerce-domainForm-is_primary">Dominio principal</label>
                 </div>
                 <div class="d-flex gap-2">
-                  <button class="btn btn-outline-secondary w-100" (click)="closeDomainsModal()">Cancelar</button>
-                  <button class="btn btn-primary w-100" (click)="saveDomain()" [disabled]="saving || !selectedStorefrontId">
+                  <button class="btn w-100" appPanelAction="secondary" type="button" (click)="cancelDomainEdit()">Cancelar</button>
+                  <button class="btn w-100" appPanelAction="primary" (click)="saveDomain()" [disabled]="saving || !selectedStorefrontId || !domainForm.domain?.trim()">
                     {{ editingDomainId ? 'Guardar cambios' : 'Agregar dominio' }}
                   </button>
                 </div>
@@ -375,12 +375,12 @@
                       </div>
                       <div class="d-flex gap-2">
                         @if (!domain.is_verified) {
-                          <button class="btn btn-outline-primary btn-sm" (click)="verifyDomain(domain)" [disabled]="saving">Verificar DNS</button>
+                          <button class="btn" appPanelAction="secondary" (click)="verifyDomain(domain)" [disabled]="saving">Verificar DNS</button>
                         }
                         @if (canRetryDomainProvisioning(domain)) {
-                          <button class="btn btn-outline-primary btn-sm" (click)="retryDomainProvisioning(domain)" [disabled]="saving">{{ domainProvisioningActionLabel(domain) }}</button>
+                          <button class="btn" appPanelAction="secondary" (click)="retryDomainProvisioning(domain)" [disabled]="saving">{{ domainProvisioningActionLabel(domain) }}</button>
                         }
-                        <button class="btn btn-outline-secondary btn-sm" (click)="editDomain(domain)">Principal</button>
+                        <button class="btn" appPanelAction="secondary" (click)="editDomain(domain)">Editar</button>
                         <button class="btn btn-outline-danger btn-sm" (click)="deleteDomain(domain)">Borrar</button>
                       </div>
                     </div>

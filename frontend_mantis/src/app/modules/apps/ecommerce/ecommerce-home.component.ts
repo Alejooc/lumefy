@@ -1,3 +1,5 @@
+import { PanelActionDirective } from '../../../theme/shared/components/panel-action.directive';
+import { PanelHeaderComponent } from '../../../theme/shared/components/panel-header.component';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -27,7 +29,7 @@ type HomeEditorSection = 'hero' | 'catalog' | 'promotions' | 'trust';
 @Component({
   selector: 'app-ecommerce-home',
   standalone: true,
-  imports: [CommonModule, FormsModule, AccessibleDialogDirective],
+  imports: [PanelActionDirective, PanelHeaderComponent, CommonModule, FormsModule, AccessibleDialogDirective],
   templateUrl: './ecommerce-home.component.html',
   styleUrls: ['./ecommerce-shared.component.scss']
 })
@@ -40,6 +42,7 @@ export class EcommerceHomeComponent implements OnInit {
   loading = false;
   saving = false;
   editing = false;
+  private editorSnapshot = '';
   storefronts: Storefront[] = [];
   selectedStorefrontId = '';
   storefront: Storefront | null = null;
@@ -174,6 +177,7 @@ export class EcommerceHomeComponent implements OnInit {
   }
 
   openEditor(): void {
+    this.editorSnapshot = JSON.stringify(this.form);
     this.activeSection = 'hero';
     this.editing = true;
   }
@@ -182,15 +186,18 @@ export class EcommerceHomeComponent implements OnInit {
     this.activeSection = section;
   }
 
-  closeEditor(): void {
-    if (!this.saving) {
-      this.applySelectedStorefront();
-      this.editing = false;
+  async closeEditor(): Promise<void> {
+    if (this.saving) return;
+    if (JSON.stringify(this.form) !== this.editorSnapshot) {
+      const result = await this.swal.confirm('Descartar cambios', 'Los cambios del inicio pendientes se perderán.');
+      if (!result.isConfirmed) return;
     }
+    this.applySelectedStorefront();
+    this.editing = false;
   }
 
   save(): void {
-    if (!this.storefront) {
+    if (!this.storefront || this.saving) {
       return;
     }
 

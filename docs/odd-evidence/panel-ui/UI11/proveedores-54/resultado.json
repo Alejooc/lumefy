@@ -1,0 +1,19 @@
+{
+  "verified": true,
+  "supplierWrites": 2,
+  "supplierDetailReads": 2,
+  "widths": [
+    360,
+    768,
+    1440
+  ],
+  "cases": [
+    "búsqueda",
+    "paginación",
+    "recuperación",
+    "edición",
+    "validación",
+    "cancelación",
+    "baja"
+  ]
+}

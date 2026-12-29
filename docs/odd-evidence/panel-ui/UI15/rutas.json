@@ -1,0 +1,1791 @@
+[
+  {
+    "path": "/admin/dashboard",
+    "url": "/admin/dashboard",
+    "component": "AdminDashboardComponent",
+    "sizes": [
+      {
+        "width": 360,
+        "primaryHeaders": 0,
+        "heading": "Administración de Lumefy",
+        "overflow": false,
+        "unnamed": [],
+        "small": [],
+        "covered": [],
+        "controls": 8,
+        "screenshot": "0aa1040c7267-360.png"
+      },
+      {
+        "width": 768,
+        "primaryHeaders": 0,
+        "heading": "Administración de Lumefy",
+        "overflow": false,
+        "unnamed": [],
+        "small": [],
+        "covered": [],
+        "controls": 8,
+        "screenshot": null
+      },
+      {
+        "width": 1440,
+        "primaryHeaders": 0,
+        "heading": "Administración de Lumefy",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "A",
+            "small",
+            "Abrir cartera completa"
+          ],
+          [
+            "A",
+            "small d-inline-block mt-2",
+            "Ver cartera"
+          ],
+          [
+            "A",
+            "small d-inline-block mt-2",
+            "Ver empresas"
+          ],
+          [
+            "A",
+            "small d-inline-block mt-2",
+            "Ver usuarios"
+          ],
+          [
+            "A",
+            "small d-inline-block mt-2",
+            "Ver planes"
+          ],
+          [
+            "A",
+            "btn panel-action btn-primary",
+            "Empresas"
+          ],
+          [
+            "A",
+            "btn panel-action btn-outline-secondary",
+            "Planes"
+          ],
+          [
+            "A",
+            "btn panel-action btn-outline-secondary",
+            "Catalogo global"
+          ]
+        ],
+        "covered": [],
+        "controls": 8,
+        "screenshot": "0aa1040c7267-1440.png"
+      },
+      {
+        "width": 720,
+        "primaryHeaders": 0,
+        "heading": "Administración de Lumefy",
+        "overflow": false,
+        "unnamed": [],
+        "small": [],
+        "covered": [],
+        "controls": 8,
+        "screenshot": null
+      }
+    ],
+    "exceptions": []
+  },
+  {
+    "path": "/admin/companies",
+    "url": "/admin/companies",
+    "component": "CompanyListComponent",
+    "sizes": [
+      {
+        "width": 360,
+        "primaryHeaders": 1,
+        "heading": "Empresas",
+        "overflow": false,
+        "unnamed": [],
+        "small": [],
+        "covered": [],
+        "controls": 7,
+        "screenshot": "ad7fdcffdd3f-360.png"
+      },
+      {
+        "width": 768,
+        "primaryHeaders": 1,
+        "heading": "Empresas",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "A",
+            "btn panel-action btn-primary",
+            "Nueva empresa"
+          ]
+        ],
+        "covered": [],
+        "controls": 7,
+        "screenshot": null
+      },
+      {
+        "width": 1440,
+        "primaryHeaders": 1,
+        "heading": "Empresas",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "A",
+            "btn panel-action btn-primary",
+            "Nueva empresa"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            "Buscar empresa"
+          ],
+          [
+            "A",
+            "btn panel-action btn-primary",
+            "Editar Comercio QA"
+          ],
+          [
+            "BUTTON",
+            "btn panel-action btn-outline-secondary",
+            "Iniciar sesión delegada en Comercio QA"
+          ],
+          [
+            "BUTTON",
+            "btn panel-action btn-outline-secondary",
+            "Registrar renovación de Comercio QA"
+          ],
+          [
+            "BUTTON",
+            "btn panel-action btn-outline-secondary",
+            "Anterior"
+          ],
+          [
+            "BUTTON",
+            "btn panel-action btn-outline-secondary",
+            "Siguiente"
+          ]
+        ],
+        "covered": [],
+        "controls": 7,
+        "screenshot": "ad7fdcffdd3f-1440.png"
+      },
+      {
+        "width": 720,
+        "primaryHeaders": 1,
+        "heading": "Empresas",
+        "overflow": false,
+        "unnamed": [],
+        "small": [],
+        "covered": [],
+        "controls": 7,
+        "screenshot": null
+      }
+    ],
+    "exceptions": []
+  },
+  {
+    "path": "/admin/companies/new",
+    "url": "/admin/companies/new",
+    "component": "CompanyFormComponent",
+    "sizes": [
+      {
+        "width": 360,
+        "primaryHeaders": 0,
+        "heading": "Formulario de empresa",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "INPUT",
+            "form-check-input ng-untouched ng-pristine ng-valid",
+            "Empresa Activa"
+          ]
+        ],
+        "covered": [],
+        "controls": 13,
+        "screenshot": "58ce4174adc9-360.png"
+      },
+      {
+        "width": 768,
+        "primaryHeaders": 0,
+        "heading": "Formulario de empresa",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "INPUT",
+            "form-check-input ng-untouched ng-pristine ng-valid",
+            "Empresa Activa"
+          ]
+        ],
+        "covered": [],
+        "controls": 13,
+        "screenshot": null
+      },
+      {
+        "width": 1440,
+        "primaryHeaders": 0,
+        "heading": "Formulario de empresa",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-invalid",
+            "Nombre Empresa"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            "ID Fiscal (RUC/NIT)"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            "Correo de contacto de la empresa"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            "Teléfono"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            "Dirección"
+          ],
+          [
+            "SELECT",
+            "form-select ng-untouched ng-pristine ng-valid",
+            "Plan"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            "Válido Hasta"
+          ],
+          [
+            "INPUT",
+            "form-check-input ng-untouched ng-pristine ng-valid",
+            "Empresa Activa"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            "Nombre"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-invalid",
+            "Email de Acceso"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-invalid",
+            "Contraseña"
+          ],
+          [
+            "BUTTON",
+            "btn panel-action me-2 btn-primary",
+            "Crear"
+          ],
+          [
+            "BUTTON",
+            "btn panel-action btn-outline-secondary",
+            "Cancelar"
+          ]
+        ],
+        "covered": [],
+        "controls": 13,
+        "screenshot": "58ce4174adc9-1440.png"
+      },
+      {
+        "width": 720,
+        "primaryHeaders": 0,
+        "heading": "Formulario de empresa",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "INPUT",
+            "form-check-input ng-untouched ng-pristine ng-valid",
+            "Empresa Activa"
+          ]
+        ],
+        "covered": [],
+        "controls": 13,
+        "screenshot": null
+      }
+    ],
+    "exceptions": []
+  },
+  {
+    "path": "/admin/companies/edit/:id",
+    "url": "/admin/companies/edit/qa-id",
+    "component": "CompanyFormComponent",
+    "sizes": [
+      {
+        "width": 360,
+        "primaryHeaders": 0,
+        "heading": "Formulario de empresa",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "INPUT",
+            "form-check-input ng-untouched ng-pristine ng-valid",
+            "Empresa Activa"
+          ]
+        ],
+        "covered": [],
+        "controls": 10,
+        "screenshot": "9cb5d8dadef3-360.png"
+      },
+      {
+        "width": 768,
+        "primaryHeaders": 0,
+        "heading": "Formulario de empresa",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "INPUT",
+            "form-check-input ng-untouched ng-pristine ng-valid",
+            "Empresa Activa"
+          ]
+        ],
+        "covered": [],
+        "controls": 10,
+        "screenshot": null
+      },
+      {
+        "width": 1440,
+        "primaryHeaders": 0,
+        "heading": "Formulario de empresa",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-invalid",
+            "Nombre Empresa"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            "ID Fiscal (RUC/NIT)"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            "Correo de contacto de la empresa"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            "Teléfono"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            "Dirección"
+          ],
+          [
+            "SELECT",
+            "form-select ng-untouched ng-pristine ng-invalid",
+            "Plan"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            "Válido Hasta"
+          ],
+          [
+            "INPUT",
+            "form-check-input ng-untouched ng-pristine ng-valid",
+            "Empresa Activa"
+          ],
+          [
+            "BUTTON",
+            "btn panel-action me-2 btn-primary",
+            "Actualizar"
+          ],
+          [
+            "BUTTON",
+            "btn panel-action btn-outline-secondary",
+            "Cancelar"
+          ]
+        ],
+        "covered": [],
+        "controls": 10,
+        "screenshot": "9cb5d8dadef3-1440.png"
+      },
+      {
+        "width": 720,
+        "primaryHeaders": 0,
+        "heading": "Formulario de empresa",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "INPUT",
+            "form-check-input ng-untouched ng-pristine ng-valid",
+            "Empresa Activa"
+          ]
+        ],
+        "covered": [],
+        "controls": 10,
+        "screenshot": null
+      }
+    ],
+    "exceptions": []
+  },
+  {
+    "path": "/admin/plans",
+    "url": "/admin/plans",
+    "component": "PlanListComponent",
+    "sizes": [
+      {
+        "width": 360,
+        "primaryHeaders": 0,
+        "heading": "Planes",
+        "overflow": false,
+        "unnamed": [],
+        "small": [],
+        "covered": [],
+        "controls": 2,
+        "screenshot": "e79b9ae2741b-360.png"
+      },
+      {
+        "width": 768,
+        "primaryHeaders": 0,
+        "heading": "Planes",
+        "overflow": false,
+        "unnamed": [],
+        "small": [],
+        "covered": [],
+        "controls": 2,
+        "screenshot": null
+      },
+      {
+        "width": 1440,
+        "primaryHeaders": 0,
+        "heading": "Planes",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "BUTTON",
+            "btn panel-action btn-primary",
+            "Nuevo Plan"
+          ],
+          [
+            "BUTTON",
+            "btn btn-icon btn-outline-primary btn-sm me-2",
+            "Editar plan Plan QA"
+          ]
+        ],
+        "covered": [],
+        "controls": 2,
+        "screenshot": "e79b9ae2741b-1440.png"
+      },
+      {
+        "width": 720,
+        "primaryHeaders": 0,
+        "heading": "Planes",
+        "overflow": false,
+        "unnamed": [],
+        "small": [],
+        "covered": [],
+        "controls": 2,
+        "screenshot": null
+      }
+    ],
+    "exceptions": []
+  },
+  {
+    "path": "/admin/plans/new",
+    "url": "/admin/plans/new",
+    "component": "PlanFormComponent",
+    "sizes": [
+      {
+        "width": 360,
+        "primaryHeaders": 0,
+        "heading": "Nuevo plan",
+        "overflow": false,
+        "unnamed": [
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            ""
+          ]
+        ],
+        "small": [
+          [
+            "INPUT",
+            "form-check-input ng-untouched ng-pristine ng-valid",
+            "Activo · Disponible para asignar"
+          ],
+          [
+            "INPUT",
+            "form-check-input ng-untouched ng-pristine ng-valid",
+            "Visible en la página pública"
+          ]
+        ],
+        "covered": [],
+        "controls": 18,
+        "screenshot": "4cdf37df9b9a-360.png"
+      },
+      {
+        "width": 768,
+        "primaryHeaders": 0,
+        "heading": "Nuevo plan",
+        "overflow": false,
+        "unnamed": [
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            ""
+          ]
+        ],
+        "small": [
+          [
+            "INPUT",
+            "form-check-input ng-untouched ng-pristine ng-valid",
+            "Activo · Disponible para asignar"
+          ],
+          [
+            "INPUT",
+            "form-check-input ng-untouched ng-pristine ng-valid",
+            "Visible en la página pública"
+          ],
+          [
+            "BUTTON",
+            "btn panel-action me-2 btn-outline-secondary",
+            "Cancelar"
+          ],
+          [
+            "BUTTON",
+            "btn panel-action btn-primary",
+            "Guardar plan"
+          ]
+        ],
+        "covered": [],
+        "controls": 18,
+        "screenshot": null
+      },
+      {
+        "width": 1440,
+        "primaryHeaders": 0,
+        "heading": "Nuevo plan",
+        "overflow": false,
+        "unnamed": [
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            ""
+          ]
+        ],
+        "small": [
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-invalid",
+            "Nombre del plan *"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-invalid",
+            "Código único *"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            "Texto del botón"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            ""
+          ],
+          [
+            "SELECT",
+            "form-select ng-untouched ng-pristine ng-valid",
+            "Moneda *"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            "Duración en días *"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            "Usuarios"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            "Productos"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            "Sucursales"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            "Tiendas en línea"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            "Aplicaciones instaladas"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            "Característica"
+          ],
+          [
+            "BUTTON",
+            "btn panel-action btn-outline-secondary",
+            "Agregar"
+          ],
+          [
+            "INPUT",
+            "form-check-input ng-untouched ng-pristine ng-valid",
+            "Activo · Disponible para asignar"
+          ],
+          [
+            "INPUT",
+            "form-check-input ng-untouched ng-pristine ng-valid",
+            "Visible en la página pública"
+          ]
+        ],
+        "covered": [],
+        "controls": 18,
+        "screenshot": "4cdf37df9b9a-1440.png"
+      },
+      {
+        "width": 720,
+        "primaryHeaders": 0,
+        "heading": "Nuevo plan",
+        "overflow": false,
+        "unnamed": [
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            ""
+          ]
+        ],
+        "small": [
+          [
+            "INPUT",
+            "form-check-input ng-untouched ng-pristine ng-valid",
+            "Activo · Disponible para asignar"
+          ],
+          [
+            "INPUT",
+            "form-check-input ng-untouched ng-pristine ng-valid",
+            "Visible en la página pública"
+          ]
+        ],
+        "covered": [],
+        "controls": 18,
+        "screenshot": null
+      }
+    ],
+    "exceptions": []
+  },
+  {
+    "path": "/admin/plans/edit/:id",
+    "url": "/admin/plans/edit/qa-id",
+    "component": "PlanFormComponent",
+    "sizes": [
+      {
+        "width": 360,
+        "primaryHeaders": 0,
+        "heading": "Editar plan",
+        "overflow": false,
+        "unnamed": [
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            ""
+          ]
+        ],
+        "small": [
+          [
+            "INPUT",
+            "form-check-input ng-untouched ng-pristine ng-valid",
+            "Activo · Disponible para asignar"
+          ],
+          [
+            "INPUT",
+            "form-check-input ng-untouched ng-pristine ng-valid",
+            "Visible en la página pública"
+          ]
+        ],
+        "covered": [],
+        "controls": 19,
+        "screenshot": "1ca3b07e1f23-360.png"
+      },
+      {
+        "width": 768,
+        "primaryHeaders": 0,
+        "heading": "Editar plan",
+        "overflow": false,
+        "unnamed": [
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            ""
+          ]
+        ],
+        "small": [
+          [
+            "INPUT",
+            "form-check-input ng-untouched ng-pristine ng-valid",
+            "Activo · Disponible para asignar"
+          ],
+          [
+            "INPUT",
+            "form-check-input ng-untouched ng-pristine ng-valid",
+            "Visible en la página pública"
+          ],
+          [
+            "BUTTON",
+            "btn panel-action me-2 btn-outline-secondary",
+            "Cancelar"
+          ],
+          [
+            "BUTTON",
+            "btn panel-action btn-primary",
+            "Guardar plan"
+          ]
+        ],
+        "covered": [],
+        "controls": 19,
+        "screenshot": null
+      },
+      {
+        "width": 1440,
+        "primaryHeaders": 0,
+        "heading": "Editar plan",
+        "overflow": false,
+        "unnamed": [
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            ""
+          ]
+        ],
+        "small": [
+          [
+            "BUTTON",
+            "btn btn-sm btn-outline-warning",
+            "Reintentar"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-invalid",
+            "Nombre del plan *"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-invalid",
+            "Código único *"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            "Texto del botón"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            ""
+          ],
+          [
+            "SELECT",
+            "form-select ng-untouched ng-pristine ng-valid",
+            "Moneda *"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            "Duración en días *"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            "Usuarios"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            "Productos"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            "Sucursales"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            "Tiendas en línea"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            "Aplicaciones instaladas"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            "Característica"
+          ],
+          [
+            "BUTTON",
+            "btn panel-action btn-outline-secondary",
+            "Agregar"
+          ],
+          [
+            "INPUT",
+            "form-check-input ng-untouched ng-pristine ng-valid",
+            "Activo · Disponible para asignar"
+          ]
+        ],
+        "covered": [],
+        "controls": 19,
+        "screenshot": "1ca3b07e1f23-1440.png"
+      },
+      {
+        "width": 720,
+        "primaryHeaders": 0,
+        "heading": "Editar plan",
+        "overflow": false,
+        "unnamed": [
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            ""
+          ]
+        ],
+        "small": [
+          [
+            "INPUT",
+            "form-check-input ng-untouched ng-pristine ng-valid",
+            "Activo · Disponible para asignar"
+          ],
+          [
+            "INPUT",
+            "form-check-input ng-untouched ng-pristine ng-valid",
+            "Visible en la página pública"
+          ]
+        ],
+        "covered": [],
+        "controls": 19,
+        "screenshot": null
+      }
+    ],
+    "exceptions": []
+  },
+  {
+    "path": "/admin/users",
+    "url": "/admin/users",
+    "component": "AdminUserListComponent",
+    "sizes": [
+      {
+        "width": 360,
+        "primaryHeaders": 0,
+        "heading": "Usuarios de plataforma",
+        "overflow": false,
+        "unnamed": [],
+        "small": [],
+        "covered": [],
+        "controls": 2,
+        "screenshot": "074b6e5e6a23-360.png"
+      },
+      {
+        "width": 768,
+        "primaryHeaders": 0,
+        "heading": "Usuarios de plataforma",
+        "overflow": false,
+        "unnamed": [],
+        "small": [],
+        "covered": [],
+        "controls": 2,
+        "screenshot": null
+      },
+      {
+        "width": 1440,
+        "primaryHeaders": 0,
+        "heading": "Usuarios de plataforma",
+        "overflow": false,
+        "unnamed": [],
+        "small": [],
+        "covered": [],
+        "controls": 2,
+        "screenshot": "074b6e5e6a23-1440.png"
+      },
+      {
+        "width": 720,
+        "primaryHeaders": 0,
+        "heading": "Usuarios de plataforma",
+        "overflow": false,
+        "unnamed": [],
+        "small": [],
+        "covered": [],
+        "controls": 2,
+        "screenshot": null
+      }
+    ],
+    "exceptions": []
+  },
+  {
+    "path": "/admin/billing",
+    "url": "/admin/billing",
+    "component": "AdminBillingComponent",
+    "sizes": [
+      {
+        "width": 360,
+        "primaryHeaders": 0,
+        "heading": "Cartera y renovaciones",
+        "overflow": false,
+        "unnamed": [],
+        "small": [],
+        "covered": [],
+        "controls": 3,
+        "screenshot": "08f52511326f-360.png"
+      },
+      {
+        "width": 768,
+        "primaryHeaders": 0,
+        "heading": "Cartera y renovaciones",
+        "overflow": false,
+        "unnamed": [],
+        "small": [],
+        "covered": [],
+        "controls": 3,
+        "screenshot": null
+      },
+      {
+        "width": 1440,
+        "primaryHeaders": 0,
+        "heading": "Cartera y renovaciones",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "A",
+            "btn panel-action btn-outline-secondary",
+            "Ver empresas"
+          ],
+          [
+            "INPUT",
+            "form-control form-control-sm ng-untouched ng-pristine ng-valid",
+            "Buscar empresa, plan o suscripción"
+          ],
+          [
+            "SELECT",
+            "form-select form-select-sm ng-untouched ng-pristine ng-valid",
+            "Filtrar cartera por estado"
+          ]
+        ],
+        "covered": [],
+        "controls": 3,
+        "screenshot": "08f52511326f-1440.png"
+      },
+      {
+        "width": 720,
+        "primaryHeaders": 0,
+        "heading": "Cartera y renovaciones",
+        "overflow": false,
+        "unnamed": [],
+        "small": [],
+        "covered": [],
+        "controls": 3,
+        "screenshot": null
+      }
+    ],
+    "exceptions": []
+  },
+  {
+    "path": "/admin/notifications/templates",
+    "url": "/admin/notifications/templates",
+    "component": "NotificationTemplatesComponent",
+    "sizes": [
+      {
+        "width": 360,
+        "primaryHeaders": 0,
+        "heading": "Plantillas de notificación",
+        "overflow": false,
+        "unnamed": [],
+        "small": [],
+        "covered": [],
+        "controls": 1,
+        "screenshot": "e3314a183f0d-360.png"
+      },
+      {
+        "width": 768,
+        "primaryHeaders": 0,
+        "heading": "Plantillas de notificación",
+        "overflow": false,
+        "unnamed": [],
+        "small": [],
+        "covered": [],
+        "controls": 1,
+        "screenshot": null
+      },
+      {
+        "width": 1440,
+        "primaryHeaders": 0,
+        "heading": "Plantillas de notificación",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "BUTTON",
+            "btn panel-action btn-primary",
+            "Crear primera plantilla"
+          ]
+        ],
+        "covered": [],
+        "controls": 1,
+        "screenshot": "e3314a183f0d-1440.png"
+      },
+      {
+        "width": 720,
+        "primaryHeaders": 0,
+        "heading": "Plantillas de notificación",
+        "overflow": false,
+        "unnamed": [],
+        "small": [],
+        "covered": [],
+        "controls": 1,
+        "screenshot": null
+      }
+    ],
+    "exceptions": []
+  },
+  {
+    "path": "/admin/notifications/send",
+    "url": "/admin/notifications/send",
+    "component": "SendNotificationComponent",
+    "sizes": [
+      {
+        "width": 360,
+        "primaryHeaders": 0,
+        "heading": "Enviar notificación",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "INPUT",
+            "form-check-input me-2",
+            "Una personaElige una cuenta activa."
+          ],
+          [
+            "INPUT",
+            "form-check-input me-2",
+            "Toda la plataformaRequiere confirmación antes de enviar."
+          ]
+        ],
+        "covered": [],
+        "controls": 9,
+        "screenshot": "9458be103df1-360.png"
+      },
+      {
+        "width": 768,
+        "primaryHeaders": 0,
+        "heading": "Enviar notificación",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "INPUT",
+            "form-check-input me-2",
+            "Una personaElige una cuenta activa."
+          ],
+          [
+            "INPUT",
+            "form-check-input me-2",
+            "Toda la plataformaRequiere confirmación antes de enviar."
+          ]
+        ],
+        "covered": [],
+        "controls": 9,
+        "screenshot": null
+      },
+      {
+        "width": 1440,
+        "primaryHeaders": 0,
+        "heading": "Enviar notificación",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "INPUT",
+            "form-check-input me-2",
+            "Una personaElige una cuenta activa."
+          ],
+          [
+            "INPUT",
+            "form-check-input me-2",
+            "Toda la plataformaRequiere confirmación antes de enviar."
+          ],
+          [
+            "SELECT",
+            "form-select ng-untouched ng-pristine ng-valid",
+            "Cuenta destinataria"
+          ],
+          [
+            "SELECT",
+            "form-select ng-untouched ng-pristine ng-valid",
+            "Estilo del aviso"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-invalid",
+            "Título"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            "Enlace interno (opcional)"
+          ],
+          [
+            "BUTTON",
+            "btn panel-action btn-primary",
+            "Revisar y enviar"
+          ],
+          [
+            "BUTTON",
+            "btn panel-action btn-outline-secondary",
+            "Actualizar"
+          ]
+        ],
+        "covered": [],
+        "controls": 9,
+        "screenshot": "9458be103df1-1440.png"
+      },
+      {
+        "width": 720,
+        "primaryHeaders": 0,
+        "heading": "Enviar notificación",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "INPUT",
+            "form-check-input me-2",
+            "Una personaElige una cuenta activa."
+          ],
+          [
+            "INPUT",
+            "form-check-input me-2",
+            "Toda la plataformaRequiere confirmación antes de enviar."
+          ]
+        ],
+        "covered": [],
+        "controls": 9,
+        "screenshot": null
+      }
+    ],
+    "exceptions": []
+  },
+  {
+    "path": "/admin/landing-cms",
+    "url": "/admin/landing-cms",
+    "component": "LandingCmsComponent",
+    "sizes": [
+      {
+        "width": 360,
+        "primaryHeaders": 0,
+        "heading": "Editor de página pública",
+        "overflow": false,
+        "unnamed": [],
+        "small": [],
+        "covered": [],
+        "controls": 10,
+        "screenshot": "f90917a196ea-360.png"
+      },
+      {
+        "width": 768,
+        "primaryHeaders": 0,
+        "heading": "Editor de página pública",
+        "overflow": false,
+        "unnamed": [],
+        "small": [],
+        "covered": [],
+        "controls": 10,
+        "screenshot": null
+      },
+      {
+        "width": 1440,
+        "primaryHeaders": 0,
+        "heading": "Editor de página pública",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "BUTTON",
+            "btn panel-action",
+            "Guardar Cambios"
+          ],
+          [
+            "A",
+            "nav-link active",
+            "Hero Section"
+          ],
+          [
+            "A",
+            "nav-link",
+            "Características"
+          ],
+          [
+            "A",
+            "nav-link",
+            "Clientes"
+          ],
+          [
+            "A",
+            "nav-link",
+            "Configuración"
+          ],
+          [
+            "INPUT",
+            "form-control",
+            "Título Principal"
+          ],
+          [
+            "INPUT",
+            "form-control",
+            "Texto Botón CTA"
+          ],
+          [
+            "INPUT",
+            "form-control",
+            "Enlace Botón CTA"
+          ],
+          [
+            "INPUT",
+            "form-control",
+            "URL Imagen Hero"
+          ]
+        ],
+        "covered": [],
+        "controls": 10,
+        "screenshot": "f90917a196ea-1440.png"
+      },
+      {
+        "width": 720,
+        "primaryHeaders": 0,
+        "heading": "Editor de página pública",
+        "overflow": false,
+        "unnamed": [],
+        "small": [],
+        "covered": [],
+        "controls": 10,
+        "screenshot": null
+      }
+    ],
+    "exceptions": []
+  },
+  {
+    "path": "/admin/settings",
+    "url": "/admin/settings",
+    "component": "AdminSettingsComponent",
+    "sizes": [
+      {
+        "width": 360,
+        "primaryHeaders": 0,
+        "heading": "Configuración SaaS",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "INPUT",
+            "form-check-input ng-untouched ng-pristine ng-valid",
+            "Permitir Nuevos Registros"
+          ],
+          [
+            "INPUT",
+            "form-check-input ng-untouched ng-pristine ng-valid",
+            "Modo Mantenimiento (Bloquea acceso)"
+          ]
+        ],
+        "covered": [],
+        "controls": 8,
+        "screenshot": "f6245d45de94-360.png"
+      },
+      {
+        "width": 768,
+        "primaryHeaders": 0,
+        "heading": "Configuración SaaS",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "INPUT",
+            "form-check-input ng-untouched ng-pristine ng-valid",
+            "Permitir Nuevos Registros"
+          ],
+          [
+            "INPUT",
+            "form-check-input ng-untouched ng-pristine ng-valid",
+            "Modo Mantenimiento (Bloquea acceso)"
+          ]
+        ],
+        "covered": [],
+        "controls": 8,
+        "screenshot": null
+      },
+      {
+        "width": 1440,
+        "primaryHeaders": 0,
+        "heading": "Configuración SaaS",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            "Nombre del Sistema"
+          ],
+          [
+            "INPUT",
+            "form-control form-control-color ng-untouched ng-pristine ng-valid",
+            "Color Primario"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            "URL del Logo"
+          ],
+          [
+            "SELECT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            "Moneda Base"
+          ],
+          [
+            "SELECT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            "Idioma"
+          ],
+          [
+            "INPUT",
+            "form-check-input ng-untouched ng-pristine ng-valid",
+            "Permitir Nuevos Registros"
+          ],
+          [
+            "INPUT",
+            "form-check-input ng-untouched ng-pristine ng-valid",
+            "Modo Mantenimiento (Bloquea acceso)"
+          ],
+          [
+            "BUTTON",
+            "btn panel-action btn-primary",
+            "Guardar Configuración"
+          ]
+        ],
+        "covered": [],
+        "controls": 8,
+        "screenshot": "f6245d45de94-1440.png"
+      },
+      {
+        "width": 720,
+        "primaryHeaders": 0,
+        "heading": "Configuración SaaS",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "INPUT",
+            "form-check-input ng-untouched ng-pristine ng-valid",
+            "Permitir Nuevos Registros"
+          ],
+          [
+            "INPUT",
+            "form-check-input ng-untouched ng-pristine ng-valid",
+            "Modo Mantenimiento (Bloquea acceso)"
+          ]
+        ],
+        "covered": [],
+        "controls": 8,
+        "screenshot": null
+      }
+    ],
+    "exceptions": []
+  },
+  {
+    "path": "/settings/health",
+    "url": "/settings/health",
+    "component": "SystemHealthComponent",
+    "sizes": [
+      {
+        "width": 360,
+        "primaryHeaders": 0,
+        "heading": "Estado del sistema",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "INPUT",
+            "form-check-input input-danger",
+            "Modo mantenimiento"
+          ],
+          [
+            "INPUT",
+            "form-check-input input-light ng-untouched ng-pristine ng-valid",
+            "Activar anuncio global"
+          ]
+        ],
+        "covered": [],
+        "controls": 6,
+        "screenshot": "36f603d19199-360.png"
+      },
+      {
+        "width": 768,
+        "primaryHeaders": 0,
+        "heading": "Estado del sistema",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "INPUT",
+            "form-check-input input-danger",
+            "Modo mantenimiento"
+          ],
+          [
+            "INPUT",
+            "form-check-input input-light ng-untouched ng-pristine ng-valid",
+            "Activar anuncio global"
+          ]
+        ],
+        "covered": [],
+        "controls": 6,
+        "screenshot": null
+      },
+      {
+        "width": 1440,
+        "primaryHeaders": 0,
+        "heading": "Estado del sistema",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "BUTTON",
+            "btn panel-action btn-primary",
+            "Refrescar"
+          ],
+          [
+            "INPUT",
+            "form-check-input input-danger",
+            "Modo mantenimiento"
+          ],
+          [
+            "INPUT",
+            "form-check-input input-light ng-untouched ng-pristine ng-valid",
+            "Activar anuncio global"
+          ],
+          [
+            "SELECT",
+            "form-select ng-untouched ng-pristine ng-valid",
+            "Tipo de Alerta"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            "Mensaje"
+          ],
+          [
+            "BUTTON",
+            "btn panel-action w-100 btn-primary",
+            "Guardar"
+          ]
+        ],
+        "covered": [],
+        "controls": 6,
+        "screenshot": "36f603d19199-1440.png"
+      },
+      {
+        "width": 720,
+        "primaryHeaders": 0,
+        "heading": "Estado del sistema",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "INPUT",
+            "form-check-input input-danger",
+            "Modo mantenimiento"
+          ],
+          [
+            "INPUT",
+            "form-check-input input-light ng-untouched ng-pristine ng-valid",
+            "Activar anuncio global"
+          ]
+        ],
+        "covered": [],
+        "controls": 6,
+        "screenshot": null
+      }
+    ],
+    "exceptions": []
+  },
+  {
+    "path": "/settings/database",
+    "url": "/settings/database",
+    "component": "DatabaseStatsComponent",
+    "sizes": [
+      {
+        "width": 360,
+        "primaryHeaders": 0,
+        "heading": "Estadísticas de base de datos",
+        "overflow": false,
+        "unnamed": [],
+        "small": [],
+        "covered": [],
+        "controls": 1,
+        "screenshot": "153329ebf03e-360.png"
+      },
+      {
+        "width": 768,
+        "primaryHeaders": 0,
+        "heading": "Estadísticas de base de datos",
+        "overflow": false,
+        "unnamed": [],
+        "small": [],
+        "covered": [],
+        "controls": 1,
+        "screenshot": null
+      },
+      {
+        "width": 1440,
+        "primaryHeaders": 0,
+        "heading": "Estadísticas de base de datos",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "BUTTON",
+            "btn panel-action btn-primary",
+            "Refrescar"
+          ]
+        ],
+        "covered": [],
+        "controls": 1,
+        "screenshot": "153329ebf03e-1440.png"
+      },
+      {
+        "width": 720,
+        "primaryHeaders": 0,
+        "heading": "Estadísticas de base de datos",
+        "overflow": false,
+        "unnamed": [],
+        "small": [],
+        "covered": [],
+        "controls": 1,
+        "screenshot": null
+      }
+    ],
+    "exceptions": []
+  },
+  {
+    "path": "/apps/admin",
+    "url": "/apps/admin",
+    "component": "AppAdminCatalogComponent",
+    "sizes": [
+      {
+        "width": 360,
+        "primaryHeaders": 1,
+        "heading": "Catálogo de apps",
+        "overflow": false,
+        "unnamed": [],
+        "small": [],
+        "covered": [],
+        "controls": 4,
+        "screenshot": "560fe06bbfdf-360.png"
+      },
+      {
+        "width": 768,
+        "primaryHeaders": 1,
+        "heading": "Catálogo de apps",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "BUTTON",
+            "btn panel-action btn-outline-secondary",
+            "Actualizar"
+          ],
+          [
+            "A",
+            "btn panel-action btn-primary",
+            "Revisar versiones"
+          ],
+          [
+            "BUTTON",
+            "btn panel-action btn-outline-secondary",
+            "Ocultar del catálogo"
+          ],
+          [
+            "BUTTON",
+            "btn panel-action btn-outline-danger btn-danger",
+            "Suspender"
+          ]
+        ],
+        "covered": [],
+        "controls": 4,
+        "screenshot": null
+      },
+      {
+        "width": 1440,
+        "primaryHeaders": 1,
+        "heading": "Catálogo de apps",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "BUTTON",
+            "btn panel-action btn-outline-secondary",
+            "Actualizar"
+          ],
+          [
+            "A",
+            "btn panel-action btn-primary",
+            "Revisar versiones"
+          ],
+          [
+            "BUTTON",
+            "btn panel-action btn-outline-secondary",
+            "Ocultar del catálogo"
+          ],
+          [
+            "BUTTON",
+            "btn panel-action btn-outline-danger btn-danger",
+            "Suspender"
+          ]
+        ],
+        "covered": [],
+        "controls": 4,
+        "screenshot": "560fe06bbfdf-1440.png"
+      },
+      {
+        "width": 720,
+        "primaryHeaders": 1,
+        "heading": "Catálogo de apps",
+        "overflow": false,
+        "unnamed": [],
+        "small": [],
+        "covered": [],
+        "controls": 4,
+        "screenshot": null
+      }
+    ],
+    "exceptions": []
+  },
+  {
+    "path": "/apps/developers?section=review",
+    "url": "/apps/developers?section=review",
+    "component": "DeveloperPortalComponent",
+    "sizes": [
+      {
+        "width": 360,
+        "primaryHeaders": 0,
+        "heading": "Revisión de aplicaciones",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "A",
+            "",
+            "← Tienda de apps"
+          ]
+        ],
+        "covered": [],
+        "controls": 8,
+        "screenshot": "5153a6810f14-360.png"
+      },
+      {
+        "width": 768,
+        "primaryHeaders": 0,
+        "heading": "Revisión de aplicaciones",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "A",
+            "",
+            "← Tienda de apps"
+          ]
+        ],
+        "covered": [],
+        "controls": 8,
+        "screenshot": null
+      },
+      {
+        "width": 1440,
+        "primaryHeaders": 0,
+        "heading": "Revisión de aplicaciones",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "A",
+            "",
+            "← Tienda de apps"
+          ],
+          [
+            "BUTTON",
+            "btn btn-sm btn-primary",
+            "Pendientes"
+          ],
+          [
+            "BUTTON",
+            "btn btn-sm",
+            "Historial"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            "Motivo para esta versión"
+          ],
+          [
+            "INPUT",
+            "form-control ng-untouched ng-pristine ng-valid",
+            "Motivo para esta versión"
+          ]
+        ],
+        "covered": [],
+        "controls": 8,
+        "screenshot": "5153a6810f14-1440.png"
+      },
+      {
+        "width": 720,
+        "primaryHeaders": 0,
+        "heading": "Revisión de aplicaciones",
+        "overflow": false,
+        "unnamed": [],
+        "small": [
+          [
+            "A",
+            "",
+            "← Tienda de apps"
+          ]
+        ],
+        "covered": [],
+        "controls": 8,
+        "screenshot": null
+      }
+    ],
+    "exceptions": []
+  }
+]

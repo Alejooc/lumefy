@@ -1,0 +1,15 @@
+{
+  "verified": true,
+  "widths": [
+    360,
+    768,
+    1440
+  ],
+  "reads": 5,
+  "writes": 1,
+  "cases": [
+    "paginación anterior y siguiente",
+    "búsqueda",
+    "cancelación y eliminación"
+  ]
+}

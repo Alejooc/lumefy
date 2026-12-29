@@ -20,6 +20,20 @@ describe('Sales order search', () => {
     ]
   } as Product;
 
+  it('blocks leaving an uncertain creation until the same request is recovered', async () => {
+    TestBed.configureTestingModule({ providers: [
+      { provide: SaleService, useValue: {} }, { provide: ProductService, useValue: {} },
+      { provide: BranchService, useValue: {} }, { provide: ClientService, useValue: {} },
+      { provide: PermissionService, useValue: {} }, { provide: AuthService, useValue: {} },
+      { provide: Router, useValue: {} }, { provide: ActivatedRoute, useValue: {} },
+      { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } }
+    ] });
+    const component = TestBed.runInInjectionContext(() => new SalesFormComponent());
+    component.createOutcomeUnknown = true;
+    expect(await component.canDeactivate()).toBe(false);
+    expect(component.error).toContain('Reintenta');
+  });
+
   it('keeps the matching variant and resolves its price without selling the parent', () => {
     expect(saleOptions([product], 'ref-a')).toMatchObject([{ product_id: 'p1', variant_id: 'v1', price: 110 }]);
     expect(saleOptions([product], '456')).toMatchObject([{ variant_id: 'v2', price: 125 }]);
@@ -157,6 +171,7 @@ describe('SalesFormComponent catalog readiness', () => {
 
   it('loads later product matches when the selector reaches the end of its first page', () => {
     const firstPage = Array.from({ length: 100 }, (_, index) => ({ id: `p${index}`, name: `Producto ${index}`, price: 10 }));
+    firstPage[0] = { ...firstPage[0], variants: [{ id: 'v1', name: 'A' }, { id: 'v2', name: 'B' }] } as typeof firstPage[0];
     const products = { getProducts: vi.fn().mockReturnValueOnce(of(firstPage))
       .mockReturnValueOnce(of([{ id: 'p100', name: 'Producto 100', price: 12 }])) };
     TestBed.configureTestingModule({ providers: [
@@ -171,10 +186,10 @@ describe('SalesFormComponent catalog readiness', () => {
     try {
       component.productTerms.next('Producto');
       vi.advanceTimersByTime(250);
-      expect(component.products).toHaveLength(100);
+      expect(component.products).toHaveLength(101);
       component.loadMoreProducts();
       expect(products.getProducts).toHaveBeenLastCalledWith('Producto', 100, 100);
-      expect(component.products).toHaveLength(101);
+      expect(component.products).toHaveLength(102);
     } finally {
       vi.useRealTimers();
     }
@@ -283,6 +298,27 @@ describe('SalesFormComponent catalog readiness', () => {
     expect(component.items.at(0).get('price')?.value).toBe(22);
     expect(component.effectivePriceListId).toBe('new-list');
     expect(component.pricingLoading).toBe(false);
+  });
+
+  it('clears price errors and ignores pending previews after removing the last line', () => {
+    const pending = new Subject<{ price_list_id: string; items: Array<{ product_id: string; variant_id: null; price: number }> }>();
+    const sales = { getAvailability: vi.fn().mockReturnValue(of([])), previewPrices: vi.fn().mockReturnValue(pending) };
+    TestBed.configureTestingModule({ providers: [
+      { provide: ProductService, useValue: {} }, { provide: BranchService, useValue: {} },
+      { provide: ClientService, useValue: {} }, { provide: SaleService, useValue: sales },
+      { provide: AuthService, useValue: {} }, { provide: PermissionService, useValue: {} },
+      { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } },
+      { provide: Router, useValue: {} }, { provide: ActivatedRoute, useValue: {} }
+    ] });
+    const component = TestBed.runInInjectionContext(() => new SalesFormComponent());
+    component.addItem();
+    component.items.at(0).patchValue({ selection: { product_id: 'p1', variant_id: null, name: 'Producto', price: 10 } }, { emitEvent: false });
+    component.refreshEffectivePrices();
+    component.removeItem(0);
+    pending.next({ price_list_id: 'old', items: [{ product_id: 'p1', variant_id: null, price: 12 }] });
+    expect(component.pricingLoading).toBe(false);
+    expect(component.effectivePriceListId).toBeNull();
+    expect(component.pricingError).toBe('');
   });
 
   it('shows a recoverable price-preview error and blocks saving until retry succeeds', () => {

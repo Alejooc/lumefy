@@ -1,4 +1,7 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { PanelTableDirective } from '../../../theme/shared/components/panel-table.directive';
+import { PanelHeaderComponent } from '../../../theme/shared/components/panel-header.component';
+import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -6,21 +9,22 @@ import { AdminService, AdminUser } from '../admin.service';
 import { SharedModule } from '../../../theme/shared/shared.module';
 import { UserService } from '../../users/user.service';
 import { AuthService } from 'src/app/core/services/auth.service';
-import Swal from 'sweetalert2';
+import Swal from 'src/app/theme/shared/services/panel-alert';
 
 @Component({
     selector: 'app-admin-user-list',
     standalone: true,
-    imports: [CommonModule, RouterModule, SharedModule, FormsModule],
+    imports: [PanelTableDirective, PanelHeaderComponent, CommonModule, RouterModule, SharedModule, FormsModule],
     templateUrl: './admin-user-list.component.html',
     styleUrls: ['./admin-user-list.component.scss']
 })
-export class AdminUserListComponent implements OnInit {
+export class AdminUserListComponent implements OnInit, OnDestroy {
     users: AdminUser[] = [];
     loading = false;
     loadError = '';
     hasLoaded = false;
     searchTerm = '';
+    private request?: Subscription;
 
     private adminService = inject(AdminService);
     private userService = inject(UserService);
@@ -33,9 +37,10 @@ export class AdminUserListComponent implements OnInit {
     }
 
     loadUsers() {
+        this.request?.unsubscribe();
         this.loading = true;
         this.loadError = '';
-        this.adminService.getUsers(this.searchTerm, true).subscribe({
+        this.request = this.adminService.getUsers(this.searchTerm, true).subscribe({
             next: (data) => {
                 this.users = data;
                 this.hasLoaded = true;
@@ -49,6 +54,8 @@ export class AdminUserListComponent implements OnInit {
             }
         });
     }
+
+    ngOnDestroy() { this.request?.unsubscribe(); }
 
     impersonate(user: AdminUser) {
         Swal.fire({

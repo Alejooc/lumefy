@@ -1,0 +1,35 @@
+{
+  "verified": true,
+  "results": [
+    {
+      "role": "ADMINISTRADOR",
+      "canManage": true,
+      "transferPagination": true,
+      "historyFilter": true
+    },
+    {
+      "role": "GERENCIA",
+      "canManage": true,
+      "transferPagination": true,
+      "historyFilter": true
+    },
+    {
+      "role": "LOGISTICA",
+      "canManage": false,
+      "transferPagination": true,
+      "historyFilter": true
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "canManage": true,
+      "transferPagination": true,
+      "historyFilter": true
+    },
+    {
+      "role": "REPORTES",
+      "canManage": false,
+      "transferPagination": true,
+      "historyFilter": true
+    }
+  ]
+}

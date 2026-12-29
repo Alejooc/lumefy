@@ -1,0 +1,8 @@
+{
+  "plans": 3,
+  "confirmations": 3,
+  "expiredRejected": true,
+  "failedRunRecovered": true,
+  "successfulRun": "run-qa-3",
+  "connectionCreated": "Proveedor nuevo QA"
+}

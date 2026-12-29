@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
+import { ChangeDetectorRef } from '@angular/core';
 import { Router, provideRouter } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ReturnListComponent } from './return-list.component';
@@ -9,6 +10,26 @@ import { AuthService } from '../../../core/services/auth.service';
 import { PermissionService } from '../../../core/services/permission.service';
 
 describe('ReturnListComponent loading states', () => {
+  it('keeps the latest status results and searches accents and references', () => {
+    const old = new Subject<ReturnOrder[]>(), current = new Subject<ReturnOrder[]>();
+    const service = { getReturns: vi.fn().mockReturnValueOnce(old).mockReturnValueOnce(current) };
+    TestBed.configureTestingModule({ providers: [
+      provideRouter([]), { provide: ReturnService, useValue: service },
+      { provide: PermissionService, useValue: { hasPermission: () => true } },
+      { provide: AuthService, useValue: {} },
+      { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } },
+      { provide: ReturnListComponent, useFactory: () => new ReturnListComponent() }
+    ] });
+    const component = TestBed.inject(ReturnListComponent);
+    component.loadReturns();
+    component.filterStatus = 'PENDING';
+    component.list.query = 'agil';
+    component.loadReturns();
+    current.next([{ id: 'return-2', sale_id: 'sale-2', reason: 'Motivo Ágil' } as ReturnOrder]);
+    old.next([{ id: 'return-1' } as ReturnOrder]);
+    expect(service.getReturns).toHaveBeenLastCalledWith(undefined, 'PENDING', true, { search: 'agil', skip: 0, limit: 51 });
+    expect(component.list.rows.map(row => row.id)).toEqual(['return-2']);
+  });
   it('shows an explicit error with retry instead of presenting a failed request as an empty list', async () => {
     const service = { getReturns: vi.fn().mockReturnValue(throwError(() => new Error('offline'))) };
     await TestBed.configureTestingModule({

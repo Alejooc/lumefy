@@ -10,23 +10,23 @@ import { AdminService } from '../admin.service';
 import { CompanyListComponent } from './company-list.component';
 
 describe('CompanyListComponent loading states', () => {
-  it('filters the platform company portfolio by name, tax id, or contact email', () => {
+  it('requests the selected page and searches across the platform', () => {
+    const api = { get: vi.fn().mockReturnValue(of(Array.from({ length: 51 }, (_, i) => ({ id: String(i), name: 'Empresa ' + i })))) };
     TestBed.configureTestingModule({ providers: [
-      { provide: ApiService, useValue: { get: vi.fn() } },
-      { provide: AdminService, useValue: {} },
-      { provide: AuthService, useValue: {} },
-      { provide: Router, useValue: { navigate: vi.fn() } },
+      { provide: ApiService, useValue: api }, { provide: AdminService, useValue: {} },
+      { provide: AuthService, useValue: {} }, { provide: Router, useValue: { navigate: vi.fn() } },
       { provide: ChangeDetectorRef, useValue: { detectChanges: vi.fn() } }
     ] });
     const component = TestBed.runInInjectionContext(() => new CompanyListComponent());
-    component.companies = [
-      { id: '1', name: 'Mercado Andino', tax_id: '9001', email: 'ventas@example.test' },
-      { id: '2', name: 'Tienda Norte', tax_id: '9002', email: 'hola@example.test' }
-    ];
-    component.searchTerm = ' 9002 ';
-    expect(component.visibleCompanies.map(company => company.id)).toEqual(['2']);
-    component.searchTerm = 'VENTAS@EXAMPLE.TEST';
-    expect(component.visibleCompanies.map(company => company.id)).toEqual(['1']);
+    component.loadCompanies();
+    expect(component.visibleCompanies.length).toBe(50);
+    expect(component.hasNextPage).toBe(true);
+    component.nextPage();
+    expect(api.get).toHaveBeenLastCalledWith('/admin/companies', { skip: 50, limit: 51, search: undefined });
+    component.searchTerm = ' Norte ';
+    component.pageIndex = 0;
+    component.loadCompanies();
+    expect(api.get).toHaveBeenLastCalledWith('/admin/companies', { skip: 0, limit: 51, search: 'Norte' });
   });
 
   it('shows a retryable failure instead of an empty SaaS company list', () => {

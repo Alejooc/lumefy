@@ -1,0 +1,10 @@
+{
+  "widths": [
+    360,
+    768,
+    1440
+  ],
+  "safeFocus": true,
+  "cancelWrites": 0,
+  "confirmWrites": 1
+}

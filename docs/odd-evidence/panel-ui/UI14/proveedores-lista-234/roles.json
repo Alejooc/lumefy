@@ -1,0 +1,45 @@
+{
+  "verified": true,
+  "results": [
+    {
+      "role": "ADMINISTRADOR",
+      "manage": true,
+      "search": true,
+      "pagination": true,
+      "cancel": true
+    },
+    {
+      "role": "GERENCIA",
+      "manage": true,
+      "search": true,
+      "pagination": true,
+      "cancel": true
+    },
+    {
+      "role": "CAJA",
+      "manage": false,
+      "search": true,
+      "pagination": true,
+      "cancel": false
+    },
+    {
+      "role": "SUPERVISOR",
+      "manage": false,
+      "search": true,
+      "pagination": true,
+      "cancel": false
+    },
+    {
+      "role": "INVENTARIO_COMPRAS",
+      "manage": true,
+      "search": true,
+      "pagination": true,
+      "cancel": true
+    }
+  ],
+  "widths": [
+    360,
+    768,
+    1440
+  ]
+}

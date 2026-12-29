@@ -47,9 +47,14 @@ describe('IntegrationListComponent connector contract', () => {
     fixture.componentInstance.showForm = true;
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.textContent).toContain('Entidades: catalog · inventory · orders');
-    expect(fixture.nativeElement.textContent).toContain('Auth: none · bearer · api_key');
-    expect(fixture.nativeElement.textContent).toContain('Paginación: page · cursor');
+    const details = fixture.nativeElement.querySelector('#integration-provider ~ details');
+    expect(details.open).toBe(false);
+    details.querySelector('summary').click();
+    expect(details.open).toBe(true);
+    expect(details.textContent).toContain('Funciones disponibles · catalog.read · pagination');
+    expect(details.textContent).toContain('Datos compatibles · catalog · inventory · orders');
+    expect(details.textContent).toContain('Autenticación · none · bearer · api_key');
+    expect(details.textContent).toContain('Paginación · page · cursor');
   });
 
   it('keeps the connection draft after a failed test so the merchant can retry', () => {

@@ -1,3 +1,4 @@
+import { PanelTableDirective } from '../../theme/shared/components/panel-table.directive';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReportsRoutingModule } from './reports-routing.module';
@@ -9,7 +10,7 @@ import { NgApexchartsModule } from 'ng-apexcharts';
     declarations: [
         ReportsComponent
     ],
-    imports: [
+    imports: [PanelTableDirective,
         CommonModule,
         ReportsRoutingModule,
         SharedModule,

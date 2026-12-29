@@ -1,3 +1,5 @@
+import { PanelActionDirective } from '../../../theme/shared/components/panel-action.directive';
+import { PanelHeaderComponent } from '../../../theme/shared/components/panel-header.component';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -18,7 +20,7 @@ type SeoSettings = {
 @Component({
   selector: 'app-ecommerce-seo',
   standalone: true,
-  imports: [CommonModule, FormsModule, AccessibleDialogDirective],
+  imports: [PanelActionDirective, PanelHeaderComponent, CommonModule, FormsModule, AccessibleDialogDirective],
   templateUrl: './ecommerce-seo.component.html',
   styleUrls: ['./ecommerce-shared.component.scss', './ecommerce-seo.component.scss']
 })
@@ -31,6 +33,7 @@ export class EcommerceSeoComponent implements OnInit {
   loading = false;
   saving = false;
   editing = false;
+  private editorSnapshot = '';
   storefronts: Storefront[] = [];
   selectedStorefrontId = '';
   storefront: Storefront | null = null;
@@ -71,18 +74,22 @@ export class EcommerceSeoComponent implements OnInit {
   }
 
   openEditor(): void {
+    this.editorSnapshot = JSON.stringify(this.form);
     this.editing = true;
   }
 
-  closeEditor(): void {
-    if (!this.saving) {
-      this.applySelectedStorefront();
-      this.editing = false;
+  async closeEditor(): Promise<void> {
+    if (this.saving) return;
+    if (JSON.stringify(this.form) !== this.editorSnapshot) {
+      const result = await this.swal.confirm('Descartar cambios', 'Los cambios de SEO pendientes se perderán.');
+      if (!result.isConfirmed) return;
     }
+    this.applySelectedStorefront();
+    this.editing = false;
   }
 
   save(): void {
-    if (!this.storefront) {
+    if (!this.storefront || this.saving) {
       return;
     }
 

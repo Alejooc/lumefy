@@ -1,11 +1,14 @@
+<app-panel-header heading="Órdenes de compra"></app-panel-header>
 <div class="row">
   <div class="col-sm-12">
     <div class="card">
       <div class="card-header d-flex justify-content-between align-items-center">
         <div>
-          <a [routerLink]="['/purchasing/orders/add']" class="btn btn-primary btn-sm">
+          @if (canManageInventory) {
+          <a [routerLink]="['/purchasing/orders/add']" class="btn" appPanelAction="primary">
             <i class="ti ti-plus"></i> Nueva Orden de Compra
           </a>
+          }
           <div class="btn-group btn-group-sm me-2">
             <button class="btn btn-outline-success" (click)="exportData('excel')">
               <i class="ti ti-file"></i> Excel
@@ -17,6 +20,23 @@
         </div>
       </div>
       <div class="card-body">
+        <form appPanelToolbar (ngSubmit)="searchPurchases()">
+          <div class="purchase-filters">
+            <label>Buscar órdenes
+              <input class="form-control" name="search" [(ngModel)]="search" maxlength="120" placeholder="Referencia, proveedor o sucursal">
+            </label>
+            <label>Estado
+              <select class="form-select" name="status" [(ngModel)]="status" (ngModelChange)="searchPurchases()">
+                <option value="">Todos</option>
+                @for (value of ['DRAFT', 'VALIDATION', 'CONFIRMED', 'PARTIAL', 'RECEIVED', 'CANCELLED']; track value) {
+                  <option [value]="value">{{ getStatusLabel(value) }}</option>
+                }
+              </select>
+            </label>
+            <button type="submit" appPanelAction="primary" [disabled]="loading">Buscar</button>
+            <button type="button" appPanelAction="secondary" (click)="search = ''; status = ''; searchPurchases()">Limpiar</button>
+          </div>
+        </form>
         @if (loading) {
           <div class="text-center py-4" role="status">
             <span class="spinner-border spinner-border-sm text-primary me-2" aria-hidden="true"></span>
@@ -40,19 +60,21 @@
                 <div><dt>Total</dt><dd class="purchase-total">{{ po.total_amount | currency }}</dd></div>
               </dl>
               <div class="purchase-card-actions">
-                <a class="btn btn-primary btn-sm" [routerLink]="['/purchasing/orders/view', po.id]"><i class="ti ti-eye"></i>Ver orden</a>
-                <button class="btn btn-outline-secondary btn-sm" (click)="downloadPdf(po.id)" [disabled]="loading"><i class="ti ti-file-text"></i>Descargar comprobante</button>
+                <a class="btn" appPanelAction="primary" [routerLink]="['/purchasing/orders/view', po.id]"><i class="ti ti-eye"></i>Ver orden</a>
+                <button class="btn" appPanelAction="secondary" (click)="downloadPdf(po.id)" [disabled]="loading"><i class="ti ti-file-text"></i>Descargar comprobante</button>
                 @if (po.status === 'DRAFT' && canManageInventory) {
                   <button class="btn btn-outline-danger btn-sm" (click)="deleteDraft(po)" [disabled]="loading"><i class="ti ti-trash"></i>Eliminar borrador</button>
                 }
               </div>
             </article>
           } @empty {
-            <div class="purchase-empty-state"><i class="ti ti-package" aria-hidden="true"></i><strong>Aún no hay órdenes de compra</strong><span>Crea una orden para registrar productos y su recepción.</span><a [routerLink]="['/purchasing/orders/add']" class="btn btn-primary btn-sm">Crear primera orden</a></div>
+            <div class="purchase-empty-state"><i class="ti ti-package" aria-hidden="true"></i><strong>{{ search || status ? 'No hay órdenes que coincidan' : 'Aún no hay órdenes de compra' }}</strong>
+              @if (!search && !status && canManageInventory) { <a [routerLink]="['/purchasing/orders/add']" class="btn" appPanelAction="primary">Crear primera orden</a> }
+            </div>
           }
         </div>
         <div class="table-responsive purchase-desktop-table">
-          <table class="table table-hover">
+          <table appPanelTable class="table table-hover">
             <thead>
               <tr>
                 <th>Referencia</th>
@@ -104,12 +126,14 @@
               </tr>
               } @empty {
               <tr>
-                <td colspan="8" class="text-center text-muted">Aún no hay órdenes de compra. Crea una nueva para comenzar.</td>
+                <td colspan="8" class="text-center text-muted">{{ search || status ? 'No hay órdenes que coincidan.' : 'Aún no hay órdenes de compra.' }}</td>
               </tr>
             }
           </tbody>
         </table>
         </div>
+        <app-panel-pagination [page]="page" [count]="purchases.length" noun="órdenes" singularNoun="orden" [hasNext]="hasNext" [busy]="loading"
+          (previous)="changePage(page - 1)" (nextPage)="changePage(page + 1)"></app-panel-pagination>
         }
       </div>
   </div>

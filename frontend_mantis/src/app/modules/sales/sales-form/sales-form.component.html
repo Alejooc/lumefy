@@ -1,16 +1,16 @@
 <div class="row">
   <div class="col-sm-12">
+    <app-panel-header [heading]="(isEditMode ? 'Editar ' : 'Nueva ') + (isQuote ? 'cotización' : 'orden de venta')">
+      <button type="button" class="btn" appPanelAction="quiet" (click)="cancelForm()"><i class="ti ti-arrow-left" aria-hidden="true"></i> Volver a ventas</button>
+    </app-panel-header>
     <div class="card">
-      <div class="card-header d-flex justify-content-between align-items-center">
-        <h5 class="mb-0">{{ isEditMode ? 'Editar' : 'Nueva' }} {{ isQuote ? 'cotización' : 'orden de venta' }}</h5>
-      </div>
       <div class="card-body">
         <form [formGroup]="saleForm" (ngSubmit)="onSubmit()">
           @if (error) {
             <div class="alert alert-danger" role="alert">
               {{ error }}
               @if (createOutcomeUnknown) {
-                <button type="button" class="btn btn-link p-0 ms-1" (click)="retryUncertainCreate()" [disabled]="loading">
+                <button type="button" class="btn p-0 ms-1" appPanelAction="quiet" (click)="retryUncertainCreate()" [disabled]="loading">
                   {{ loading ? 'Reintentando…' : 'Reintentar guardado' }}
                 </button>
               }
@@ -68,7 +68,7 @@
             <h6 class="mb-0">Productos</h6>
             <button
               type="button"
-              class="btn btn-primary btn-sm"
+              class="btn" appPanelAction="primary"
               (click)="addItem()"
               [disabled]="!catalogsLoaded || catalogsLoading || loading"
             >
@@ -95,7 +95,7 @@
           <!-- Products Table -->
           @if (items.length > 0) {
             <div class="table-responsive">
-              <table class="table table-sm align-middle" aria-label="Productos de la venta">
+              <table appPanelTable class="table table-sm align-middle" aria-label="Productos de la venta">
                 <thead class="table-light">
                   <tr>
                     <th style="width: 35%">Producto</th>
@@ -112,6 +112,7 @@
                       <td data-label="Producto">
                         <label class="visually-hidden" [attr.for]="'saleProduct' + i">Producto {{ i + 1 }}</label>
                         <ng-select
+                          #productSelect
                           [items]="products"
                           bindLabel="name"
                           [compareWith]="sameOption"
@@ -160,7 +161,7 @@
                           <small class="d-block text-danger">La sucursal no tiene bodega activa</small>
                         } @else if (item.get('inventoryState')?.value === 'ERROR') {
                           <small class="d-block text-danger">No se pudo consultar la disponibilidad.</small>
-                          <button type="button" class="btn btn-link btn-sm p-0" (click)="loadItemAvailability(item)">Reintentar</button>
+                          <button type="button" class="btn p-0" appPanelAction="quiet" (click)="loadItemAvailability(item)">Reintentar</button>
                         } @else if (item.get('inventoryState')?.value === 'AVAILABLE') {
                           <small class="d-block" [class.text-danger]="(item.get('availableQuantity')?.value ?? 0) < (item.get('quantity')?.value ?? 0)">
                             Disponible: {{ item.get('availableQuantity')?.value ?? 0 }}
@@ -235,13 +236,13 @@
               @if (pricingError) {
                 <div class="alert alert-warning py-2" role="alert">
                   {{ pricingError }}
-                  <button type="button" class="btn btn-link btn-sm" (click)="refreshEffectivePrices()">Reintentar precios</button>
+                  <button type="button" class="btn" appPanelAction="quiet" (click)="refreshEffectivePrices()">Reintentar precios</button>
                 </div>
               }
               @if (canManageClients) {
                 <div class="d-flex align-items-center justify-content-between mb-1">
                   <label for="saleClient" class="form-label mb-0">Cliente (opcional)</label>
-                  <button type="button" class="btn btn-link btn-sm" (click)="clientOpen = true" [disabled]="clientOpen">
+                  <button type="button" class="btn" appPanelAction="quiet" (click)="clientOpen = true" [disabled]="clientOpen">
                     + Nuevo cliente
                   </button>
                 </div>
@@ -298,13 +299,13 @@
                     <div class="mt-3 d-flex flex-wrap gap-2">
                       <button
                         type="button"
-                        class="btn btn-primary"
+                        class="btn" appPanelAction="primary"
                         [disabled]="quickClient.invalid || creatingClient"
                         (click)="createClient()"
                       >
                         {{ creatingClient ? 'Guardando…' : 'Crear y seleccionar' }}
                       </button>
-                      <button type="button" class="btn btn-outline-secondary" (click)="closeClient()">Cancelar alta</button>
+                      <button type="button" class="btn" appPanelAction="secondary" (click)="closeClient()">Cancelar alta</button>
                     </div>
                   </fieldset>
                 }
@@ -334,14 +335,14 @@
             <label for="saleNotes">Notas</label>
             <textarea id="saleNotes" class="form-control" formControlName="notes"></textarea>
           </details>
-          <div class="sale-summary" [class.sale-summary-sticky]="!pricingError">
+          <div appPanelFormActions class="sale-summary">
             <strong class="fs-5" aria-live="polite">Total <bdi>{{ currencyCode }} {{ totalAmount | number:'1.2-2' }}</bdi></strong>
-            <button type="button" class="btn btn-outline-secondary" (click)="cancelForm()" [disabled]="creatingClient || loading || createOutcomeUnknown">
+            <button type="button" class="btn" appPanelAction="secondary" (click)="cancelForm()" [disabled]="creatingClient || loading || createOutcomeUnknown">
               Cancelar
             </button>
             <button
               type="submit"
-              class="btn btn-primary"
+              class="btn" appPanelAction="primary"
               [disabled]="
                 clientOpen ||
                 creatingClient ||

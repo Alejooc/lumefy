@@ -1,68 +1,54 @@
-<div class="row">
-  <div class="col-sm-12">
-    <app-card cardTitle="Categorías">
-      <ng-template #headerOptionsTemplate>
-        @if (canManageInventory) {
-        <button [routerLink]="['/categories/create']" class="btn btn-primary" [disabled]="isLoading">
-          <i class="ti ti-plus"></i> Nueva categoría
-        </button>
-        }
-      </ng-template>
-
-      @if (isLoading) {
-        <div class="text-center p-4">
-          <div class="spinner-border text-primary" role="status">
-            <span class="visually-hidden">Cargando...</span>
-          </div>
-          <p class="mt-2">Cargando categorías...</p>
-        </div>
-      }
-
-      @if (loadError) {
-        <div class="alert alert-danger" role="alert">
-          {{ loadError }}
-          <button type="button" class="btn btn-sm btn-outline-danger ms-2" (click)="loadCategories()" [disabled]="isLoading">Reintentar</button>
-        </div>
-      }
-
-      @if (!isLoading && (!loadError || categories.length > 0)) {
-        <div class="table-responsive">
-          <table class="table table-hover">
-            <thead>
+<app-panel-header heading="Categorías">
+  @if (canManageInventory) {
+    <a [routerLink]="['/categories/create']" class="btn" appPanelAction="primary">Nueva categoría</a>
+  }
+</app-panel-header>
+<div class="card">
+  <div class="card-body">
+    <div class="panel-toolbar">
+      <div class="panel-search">
+        <label for="category-search" class="form-label">Buscar categoría</label>
+        <input id="category-search" type="search" class="form-control" placeholder="Nombre o descripción"
+          [ngModel]="list.query" (ngModelChange)="list.search($event)" maxlength="120">
+      </div>
+    </div>
+    @if (isLoading) { <div class="text-center p-4" role="status">Cargando categorías…</div> }
+    @if (loadError) {
+      <div class="alert alert-danger" role="alert">{{ loadError }}
+        <button class="btn btn-sm btn-outline-danger ms-2" (click)="loadCategories()">Reintentar</button>
+      </div>
+    }
+    @if (!isLoading && !loadError) {
+      <div class="table-responsive" tabindex="0" role="region" aria-label="Tabla de categorías">
+        <table appPanelTable class="table table-hover panel-stacked-table">
+          <thead><tr><th>Nombre</th><th>Descripción</th>@if (canManageInventory) { <th>Acciones</th> }</tr></thead>
+          <tbody>
+            @for (category of list.rows; track category.id) {
               <tr>
-                <th>Nombre</th>
-                <th>Descripción</th>
-                @if (canManageInventory) { <th class="text-end">Acciones</th> }
+                <td data-label="Nombre" class="fw-bold">{{ category.name }}</td>
+                <td data-label="Descripción">{{ category.description || '—' }}</td>
+                @if (canManageInventory) {
+                  <td data-label="Acciones"><div class="panel-actions">
+                    <a class="btn" appPanelAction="secondary" [routerLink]="['/categories/edit', category.id]"
+                      [attr.aria-label]="'Editar categoría ' + category.name">Editar</a>
+                    <button class="btn" appPanelAction="danger" (click)="deleteCategory(category)"
+                      [attr.aria-label]="'Eliminar categoría ' + category.name">Eliminar</button>
+                  </div></td>
+                }
               </tr>
-            </thead>
-            <tbody>
-              @for (category of categories; track category) {
-                <tr>
-                  <td>{{ category.name }}</td>
-                  <td>{{ category.description }}</td>
-                    @if (canManageInventory) {
-                    <td class="text-end">
-                    <a [routerLink]="['/categories/edit', category.id]"
-                      class="btn btn-icon btn-outline-primary btn-sm me-2">
-                      <i class="ti ti-edit"></i>
-                    </a>
-                    <button (click)="deleteCategory(category.id)"
-                      class="btn btn-icon btn-outline-danger btn-sm" [disabled]="isLoading">
-                      <i class="ti ti-trash"></i>
-                    </button>
-                    </td>
-                    }
-                </tr>
-              }
-              @if (categories.length === 0 && !loadError) {
-                <tr>
-                  <td [attr.colspan]="canManageInventory ? 3 : 2" class="text-center">No se encontraron categorías.</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
+            }
+            @if (!list.rows.length) {
+              <tr><td [attr.colspan]="canManageInventory ? 3 : 2" class="text-center text-muted">
+                {{ list.query ? 'Sin coincidencias.' : 'No hay categorías registradas.' }}
+              </td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (list.hasNext || list.page > 0) {
+        <app-panel-pagination [page]="list.page" [count]="list.rows.length" [busy]="isLoading" [hasNext]="list.hasNext"
+          noun="categorías" singularNoun="categoría" (previous)="list.previous()" (nextPage)="list.next()" />
       }
-    </app-card>
+    }
   </div>
 </div>

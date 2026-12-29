@@ -1,0 +1,66 @@
+[
+  {
+    "path": "/inventory/picking/print/venta-qa",
+    "width": 360,
+    "title": "Lista de preparación",
+    "headingWidth": 281,
+    "headingLines": 1,
+    "overflow": false
+  },
+  {
+    "path": "/inventory/picking/print/venta-qa",
+    "width": 768,
+    "title": "Lista de preparación",
+    "headingWidth": 657,
+    "headingLines": 1,
+    "overflow": false
+  },
+  {
+    "path": "/inventory/picking/print/venta-qa",
+    "width": 1440,
+    "title": "Lista de preparación",
+    "headingWidth": 259.875,
+    "headingLines": 1,
+    "overflow": false
+  },
+  {
+    "path": "/inventory/picking/print/venta-qa",
+    "width": 720,
+    "title": "Lista de preparación",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false
+  },
+  {
+    "path": "/logistics/picking/print/venta-qa",
+    "width": 360,
+    "title": "Lista de preparación",
+    "headingWidth": 281,
+    "headingLines": 1,
+    "overflow": false
+  },
+  {
+    "path": "/logistics/picking/print/venta-qa",
+    "width": 768,
+    "title": "Lista de preparación",
+    "headingWidth": 657,
+    "headingLines": 1,
+    "overflow": false
+  },
+  {
+    "path": "/logistics/picking/print/venta-qa",
+    "width": 1440,
+    "title": "Lista de preparación",
+    "headingWidth": 259.875,
+    "headingLines": 1,
+    "overflow": false
+  },
+  {
+    "path": "/logistics/picking/print/venta-qa",
+    "width": 720,
+    "title": "Lista de preparación",
+    "headingWidth": 641,
+    "headingLines": 1,
+    "overflow": false
+  }
+]

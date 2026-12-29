@@ -154,7 +154,7 @@ export class AuthService {
     }
 
     getMfaStatus(): Observable<MfaStatus> {
-        return this.api.get<MfaStatus>('/login/mfa/status');
+        return this.api.get<MfaStatus>('/login/mfa/status', undefined, true);
     }
 
     setupMfa(): Observable<MfaSetup> {

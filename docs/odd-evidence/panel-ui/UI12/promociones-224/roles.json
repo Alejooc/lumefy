@@ -1,0 +1,46 @@
+[
+  {
+    "path": "/commerce/promotions",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "search": true,
+    "pagination": true,
+    "retry": true,
+    "editCancel": true,
+    "duplicate": true,
+    "disable": true
+  },
+  {
+    "path": "/commerce/promotions",
+    "role": "GERENCIA",
+    "verified": true,
+    "search": true,
+    "pagination": true,
+    "retry": true,
+    "editCancel": true,
+    "duplicate": true,
+    "disable": true
+  },
+  {
+    "path": "/apps/ecommerce/promotions",
+    "role": "ADMINISTRADOR",
+    "verified": true,
+    "search": true,
+    "pagination": true,
+    "retry": true,
+    "editCancel": true,
+    "duplicate": true,
+    "disable": true
+  },
+  {
+    "path": "/apps/ecommerce/promotions",
+    "role": "GERENCIA",
+    "verified": true,
+    "search": true,
+    "pagination": true,
+    "retry": true,
+    "editCancel": true,
+    "duplicate": true,
+    "disable": true
+  }
+]
